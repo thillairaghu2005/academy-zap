@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { m as motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { ArrowUpRight, Crown, Shield, Swords, Trophy, Users, Zap, Target, Flame, Sparkles } from "lucide-react";
+import { ArrowUpRight, Crown, Shield, Swords, Trophy, Users, Zap, Target, Flame } from "lucide-react";
 
 import type { GuildVsGuild } from "@/lib/contracts/gamification";
 import { getGuildBoard, getGuildVsGuild } from "@/lib/data/demo/gamification";

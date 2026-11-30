@@ -17,6 +17,13 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    files: ["app/**/opengraph-image.*", "app/**/twitter-image.*"],
+    rules: {
+      // ImageResponse (next/og) requires standard <img> elements; next/image is not supported.
+      "@next/next/no-img-element": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
