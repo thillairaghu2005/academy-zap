@@ -13,7 +13,6 @@ import {
   LayoutDashboard,
   FlaskConical,
   LoaderCircle,
-  MessageCircle,
   PlayCircle,
   Search,
   Settings,
@@ -111,9 +110,8 @@ export function GlobalSearch({ className }: { className?: string }) {
     router.push(href);
   };
 
-  const runAction = (action: "tutor" | "complete") => {
+  const runAction = (action: "complete") => {
     close();
-    if (action === "tutor") window.dispatchEvent(new CustomEvent("zapsters:open-tutor"));
     if (action === "complete") window.dispatchEvent(new CustomEvent("zapsters:mark-lesson-complete"));
   };
 
@@ -146,7 +144,6 @@ export function GlobalSearch({ className }: { className?: string }) {
                <CommandItem value="View rank" onSelect={() => selectResult("/rank")}><Trophy className="size-4 text-foreground" /> View rank <CommandShortcut>Open</CommandShortcut></CommandItem>
                <CommandItem value="Dashboard" onSelect={() => selectResult("/dashboard")}><LayoutDashboard className="size-4 text-foreground" /> Dashboard <CommandShortcut>Open</CommandShortcut></CommandItem>
               <CommandItem value="Settings profile" onSelect={() => selectResult("/profile")}><Settings className="size-4 text-foreground" /> Profile & settings <CommandShortcut>Open</CommandShortcut></CommandItem>
-              <CommandItem value="AI Tutor" onSelect={() => runAction("tutor")}><MessageCircle className="size-4 text-foreground" /> Ask AI Tutor <CommandShortcut>Open</CommandShortcut></CommandItem>
               <CommandItem value="Mark lesson complete" onSelect={() => runAction("complete")}><CheckCircle2 className="size-4 text-foreground" /> Mark current lesson complete <CommandShortcut>Action</CommandShortcut></CommandItem>
             </CommandGroup>
           ) : search.isLoading ? (

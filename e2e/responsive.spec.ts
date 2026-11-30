@@ -33,30 +33,6 @@ for (const [width, height] of viewports) {
   }
 }
 
-test("mobile tutor clears the bottom navigation and closes with Escape", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/courses/0a1b2c3d-4e5f-4a6b-7c8d-9e0f1a2b3c4d");
-  await page.getByRole("button", { name: "Essential only" }).click();
-  const nav = page.getByRole("navigation", { name: "Mobile primary navigation" });
-  const launcher = page.getByRole("button", { name: "Open AI Tutor" });
-  const navBox = await nav.boundingBox();
-  const launcherBox = await launcher.boundingBox();
-  expect(navBox).not.toBeNull();
-  expect(launcherBox).not.toBeNull();
-  expect(launcherBox!.y + launcherBox!.height).toBeLessThan(navBox!.y);
-
-  await launcher.click();
-  const panel = page.getByRole("dialog", { name: "Zapsters Tutor" });
-  await expect(panel).toBeVisible();
-  const panelBox = await panel.boundingBox();
-  expect(panelBox!.x).toBeGreaterThanOrEqual(0);
-  expect(panelBox!.y).toBeGreaterThanOrEqual(0);
-  expect(panelBox!.x + panelBox!.width).toBeLessThanOrEqual(320);
-  expect(panelBox!.y + panelBox!.height).toBeLessThanOrEqual(568);
-  await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
-});
-
 test("mobile search stays in the viewport and exposes quick actions", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/courses");

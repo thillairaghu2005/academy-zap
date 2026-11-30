@@ -9,7 +9,6 @@ import { BottomNavigation } from "@/components/layout/bottom-navigation";
 import { NavigationTour } from "@/components/demo/navigation-tour";
 import { AuthGuard } from "@/components/providers/auth-guard";
 import { DemoModeBadge } from "@/components/layout/demo-mode-badge";
-import { AiTutor } from "@/components/ai/tutor";
 import { XpFlyout } from "@/components/gamification/xp-flyout";
 import { LevelUpCelebration } from "@/components/gamification/level-up-celebration";
 import { useSession } from "@/components/providers/session-provider";
@@ -67,7 +66,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <React.Suspense fallback={null}>
           <NavigationTour />
         </React.Suspense>
-        <AiTutor />
         <XpFlyout />
         <LevelUpCelebration />
         <RealtimeUpdates />

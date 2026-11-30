@@ -36,7 +36,7 @@ export const MARKETING_PLANS: MarketingPlan[] = [
     monthly: 24,
     yearly: 19,
     description: "The complete loop for serious, consistent learners.",
-    features: ["All courses and labs", "Advanced assessments", "Certificates and mentor credits", "AI Tutor guidance"],
+    features: ["All courses and labs", "Advanced assessments", "Certificates and mentor credits", "Hands-on guided practice"],
     highlighted: true,
     cta: "Choose Pro",
   },
