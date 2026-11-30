@@ -228,7 +228,7 @@ function answerForContext(prompt: string, context: SurfaceContext): TutorMessage
         id: crypto.randomUUID(),
         role: "assistant",
         content:
-          "💡 **Step 1: Simplify the Problem**\n" +
+          "**Step 1: Simplify the Problem**\n" +
           "Before coding, trace one small example manually on paper.\n\n" +
           "• **Data Structure Clue:** Can a Hash Map or Frequency Table give you O(1) lookups instead of nested loops?\n" +
           "• **Pattern:** If the array is sorted (or can be sorted), consider Two Pointers or Binary Search.\n" +
@@ -242,7 +242,7 @@ function answerForContext(prompt: string, context: SurfaceContext): TutorMessage
         id: crypto.randomUUID(),
         role: "assistant",
         content:
-          "⚠️ **Critical Edge Cases to Test:**\n\n" +
+          "**Critical Edge Cases to Test:**\n\n" +
           "1. **Empty / Minimal input:** Length 0 or Length 1 array/string.\n" +
           "2. **Extremes & Parity:** All negative numbers, all duplicates, or maximum integer bounds ($10^9$).\n" +
           "3. **Order Assumptions:** Already sorted vs reverse sorted vs alternating.\n" +
@@ -255,7 +255,7 @@ function answerForContext(prompt: string, context: SurfaceContext): TutorMessage
         id: crypto.randomUUID(),
         role: "assistant",
         content:
-          "⏱️ **Target Complexity Strategy:**\n\n" +
+          "**Target Complexity Strategy:**\n\n" +
           "• If input size $N \\le 10^3$: An $O(N^2)$ solution will pass comfortably within the 2.0s sandbox limit.\n" +
           "• If input size $N \\le 10^5$: You must achieve $O(N \\log N)$ (sorting) or $O(N)$ (linear hash map / two pointers).\n" +
           "• If input size $N \\ge 10^9$: Only $O(\\log N)$ binary search or $O(1)$ mathematical formulations will pass.",
@@ -266,7 +266,7 @@ function answerForContext(prompt: string, context: SurfaceContext): TutorMessage
         id: crypto.randomUUID(),
         role: "assistant",
         content:
-          "🔍 **Debugging Checklist:**\n\n" +
+          "**Debugging Checklist:**\n\n" +
           "1. Print intermediate variables before each branch condition.\n" +
           "2. Check off-by-one errors on boundary indices (`range(len(arr) - 1)` vs `range(len(arr))`)\n" +
           "3. Watch out for mutable default arguments or variable shadowing.\n" +
@@ -282,7 +282,7 @@ function answerForContext(prompt: string, context: SurfaceContext): TutorMessage
         id: crypto.randomUUID(),
         role: "assistant",
         content:
-          "🎯 **Core Concept Breakdown:**\n\n" +
+          "**Core Concept Breakdown:**\n\n" +
           "Every high-quality engineering concept addresses three questions:\n" +
           "1. **The Core Pain Point:** What operational failure or security gap occurs without this technique?\n" +
           "2. **The Mechanism:** How does the data/control flow transform inputs into trusted state?\n" +
@@ -297,7 +297,7 @@ function answerForContext(prompt: string, context: SurfaceContext): TutorMessage
         id: crypto.randomUUID(),
         role: "assistant",
         content:
-          "🧩 **Real-World Analogy:**\n\n" +
+          "**Real-World Analogy:**\n\n" +
           "Think of technical abstractions like modern airport security:\n" +
           "• **Authentication (AuthN):** Showing your passport at the border gate (proving *who* you are).\n" +
           "• **Authorization (AuthZ):** Your boarding pass checking if you are allowed into First Class (proving *what* you can do).\n" +
@@ -309,7 +309,7 @@ function answerForContext(prompt: string, context: SurfaceContext): TutorMessage
         id: crypto.randomUUID(),
         role: "assistant",
         content:
-          "❓ **Quick Comprehension Check:**\n\n" +
+          "**Quick Comprehension Check:**\n\n" +
           "If an attacker tampers with a signed payload in transit, which layer detects it first, and why?\n\n" +
           "*(Hint: Think about cryptographic checksums and HMAC validation before parsing untrusted payloads!)*",
       };
@@ -323,7 +323,7 @@ function answerForContext(prompt: string, context: SurfaceContext): TutorMessage
         id: crypto.randomUUID(),
         role: "assistant",
         content:
-          "💻 **Essential Linux & Security Commands:**\n\n" +
+          "**Essential Linux & Security Commands:**\n\n" +
           "• `ss -tulpn` — View all listening TCP/UDP ports and owning processes.\n" +
           "• `curl -Iv http://127.0.0.1:8080` — Inspect raw HTTP response headers & connection status.\n" +
           "• `grep -rn 'TODO' /app` — Search recursively through files with line numbers.\n" +
@@ -335,7 +335,7 @@ function answerForContext(prompt: string, context: SurfaceContext): TutorMessage
         id: crypto.randomUUID(),
         role: "assistant",
         content:
-          "🛠️ **Lab Troubleshooting Protocol:**\n\n" +
+          "**Lab Troubleshooting Protocol:**\n\n" +
           "1. Verify the service is active: `systemctl status <service>` or `docker ps`\n" +
           "2. Check firewall or bind address: Ensure the daemon listens on `0.0.0.0`, not strictly `127.0.0.1` if connecting from another container.\n" +
           "3. Check permissions: `ls -la` to ensure the runtime user owns the configuration files.\n" +
@@ -350,7 +350,7 @@ function answerForContext(prompt: string, context: SurfaceContext): TutorMessage
       id: crypto.randomUUID(),
       role: "assistant",
       content:
-        "🏆 **Climbing the Rank Ladder:**\n\n" +
+        "**Climbing the Rank Ladder:**\n\n" +
         "• **Base XP:** Earned by completing course lessons and solving judge problems.\n" +
         "• **Mastery XP:** Earned by passing timed assessments and solving challenges on your first attempt.\n" +
         "• **Streak Multipliers:** Keeping a 3+ day streak multiplies daily quest rewards by up to 1.5x.\n" +
@@ -366,7 +366,7 @@ function answerForContext(prompt: string, context: SurfaceContext): TutorMessage
       id: crypto.randomUUID(),
       role: "assistant",
       content:
-        "⏱️ **Optimal 20-Minute Study Sprint:**\n\n" +
+        "**Optimal 20-Minute Study Sprint:**\n\n" +
         "1. **5 Mins:** Review yesterday's core takeaway without opening notes (active recall).\n" +
         "2. **10 Mins:** Complete 1 short video lesson or solve 1 coding challenge in the Judge.\n" +
         "3. **5 Mins:** Summarize one key tradeoff in your personal notes.\n\n" +
@@ -577,8 +577,8 @@ export function AiTutor() {
             <div className="flex-1 overflow-y-auto p-4 min-h-0" aria-live="polite">
               {!messages.length ? (
                 <div className="flex min-h-full flex-col justify-center">
-                  <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10">
-                    <ContextIcon className="size-6 text-primary" />
+                  <div className="mx-auto flex items-center justify-center text-foreground">
+                    <ContextIcon className="size-8" />
                   </div>
                   <h2 className="mt-4 text-center font-display text-base font-semibold">
                     {contextConfig.promptHeadline}
@@ -592,9 +592,9 @@ export function AiTutor() {
                         key={suggestion}
                         type="button"
                         onClick={() => send(suggestion)}
-                        className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2.5 text-left text-xs transition-colors hover:border-primary/40 hover:bg-primary/5 active:scale-[0.99]"
+                        className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2.5 text-left text-xs transition-colors hover:border-border-strong hover:bg-surface-1 active:scale-[0.99]"
                       >
-                        <MessageCircle className="size-3.5 shrink-0 text-primary" />
+                        <MessageCircle className="size-3.5 shrink-0 text-foreground" />
                         <span className="min-w-0 flex-1 leading-relaxed text-foreground">
                           {suggestion}
                         </span>
@@ -625,19 +625,11 @@ export function AiTutor() {
                             {isStreaming
                               ? message.content.slice(0, streamVisible)
                               : message.content}
-                            {isStreaming ? (
-                              <span
-                                aria-hidden="true"
-                                className="ml-px inline-block w-[1ch] animate-pulse text-primary font-bold"
-                              >
-                                ▍
-                              </span>
-                            ) : null}
                           </div>
                           {message.related ? (
                             <Link
                               href={message.related}
-                              className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                              className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline hover:text-muted-foreground"
                             >
                               {message.relatedLabel ?? "Open related surface"}{" "}
                               <ChevronRight className="size-3" />
@@ -649,7 +641,7 @@ export function AiTutor() {
                   })}
                   {typing ? (
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Bot className="size-4 text-primary shrink-0" />
+                      <Bot className="size-4 text-foreground shrink-0" />
                       <LoaderCircle className="size-3.5 animate-spin" /> Analyzing context &
                       generating response...
                     </div>

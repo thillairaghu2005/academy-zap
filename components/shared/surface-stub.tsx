@@ -23,7 +23,7 @@ export function SurfaceStub({ surface }: { surface: SurfaceMeta }) {
       {/* Header */}
       <div className="animate-fade-up">
         <div className="flex flex-wrap items-center gap-3">
-          <Icon className="size-8 text-primary shrink-0" />
+          <Icon className="size-8 text-foreground shrink-0" />
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-display text-h1">
@@ -64,7 +64,7 @@ export function SurfaceStub({ surface }: { surface: SurfaceMeta }) {
           <ul className="mt-4 flex flex-col gap-2.5">
             {surface.planned.map((item) => (
               <li key={item} className="flex items-start gap-2.5 text-sm">
-                <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                <Check className="mt-0.5 size-4 shrink-0 text-foreground" />
                 <span className="text-foreground/90">{item}</span>
               </li>
             ))}

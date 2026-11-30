@@ -41,7 +41,7 @@ export function ComboCurveTeaser() {
     <div className="rounded-xl border border-border bg-card p-4">
       <div className="flex items-center justify-between">
         <p className="flex items-center gap-2 font-display text-small font-semibold">
-          <Flame className="size-4 text-primary" />
+          <Flame className="size-4 text-foreground" />
           Combo curve
         </p>
           <span className="flex items-center gap-1 text-caption text-muted-foreground">

@@ -316,7 +316,7 @@ export function MarketplaceClient() {
               <div>
                 <h1
                   id="catalog-heading"
-                  className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl"
+                  className="font-display text-h1 text-foreground"
                 >
                   Explore Courses
                 </h1>
@@ -462,7 +462,7 @@ export function MarketplaceClient() {
                     <Filter className="size-3.5" />
                     Filter Courses
                     {hasActiveFilters && (
-                      <span className="size-2 rounded-full bg-primary" />
+                      <span className="text-[10px] font-bold font-mono text-muted-foreground">(active)</span>
                     )}
                   </Button>
                 </SheetTrigger>
@@ -668,7 +668,7 @@ export function MarketplaceClient() {
                 {totalPages > 1 && (
                   <nav
                     aria-label="Catalog pagination"
-                    className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-6"
+                    className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-6"
                   >
                     <Button
                       variant="outline"

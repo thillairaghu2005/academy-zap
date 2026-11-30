@@ -62,7 +62,7 @@ export function MarketingNav() {
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-[calc(100vw-3rem)] max-w-sm p-0">
-            <SheetHeader className="border-b border-border px-6 pb-5 pt-6">
+            <SheetHeader className="px-6 pb-5 pt-6">
               <SheetTitle className="font-display text-h3 text-left">Navigation</SheetTitle>
               <SheetDescription className="text-left">
                 Explore courses, practice environments, and learning tools.

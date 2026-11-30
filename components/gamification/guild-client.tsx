@@ -23,7 +23,7 @@ const SkillTree = dynamic(
   () => import("@/components/gamification/skill-tree").then((module) => module.SkillTree),
   {
     ssr: false,
-    loading: () => <div className="h-[460px] rounded-2xl border border-border/50 bg-surface-1/30 backdrop-blur-xl animate-pulse" aria-label="Loading skill tree" />,
+    loading: () => <div className="h-[460px] rounded-2xl border border-border/50 bg-surface-1/30 backdrop-blur-xl" aria-label="Loading skill tree" />,
   },
 );
 
@@ -62,11 +62,11 @@ export function GuildClient() {
         <PageContainer className="relative py-16 sm:py-24">
            {!user ? (
              <div className="flex max-w-3xl flex-col gap-6">
-                <Badge variant="outline" className="w-fit rounded-full border-primary/20 bg-primary/5 px-3 py-1.5 text-xs text-primary backdrop-blur-sm shadow-sm transition-colors hover:bg-primary/10">
+                <Badge variant="outline" className="w-fit rounded-full border-border bg-secondary px-3 py-1.5 text-xs text-secondary-foreground shadow-sm">
                   <Shield className="mr-1.5 size-3.5" />
                   Guild System
                 </Badge>
-                <h1 className="font-display text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl">
+                <h1 className="font-display text-h1 text-foreground">
                   Collaborate and Conquer
                 </h1>
                 <p className="text-base leading-relaxed text-muted-foreground/90 sm:text-lg max-w-2xl">
@@ -81,12 +81,12 @@ export function GuildClient() {
                  transition={{ duration: 0.5, ease: "easeOut" }}
                  className="flex flex-col gap-5"
                >
-                 <Badge variant="outline" className="w-fit rounded-full border-primary/20 bg-primary/5 px-3 py-1.5 text-xs text-primary backdrop-blur-sm shadow-sm transition-colors hover:bg-primary/10">
+                 <Badge variant="outline" className="w-fit rounded-full border-border bg-secondary px-3 py-1.5 text-xs text-secondary-foreground shadow-sm">
                    <Trophy className="mr-1.5 size-3.5" />
                    Global Rank #{board.guild_rank_global}
                  </Badge>
-                 <h1 className="font-display text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl flex items-center gap-3">
-                   <Shield className="size-8 sm:size-10 text-primary shrink-0" />
+                 <h1 className="font-display text-h1 text-foreground flex items-center gap-3">
+                   <Shield className="size-8 sm:size-10 text-foreground shrink-0" />
                    {board.name}
                  </h1>
                </motion.div>
@@ -100,7 +100,7 @@ export function GuildClient() {
                  <div className="flex flex-col gap-1.5">
                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Weekly XP</span>
                    <span className="font-mono text-2xl sm:text-3xl font-bold tracking-tighter text-foreground flex items-center gap-2">
-                     <Zap className="size-5 text-primary" fill="currentColor" />
+                     <Zap className="size-5 text-foreground" fill="currentColor" />
                      {board.combined_xp_this_week.toLocaleString()}
                    </span>
                  </div>
@@ -157,14 +157,14 @@ export function GuildClient() {
                 <div className="grid sm:grid-cols-2 gap-5">
                   <Card className="relative overflow-hidden border border-border/50 bg-background/50 backdrop-blur-xl p-5 hover:border-primary/50 transition-all duration-300 group hover:-translate-y-1 hover:shadow-lg shadow-sm">
                     <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500">
-                      <Flame className="size-16 text-primary" />
+                      <Flame className="size-16 text-foreground" />
                     </div>
                     <h3 className="font-semibold text-base mb-1.5">XP Surge</h3>
                     <p className="text-xs text-muted-foreground mb-6">Reach 50,000 combined XP</p>
                     <div className="space-y-2.5">
                       <div className="flex justify-between text-xs font-semibold">
                         <span>{board.combined_xp_this_week.toLocaleString()} / 50,000</span>
-                        <span className="text-primary">{Math.min(100, Math.round((board.combined_xp_this_week / 50000) * 100))}%</span>
+                        <span className="text-foreground">{Math.min(100, Math.round((board.combined_xp_this_week / 50000) * 100))}%</span>
                       </div>
                       <div className="h-2 rounded-full bg-secondary overflow-hidden">
                         <div className="h-full bg-primary transition-all duration-1000 shadow-[0_0_10px_rgba(var(--primary-rgb),0.5)]" style={{ width: `${Math.min(100, (board.combined_xp_this_week / 50000) * 100)}%` }} />
@@ -174,14 +174,14 @@ export function GuildClient() {
                   
                   <Card className="relative overflow-hidden border border-border/50 bg-background/50 backdrop-blur-xl p-5 hover:border-primary/50 transition-all duration-300 group hover:-translate-y-1 hover:shadow-lg shadow-sm">
                     <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500">
-                      <Swords className="size-16 text-primary" />
+                      <Swords className="size-16 text-foreground" />
                     </div>
                     <h3 className="font-semibold text-base mb-1.5">Rival Dominance</h3>
                     <p className="text-xs text-muted-foreground mb-6">Defeat top rival by 10% XP</p>
                     <div className="space-y-2.5">
                       <div className="flex justify-between text-xs font-semibold">
                         <span>In Progress</span>
-                        <span className="text-primary flex items-center gap-1"><Target className="size-3"/> Active</span>
+                        <span className="text-foreground flex items-center gap-1"><Target className="size-3"/> Active</span>
                       </div>
                       <div className="h-2 rounded-full bg-secondary overflow-hidden">
                         <div className="h-full bg-primary w-[65%] transition-all duration-1000" />
@@ -217,25 +217,20 @@ export function GuildClient() {
                     >
                       <div className="flex items-center gap-4 flex-1 min-w-0">
                         <div className="relative">
-                          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-surface-1 to-secondary font-mono text-xs font-bold text-foreground border border-border/50 shadow-sm group-hover:border-primary/30 transition-colors">
+                          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-1 font-mono text-xs font-bold text-foreground border border-border shadow-sm">
                             {m.display_name
                               .split(" ")
                               .map((n) => n[0])
                               .slice(0, 2)
                               .join("")}
                           </span>
-                          {m.is_me && (
-                            <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] text-primary-foreground border border-background shadow-sm">
-                              <Sparkles className="size-2.5" />
-                            </span>
-                          )}
                         </div>
                         
                         <div className="min-w-0 flex-1">
                           <p className="flex items-center gap-2 truncate text-sm font-semibold text-foreground/90 group-hover:text-foreground">
                             {m.display_name}
                             {m.is_me && (
-                              <Badge variant="secondary" className="text-[9px] uppercase tracking-wider py-0 px-1.5 h-4.5 bg-primary/20 text-primary border-0 font-bold">
+                              <Badge variant="secondary" className="text-[9px] uppercase tracking-wider py-0 px-1.5 h-4.5 bg-secondary text-foreground font-bold">
                                 You
                               </Badge>
                             )}
@@ -304,7 +299,7 @@ function GuildVsCard({
     <Card className="rounded-2xl border border-border/50 bg-background/50 backdrop-blur-xl p-6 shadow-[0_8px_40px_-12px_rgba(var(--primary-rgb),0.05)]">
       <div className="flex items-center justify-between mb-1">
         <p className="flex items-center gap-2 font-display text-sm font-semibold tracking-wide">
-          <Swords className="size-4 text-primary" /> Guild vs Guild
+          <Swords className="size-4 text-foreground" /> Guild vs Guild
         </p>
         <Badge variant="outline" className="text-[10px] uppercase tracking-widest text-muted-foreground border-border/50">Live</Badge>
       </div>
@@ -352,7 +347,7 @@ function VsRow({
       <div className="flex items-end justify-between text-sm mb-2.5">
         <span className={cn("flex items-center gap-2.5 font-semibold text-sm", ours ? "text-primary" : "text-foreground/90")}>
           {ours ? (
-            <Crown className="size-4 text-primary shrink-0" />
+            <Crown className="size-4 text-foreground shrink-0" />
           ) : (
             <Shield className="size-4 text-muted-foreground shrink-0" />
           )}

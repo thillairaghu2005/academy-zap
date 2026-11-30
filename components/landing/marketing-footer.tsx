@@ -44,7 +44,7 @@ const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 /** Marketing footer intentionally uses only routes and support surfaces present in the app. */
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-border bg-surface-2">
+    <footer className="bg-surface-2">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.3fr_2fr] lg:px-8 lg:py-16">
         <div>
           <Logo size="sm" />
@@ -54,7 +54,7 @@ export function MarketingFooter() {
           {CONTACT_EMAIL ? (
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="mt-5 inline-flex w-fit items-center gap-1 text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-5 inline-flex w-fit items-center gap-1 text-sm font-medium text-foreground outline-none underline hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               {CONTACT_EMAIL}
             </a>
@@ -70,7 +70,7 @@ export function MarketingFooter() {
                   <li key={href}>
                     <Link
                       href={href}
-                       className="text-sm text-muted-foreground outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+                       className="text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {label}
                     </Link>
@@ -81,11 +81,11 @@ export function MarketingFooter() {
           ))}
         </div>
       </div>
-      <div className="border-t border-border/70">
+      <div>
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
           <span>Next command: make a submission.</span>
-          <CookieSettingsButton className="inline-flex items-center gap-1.5 rounded-sm outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring" />
-          <Link href="/courses" className="inline-flex items-center gap-1 font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <CookieSettingsButton className="inline-flex items-center gap-1.5 rounded-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring" />
+          <Link href="/courses" className="inline-flex items-center gap-1 font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Open the catalog <ArrowUpRight className="size-3.5" />
           </Link>
         </div>

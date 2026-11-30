@@ -51,7 +51,7 @@ In this deep dive, we replace error-prone implicit state with mathematically sou
 In traditional frontend development, asynchronous state is frequently modeled using discrete, uncoordinated properties:
 
 \`\`\`typescript
-// ❌ ANTI-PATTERN: Allows 8 combinations, 4 of which are illegal impossible states!
+// ANTI-PATTERN: Allows 8 combinations, 4 of which are illegal impossible states!
 interface UserViewState {
   isLoading: boolean;
   isError: boolean;
@@ -69,7 +69,7 @@ Consider what happens if \`isLoading\` is \`true\` while \`data\` is non-null an
 A **discriminated union** (or tagged union) pairs a literal discriminant property (like \`status\`) with only the fields valid in that state:
 
 \`\`\`typescript
-// ✅ ENTERPRISE STANDARD: Exactly one state is valid at any instant
+// ENTERPRISE STANDARD: Exactly one state is valid at any instant
 export type RemoteData<TData, TError = Error> =
   | { status: "idle"; data?: never; error?: never }
   | { status: "loading"; data?: never; error?: never }
@@ -229,7 +229,7 @@ In modern React applications, premature optimization using \`useMemo\` and \`use
 Often, 90% of re-renders can be eliminated by restructuring component hierarchies instead of memoizing:
 
 \`\`\`tsx
-// ❌ RE-RENDERS ENTIRE HEAVY CHILD TREE ON EVERY SCROLL:
+// RE-RENDERS ENTIRE HEAVY CHILD TREE ON EVERY SCROLL:
 function CourseViewer() {
   const [scrollY, setScrollY] = useState(0);
   return (
@@ -240,7 +240,7 @@ function CourseViewer() {
   );
 }
 
-// ✅ LIFT CONTENT UP AS CHILDREN — HeavyCourseSyllabusTree NEVER re-renders!
+// LIFT CONTENT UP AS CHILDREN — HeavyCourseSyllabusTree NEVER re-renders!
 function ScrollTracker({ children }: { children: React.ReactNode }) {
   const [scrollY, setScrollY] = useState(0);
   return (
@@ -473,7 +473,7 @@ Because the \`OR '1'='1'\` condition evaluates to true for every database row, a
 The only robust mitigation is **prepared statements with parameterized inputs**. In parameterized queries, the database engine compiles the SQL syntax tree *before* binding user variables. The database treats input purely as literal data values, never as executable code:
 
 \`\`\`typescript
-// ✅ DEFENSIVE STANDARD: Prepared statements prevent injection completely
+// DEFENSIVE STANDARD: Prepared statements prevent injection completely
 import { Pool } from "pg";
 const pool = new Pool();
 

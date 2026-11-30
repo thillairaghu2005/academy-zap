@@ -15,7 +15,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { cn } from "@/lib/utils";
 
 const INTEGRITY_STYLES: Record<IntegrityStatus, string> = {
-  verified: "border-primary/40 bg-primary/10 text-primary font-semibold",
+  verified: "border-border bg-secondary text-foreground font-semibold",
   flagged: "border-border bg-secondary text-foreground",
   reversed: "border-border bg-secondary text-muted-foreground",
 };
@@ -58,7 +58,7 @@ export function LedgerEntryDetail({ ledgerEntryId }: { ledgerEntryId: string }) 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <div className="flex items-center gap-2">
           {positive ? (
-            <ArrowUpRight className="size-4 text-primary" />
+            <ArrowUpRight className="size-4 text-foreground" />
           ) : (
             <ArrowDownRight className="size-4 text-muted-foreground" />
           )}

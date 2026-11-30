@@ -170,13 +170,13 @@ function LabCard({
           </CardContent>
         </Link>
 
-        <button type="button" onClick={() => setBookmarked(toggleLabBookmark(lab.id))} className="absolute left-3 top-3 z-10 grid size-8 place-items-center rounded-full border border-white/80 bg-white/80 text-muted-foreground shadow-sm backdrop-blur-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={bookmarked ? `Remove ${lab.title} from bookmarks` : `Bookmark ${lab.title}`} aria-pressed={bookmarked}>
-          {bookmarked ? <BookmarkCheck className="size-3.5 text-primary" /> : <Bookmark className="size-3.5" />}
+        <button type="button" onClick={() => setBookmarked(toggleLabBookmark(lab.id))} className="absolute left-3 top-3 z-10 grid size-8 place-items-center rounded-full border border-white/80 bg-white/80 text-muted-foreground shadow-sm backdrop-blur-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={bookmarked ? `Remove ${lab.title} from bookmarks` : `Bookmark ${lab.title}`} aria-pressed={bookmarked}>
+          {bookmarked ? <BookmarkCheck className="size-3.5 text-foreground" /> : <Bookmark className="size-3.5" />}
         </button>
 
         {/* Purchasable lab pass → Buy now + Add to cart (Task 3) */}
         {product ? (
-          <div className="flex gap-2 border-t border-border p-3">
+          <div className="flex gap-2 p-3">
             <AddToCartButton productId={lab.id} size="sm" className="flex-1" />
             <BuyNowButton productId={lab.id} size="sm" className="flex-1" />
           </div>
@@ -242,7 +242,7 @@ export function LabCatalogClient({ initialData }: { initialData?: Lab[] }) {
     <PageContainer className="pt-6 sm:pt-8 pb-16">
       <div className="relative overflow-hidden rounded-xl border border-border bg-card p-6 sm:p-8 mb-8 shadow-xs">
         <div className="relative z-10 max-w-3xl space-y-3">
-          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
+          <h1 className="font-display text-h1 text-foreground">
             Virtual Hands-on Sandboxes
           </h1>
 

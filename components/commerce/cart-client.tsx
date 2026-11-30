@@ -207,8 +207,8 @@ export function CartClient() {
     <PageContainer className="max-w-6xl">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <div className="mb-3 flex items-center gap-2 text-caption font-semibold uppercase tracking-[0.14em] text-primary">
-            <ShoppingCart className="size-4" />
+          <div className="mb-3 flex items-center gap-2 text-caption font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <ShoppingCart className="size-4 text-foreground" />
             Secure learning checkout
           </div>
           <h1 className="font-display text-h1">
@@ -221,7 +221,7 @@ export function CartClient() {
           </p>
         </div>
         <div className="hidden items-center gap-2 text-caption text-muted-foreground sm:flex">
-          <ShieldCheck className="size-4 text-primary" />
+          <ShieldCheck className="size-4 text-foreground" />
           Secure payment
         </div>
       </div>
@@ -237,13 +237,13 @@ export function CartClient() {
               <CardContent className="grid gap-5 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-center">
                 <div className="flex min-w-0 items-center gap-3">
                   {item.kind === "lab" ? (
-                    <FlaskConical className="size-5 shrink-0 text-primary" />
+                    <FlaskConical className="size-5 shrink-0 text-foreground" />
                   ) : (
-                    <BookOpen className="size-5 shrink-0 text-primary" />
+                    <BookOpen className="size-5 shrink-0 text-foreground" />
                   )}
 
                   <div className="min-w-0">
-                    <Badge variant="outline" className="border-primary/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.13em] text-primary">
+                    <Badge variant="outline" className="border-border bg-secondary/50 px-2 py-0.5 text-[10px] uppercase tracking-[0.13em] text-foreground">
                       {item.kind === "lab" ? "Lab pass" : "Course"}
                     </Badge>
                     <p className="mt-2 truncate font-display text-lg font-semibold tracking-[-0.02em]">
@@ -293,7 +293,7 @@ export function CartClient() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-5 border-t border-border pt-4 md:border-0 md:pt-0">
+                <div className="flex items-center justify-between gap-5 md:pt-0">
                   <div className="text-left md:min-w-[126px] md:text-right">
                     <p className="text-caption text-muted-foreground">{formatMoney(item.unit_price_cents)} each</p>
                     <p className="mt-0.5 font-display text-xl font-semibold tracking-[-0.02em]">
@@ -325,7 +325,7 @@ export function CartClient() {
                   <p className="font-display text-xl font-semibold tracking-[-0.02em]">Summary</p>
                   <p className="mt-1 text-xs text-muted-foreground">Your learning access, ready when you are.</p>
                 </div>
-                <ReceiptText className="size-5 text-primary shrink-0" />
+                <ReceiptText className="size-5 text-foreground shrink-0" />
               </div>
               <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>Subtotal</span>
@@ -362,7 +362,7 @@ export function CartClient() {
                 suggestions={Object.keys(couponQuery.data ?? {})}
               />
 
-              <div className="flex items-end justify-between border-t border-border pt-4">
+              <div className="flex items-end justify-between pt-2">
                 <span className="text-sm font-semibold">Total</span>
                 <span className="font-display text-2xl font-semibold tracking-[-0.03em]">
                   {formatMoney(cart.total_cents)}
@@ -422,7 +422,7 @@ export function CartClient() {
               : null}
 
               <p className="flex items-center gap-1.5 text-caption leading-relaxed text-muted-foreground">
-                <ShieldCheck className="size-3.5 shrink-0 text-primary" />
+                <ShieldCheck className="size-3.5 shrink-0 text-foreground" />
                 Payment happens on the provider&apos;s hosted page — Zapsters
                 never touches card numbers (PCI scope stays with Razorpay /
                 Stripe).
@@ -502,7 +502,7 @@ function CouponField({
     return (
       <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-secondary/50 px-3 py-2 text-xs">
         <span className="flex min-w-0 items-center gap-1.5 font-medium text-foreground">
-          <TicketPercent className="size-3.5 shrink-0 text-primary" />
+          <TicketPercent className="size-3.5 shrink-0 text-foreground" />
           <span className="truncate">{appliedCode}</span>
           <span className="text-muted-foreground">· −{formatMoney(discountCents)}</span>
         </span>
@@ -560,7 +560,7 @@ function CouponField({
               <button
                 type="button"
                 onClick={() => onInputChange(code)}
-                className="rounded font-mono text-xs font-medium text-primary underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded font-mono text-xs font-medium text-foreground underline underline-offset-2 outline-none hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {code}
               </button>

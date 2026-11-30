@@ -82,10 +82,10 @@ export function SocialProof() {
         <SectionIntro />
         <div className="mt-8 grid gap-4 lg:grid-cols-3">
           <Card className="overflow-hidden">
-            <div className="flex items-start justify-between gap-4 border-b border-border p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-4 p-5 sm:p-6 pb-2">
               <div>
                 <p className="flex items-center gap-2 font-display text-h3">
-                   <Trophy className="size-5 text-primary" /> Global climb
+                   <Trophy className="size-5 text-foreground" /> Global climb
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   The top of this week&apos;s demo leaderboard.
@@ -93,21 +93,21 @@ export function SocialProof() {
               </div>
               <Link
                 href="/rank"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               >
                 View rank system <ArrowRight className="size-3.5" />
               </Link>
             </div>
             {entries.length > 0 ? (
-              <div>
+              <div className="p-2 space-y-1">
                 {entries.map((entry) => (
                   <div
                     key={entry.user_id}
-                    className="flex items-center gap-3 border-b border-border px-5 py-3.5 last:border-0 sm:px-6"
+                    className="flex items-center gap-3 rounded-lg px-4 py-2.5 sm:px-5"
                   >
                     <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary font-mono text-xs font-semibold text-muted-foreground">
                       {entry.rank === 1 ? (
-                        <Crown className="size-4 text-primary" />
+                        <Crown className="size-4 text-foreground" />
                       ) : (
                         entry.rank
                       )}
@@ -133,7 +133,7 @@ export function SocialProof() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="flex items-center gap-2 font-display text-h3">
-                   <Medal className="size-5 text-primary" /> Rank ladder
+                   <Medal className="size-5 text-foreground" /> Rank ladder
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Ten server-resolved levels from Initiate to Deus.
@@ -141,7 +141,7 @@ export function SocialProof() {
               </div>
               <Link
                 href="/rank"
-                className="text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                className="text-xs font-semibold text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               >
                 View <ArrowRight className="inline size-3.5" />
               </Link>
@@ -170,22 +170,22 @@ export function SocialProof() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="flex items-center gap-2 font-display text-h3">
-                      <Shield className="size-5 text-primary" /> {guild.name}
+                      <Shield className="size-5 text-foreground" /> {guild.name}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">Top {guild.guild_rank_global} guild this week</p>
                   </div>
-                  <Medal className="size-5 text-primary" />
+                  <Medal className="size-5 text-foreground" />
                 </div>
                 <div className="mt-5 rounded-xl border border-border bg-surface-2 p-4">
                   <p className="text-xs text-muted-foreground">Guild momentum</p>
                   <p className="mt-1 font-display text-3xl">{guild.combined_xp_this_week.toLocaleString()}</p>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-primary">XP this week</p>
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">XP this week</p>
                 </div>
                 <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
                   <span className="flex items-center gap-1.5"><Users className="size-3.5" /> {guild.member_count} members</span>
                   <Link
                     href="/guilds"
-                    className="inline-flex items-center gap-1 font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex items-center gap-1 font-semibold text-foreground outline-none underline hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     Enter guilds <ArrowRight className="size-3.5" />
                   </Link>

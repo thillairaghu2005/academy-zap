@@ -20,12 +20,12 @@ export default function FaqPage() {
 
       <main id="main-content">
         {/* Hero */}
-        <section className="border-b border-border bg-surface-1">
+        <section className="bg-surface-1">
           <div className="mx-auto max-w-4xl px-5 py-16 text-center sm:px-8 sm:py-20">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Questions, answered
             </p>
-            <h1 className="mt-3 font-display font-bold text-4xl tracking-[-0.045em] sm:text-5xl">
+            <h1 className="mt-3 font-display text-h1">
               A clear start, without the fine print.
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-muted-foreground">
@@ -42,7 +42,7 @@ export default function FaqPage() {
         <FaqSection />
 
         {/* CTA */}
-        <section className="bg-background border-t border-border">
+        <section className="bg-background">
           <div className="mx-auto max-w-4xl px-5 py-16 text-center sm:px-8">
             <p className="text-sm text-muted-foreground">
               Ready to get started?

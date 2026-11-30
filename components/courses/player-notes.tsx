@@ -90,16 +90,16 @@ export function PlayerNotes({
       </div>
 
       {notes.length > 0 && (
-        <div className="mt-6 flex flex-col gap-3 border-t border-border pt-4">
+        <div className="mt-6 flex flex-col gap-3 pt-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Saved Notes</p>
           {notes.map(note => (
-            <div key={note.id} className="group relative rounded-xl border border-border bg-surface-1 p-3 transition-colors hover:border-primary/30">
+            <div key={note.id} className="group relative rounded-xl border border-border bg-surface-1 p-3 transition-colors hover:border-border-strong">
               <div className="flex items-start justify-between gap-2">
                 <button 
                   onClick={() => onSeek && onSeek(note.timeSeconds)}
-                  className="flex items-center gap-1 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/20"
+                  className="flex items-center gap-1 rounded border border-border bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-foreground transition-colors hover:bg-muted"
                 >
-                  <Clock className="size-3" />
+                  <Clock className="size-3 text-foreground" />
                   {Math.floor(note.timeSeconds / 60)}:{Math.floor(note.timeSeconds % 60).toString().padStart(2, "0")}
                 </button>
                 <button onClick={() => deleteNote(note.id)} className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-opacity">

@@ -83,7 +83,7 @@ const PROBLEM_META: Record<string, { companies: string[]; solves: number; xp: nu
 const DIFFICULTY_STYLES: Record<ProblemDifficulty, { badge: string; dot: string }> = {
   easy: { badge: "border-border bg-secondary text-muted-foreground", dot: "" },
   medium: { badge: "border-border bg-secondary text-foreground", dot: "" },
-  hard: { badge: "border-primary/40 bg-primary/10 text-primary font-semibold", dot: "" },
+  hard: { badge: "border-border bg-secondary text-foreground font-semibold", dot: "" },
 };
 
 const CATEGORY_BY_TOPIC: Record<string, { icon: LucideIcon; label: string }> = {
@@ -141,12 +141,12 @@ function ProblemCard({ problem, index, solved }: { problem: Problem; index: numb
               <div className="flex items-start gap-3 min-w-0">
                 <CategoryIcon className="size-5 shrink-0 text-muted-foreground mt-1" aria-label={`${category.label} category`} />
                 <div className="min-w-0">
-                  <h3 className="truncate font-display text-[18px] font-semibold tracking-tight text-foreground transition-colors duration-200 group-hover:text-primary" title={problem.title}>
+                  <h3 className="truncate font-display text-[18px] font-semibold tracking-tight text-foreground transition-colors duration-200" title={problem.title}>
                     {problem.title}
                   </h3>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-[13px]">
                     {solved ? (
-                      <span className="flex items-center gap-1 font-semibold text-primary">
+                      <span className="flex items-center gap-1 font-semibold text-foreground">
                         <Check className="size-3.5" /> Solved
                       </span>
                     ) : null}
@@ -161,11 +161,11 @@ function ProblemCard({ problem, index, solved }: { problem: Problem; index: numb
             <p className="mt-4 line-clamp-2 text-sm leading-relaxed text-muted-foreground" title={description}>{description}</p>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border/80 pt-4">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-2">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-muted-foreground">
               <div className="flex items-center gap-1.5" title="Acceptance Rate"><CheckCircle2 className="size-4" /> {problem.success_rate_pct}%</div>
               <div className="flex items-center gap-1.5" title="Estimated Time"><Timer className="size-4" /> ~{problem.estimated_minutes}m</div>
-              <div className="flex items-center gap-1.5 text-xp-mastery font-semibold" title="XP Reward"><Zap className="size-4" /> +{meta.xp}</div>
+              <div className="flex items-center gap-1.5 text-foreground font-semibold" title="XP Reward"><Zap className="size-4" /> +{meta.xp}</div>
             </div>
             
             <div className="ml-auto flex items-center gap-3">
@@ -282,10 +282,10 @@ export function ProblemListClient() {
       
       {/* 1. Header */}
       <header className="mb-8">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl mb-2">
+        <h1 className="font-display text-h1 text-foreground mb-2">
           Ready to level up, {user?.display_name?.split(' ')[0] || "Student"}?
         </h1>
-        <p className="text-lg text-muted-foreground font-medium">
+        <p className="text-base text-muted-foreground font-medium">
           Your next breakthrough is just one problem away.
         </p>
       </header>
@@ -295,10 +295,10 @@ export function ProblemListClient() {
         <Card className="relative overflow-hidden rounded-xl border border-border bg-card shadow-xs">
           <div className="relative p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
             <div className="flex-1 min-w-0">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-[13px] font-semibold text-primary mb-5 shadow-sm">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3.5 py-1.5 text-[13px] font-semibold text-foreground mb-5 shadow-sm">
                 <Target className="size-4" /> Your next challenge
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-foreground truncate">
+              <h2 className="font-display text-h2 text-foreground truncate">
                 {nextProblem ? nextProblem.title : "Loading next challenge..."}
               </h2>
               
@@ -361,18 +361,18 @@ export function ProblemListClient() {
       {/* 3. Upcoming Contests/Events */}
       <section className="mb-20">
         <h3 className="font-display text-2xl font-semibold mb-6 text-foreground flex items-center gap-2">
-          <Trophy className="size-6 text-primary" /> Upcoming Events
+          <Trophy className="size-6 text-foreground" /> Upcoming Events
         </h3>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Event Card 1 */}
           <Card className="relative overflow-hidden group border border-border bg-card shadow-xs hover:border-border-strong transition-colors">
             <div className="p-6 relative z-10 flex flex-col h-full">
               <div className="flex justify-between items-start mb-4">
-                <div className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+                <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-foreground">
                   Weekly Contest
                 </div>
                 <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground bg-secondary px-2.5 py-1 rounded-md">
-                  <Timer className="size-4 text-primary" /> 2d 14h
+                  <Timer className="size-4 text-foreground" /> 2d 14h
                 </div>
               </div>
               <h4 className="font-display text-xl font-semibold mb-2">Zapster Weekly 142</h4>
@@ -420,7 +420,7 @@ export function ProblemListClient() {
           <Card className="relative overflow-hidden group border border-border bg-card shadow-xs hover:border-border-strong transition-colors hidden lg:flex flex-col">
             <div className="p-6 relative z-10 flex flex-col h-full">
               <div className="flex justify-between items-start mb-4">
-                <div className="inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+                <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-foreground">
                   Hackathon
                 </div>
                 <div className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground bg-surface-3/50 px-2.5 py-1 rounded-md">

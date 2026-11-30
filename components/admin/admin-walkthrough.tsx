@@ -70,7 +70,7 @@ export function AdminWalkthrough({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-2.5">
-            <Compass className="size-6 text-primary shrink-0" />
+            <Compass className="size-6 text-foreground shrink-0" />
             <div>
               <DialogTitle className="font-display text-small">
                 Tour the admin console
@@ -110,7 +110,7 @@ export function AdminWalkthrough({
           </p>
         </div>
 
-        <DialogFooter className="flex-row items-center justify-between gap-2 border-t border-border px-6 py-4">
+        <DialogFooter className="flex-row items-center justify-between gap-2 px-6 py-4">
           <Button variant="ghost" size="sm" onClick={skip}>
             {isLast ? "Done" : "Skip tour"}
           </Button>

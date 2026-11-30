@@ -43,15 +43,11 @@ export function TerminalMock() {
             {line}
           </p>
         ))}
-        {!reducedMotion && count < LINES.length ? (
-          <p className="text-white">
-            <span className="inline-block h-3.5 w-2 animate-pulse bg-white/80 align-middle" aria-hidden="true" />
-          </p>
-        ) : (
+        {count >= LINES.length ? (
           <p className="mt-2 inline-flex items-center gap-2 rounded-md border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium text-white">
             <CheckCircle2 className="size-3.5" /> Session verified — objective complete
           </p>
-        )}
+        ) : null}
       </div>
     </div>
   );

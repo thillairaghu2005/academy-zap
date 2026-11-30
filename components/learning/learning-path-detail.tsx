@@ -183,7 +183,7 @@ export function LearningPathDetail({ id: _id }: { id: string }) {
               </Badge>
             </div>
 
-            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-4xl text-foreground">
+            <h1 className="font-display text-h1 text-foreground">
               Enterprise Cloud Solutions Architecture Pathway
             </h1>
 
@@ -192,46 +192,44 @@ export function LearningPathDetail({ id: _id }: { id: string }) {
             </p>
 
             {/* Pathway Metadata Bar */}
-            <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-border/40 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-6 pt-3 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5">
-                <Clock className="size-4 text-primary" />
+                <Clock className="size-4 text-foreground" />
                 <span>38 Hours Total</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <BookOpen className="size-4 text-primary" />
+                <BookOpen className="size-4 text-foreground" />
                 <span>5 Courses</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <FlaskConical className="size-4 text-primary" />
+                <FlaskConical className="size-4 text-foreground" />
                 <span>3 Hands-on Labs</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <GraduationCap className="size-4 text-primary" />
+                <GraduationCap className="size-4 text-foreground" />
                 <span>2 Assessments</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Award className="size-4 text-primary" />
+                <Award className="size-4 text-foreground" />
                 <span>3.8 CEU Credits</span>
               </div>
             </div>
           </div>
 
           {/* Right: Progress Card & Digital Badge Unlocker */}
-          <Card className="w-full lg:w-80 shrink-0 border-primary/25 bg-primary/5 shadow-md">
+          <Card className="w-full lg:w-80 shrink-0 border-border bg-card shadow-sm">
             <CardHeader className="p-5 pb-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm font-semibold text-foreground">
                   Pathway Progress
                 </CardTitle>
-                <span className="text-xs font-mono font-bold text-primary">{progressPct}%</span>
+                <span className="text-xs font-mono font-bold text-foreground">{progressPct}%</span>
               </div>
-              <Progress value={progressPct} className="h-2 bg-primary/20" indicatorClassName="bg-primary" />
+              <Progress value={progressPct} className="h-2 bg-secondary" indicatorClassName="bg-primary" />
             </CardHeader>
             <CardContent className="p-5 pt-0 space-y-4">
-              <div className="rounded-xl border border-primary/20 bg-card/80 p-3 flex items-center gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Award className="size-5" />
-                </div>
+              <div className="rounded-xl border border-border bg-surface-1 p-3 flex items-center gap-3">
+                <Award className="size-6 shrink-0 text-foreground" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-semibold text-foreground truncate">
                     Cloud Architect Pro
@@ -348,8 +346,8 @@ export function LearningPathDetail({ id: _id }: { id: string }) {
                       </div>
 
                       {/* Footer */}
-                      <div className="mt-4 flex items-center justify-between border-t border-border/30 pt-3">
-                        <span className="text-[11px] font-mono text-primary font-semibold flex items-center gap-1">
+                      <div className="mt-4 flex items-center justify-between pt-2">
+                        <span className="text-[11px] font-mono text-foreground font-semibold flex items-center gap-1">
                           <Star className="size-3" />
                           +{item.xp} XP
                         </span>
@@ -392,38 +390,38 @@ export function LearningPathDetail({ id: _id }: { id: string }) {
                 </p>
               </div>
               <Button variant="outline" size="sm" className="gap-2 text-xs font-semibold shrink-0">
-                <Download className="size-3.5 text-primary" />
+                <Download className="size-3.5 text-foreground" />
                 Download PDF Syllabus
               </Button>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-primary font-mono">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground font-mono">
                   Target Competencies Tested
                 </h4>
                 <ul className="space-y-2 text-xs text-muted-foreground">
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="size-4 text-primary shrink-0 mt-0.5" />
+                    <CheckCircle2 className="size-4 text-foreground shrink-0 mt-0.5" />
                     <span>Domain 1: Multi-tier high-availability microservice design (30%)</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="size-4 text-primary shrink-0 mt-0.5" />
+                    <CheckCircle2 className="size-4 text-foreground shrink-0 mt-0.5" />
                     <span>Domain 2: Distributed consensus, event streaming, and outbox queues (28%)</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="size-4 text-primary shrink-0 mt-0.5" />
+                    <CheckCircle2 className="size-4 text-foreground shrink-0 mt-0.5" />
                     <span>Domain 3: Zero-trust network policy and cryptographic identity (22%)</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="size-4 text-primary shrink-0 mt-0.5" />
+                    <CheckCircle2 className="size-4 text-foreground shrink-0 mt-0.5" />
                     <span>Domain 4: Performance optimization, database sharding &amp; SRE (20%)</span>
                   </li>
                 </ul>
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-primary font-mono">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground font-mono">
                   Prerequisites &amp; Prior Knowledge
                 </h4>
                 <ul className="space-y-2 text-xs text-muted-foreground list-disc pl-4">

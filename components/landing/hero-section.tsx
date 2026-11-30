@@ -43,7 +43,7 @@ export function HeroSection() {
         >
           <motion.h1
             variants={itemVariants}
-            className="mt-5 max-w-2xl font-display font-bold leading-[1.08] tracking-[-0.04em] text-[clamp(2.2rem,4.5vw,3.75rem)]"
+            className="mt-5 max-w-2xl font-display font-bold text-h1"
           >
             <TextReveal text="Code. Defend. Advance." mode="words" delay={0.1} />
             {" "}
@@ -70,9 +70,9 @@ export function HeroSection() {
             </Button>
           </motion.div>
           <motion.div variants={itemVariants} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-primary" /> Short, focused lessons</span>
-            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-primary" /> Hands-on practice</span>
-            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-primary" /> Progress you can see</span>
+            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-foreground" /> Short, focused lessons</span>
+            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-foreground" /> Hands-on practice</span>
+            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-foreground" /> Progress you can see</span>
           </motion.div>
         </motion.div>
 

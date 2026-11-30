@@ -35,7 +35,7 @@ export function OrderHistory() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ReceiptText className="size-4 text-primary" />
+          <ReceiptText className="size-4 text-foreground" />
           Order history
         </CardTitle>
       </CardHeader>
@@ -60,9 +60,9 @@ export function OrderHistory() {
                 className="flex items-center gap-3 rounded-xl border border-border bg-card p-3.5"
               >
                 {order.items.some((item) => item.kind === "lab") ? (
-                  <FlaskConical className="size-5 shrink-0 text-primary" />
+                  <FlaskConical className="size-5 shrink-0 text-foreground" />
                 ) : (
-                  <BookOpen className="size-5 shrink-0 text-primary" />
+                  <BookOpen className="size-5 shrink-0 text-foreground" />
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">

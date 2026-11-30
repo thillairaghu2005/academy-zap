@@ -64,7 +64,7 @@ function NavLink({
       {unread ? (
         <span
           aria-hidden="true"
-          className="relative z-[1] rounded px-1 text-[10px] font-semibold text-primary"
+          className="relative z-[1] rounded px-1 text-[10px] font-semibold text-foreground"
         >
           New
         </span>
@@ -148,7 +148,7 @@ export function MobileNav({ variant = "top" }: { variant?: "top" | "bottom" }) {
           size="sm"
           className={cn(
             "relative min-h-14 w-full flex-col gap-1 rounded-lg px-1 text-caption",
-            moreActive ? "text-primary" : "text-muted-foreground",
+            moreActive ? "text-foreground font-semibold" : "text-muted-foreground",
           )}
           aria-label="Open more navigation"
           aria-expanded={open}
@@ -157,12 +157,6 @@ export function MobileNav({ variant = "top" }: { variant?: "top" | "bottom" }) {
         >
           <Menu className={cn("size-5", moreActive && "stroke-[2.25]")} />
           <span>More</span>
-          {moreActive ? (
-            <span
-              className="absolute left-1/2 top-1 size-1 -translate-x-1/2 rounded-full bg-primary"
-              aria-hidden="true"
-            />
-          ) : null}
         </Button>
         <GestureSheet
           open={open}

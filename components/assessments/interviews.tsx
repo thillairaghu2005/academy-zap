@@ -43,12 +43,12 @@ export function Interviews() {
     <PageContainer className="pt-8 sm:pt-10">
       <div className="mb-10 max-w-2xl">
         <div className="flex items-center gap-2 mb-3">
-          <span className="flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary uppercase tracking-wider">
+          <span className="flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground uppercase tracking-wider">
             <Users className="size-3.5" />
             1-on-1 Sessions
           </span>
         </div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="font-display text-h1">
           Mock Interviews
         </h1>
         <p className="mt-3 text-base text-muted-foreground">
@@ -89,9 +89,7 @@ export function Interviews() {
             >
               <Card className="h-full flex flex-col transition-[border-color,box-shadow,transform] hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
                 <CardHeader>
-                  <div className="flex size-10 items-center justify-center rounded-xl bg-secondary mb-4">
-                    <Icon className="size-5 text-foreground" />
-                  </div>
+                  <Icon className="size-6 text-foreground mb-3" />
                   <CardTitle className="text-lg">{interview.type}</CardTitle>
                   <CardDescription>{interview.description}</CardDescription>
                 </CardHeader>
@@ -107,7 +105,7 @@ export function Interviews() {
                     </div>
                   </div>
                 </CardContent>
-                <CardFooter className="flex-col items-stretch gap-3 border-t border-border mt-auto pt-4">
+                <CardFooter className="flex-col items-stretch gap-3 mt-auto pt-4">
                   <p className="text-xs text-muted-foreground text-center font-medium">
                     {interview.availability}
                   </p>

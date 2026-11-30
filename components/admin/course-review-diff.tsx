@@ -62,7 +62,7 @@ export function CourseReviewDiffCard({ courseId }: { courseId: string }) {
     <Card className="border-border">
       <CardHeader className="p-4 pb-2">
         <CardTitle className="flex items-center gap-2 font-display text-small">
-          <FileDiff className="size-4 text-primary" />
+          <FileDiff className="size-4 text-foreground" />
           Changes since last published version
         </CardTitle>
       </CardHeader>
@@ -83,7 +83,7 @@ export function CourseReviewDiffCard({ courseId }: { courseId: string }) {
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-border bg-muted/40 text-caption uppercase tracking-widest text-muted-foreground/70">
+                <tr className="bg-muted/40 text-caption uppercase tracking-widest text-muted-foreground/70">
                   <th className="px-3 py-2 font-semibold">Field</th>
                   <th className="px-3 py-2 font-semibold">Published</th>
                   <th className="px-3 py-2 font-semibold">In review</th>
@@ -93,18 +93,18 @@ export function CourseReviewDiffCard({ courseId }: { courseId: string }) {
                 {diff.changed.map((item) => (
                   <tr
                     key={item.field}
-                    className="border-b border-border/60 last:border-0"
+                    className="hover:bg-muted/30 transition-colors"
                   >
                     <td className="px-3 py-2.5 font-medium">{item.label}</td>
                     <td className="px-3 py-2.5">
-                      <span className="line-through decoration-primary-border">
+                      <span className="line-through decoration-muted-foreground">
                         {formatValue(item.field, item.before)}
                       </span>
                     </td>
                     <td className="px-3 py-2.5">
                       <Badge
                         variant="secondary"
-                        className="border-primary/20 bg-primary/10 text-primary font-semibold"
+                        className="border-border bg-secondary text-foreground font-semibold"
                       >
                         {formatValue(item.field, item.after)}
                       </Badge>

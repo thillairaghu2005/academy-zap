@@ -92,7 +92,7 @@ function CellOutput({ state }: { state: CellExecutionState | undefined }) {
   if (state.status === "queued" || state.status === "processing") {
     return (
       <div className="flex items-center gap-2 border-t border-border bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
-        <LoaderCircle className="size-3.5 animate-spin text-primary" />
+        <LoaderCircle className="size-3.5 animate-spin text-foreground" />
         {state.status === "queued" ? "Queued for sandbox…" : "Running in sandbox…"}
       </div>
     );
@@ -108,7 +108,7 @@ function CellOutput({ state }: { state: CellExecutionState | undefined }) {
         )}
         <div className="flex items-center gap-3 border-t border-white/5 px-4 py-1.5 text-[11px] text-muted-foreground">
           <span className="flex items-center gap-1 text-foreground">
-            <CheckCircle2 className="size-3 text-primary" /> exit 0
+            <CheckCircle2 className="size-3 text-foreground" /> exit 0
           </span>
           {typeof state.runtime_ms === "number" ? <span>{formatRuntime(state.runtime_ms)}</span> : null}
           {typeof state.memory_kb === "number" ? <span>{formatBytes(state.memory_kb)}</span> : null}
@@ -162,7 +162,7 @@ function CodeCell({
 }) {
   return (
     <Card className="overflow-hidden border-border/80 shadow-none">
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2">
+      <div className="flex items-center justify-between gap-2 bg-muted/40 px-3 py-2">
         <div className="flex items-center gap-2">
           <span className="font-mono text-[11px] text-muted-foreground">cell · code</span>
         </div>
@@ -382,7 +382,7 @@ export function NotebookClient({
   const completedView = isCompleted ? (
     <div className="mb-6 flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-5">
       <div className="flex items-center gap-2">
-        <CheckCircle2 className="size-5 text-primary" />
+        <CheckCircle2 className="size-5 text-foreground" />
         <h2 className="font-display text-h2">Lab completed</h2>
       </div>
       <p className="text-sm leading-relaxed text-muted-foreground">
@@ -392,11 +392,11 @@ export function NotebookClient({
       {completeResult ? (
         <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <Flag className="size-3.5 text-primary" />
+            <Flag className="size-3.5 text-foreground" />
             {completeResult.objectives_completed.length} objectives
           </span>
           <span className="flex items-center gap-1.5">
-            <Sparkles className="size-3.5 text-primary" />
+            <Sparkles className="size-3.5 text-foreground" />
             {Math.floor(completeResult.time_taken_seconds / 60)}m {completeResult.time_taken_seconds % 60}s
           </span>
         </div>
@@ -427,7 +427,7 @@ export function NotebookClient({
 
         <div className="flex items-center gap-2">
           {progress ? (
-            <Badge variant="outline" className={cn("gap-1.5 text-caption", isCompleted && "border-primary/40 bg-primary/10 text-primary")}>
+            <Badge variant="outline" className={cn("gap-1.5 text-caption", isCompleted && "border-border bg-secondary text-foreground")}>
               {isCompleted ? <CheckCircle2 className="size-3" /> : anyRunning ? <LoaderCircle className="size-3 animate-spin" /> : <Circle className="size-3" />}
               {isCompleted ? "completed" : anyRunning ? "running…" : "in progress"}
             </Badge>
@@ -544,7 +544,7 @@ export function NotebookClient({
               {checkpointMutation.isPending ? "Snapshoting…" : "Create checkpoint"}
             </Button>
             {checkpointResult ? (
-              <p className="text-caption text-primary">
+              <p className="text-caption text-foreground">
                 Checkpoint saved at {formatTimestamp(checkpointResult.created_at)}.
               </p>
             ) : null}

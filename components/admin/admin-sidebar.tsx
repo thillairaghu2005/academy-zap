@@ -48,8 +48,8 @@ function AdminNavLink({
       className={cn(
         "flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active
-          ? "bg-primary/10 font-semibold text-primary shadow-[inset_3px_0_0_var(--color-primary)]"
-          : "text-muted-foreground hover:bg-primary-light hover:text-primary",
+          ? "bg-secondary font-semibold text-foreground"
+          : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
       )}
       aria-current={active ? "page" : undefined}
     >

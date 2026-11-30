@@ -142,15 +142,13 @@ export function DigitalBadgeDialog({
         <DialogTitle className="sr-only">Verifiable Digital Skill Credential</DialogTitle>
         <DialogDescription className="sr-only">View and verify your official digital skill badge and certificate.</DialogDescription>
         {/* Header Ribbon */}
-        <div className="bg-neutral-900 p-6 text-white border-b border-neutral-800 relative overflow-hidden">
+        <div className="bg-neutral-900 p-6 text-white relative overflow-hidden">
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="grid size-11 place-items-center rounded-xl bg-neutral-800 border border-neutral-700 text-white font-bold shadow-xs">
-                <ShieldCheck className="size-5 text-primary" />
-              </div>
+              <ShieldCheck className="size-6 text-white" />
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-primary-light bg-primary/20 px-2 py-0.5 rounded border border-primary/30">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-white bg-neutral-800 px-2 py-0.5 rounded border border-neutral-700">
                     Credly-Compatible Badge
                   </span>
                   <span className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">
@@ -211,7 +209,7 @@ export function DigitalBadgeDialog({
                 </div>
 
                 <div className="mt-3 text-center">
-                  <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary-light text-xs">
+                  <Badge variant="outline" className="border-border bg-secondary text-foreground text-xs">
                     <Sparkles className="size-3 mr-1" />
                     Issued & Verified
                   </Badge>
@@ -225,7 +223,7 @@ export function DigitalBadgeDialog({
               <div className="space-y-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-primary uppercase tracking-widest">
+                    <span className="text-xs font-semibold text-foreground uppercase tracking-widest">
                       {badge.issuer}
                     </span>
                     <span className="text-xs text-muted-foreground">·</span>
@@ -282,7 +280,7 @@ export function DigitalBadgeDialog({
                   <ul className="space-y-1.5 text-xs text-muted-foreground">
                     {badge.criteria.map((item, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <CheckCircle2 className="size-3.5 text-primary shrink-0 mt-0.5" />
+                        <CheckCircle2 className="size-3.5 text-foreground shrink-0 mt-0.5" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -292,7 +290,7 @@ export function DigitalBadgeDialog({
             </div>
 
             {/* Sharing and Action Buttons */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
               <div className="flex items-center gap-2">
                 <Button
                   size="sm"
@@ -300,7 +298,7 @@ export function DigitalBadgeDialog({
                   onClick={handleCopyLink}
                   className="text-xs gap-1.5"
                 >
-                  {copiedLink ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
+                  {copiedLink ? <Check className="size-3.5 text-foreground" /> : <Copy className="size-3.5" />}
                   {copiedLink ? "Link Copied!" : "Copy Verification URL"}
                 </Button>
                 <Button
@@ -329,7 +327,7 @@ export function DigitalBadgeDialog({
                   onClick={() => setActiveTab("certificate")}
                   className="text-xs gap-1.5"
                 >
-                  <Award className="size-3.5 text-primary" />
+                  <Award className="size-3.5 text-foreground" />
                   View Certificate
                 </Button>
               </div>
@@ -359,7 +357,7 @@ export function DigitalBadgeDialog({
 
                 {/* Certificate Title */}
                 <div>
-                  <h3 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                  <h3 className="font-display text-h2 font-bold tracking-tight text-white">
                     Certificate of Competency
                   </h3>
                   <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider">
@@ -370,13 +368,13 @@ export function DigitalBadgeDialog({
                 {/* Recipient */}
                 <div className="py-2">
                   <p className="text-xs text-slate-400 uppercase tracking-widest">This certifies that</p>
-                  <h4 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+                  <h4 className="font-display text-h3 font-bold text-white mt-1">
                     {learnerName}
                   </h4>
                   <p className="text-xs text-slate-400 mt-2">
                     has successfully demonstrated hands-on technical proficiency and fulfilled all curriculum requirements for:
                   </p>
-                  <p className="font-display text-xl font-semibold text-primary-light mt-2">
+                  <p className="font-display text-lg font-semibold text-white mt-2">
                     {course.title}
                   </p>
                 </div>
@@ -393,7 +391,7 @@ export function DigitalBadgeDialog({
                   </div>
                   <div>
                     <span className="text-slate-400 text-[10px] uppercase block">CEU Credits</span>
-                    <span className="font-medium text-primary-light">{badge.ceuCredits} Units</span>
+                    <span className="font-medium text-white">{badge.ceuCredits} Units</span>
                   </div>
                   <div>
                     <span className="text-slate-400 text-[10px] uppercase block">Credential ID</span>
@@ -402,26 +400,24 @@ export function DigitalBadgeDialog({
                 </div>
 
                 {/* Signatures & Seal */}
-                <div className="pt-6 flex items-end justify-between border-t border-slate-800 gap-4">
+                <div className="pt-6 flex items-end justify-between gap-4">
                   <div className="text-left">
-                    <p className="font-display italic text-lg text-primary-light">Aris Thorne</p>
-                    <div className="h-px w-32 bg-slate-700 my-1" />
-                    <p className="text-[10px] font-medium text-slate-400">Dr. Aris Thorne</p>
+                    <p className="font-display italic text-lg text-white">Dr. Aris Thorne</p>
+                    <p className="text-[10px] font-medium text-slate-400 mt-1">Dr. Aris Thorne</p>
                     <p className="text-[9px] text-slate-500">Director of Academic Affairs</p>
                   </div>
 
-                  {/* Red/Crimson Seal Medallion */}
-                  <div className="grid size-14 place-items-center rounded-full border-2 border-primary bg-primary text-primary-foreground font-bold shadow-md">
+                  {/* Seal Medallion */}
+                  <div className="grid size-14 place-items-center rounded-full border border-border bg-card text-foreground font-bold shadow-md">
                     <div className="text-center">
-                      <Star className="size-3.5 mx-auto fill-current text-white" />
+                      <Star className="size-3.5 mx-auto fill-current text-foreground" />
                       <span className="text-[7px] font-black uppercase tracking-tighter block">VERIFIED</span>
                     </div>
                   </div>
 
                   <div className="text-right">
-                    <p className="font-display italic text-lg text-primary-light">Priya Nair</p>
-                    <div className="h-px w-32 bg-slate-700 my-1 ml-auto" />
-                    <p className="text-[10px] font-medium text-slate-400">Priya Nair</p>
+                    <p className="font-display italic text-lg text-white">Priya Nair</p>
+                    <p className="text-[10px] font-medium text-slate-400 mt-1">Priya Nair</p>
                     <p className="text-[9px] text-slate-500">Lead Curriculum Architect</p>
                   </div>
                 </div>

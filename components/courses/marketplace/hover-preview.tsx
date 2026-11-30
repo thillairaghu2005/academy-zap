@@ -285,21 +285,21 @@ export function PreviewBody({ course }: { course: MarketplaceCourse }) {
         </span>
       </div>
 
-      <div className="mt-3 border-t border-border pt-3">
+      <div className="mt-3 pt-3">
         <p className="text-caption font-semibold uppercase tracking-[0.12em] text-muted-foreground">
           What you&apos;ll learn
         </p>
         <ul className="mt-2 space-y-1.5">
           {course.whatYouWillLearn.slice(0, 4).map((item) => (
             <li key={item} className="flex items-start gap-2 text-caption leading-snug text-foreground-secondary">
-              <Check className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
+              <Check className="mt-0.5 size-3.5 shrink-0 text-foreground" aria-hidden="true" />
               {item}
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
+      <div className="mt-4 flex items-center justify-between gap-3 pt-4">
         <PriceDisplay course={course} size="lg" />
         <PreviewCta course={course} />
       </div>

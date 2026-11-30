@@ -114,7 +114,7 @@ function AttemptSummary({
       className="mx-auto flex max-w-lg flex-col items-center gap-5 py-10 text-center"
     >
       {passed ? (
-        <CheckCircle2 className="size-12 text-primary" />
+        <CheckCircle2 className="size-12 text-foreground" />
       ) : (
         <RotateCcw className="size-12 text-muted-foreground" />
       )}
@@ -140,7 +140,7 @@ function AttemptSummary({
 
       {event.integrity_flags.length > 0 ? (
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <ShieldAlert className="size-3.5 text-primary" />
+          <ShieldAlert className="size-3.5 text-foreground" />
           {event.integrity_flags.length} anti-cheat{" "}
           {event.integrity_flags.length === 1 ? "event" : "events"} captured this
           attempt (reviewed by the Integrity Gate in prod).
@@ -405,7 +405,7 @@ export function AssessmentAttemptClient({
           animate={{ opacity: 1, y: 0 }}
           className="mx-auto flex max-w-md flex-col items-center gap-4 py-12 text-center"
         >
-          <TimerReset className="size-12 text-primary" />
+          <TimerReset className="size-12 text-foreground" />
           <div>
          <h2 className="font-display text-h2">Time&apos;s up</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
@@ -489,7 +489,7 @@ export function AssessmentAttemptClient({
             className={cn(
               "flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-sm font-semibold tabular-nums",
               low
-                ? "border-primary/40 bg-primary/10 text-primary"
+                ? "border-border bg-secondary text-foreground font-semibold"
                 : "border-border bg-muted/50",
             )}
             title="Time remaining"
@@ -508,10 +508,10 @@ export function AssessmentAttemptClient({
       {/* Question */}
       <div className="mt-5 grid items-start gap-4 lg:grid-cols-[1fr_280px]">
         <Card className="p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
             <div className="flex items-center gap-2">
-              <span className="grid size-7 place-items-center rounded-full bg-primary/10 font-mono text-sm font-semibold text-primary">
-                {index + 1}
+              <span className="font-mono text-sm font-semibold text-foreground">
+                {index + 1}.
               </span>
               <span className="text-sm font-medium">
                 Question {index + 1} of {assessment.questions.length}
@@ -523,7 +523,7 @@ export function AssessmentAttemptClient({
                 className={cn(
                   "rounded-full border px-2 py-0.5 font-mono text-[10px]",
                   question.difficulty === "hard"
-                    ? "border-primary/40 bg-primary/10 text-primary font-semibold"
+                    ? "border-border bg-secondary text-foreground font-semibold"
                     : "border-border bg-secondary text-foreground",
                 )}
               >
@@ -569,7 +569,7 @@ export function AssessmentAttemptClient({
                    className={cn(
                      "rounded-full border px-2.5 py-1 text-caption capitalize outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                      confidence[question.id] === level
-                       ? "border-primary bg-primary/10 font-semibold text-primary"
+                       ? "border-foreground bg-secondary font-semibold text-foreground"
                        : "border-border text-muted-foreground hover:bg-muted/50",
                    )}
                  >
@@ -600,15 +600,15 @@ export function AssessmentAttemptClient({
                         className={cn(
                           "flex items-start gap-3 rounded-lg border px-4 py-3 text-left text-sm transition-all",
                           selected
-                            ? "border-primary/60 bg-primary/10"
-                            : "border-border hover:border-primary/40 hover:bg-muted/30",
+                            ? "border-foreground bg-secondary/60"
+                            : "border-border hover:bg-muted/30",
                         )}
                       >
                         <span
                           className={cn(
                             "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border font-mono text-[11px]",
                             selected
-                              ? "border-primary bg-primary text-primary-foreground"
+                              ? "border-foreground bg-foreground text-background"
                               : "border-border text-muted-foreground",
                           )}
                         >
@@ -686,24 +686,17 @@ export function AssessmentAttemptClient({
                   className={cn(
                     "mt-4 flex items-start gap-3 rounded-lg border p-4",
                     lastResult.correct
-                      ? "border-primary/30 bg-primary/5"
-                       : "border-primary-border bg-primary-muted",
+                      ? "border-border bg-secondary/40"
+                       : "border-border bg-secondary/30",
                   )}
                 >
                   {lastResult.correct ? (
-                    <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
+                    <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-foreground" />
                   ) : (
-                    <XCircle className="mt-0.5 size-5 shrink-0 text-primary" />
+                    <XCircle className="mt-0.5 size-5 shrink-0 text-foreground" />
                   )}
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <p
-                      className={cn(
-                        "text-sm font-semibold",
-                        lastResult.correct
-                          ? "text-foreground"
-                           : "text-primary",
-                      )}
-                    >
+                    <p className="text-sm font-semibold text-foreground">
                       {lastResult.correct
                         ? `Correct! +${lastResult.score} pts`
                         : "Incorrect"}
@@ -776,10 +769,10 @@ export function AssessmentAttemptClient({
                     className={cn(
                       "size-9 sm:size-7 md:size-6 rounded-md border font-mono text-xs sm:text-[11px] md:text-[10px] font-medium transition-colors",
                        isAnswered
-                         ? "border-primary/40 bg-primary/10 text-primary font-semibold"
-                         : "border-border bg-card text-muted-foreground hover:border-primary/40",
-                       isCurrent && "ring-2 ring-primary/30",
-                       flaggedQuestionIds.has(q.id) && "border-primary/50 bg-primary/10 text-primary",
+                         ? "border-border bg-secondary text-foreground font-semibold"
+                         : "border-border bg-card text-muted-foreground",
+                       isCurrent && "ring-2 ring-foreground/30",
+                       flaggedQuestionIds.has(q.id) && "border-border bg-secondary text-foreground font-bold",
                      )}
                   >
                     {i + 1}

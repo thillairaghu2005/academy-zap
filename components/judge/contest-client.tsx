@@ -150,7 +150,7 @@ export function ContestClient({
       <div className="flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-3">
-            <Trophy className="size-6 text-primary" />
+            <Trophy className="size-6 text-foreground" />
             <div>
               <h2 className="font-display font-semibold">Weekly Contest 42</h2>
               <p className="text-xs text-muted-foreground">3 Problems • Ends in {formatTime(timeLeft)}</p>

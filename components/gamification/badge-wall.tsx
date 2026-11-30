@@ -31,11 +31,11 @@ import { cn } from "@/lib/utils";
 const STATUS_STYLE: Record<string, { badge: string; icon: React.ReactNode }> = {
   verified: {
     badge: "border-border bg-secondary text-foreground",
-    icon: <BadgeCheck className="size-3.5 text-primary" />,
+    icon: <BadgeCheck className="size-3.5 text-foreground" />,
   },
   flagged: {
-    badge: "border-primary/40 bg-primary/10 text-primary font-semibold",
-    icon: <ShieldQuestion className="size-3.5 text-primary" />,
+    badge: "border-border bg-secondary text-foreground font-semibold",
+    icon: <ShieldQuestion className="size-3.5 text-foreground" />,
   },
   revoked: {
     badge: "border-border bg-secondary text-muted-foreground",
@@ -122,7 +122,7 @@ export function BadgeWall() {
                       animate={{ opacity: [0, 1, 0.6] }}
                       transition={{ duration: 2.2, times: [0, 0.4, 1] }}
                     />
-                    <span className="absolute -top-2 right-3 rounded-full bg-primary px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-primary-foreground shadow-sm">
+                    <span className="absolute -top-2 right-3 rounded-full bg-foreground px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-background shadow-sm">
                       Newest
                     </span>
                   </>
@@ -133,7 +133,7 @@ export function BadgeWall() {
                   ) : b.status === "flagged" ? (
                     <Clock3 className="size-5 text-muted-foreground" />
                   ) : (
-                    <Award className="size-5 text-primary" />
+                    <Award className="size-5 text-foreground" />
                   )}
                   <Badge className={cn("text-caption", style.badge)}>
                     {style.icon}

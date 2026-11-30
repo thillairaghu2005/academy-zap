@@ -114,9 +114,6 @@ export function JudgeMock() {
             </span>
           </p>
         ))}
-        {typedLines < CODE.length ? (
-          <span className="inline-block h-3.5 w-2 animate-pulse bg-white/80 align-middle" aria-hidden="true" />
-        ) : null}
       </div>
 
       {/* Verdict console */}

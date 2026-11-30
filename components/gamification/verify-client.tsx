@@ -95,7 +95,7 @@ function CredentialArt({
       <div className="relative flex h-full flex-col justify-between text-white">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-white/60">
-            <Trophy className="size-3.5 text-primary-light" />
+            <Trophy className="size-3.5 text-white/80" />
             Zapsters credential
           </div>
           <span className="rounded-full border border-white/15 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-white/60">
@@ -116,7 +116,7 @@ function CredentialArt({
               Skill signal / {status}
             </p>
           </div>
-          <Sparkles className="size-5 text-primary-light" />
+          <Sparkles className="size-5 text-white/80" />
         </div>
       </div>
     </div>
@@ -151,7 +151,7 @@ export function VerifyClient({ credentialId }: { credentialId: string }) {
   return (
     <PageContainer className="max-w-5xl">
       <div className="motion-safe:animate-fade-up overflow-hidden rounded-[2rem] border border-border bg-card shadow-xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-secondary/30 px-5 py-4 sm:px-8">
+        <header className="flex flex-wrap items-center justify-between gap-4 bg-secondary/30 px-5 py-4 sm:px-8">
           <div className="flex items-center gap-3">
             <Logo size={30} linkTo={null} />
             <div>
@@ -179,7 +179,7 @@ export function VerifyClient({ credentialId }: { credentialId: string }) {
               <StatusIcon className="size-4" />
               {meta.label}
             </div>
-            <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-primary">
+            <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
               Verified achievement
             </p>
             <h1 className="mt-3 max-w-xl font-display text-hero leading-[0.95]">
@@ -201,9 +201,9 @@ export function VerifyClient({ credentialId }: { credentialId: string }) {
           </div>
         </div>
 
-        <footer className="grid gap-5 border-t border-border bg-secondary/20 px-5 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:px-8">
+        <footer className="grid gap-5 bg-secondary/20 px-5 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:px-8">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="size-6 text-primary shrink-0" />
+            <ShieldCheck className="size-6 text-foreground shrink-0" />
             <div>
               <p className="text-sm font-semibold">Issued and verified by Zapsters</p>
               <p className="mt-0.5 text-xs text-muted-foreground">Independent re-verification against current ledger truth</p>
@@ -217,7 +217,7 @@ export function VerifyClient({ credentialId }: { credentialId: string }) {
           </Button>
         </footer>
 
-        <details className="border-t border-border px-5 py-4 sm:px-8">
+        <details className="px-5 py-4 sm:px-8">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
             <Hash className="size-3.5" />
             View credential proof

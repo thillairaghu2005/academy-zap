@@ -48,9 +48,9 @@ const ALL_STATUSES: TicketStatus[] = ["open", "pending", "resolved", "closed"];
 function InternalNote({ message }: { message: TicketMessage }) {
   return (
     <div className="flex justify-start">
-      <div className="max-w-[85%] rounded-2xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm sm:max-w-[70%]">
+      <div className="max-w-[85%] rounded-2xl border border-border bg-secondary/30 px-4 py-3 text-sm sm:max-w-[70%]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-caption font-semibold uppercase tracking-wide text-primary">
+          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-caption font-semibold uppercase tracking-wide text-foreground">
             <Lock className="size-3" />
             Internal note
           </span>
@@ -210,7 +210,7 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
       </Link>
 
       {/* Header */}
-      <div className="mt-4 flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-start lg:justify-between">
+      <div className="mt-4 flex flex-col gap-4 pb-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs text-muted-foreground">
@@ -284,9 +284,9 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
                 className={cn(
                   "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   current
-                    ? "border-primary/50 bg-primary/10 text-primary"
+                    ? "border-border bg-secondary text-foreground font-semibold"
                     : allowed
-                      ? "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      ? "border-border bg-card text-muted-foreground hover:text-foreground"
                       : "cursor-not-allowed border-border/50 bg-muted/30 text-muted-foreground/40",
                 )}
               >
@@ -332,7 +332,7 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 internalNote
-                  ? "border-primary/50 bg-primary/10 text-primary"
+                  ? "border-border bg-secondary text-foreground font-semibold"
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >

@@ -95,7 +95,7 @@ export const CourseCard = React.memo(function CourseCard({
         </div>
 
         {/* 2. Course title */}
-        <h3 className="line-clamp-2 min-h-[3rem] font-display text-base font-bold leading-snug tracking-tight text-foreground group-hover:text-primary transition-colors">
+        <h3 className="line-clamp-2 min-h-[3rem] font-display text-base font-bold leading-snug tracking-tight text-foreground transition-colors">
           <Link
             href={targetUrl}
             className="outline-none focus-visible:underline"
@@ -110,7 +110,7 @@ export const CourseCard = React.memo(function CourseCard({
         </p>
 
         {/* 5, 6 & 8. Difficulty level, Duration, Instructor */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground border-t border-border/50 pt-3">
+        <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground pt-3">
           <span className="font-medium text-foreground">{levelLabel}</span>
           <span className="text-border" aria-hidden="true">·</span>
           <span className="inline-flex items-center gap-1">
@@ -130,7 +130,7 @@ export const CourseCard = React.memo(function CourseCard({
               <div className="flex items-center justify-between text-xs">
                 {isCompleted ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-                    <CheckCircle2 className="size-3.5 text-primary" aria-hidden="true" />
+                    <CheckCircle2 className="size-3.5 text-foreground" aria-hidden="true" />
                     Completed
                   </span>
                 ) : (
@@ -196,7 +196,7 @@ export function CourseCardSkeleton({ className }: { className?: string }) {
         <div className="h-5 w-4/5 bg-muted rounded animate-pulse" />
         <div className="h-3.5 w-full bg-muted rounded animate-pulse" />
         <div className="h-3.5 w-2/3 bg-muted rounded animate-pulse" />
-        <div className="mt-auto space-y-2 pt-4 border-t border-border/50">
+        <div className="mt-auto space-y-2 pt-4">
           <div className="h-3 w-32 bg-muted rounded animate-pulse" />
           <div className="h-8 w-full bg-muted rounded animate-pulse" />
         </div>

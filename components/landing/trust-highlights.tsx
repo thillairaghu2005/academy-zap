@@ -15,7 +15,7 @@ export function TrustHighlights() {
   return (
     <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr_1fr]">
       <Card className="p-5">
-        <p className="text-xs font-medium uppercase tracking-widest text-primary">Trust signals</p>
+        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Trust signals</p>
         <div className="mt-3 flex flex-wrap gap-2">{query.data.signals.map((signal) => <TrustBadge key={signal.id} kind={signal.kind} label={signal.label} detail={signal.detail} />)}</div>
       </Card>
       {query.data.metrics.slice(0, 2).map((metric) => <Card key={metric.label} className="p-5"><p className="text-xs text-muted-foreground">{metric.label}</p><p className="mt-2 font-display text-h2">{metric.value}</p><p className="mt-1 text-xs text-muted-foreground">Current platform projection</p></Card>)}

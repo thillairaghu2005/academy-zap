@@ -85,11 +85,11 @@ export function ProfileSkillsMatrix() {
               <div className="flex items-center gap-3 shrink-0">
                 <Badge
                   variant="outline"
-                  className="border-primary/30 text-primary bg-primary/5 font-mono text-[10px] uppercase"
+                  className="border-border text-foreground bg-secondary font-mono text-[10px] uppercase"
                 >
                   {domain.level}
                 </Badge>
-                <span className="font-mono text-xs font-bold text-primary">
+                <span className="font-mono text-xs font-bold text-foreground">
                   {domain.percentage}%
                 </span>
               </div>

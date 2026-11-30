@@ -56,11 +56,11 @@ const DEMO_USERS = [
 /* League tiers — colorblind-safe: distinct lightness AND hue per tier
    (bronze/amber → gold/light-gold → platinum/cool → obsidian/black). */
 const LEAGUE_TIER_STYLE: Record<string, string> = {
-  bronze: "border-tier-bronze/40 bg-tier-bronze/10 text-tier-bronze",
-  silver: "border-tier-silver/40 bg-tier-silver/10 text-tier-silver",
-  gold: "border-tier-gold/40 bg-tier-gold/10 text-tier-gold",
-  platinum: "border-tier-platinum/40 bg-tier-platinum/10 text-tier-platinum",
-  obsidian: "border-tier-obsidian/40 bg-tier-obsidian/10 text-tier-obsidian",
+  bronze: "border-border bg-secondary text-foreground",
+  silver: "border-border bg-secondary text-foreground",
+  gold: "border-border bg-secondary text-foreground",
+  platinum: "border-border bg-secondary text-foreground",
+  obsidian: "border-border bg-secondary text-foreground",
 };
 
 export function RankHubClient() {
@@ -159,7 +159,7 @@ export function RankHubClient() {
               transition={{ duration: 0.3, ease: "easeOut" }}
               className="mb-6 flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4"
             >
-              <ShieldAlert className="mt-0.5 size-5 shrink-0 text-primary" />
+              <ShieldAlert className="mt-0.5 size-5 shrink-0 text-foreground" />
               <div>
                 <p className="font-display text-small font-semibold text-foreground">
                   Progress frozen pending review
@@ -178,13 +178,13 @@ export function RankHubClient() {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="relative overflow-hidden rounded-2xl border border-primary-border bg-card-tint p-6 shadow-sm"
+              className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm"
             >
-              <div className="absolute -right-16 -top-16 size-64 rounded-full bg-primary-muted blur-3xl" />
+              <div className="absolute -right-16 -top-16 size-64 rounded-full bg-secondary/50 blur-3xl" />
               <div className="relative flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Trophy className="size-5 text-primary" />
+                    <Trophy className="size-5 text-foreground" />
                     <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                       Current rank
                     </span>
@@ -195,14 +195,14 @@ export function RankHubClient() {
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <Badge variant="secondary">Level {ctx.rank.level}</Badge>
                     {ctx.rank.prestige_tier > 0 ? (
-                      <Badge className="border-primary-border bg-primary-light text-primary">
-                        <Sparkles className="size-3" /> Prestige{" "}
+                      <Badge variant="secondary" className="border-border bg-secondary text-foreground">
+                        <Sparkles className="size-3 text-foreground" /> Prestige{" "}
                         {ctx.rank.prestige_tier}
                       </Badge>
                     ) : null}
                     {ctx.rank.specialization_tag ? (
                       <Badge variant="outline">
-                        <GitFork className="size-3" /> {ctx.rank.specialization_tag}
+                        <GitFork className="size-3 text-foreground" /> {ctx.rank.specialization_tag}
                       </Badge>
                     ) : null}
                   </div>
@@ -337,14 +337,14 @@ function DualXpTracks({
   return (
     <div className="relative mt-8 space-y-4">
       <div className="flex items-center justify-between text-xs">
-        <span className="flex items-center gap-1.5 font-medium text-primary">
-          <BookOpen className="size-3.5" /> Completion XP
+        <span className="flex items-center gap-1.5 font-medium text-foreground">
+          <BookOpen className="size-3.5 text-foreground" /> Completion XP
         </span>
         <span className="font-mono text-muted-foreground">
           <AnimatedNumber value={completion} countUpOnMount /> · {cPct.toFixed(0)}%
         </span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-primary-light">
+      <div className="h-2 overflow-hidden rounded-full bg-secondary">
         <motion.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
@@ -354,8 +354,8 @@ function DualXpTracks({
         />
       </div>
       <div className="flex items-center justify-between text-xs">
-        <span className="flex items-center gap-1.5 font-medium text-primary">
-          <Sparkles className="size-3.5" /> Mastery XP
+        <span className="flex items-center gap-1.5 font-medium text-foreground">
+          <Sparkles className="size-3.5 text-foreground" /> Mastery XP
         </span>
         <span className="font-mono text-muted-foreground">
           <AnimatedNumber value={mastery} countUpOnMount /> · {mPct.toFixed(0)}%
@@ -412,7 +412,7 @@ function StreakWidget({
     <div className="rounded-xl border border-border bg-card p-4">
       <div className="flex items-center justify-between">
         <p className="flex items-center gap-2 font-display text-small font-semibold">
-          <Flame className="size-4 text-primary" />
+          <Flame className="size-4 text-foreground" />
           Streak
         </p>
         {!isLoading && !isError && streak ? (
@@ -420,9 +420,7 @@ function StreakWidget({
             variant={
               streak.status === "active"
                 ? "secondary"
-                : streak.status === "grace_period"
-                  ? "outline"
-                  : "destructive"
+                : "outline"
             }
             className="text-caption"
           >
@@ -526,11 +524,11 @@ function LeagueWidget({
           <div className="mt-3 flex flex-wrap gap-2 text-caption">
             {league.promotion_zone ? (
               <span className="flex items-center gap-1 rounded-md bg-secondary px-2 py-1 font-medium text-foreground">
-                <TrendingUp className="size-3 text-primary" /> Promotion zone
+                <TrendingUp className="size-3 text-foreground" /> Promotion zone
               </span>
             ) : null}
             {league.relegation_zone ? (
-              <span className="rounded-md bg-primary-light px-2 py-1 font-medium text-primary">
+              <span className="rounded-md bg-secondary px-2 py-1 font-medium text-foreground">
                 Relegation zone
               </span>
             ) : null}
@@ -564,8 +562,8 @@ function GuildWidget({ guild }: { guild: { guild_id: string; member_count: numbe
             {guild.member_count} members ·{" "}
             <AnimatedNumber value={guild.combined_xp_this_week} /> XP this week
           </p>
-          <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary-light px-2 py-1 text-caption font-medium text-primary">
-            <Trophy className="size-3" /> Global rank #{guild.guild_rank_global}
+          <div className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2 py-1 text-caption font-medium text-foreground">
+            <Trophy className="size-3 text-foreground" /> Global rank #{guild.guild_rank_global}
           </div>
         </>
       )}
@@ -636,8 +634,8 @@ function RankLadderSection({
                       {r.rank_name}
                     </p>
                     {isCurrent ? (
-                      <Badge className="border-primary-border bg-primary-muted text-caption text-primary">
-                        <Medal className="size-3" /> You are here
+                      <Badge variant="secondary" className="border-border bg-secondary text-caption text-foreground">
+                        <Medal className="size-3 text-foreground" /> You are here
                       </Badge>
                     ) : null}
                   </div>
@@ -660,11 +658,11 @@ function RankLadderSection({
             viewport={{ once: true }}
             transition={{ delay: 0.4 }}
             className={cn(
-              "mt-1 flex items-center gap-4 rounded-xl border border-dashed border-primary-border bg-primary-muted px-4 py-3",
-              currentPrestige > 0 && "border-primary bg-primary-light",
+              "mt-1 flex items-center gap-4 rounded-xl border border-dashed border-border bg-secondary px-4 py-3",
+              currentPrestige > 0 && "border-border-strong",
             )}
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-light font-mono text-sm font-bold text-primary">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-card font-mono text-sm font-bold text-foreground">
               ∞
             </span>
             <div className="min-w-0 flex-1">
@@ -677,8 +675,8 @@ function RankLadderSection({
               </p>
             </div>
             {currentPrestige > 0 ? (
-              <Badge className="border-primary-border bg-primary-muted text-caption text-primary">
-                <Sparkles className="size-3" /> Prestige {currentPrestige}
+              <Badge variant="secondary" className="border-border bg-card text-caption text-foreground">
+                <Sparkles className="size-3 text-foreground" /> Prestige {currentPrestige}
               </Badge>
             ) : (
                 <span className="shrink-0 text-caption text-muted-foreground">
@@ -710,9 +708,9 @@ function QuickLink({
   return (
     <button
       onClick={onClick}
-      className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary-border hover:bg-secondary"
+      className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-border-strong hover:bg-secondary"
     >
-      <Icon className="size-5 shrink-0 text-primary transition-transform group-hover:scale-105" />
+      <Icon className="size-5 shrink-0 text-foreground transition-transform group-hover:scale-105" />
       <span>
         <span className="block font-display text-small font-semibold">{title}</span>
         <span className="block text-xs text-muted-foreground">{subtitle}</span>

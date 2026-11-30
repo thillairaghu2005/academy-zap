@@ -104,7 +104,7 @@ export function MyTicketsClient() {
             className={cn(
               "rounded-full border px-3 py-1.5 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
               tab === status.value
-                ? "border-primary/50 bg-primary/10 font-medium text-primary"
+                ? "border-border bg-secondary font-medium text-foreground"
                 : "border-border bg-card text-muted-foreground hover:text-foreground",
             )}
           >
@@ -169,7 +169,7 @@ export function MyTicketsClient() {
                           {ticket.assignee_name}
                         </span>
                       ) : null}
-                      <ArrowRight className="size-4 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                      <ArrowRight className="size-4 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
                     </div>
                   </CardContent>
                 </Card>

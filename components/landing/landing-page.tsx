@@ -55,7 +55,7 @@ function LandingSections({ courses, catalogUnavailable = false }: LandingPagePro
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Technical Specializations</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Technical Specializations</p>
             <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               Curated engineering curriculums
             </h2>

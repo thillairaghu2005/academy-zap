@@ -10,7 +10,7 @@ export const chipVariants = cva(
     variants: {
       variant: {
         default: "border-border bg-surface-2/80 text-muted-foreground",
-        accent: "border-primary/30 bg-primary/10 text-primary-glow",
+        accent: "border-border bg-secondary text-foreground",
         outline: "border-border-strong bg-transparent text-foreground",
       },
     },

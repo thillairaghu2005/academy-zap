@@ -119,7 +119,7 @@ export function AdminAuditClient() {
         <div className="flex max-w-xl flex-col gap-0.5">
           <span>{e.detail}</span>
           {hasLedgerLink(e) ? (
-            <span className="inline-flex items-center gap-1 text-caption font-medium text-primary">
+            <span className="inline-flex items-center gap-1 text-caption font-medium text-foreground">
               <Link2 className="size-3" />
               Linked ledger entry
             </span>
@@ -161,7 +161,7 @@ export function AdminAuditClient() {
         <p className="mt-1 text-sm text-muted-foreground">
           Append-only moderation trail — entries are created by admin writes
           and never rewritten or deleted. Rows with an
-          <Link2 className="mx-1 inline size-3.5 text-primary" />
+          <Link2 className="mx-1 inline size-3.5 text-foreground" />
           link changed XP/economy state; expand them to see the linked ledger
           entry.
         </p>
@@ -244,7 +244,7 @@ export function AdminAuditClient() {
             className={
               "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring " +
               (ledgerOnly
-                ? "border-primary/50 bg-primary/10 font-medium text-primary"
+                ? "border-border bg-secondary font-medium text-foreground"
                 : "border-border bg-background text-muted-foreground hover:text-foreground")
             }
           >

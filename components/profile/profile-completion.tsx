@@ -27,7 +27,7 @@ export function ProfileCompletion({
               Complete the checklist to make your learning path more useful.
             </p>
           </div>
-          <span className="font-display text-h2 text-primary" aria-label={`${percentage}% complete`}>
+          <span className="font-display text-h2 text-foreground" aria-label={`${percentage}% complete`}>
             {percentage}%
           </span>
         </div>
@@ -50,7 +50,7 @@ export function ProfileCompletion({
             const content = (
               <>
                 {item.completed ? (
-                  <Check className="size-4 shrink-0 text-primary mt-0.5" />
+                  <Check className="size-4 shrink-0 text-foreground mt-0.5" />
                 ) : (
                   <Circle className="size-4 shrink-0 text-muted-foreground/40 mt-0.5" />
                 )}

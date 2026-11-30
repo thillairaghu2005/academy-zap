@@ -55,7 +55,7 @@ export function ReconciliationPanel() {
     <Card className="mt-6">
       <CardHeader className="p-4 pb-2">
           <CardTitle className="flex items-center gap-2 font-display text-small">
-          <Scale className="size-4 text-primary" />
+          <Scale className="size-4 text-foreground" />
           Balance reconciliation
         </CardTitle>
       </CardHeader>
@@ -101,14 +101,14 @@ export function ReconciliationPanel() {
                 "flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm font-medium",
                 data.reconciled
                   ? "border-border bg-secondary text-foreground"
-                  : "border-primary-border bg-primary-light text-primary",
+                  : "border-border bg-secondary text-foreground font-semibold",
               )}
               role="status"
             >
               {data.reconciled ? (
-                <BadgeCheck className="size-4 shrink-0 text-primary" />
+                <BadgeCheck className="size-4 shrink-0 text-foreground" />
               ) : (
-                <TriangleAlert className="size-4 shrink-0 text-primary" />
+                <TriangleAlert className="size-4 shrink-0 text-foreground" />
               )}
               {data.reconciled
                 ? "Reconciled — the ledger and the cached balance agree."
@@ -132,12 +132,7 @@ export function ReconciliationPanel() {
               </div>
               <div>
                 <dt className="text-muted-foreground">Delta</dt>
-                <dd
-                  className={cn(
-                    "font-display text-small font-bold",
-                    data.reconciled ? "text-foreground" : "text-primary",
-                  )}
-                >
+                <dd className="font-display text-small font-bold text-foreground">
                   {data.delta_xp > 0 ? "+" : ""}
                   {data.delta_xp}
                 </dd>
@@ -146,7 +141,7 @@ export function ReconciliationPanel() {
 
             {data.reconciled ? (
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Activity className="size-3 text-primary" />
+                <Activity className="size-3 text-foreground" />
                 Live check — switch users to see the drift fixture (Ravi Kapoor) and
                 the 404 demo (missing-user).
               </p>

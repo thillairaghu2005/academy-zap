@@ -104,7 +104,7 @@ export function TopNav() {
             </div>
             <Link
               href="/dashboard#next-move"
-              className="hidden shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-primary outline-none transition-colors hover:bg-primary-light focus-visible:ring-2 focus-visible:ring-ring lg:inline-flex"
+              className="hidden shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-foreground outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring lg:inline-flex"
             >
               Continue <ArrowRight className="size-3.5" />
             </Link>

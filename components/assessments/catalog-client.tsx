@@ -68,8 +68,8 @@ function AssessmentCard({
         <Card className="relative h-full overflow-hidden border border-border/70 bg-card/90 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_12px_36px_rgba(245,158,11,0.1)] flex flex-col justify-between">
           <div>
             {/* Header Track Ribbon (Certification Practice Exam vs Diagnostic Check) */}
-            <div className="border-b border-border/40 bg-surface-1/50 px-5 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-primary">
+            <div className="bg-surface-1/50 px-5 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-muted-foreground">
                 <span>
                   {isTrackPracticeExam
                     ? "Official Practice Exam"
@@ -114,7 +114,7 @@ function AssessmentCard({
             {/* Questions + Types */}
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5 font-medium text-foreground">
-                <Sparkles className="size-3.5 text-primary" />
+                <Sparkles className="size-3.5 text-foreground" />
                 {totalPoints} Points • {assessment.questions.length} Questions
               </span>
 
@@ -135,8 +135,8 @@ function AssessmentCard({
 
             {/* Credential Note */}
             {isTrackPracticeExam && (
-              <div className="rounded-lg bg-primary/5 border border-primary/20 px-2.5 py-1.5 flex items-center gap-2 text-[11px] text-primary">
-                <Award className="size-3.5 shrink-0" />
+              <div className="rounded-lg bg-surface-1 border border-border px-2.5 py-1.5 flex items-center gap-2 text-[11px] text-foreground">
+                <Award className="size-3.5 shrink-0 text-foreground" />
                 <span className="truncate">Unlocks Verifiable Credly Badge</span>
               </div>
             )}
@@ -176,10 +176,10 @@ export function AssessmentCatalogClient() {
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Enterprise Header Banner */}
-      <div className="border-b border-border/40 bg-surface-1/30 py-10 sm:py-14">
+      <div className="bg-surface-1/30 py-10 sm:py-14">
         <PageContainer>
           <div className="max-w-3xl space-y-4">
-            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl text-foreground">
+            <h1 className="font-display text-h1 text-foreground">
               Skill Assessments &amp; Practice Exams
             </h1>
 
@@ -187,17 +187,17 @@ export function AssessmentCatalogClient() {
               Validate your architecture, systems, and coding capabilities through domain-weighted diagnostic exams and official certification readiness simulations. Receive deep competency reports and targeted remedial course pathways.
             </p>
 
-            <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-border/40 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-6 pt-3 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5">
-                <FileCheck className="size-4 text-primary" />
+                <FileCheck className="size-4 text-foreground" />
                 <span>Domain Blueprint Weightings</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Clock className="size-4 text-primary" />
+                <Clock className="size-4 text-foreground" />
                 <span>Timed Exam Simulation Mode</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <BarChart3 className="size-4 text-primary" />
+                <BarChart3 className="size-4 text-foreground" />
                 <span>Remedial Gap Analysis</span>
               </div>
             </div>
@@ -207,7 +207,7 @@ export function AssessmentCatalogClient() {
 
       <PageContainer className="py-8 sm:py-10">
         {/* Track Filter Pills */}
-        <div className="flex items-center gap-2 mb-8 border-b border-border/40 pb-4">
+        <div className="flex items-center gap-2 mb-8 pb-4">
           <Button
             variant={activeTab === "all" ? "default" : "secondary"}
             size="sm"

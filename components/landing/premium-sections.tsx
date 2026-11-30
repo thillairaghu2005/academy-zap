@@ -30,9 +30,9 @@ export function TestimonialWall() {
         <div className="mt-9 grid gap-4 lg:grid-cols-3">
           {MARKETING_TESTIMONIALS.map((testimonial) => (
             <Card key={testimonial.name} className={cn("p-6", testimonial.featured && "border-border bg-surface-2")}>
-              <div role="img" className="flex items-center gap-1 text-primary" aria-label={`${testimonial.rating} out of 5 stars`}>{Array.from({ length: testimonial.rating }).map((_, index) => <Star key={index} className="size-3.5 fill-current" />)}</div>
+              <div role="img" className="flex items-center gap-1 text-foreground" aria-label={`${testimonial.rating} out of 5 stars`}>{Array.from({ length: testimonial.rating }).map((_, index) => <Star key={index} className="size-3.5 fill-current" />)}</div>
               <p className="mt-5 font-display text-xl font-medium leading-8 tracking-[-0.025em]">&ldquo;{testimonial.quote}&rdquo;</p>
-              <div className="mt-7 flex items-center gap-3"><span className="grid size-9 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">{testimonial.initials}</span><div><p className="text-sm font-semibold">{testimonial.name}</p><p className="text-xs text-muted-foreground">{testimonial.role}</p></div><button type="button" onClick={() => setActive(testimonial)} className="ml-auto inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary" aria-label={`Play video testimonial from ${testimonial.name}`}><Play className="size-3.5 fill-current" /></button></div>
+              <div className="mt-7 flex items-center gap-3"><span className="grid size-9 place-items-center rounded-full bg-secondary border border-border text-xs font-semibold text-foreground">{testimonial.initials}</span><div><p className="text-sm font-semibold">{testimonial.name}</p><p className="text-xs text-muted-foreground">{testimonial.role}</p></div><button type="button" onClick={() => setActive(testimonial)} className="ml-auto inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground" aria-label={`Play video testimonial from ${testimonial.name}`}><Play className="size-3.5 fill-current" /></button></div>
             </Card>
           ))}
         </div>
@@ -54,10 +54,10 @@ export function FaqSection() {
         <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-16 items-start">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Questions, answered</p>
-            <h2 className="mt-3 font-display font-semibold text-3xl tracking-[-0.045em]">A clear start, without the fine print.</h2>
+            <h2 className="mt-3 font-display text-h2 font-semibold">A clear start, without the fine print.</h2>
           </div>
           <div className="space-y-2 rounded-xl border border-border bg-card p-2">
-            {MARKETING_FAQ.map((item, index) => { const expanded = open === index; return <div key={item.question} className="rounded-lg overflow-hidden"><button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? -1 : index)} className="flex min-h-14 w-full items-center justify-between gap-4 rounded-lg px-5 py-4 text-left text-sm font-semibold outline-none transition-colors hover:bg-surface-1 hover:text-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"><span className="leading-snug">{item.question}</span><ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", expanded && "rotate-180 text-primary")} /></button>{expanded ? <div className="px-5 pb-5 text-sm leading-6 text-muted-foreground sm:px-6 sm:pb-6">{item.answer}</div> : null}</div>; })}
+            {MARKETING_FAQ.map((item, index) => { const expanded = open === index; return <div key={item.question} className="rounded-lg overflow-hidden"><button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? -1 : index)} className="flex min-h-14 w-full items-center justify-between gap-4 rounded-lg px-5 py-4 text-left text-sm font-semibold outline-none transition-colors hover:bg-surface-1 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"><span className="leading-snug">{item.question}</span><ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", expanded && "rotate-180 text-foreground")} /></button>{expanded ? <div className="px-5 pb-5 text-sm leading-6 text-muted-foreground sm:px-6 sm:pb-6">{item.answer}</div> : null}</div>; })}
           </div>
         </div>
       </div>
@@ -94,7 +94,7 @@ export function FinalCta() {
 }
 
 export function MarketingProofBar() {
-  return <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground"><span className="flex items-center gap-2"><Users className="size-4 text-primary" /> 12,000+ learners</span><span className="flex items-center gap-2"><ShieldCheck className="size-4 text-primary" /> Demo-safe by design</span><span className="flex items-center gap-2"><Check className="size-4 text-primary" /> No credit card required</span></div>;
+  return <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground"><span className="flex items-center gap-2"><Users className="size-4 text-foreground" /> 12,000+ learners</span><span className="flex items-center gap-2"><ShieldCheck className="size-4 text-foreground" /> Demo-safe by design</span><span className="flex items-center gap-2"><Check className="size-4 text-foreground" /> No credit card required</span></div>;
 }
 
 export function DetailedPricingSection({ standalone = false, headingAs: Heading = "h2" }: { standalone?: boolean; headingAs?: "h1" | "h2" }) {
@@ -107,7 +107,7 @@ export function DetailedPricingSection({ standalone = false, headingAs: Heading 
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Simple plans, serious practice</p>
             <Heading
-              className="mt-3 max-w-2xl font-display font-semibold text-3xl tracking-[-0.045em] sm:text-4xl"
+              className="mt-3 max-w-2xl font-display text-h2"
             >Choose the amount of structure you need.</Heading>
             <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">Start free, build a rhythm, and upgrade when the next level of feedback is worth it.</p>
           </div>
@@ -155,16 +155,16 @@ export function DetailedPricingSection({ standalone = false, headingAs: Heading 
                 ? "/register"
                 : `/register?plan=${plan.name.toLowerCase()}`;
             return (
-              <Card key={plan.name} className={cn("relative flex h-full flex-col p-6 sm:p-7", plan.highlighted && "border-primary shadow-lg")}>
-                {plan.highlighted ? <span className="absolute right-5 top-5 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">Most popular</span> : null}
+              <Card key={plan.name} className={cn("relative flex h-full flex-col p-6 sm:p-7", plan.highlighted && "border-border shadow-md")}>
+                {plan.highlighted ? <span className="absolute right-5 top-5 rounded-full border border-border bg-secondary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground">Most popular</span> : null}
                 <p className="text-sm font-semibold">{plan.name}</p>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{plan.description}</p>
                 <div className="mt-7 flex items-end gap-1">
                   <span className="font-display text-4xl font-semibold tracking-[-0.06em]">{plan.monthly === 0 ? "Free" : `$${yearly ? plan.yearly : plan.monthly}`}</span>
                   {plan.monthly > 0 ? <span className="mb-1 text-xs text-muted-foreground">/ month{yearly ? ", billed yearly" : ""}</span> : null}
                 </div>
-                <ul className="mt-7 grid flex-1 content-start gap-3 border-t border-border pt-6 text-sm text-muted-foreground">
-                  {plan.features.map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{feature}</li>)}
+                <ul className="mt-7 grid flex-1 content-start gap-3 pt-4 text-sm text-muted-foreground">
+                  {plan.features.map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-foreground" />{feature}</li>)}
                 </ul>
                 <Button className="mt-8 w-full" variant={plan.highlighted ? "default" : "outline"} asChild>
                   <Link href={href}>
@@ -177,8 +177,8 @@ export function DetailedPricingSection({ standalone = false, headingAs: Heading 
           })}
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5"><ShieldCheck className="size-4 text-primary" /> 30-day money-back guarantee</span>
-          <span className="flex items-center gap-1.5"><Check className="size-4 text-primary" /> Cancel anytime</span>
+          <span className="flex items-center gap-1.5"><ShieldCheck className="size-4 text-foreground" /> 30-day money-back guarantee</span>
+          <span className="flex items-center gap-1.5"><Check className="size-4 text-foreground" /> Cancel anytime</span>
           <span className="flex items-center gap-1.5"><CreditCard className="size-4 text-muted-foreground" /> USD · taxes added at checkout</span>
           <span className="flex items-center gap-1.5"><BadgeCheck className="size-4 text-muted-foreground" /> Group plans for teams</span>
         </div>

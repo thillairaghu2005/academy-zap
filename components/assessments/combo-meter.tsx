@@ -22,14 +22,14 @@ export function ComboMeter({ combo }: { combo: ComboState }) {
 
   return (
     <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-2.5">
-      <Flame className={cn("size-5 shrink-0", active ? "text-primary" : "text-muted-foreground")} />
+      <Flame className={cn("size-5 shrink-0", active ? "text-foreground" : "text-muted-foreground")} />
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center justify-between">
           <span className="font-display text-small font-semibold">
             {active ? `${combo.count}× combo` : "Combo"}
           </span>
-          <span className="font-mono text-[11px] font-semibold text-primary">
+          <span className="font-mono text-[11px] font-semibold text-foreground">
             ×{combo.multiplier.toFixed(2)}
           </span>
         </div>

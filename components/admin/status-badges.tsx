@@ -11,18 +11,18 @@ import type { ProblemDifficulty } from "@/lib/contracts/judge";
 const COURSE_STATUS_STYLES: Record<ContentStatus, string> = {
   draft: "border-border bg-secondary text-muted-foreground",
   in_review: "border-border bg-secondary text-foreground",
-  published: "border-primary/40 bg-primary/10 text-primary font-semibold",
+  published: "border-border bg-secondary text-foreground font-semibold",
 };
 const COURSE_STATUS_LABELS: Record<ContentStatus, string> = { draft: "Draft", in_review: "In review", published: "Published" };
 const ORDER_STATUS_STYLES: Record<Order["status"], string> = {
-  paid: "border-primary/40 bg-primary/10 text-primary font-semibold",
+  paid: "border-border bg-secondary text-foreground font-semibold",
   failed: "border-border bg-secondary text-muted-foreground",
   refunded: "border-border bg-secondary text-muted-foreground",
 };
 const DIFFICULTY_STYLES: Record<string, string> = {
   easy: "border-border bg-secondary text-foreground", beginner: "border-border bg-secondary text-foreground",
   medium: "border-border bg-secondary text-foreground", intermediate: "border-border bg-secondary text-foreground",
-  hard: "border-primary/40 bg-primary/10 text-primary font-semibold", advanced: "border-primary/40 bg-primary/10 text-primary font-semibold",
+  hard: "border-border bg-secondary text-foreground font-semibold", advanced: "border-border bg-secondary text-foreground font-semibold",
 };
 
 export function CourseStatusBadge({ status }: { status: ContentStatus }) {
@@ -57,7 +57,7 @@ export function RoleBadge({ role }: { role: SessionUser["role"] }) {
       className={cn(
         "inline-flex items-center rounded-full border px-2 py-0.5 text-caption font-semibold uppercase tracking-wide",
         role === "admin"
-          ? "border-primary/40 bg-primary/10 text-primary"
+          ? "border-border bg-secondary text-foreground font-semibold"
           : "border-border bg-secondary text-muted-foreground",
       )}
     >

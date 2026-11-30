@@ -107,7 +107,7 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <WifiOff className="size-3.5 text-primary" />
+            <WifiOff className="size-3.5 text-foreground" />
             Offline copy · cached {formatLocalDateTime(cachedAt)}
           </p>
           <h1 className="mt-2 font-display text-h1">{course.title}</h1>
@@ -172,7 +172,7 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
                             className={cn(
                               "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs transition-colors",
                               active
-                                ? "bg-primary/10 text-primary"
+                                ? "bg-secondary text-foreground font-semibold"
                                 : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                             )}
                           >
@@ -180,7 +180,7 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
                               className={cn(
                                 "grid size-5 shrink-0 place-items-center rounded-full border",
                                 active
-                                  ? "border-primary/40 text-primary"
+                                  ? "border-border text-foreground"
                                   : "border-border text-muted-foreground",
                               )}
                             >
@@ -233,7 +233,7 @@ This lesson is available offline as part of your saved course. Review the idea, 
         <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>{body}</ReactMarkdown>
       </div>
       <div className="mt-6 flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-4 py-3 text-xs text-foreground">
-        <Check className="size-4 text-primary" />
+        <Check className="size-4 text-foreground" />
         Readable without a connection — no network was used to render this
         page.
       </div>

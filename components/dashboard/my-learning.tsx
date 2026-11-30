@@ -119,7 +119,7 @@ function ContinueLearning({ item }: { item: MyLearningItem }) {
 
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-              <Check className="size-4 text-primary" />
+              <Check className="size-4 text-foreground" />
               {completedLessons} / {totalLessons} lessons
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -222,7 +222,7 @@ function LearningJourney({ items }: { items: MyLearningItem[] }) {
           const Icon = milestone.icon;
           return (
             <div key={milestone.label} className="relative flex items-start gap-3 sm:block sm:text-left">
-              <Icon className={cn("size-5 shrink-0", milestone.complete ? "text-primary" : "text-muted-foreground")} />
+              <Icon className={cn("size-5 shrink-0", milestone.complete ? "text-foreground" : "text-muted-foreground")} />
               <div className="min-w-0 sm:mt-2">
                 <p className={cn("text-sm font-semibold", milestone.complete ? "text-foreground" : "text-muted-foreground")}>{milestone.label}</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{milestone.detail}</p>
@@ -269,10 +269,10 @@ export function MyLearning() {
     <section className="mt-16 sm:mt-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Your workspace
           </p>
-          <h2 className="font-display text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
+          <h2 className="font-display text-h2">
             My learning
           </h2>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">

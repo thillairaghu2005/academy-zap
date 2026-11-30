@@ -36,7 +36,7 @@ export function ErrorState({
         className,
       )}
     >
-      <TriangleAlert className="mb-4 size-8 text-destructive" aria-hidden="true" />
+      <TriangleAlert className="mb-4 size-8 text-foreground" aria-hidden="true" />
       <h3 className="font-display text-h3">
         {title}
       </h3>

@@ -211,7 +211,7 @@ export function AdminCoursesClient() {
                   title="Review & publish (second reviewer)"
                 >
                   <Link href={`/admin/courses/${course.id}/edit`}>
-                    <UploadCloud className="size-4 text-primary" />
+                    <UploadCloud className="size-4 text-foreground" />
                   </Link>
                 </Button>
               ) : null}

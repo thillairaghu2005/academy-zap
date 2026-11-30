@@ -116,17 +116,17 @@ export function ProfileBadgesGallery() {
                 </div>
                 <Badge
                   variant="outline"
-                  className="absolute bottom-2.5 right-3 bg-background/90 text-[10px] font-mono border-primary/30 text-primary"
+                  className="absolute bottom-2.5 right-3 bg-secondary text-[10px] font-mono border-border text-foreground"
                 >
                   Verified
                 </Badge>
               </div>
 
               <div className="p-5 pb-3 space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-primary font-semibold">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
                   {badge.category}
                 </span>
-                <h4 className="font-display font-bold text-base leading-snug text-foreground group-hover:text-primary transition-colors">
+                <h4 className="font-display font-bold text-base leading-snug text-foreground transition-colors">
                   {badge.name}
                 </h4>
                 <p className="text-xs text-muted-foreground flex items-center gap-1.5 font-mono">
@@ -148,12 +148,12 @@ export function ProfileBadgesGallery() {
                 ))}
               </div>
 
-              <div className="flex items-center justify-between border-t border-border/40 pt-3 text-[11px] font-mono text-muted-foreground">
+              <div className="flex items-center justify-between pt-3 text-[11px] font-mono text-muted-foreground">
                 <span className="truncate max-w-[140px] text-[10px]">{badge.verificationId}</span>
                 <button
                   type="button"
                   onClick={() => handleCopyVerification(badge.verificationId)}
-                  className="hover:text-primary transition-colors flex items-center gap-1"
+                  className="hover:text-foreground transition-colors flex items-center gap-1"
                 >
                   <Copy className="size-3" />
                   Copy Link

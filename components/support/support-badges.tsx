@@ -19,7 +19,7 @@ const PRIORITY_STYLES: Record<TicketPriority, string> = {
   low: "border-border bg-secondary text-muted-foreground",
   medium: "border-border bg-secondary text-muted-foreground",
   high: "border-border bg-secondary text-foreground font-semibold",
-  urgent: "border-primary/40 bg-primary/10 text-primary font-semibold",
+  urgent: "border-border bg-secondary text-foreground font-semibold",
 };
 
 function badgeClass(styles: string): string {

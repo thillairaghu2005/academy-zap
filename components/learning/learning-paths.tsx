@@ -172,7 +172,7 @@ export function LearningPaths() {
       {/* Enterprise Header Banner */}
       <div className="relative overflow-hidden rounded-xl border border-border bg-card p-6 sm:p-8 mb-8 shadow-xs">
         <div className="relative z-10 max-w-3xl">
-          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl text-foreground">
+          <h1 className="font-display text-h1 text-foreground">
             Role-Based Learning Pathways
           </h1>
 
@@ -180,17 +180,17 @@ export function LearningPaths() {
             Follow end-to-end curriculums engineered to take you from foundational competencies to verified professional mastery. Each pathway integrates digital coursework, hands-on cloud sandboxes, and capstone certification exams unlocking verifiable Credly digital badges.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-6 text-xs text-muted-foreground border-t border-border/40 pt-4">
+          <div className="mt-6 flex flex-wrap items-center gap-6 text-xs text-muted-foreground pt-4">
             <div className="flex items-center gap-2">
-              <GraduationCap className="size-4 text-primary" />
+              <GraduationCap className="size-4 text-foreground" />
               <span>Verifiable Credly Badges</span>
             </div>
             <div className="flex items-center gap-2">
-              <FlaskConical className="size-4 text-primary" />
+              <FlaskConical className="size-4 text-foreground" />
               <span>Interactive Cloud Sandboxes</span>
             </div>
             <div className="flex items-center gap-2">
-              <Clock className="size-4 text-primary" />
+              <Clock className="size-4 text-foreground" />
               <span>Accredited CEU / CPE Credits</span>
             </div>
           </div>
@@ -241,9 +241,9 @@ export function LearningPaths() {
             >
               <Card className="group relative h-full flex flex-col overflow-hidden border border-border/70 bg-card/90 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_12px_36px_rgba(245,158,11,0.1)]">
                 {/* Top Role Header */}
-                <div className="border-b border-border/40 bg-surface-1/50 px-5 py-3 flex items-center justify-between">
+                <div className="bg-surface-1/50 px-5 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-primary font-semibold">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
                       {path.role}
                     </span>
                   </div>
@@ -252,7 +252,7 @@ export function LearningPaths() {
                     className={cn(
                       "text-[10px] uppercase font-mono font-medium px-2 py-0 border",
                       path.difficulty === "Professional"
-                        ? "border-primary/40 text-primary bg-primary/5 font-semibold"
+                        ? "border-border text-foreground bg-secondary font-semibold"
                         : "border-border text-muted-foreground bg-surface-1",
                     )}
                   >
@@ -261,7 +261,7 @@ export function LearningPaths() {
                 </div>
 
                 <CardHeader className="p-5 pb-3">
-                  <CardTitle className="text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                  <CardTitle className="text-lg font-bold tracking-tight text-foreground transition-colors">
                     {path.title}
                   </CardTitle>
                   <CardDescription className="line-clamp-3 text-xs leading-relaxed mt-1.5">
@@ -271,17 +271,17 @@ export function LearningPaths() {
 
                 <CardContent className="flex flex-1 flex-col justify-end p-5 pt-0">
                   {/* Curriculum Stats */}
-                  <div className="grid grid-cols-3 gap-2 py-3 border-y border-border/40 my-3 text-[11px] text-muted-foreground">
+                  <div className="grid grid-cols-3 gap-2 py-3 my-3 text-[11px] text-muted-foreground">
                     <div className="flex items-center gap-1.5">
-                      <Clock className="size-3.5 text-primary" />
+                      <Clock className="size-3.5 text-foreground" />
                       <span>{path.hours} Hours</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <BookOpen className="size-3.5 text-primary" />
+                      <BookOpen className="size-3.5 text-foreground" />
                       <span>{path.coursesCount} Courses</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <FlaskConical className="size-3.5 text-primary" />
+                      <FlaskConical className="size-3.5 text-foreground" />
                       <span>{path.labsCount} Labs</span>
                     </div>
                   </div>
@@ -299,10 +299,10 @@ export function LearningPaths() {
                   </div>
 
                   {/* Digital Badge Callout */}
-                  <div className="mb-4 flex items-center gap-2 rounded-lg bg-primary/5 p-2 border border-primary/20 text-xs">
-                    <Award className="size-4 text-primary shrink-0" />
+                  <div className="mb-4 flex items-center gap-2 rounded-lg bg-secondary p-2 border border-border text-xs">
+                    <Award className="size-4 text-foreground shrink-0" />
                     <span className="truncate text-[11px] text-foreground font-medium">
-                      Badge: <strong className="text-primary">{path.badgeName}</strong>
+                      Badge: <strong className="text-foreground">{path.badgeName}</strong>
                     </span>
                   </div>
 
@@ -310,7 +310,7 @@ export function LearningPaths() {
                   {path.status === "in-progress" ? (
                     <div className="space-y-2">
                       <div className="flex justify-between text-xs font-mono">
-                        <span className="text-primary font-semibold">Pathway Progress</span>
+                        <span className="text-foreground font-semibold">Pathway Progress</span>
                         <span className="text-foreground">{path.progress}%</span>
                       </div>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-1">

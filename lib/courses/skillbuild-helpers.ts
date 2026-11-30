@@ -247,7 +247,7 @@ export function getLabScenario(course: Course, lesson: CourseLesson): LabScenari
       cliSamples: [
         {
           command: "pnpm tsc --noEmit",
-          output: `✨ [TypeScript 5.4 Compiler] Compiling project under strict flags...\nChecking 24 files with strictNullChecks, noImplicitAny, noUncheckedIndexedAccess.\n✓ 0 errors found in 184ms. Type safety verified.`,
+          output: `[TypeScript 5.4 Compiler] Compiling project under strict flags...\nChecking 24 files with strictNullChecks, noImplicitAny, noUncheckedIndexedAccess.\n✓ 0 errors found in 184ms. Type safety verified.`,
         },
         {
           command: "git diff src/state/remote-data.ts",

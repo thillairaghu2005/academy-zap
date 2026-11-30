@@ -28,7 +28,7 @@ export function SkillRadar() {
   return (
     <div className="rounded-2xl border border-border/50 bg-background/50 backdrop-blur-xl p-6 shadow-sm transition-all hover:border-primary/30">
       <p className="flex items-center gap-2 font-display text-sm font-semibold tracking-wide">
-        <Radar className="size-4 text-primary" /> Skill Balance
+        <Radar className="size-4 text-foreground" /> Skill Balance
       </p>
       <p className="mt-1.5 text-xs text-muted-foreground font-medium">
         Category completion across the curriculum.

@@ -51,8 +51,8 @@ export function AnalyticsClient() {
   if (!summary) {
     return (
       <PageContainer className="pt-8 sm:pt-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Admin / demo analytics</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Learning signal</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Admin / demo analytics</p>
+        <h1 className="mt-2 font-display text-h1">Learning signal</h1>
         <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">A frontend-only view of the activity events already captured by the demo experience.</p>
         <div className="mt-8 flex items-center gap-2 text-sm text-muted-foreground">
           <LoaderCircle className="size-4 animate-spin" /> Loading analytics...
@@ -64,8 +64,8 @@ export function AnalyticsClient() {
   return (
     <PageContainer className="pt-8 sm:pt-10">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Admin / demo analytics</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Learning signal</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Admin / demo analytics</p>
+        <h1 className="mt-2 font-display text-h1">Learning signal</h1>
         <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">A frontend-only view of the activity events already captured by the demo experience.</p>
       </div>
 
@@ -76,10 +76,10 @@ export function AnalyticsClient() {
             <Card key={stat.label}>
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
-                  <Icon className="size-4 text-primary" />
+                  <Icon className="size-4 text-foreground" />
                   <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Demo</span>
                 </div>
-                <p className="mt-5 font-display text-3xl font-semibold tabular-nums">{stat.value}</p>
+                <p className="mt-5 font-display text-2xl font-semibold tabular-nums">{stat.value}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
               </CardContent>
             </Card>

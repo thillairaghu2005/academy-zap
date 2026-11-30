@@ -27,12 +27,12 @@ import { SkeletonCard } from "@/components/shared/skeletons";
 import { formatDate } from "@/lib/format-admin";
 
 const STATS = [
-  { key: "courses", label: "Courses", href: "/admin/courses", icon: BookOpen, accent: "bg-primary/10 text-primary" },
-  { key: "labs", label: "Labs", href: "/admin/labs", icon: FlaskConical, accent: "bg-primary/10 text-primary" },
-  { key: "problems", label: "Problems", href: "/admin/problems", icon: CodeXml, accent: "bg-primary/10 text-primary" },
-  { key: "orders", label: "Orders", href: "/admin/orders", icon: ShoppingCart, accent: "bg-primary/10 text-primary" },
-  { key: "users", label: "Users", href: "/admin/users", icon: Users, accent: "bg-primary/10 text-primary" },
-  { key: "tickets", label: "Tickets", href: "/admin/support", icon: LifeBuoy, accent: "bg-primary/10 text-primary" },
+  { key: "courses", label: "Courses", href: "/admin/courses", icon: BookOpen, accent: "text-foreground" },
+  { key: "labs", label: "Labs", href: "/admin/labs", icon: FlaskConical, accent: "text-foreground" },
+  { key: "problems", label: "Problems", href: "/admin/problems", icon: CodeXml, accent: "text-foreground" },
+  { key: "orders", label: "Orders", href: "/admin/orders", icon: ShoppingCart, accent: "text-foreground" },
+  { key: "users", label: "Users", href: "/admin/users", icon: Users, accent: "text-foreground" },
+  { key: "tickets", label: "Tickets", href: "/admin/support", icon: LifeBuoy, accent: "text-foreground" },
 ] as const;
 
 export function AdminDashboardClient() {
@@ -87,11 +87,7 @@ export function AdminDashboardClient() {
                 <Link key={stat.key} href={stat.href} className="group rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                   <Card className="h-full transition-[transform,border-color,box-shadow] group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-lg">
                     <CardContent className="flex flex-col gap-3 p-4">
-                      <div
-                        className={`grid size-9 place-items-center rounded-lg ${stat.accent}`}
-                      >
-                        <Icon className="size-4" />
-                      </div>
+                      <Icon className="size-5 text-foreground" />
                       <div>
                         <p className="font-display text-h2">
                           {count}
@@ -131,9 +127,8 @@ export function AdminDashboardClient() {
                   {dashboardQuery.data.recent_audit.map((entry) => (
                     <li
                       key={entry.id}
-                      className="flex items-start gap-3 border-b border-border/60 pb-3 last:border-0 last:pb-0"
+                      className="flex items-start gap-3 pb-3"
                     >
-                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary/50" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-mono text-xs text-foreground">
                           {entry.action}
@@ -177,7 +172,7 @@ export function AdminDashboardClient() {
                 <CardContent className="flex flex-col gap-2 p-5">
                   <p className="font-display text-small font-semibold">Signed in as</p>
                   <div className="flex items-center gap-3">
-                    <div className="grid size-9 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                    <div className="grid size-9 place-items-center rounded-full border border-border bg-secondary text-xs font-bold text-foreground">
                       {user?.display_name
                         .split(" ")
                         .map((n) => n[0])

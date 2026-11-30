@@ -52,7 +52,7 @@ export function CourseReviews({ courseId, rating, reviewCount }: CourseReviewsPr
                 className={cn(
                   "size-4",
                   i < Math.round(rating)
-                    ? "fill-primary text-primary"
+                    ? "fill-foreground text-foreground"
                     : "text-muted-foreground/30"
                 )}
               />
@@ -64,7 +64,7 @@ export function CourseReviews({ courseId, rating, reviewCount }: CourseReviewsPr
               : "No reviews yet"}
           </p>
         </div>
-        <div className="flex-1 border-t border-border pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0 w-full">
+        <div className="flex-1 pt-4 sm:pl-6 sm:pt-0 w-full">
           {reviewsQuery.isLoading ? (
             <p className="text-sm text-muted-foreground">Loading learner reviews…</p>
           ) : reviewRows.length > 0 ? (
@@ -92,7 +92,7 @@ export function CourseReviews({ courseId, rating, reviewCount }: CourseReviewsPr
                             className={cn(
                               "size-3.5",
                               index < review.rating
-                                ? "fill-primary text-primary"
+                                ? "fill-foreground text-foreground"
                                 : "text-muted-foreground/30"
                             )}
                           />

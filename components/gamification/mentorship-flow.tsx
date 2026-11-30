@@ -110,9 +110,9 @@ export function MentorshipFlow() {
                   </div>
                </div>
             </div>
-            <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
+            <div className="mt-5 flex items-center justify-between pt-4">
                <div className="flex items-center gap-1 text-sm font-medium">
-                 <Star className="size-4 text-primary fill-primary" />
+                 <Star className="size-4 text-foreground fill-foreground" />
                  {mentor.rating}
                </div>
                <Button size="sm" onClick={() => handleMatch(mentor)} disabled={step === "matching"}>

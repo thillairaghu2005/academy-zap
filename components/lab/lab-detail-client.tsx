@@ -65,7 +65,7 @@ const DIFFICULTY_STYLES: Record<
   },
   advanced: {
     label: "Advanced",
-    className: "border-primary/40 bg-primary/10 text-primary font-semibold",
+    className: "border-border bg-secondary text-foreground font-semibold",
   },
 };
 
@@ -188,7 +188,7 @@ export function LabDetailClient({
         <div className="flex flex-col gap-6">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-primary">
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {lab.category}
               </span>
               <span
@@ -217,7 +217,7 @@ export function LabDetailClient({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-4 border-y border-border py-3 text-xs text-muted-foreground">
+          <div className="flex flex-wrap gap-4 py-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <Hourglass className="size-3.5" />
               Estimated:{" "}
@@ -319,7 +319,7 @@ export function LabDetailClient({
           <Card className="flex flex-col gap-4 p-5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold">Start the lab</span>
-              <ShieldCheck className="size-4 text-primary" />
+              <ShieldCheck className="size-4 text-foreground" />
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
               A dedicated sandbox is provisioned on a session-private network.
@@ -327,15 +327,15 @@ export function LabDetailClient({
             </p>
             <ul className="flex flex-col gap-1.5 text-xs text-muted-foreground">
               <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-3.5 text-primary" />
+                <CheckCircle2 className="size-3.5 text-foreground" />
                 Isolated microVM — no internet egress
               </li>
               <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-3.5 text-primary" />
+                <CheckCircle2 className="size-3.5 text-foreground" />
                 Objectives verified by the demo service
               </li>
               <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-3.5 text-primary" />
+                <CheckCircle2 className="size-3.5 text-foreground" />
                 Hints tracked ({lab.hard_timeout_minutes} min hard stop)
               </li>
             </ul>
@@ -406,7 +406,7 @@ export function LabDetailClient({
                 className="flex flex-col gap-2 rounded-lg border border-border bg-muted/40 p-3"
               >
                 <div className="flex items-center gap-2 text-xs">
-                  <LoaderCircle className="size-3.5 animate-spin text-primary" />
+                  <LoaderCircle className="size-3.5 animate-spin text-foreground" />
                   <span className="font-medium">Spinning up sandbox…</span>
                 </div>
                 <div className="flex h-1 w-full gap-0.5 overflow-hidden">

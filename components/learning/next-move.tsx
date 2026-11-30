@@ -116,7 +116,7 @@ function moveForCourse(
     secondaryLabel: "Change focus",
     actionLabel: isResume ? "Continue lesson" : "Start lesson",
     icon: BookOpen,
-    iconClassName: "bg-primary/10 text-primary",
+    iconClassName: "text-foreground",
     progressPct: item.enrollment.progress_pct,
   };
 }
@@ -140,7 +140,7 @@ function fallbackMove(
       secondaryLabel: "Review a lesson",
       actionLabel: "Retry challenge",
       icon: CodeXml,
-      iconClassName: "bg-primary/10 text-primary",
+      iconClassName: "text-foreground",
     };
   }
 
@@ -158,7 +158,7 @@ function fallbackMove(
       secondaryLabel: "Practice in Judge",
       actionLabel: "Return to lab",
       icon: FlaskConical,
-      iconClassName: "bg-primary/10 text-primary",
+      iconClassName: "text-foreground",
     };
   }
 
@@ -175,7 +175,7 @@ function fallbackMove(
       secondaryLabel: "Review a lesson",
       actionLabel: "Review answers",
       icon: CheckCircle2,
-      iconClassName: "bg-primary/10 text-primary",
+      iconClassName: "text-foreground",
     };
   }
 
@@ -192,7 +192,7 @@ function fallbackMove(
     secondaryLabel: "Explore labs",
     actionLabel: "Browse courses",
     icon: Compass,
-    iconClassName: "bg-primary/10 text-primary",
+    iconClassName: "text-foreground",
   };
 }
 
@@ -267,10 +267,10 @@ export function NextMove() {
       <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-2/5 bg-grid opacity-35 [mask-image:linear-gradient(to_left,black,transparent)] lg:block" />
       <div className="relative grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.45fr)] lg:items-center lg:p-8">
         <div className="flex min-w-0 gap-4 sm:gap-5">
-          <Icon className="size-6 shrink-0 text-primary mt-1" aria-hidden="true" />
+          <Icon className="size-6 shrink-0 text-foreground mt-1" aria-hidden="true" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge className="rounded-full border-primary/15 bg-primary/10 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">
+              <Badge variant="secondary" className="rounded-full border-border bg-secondary text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground">
                 Next move
               </Badge>
               <span className="text-xs font-medium text-muted-foreground">{move.eyebrow}</span>
@@ -278,12 +278,12 @@ export function NextMove() {
             <p className="mt-3 truncate text-xs text-muted-foreground">
               {move.context}
             </p>
-            <h2 id="next-move-title" className="mt-2 max-w-2xl font-display text-2xl font-semibold leading-tight tracking-[-0.035em] sm:text-3xl">
+            <h2 id="next-move-title" className="mt-2 max-w-2xl font-display text-h2 font-semibold leading-tight tracking-[-0.035em]">
               {move.title}
             </h2>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                <Clock3 className="size-4 text-primary" aria-hidden="true" />
+                <Clock3 className="size-4 text-foreground" aria-hidden="true" />
                 {move.detail}
               </span>
               <span className="text-xs">{move.expectation}</span>
@@ -302,9 +302,9 @@ export function NextMove() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-primary/10 bg-white/70 p-4 backdrop-blur-sm">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-            {move.icon === CodeXml ? <CodeXml className="size-4 text-primary" /> : move.icon === FlaskConical ? <FlaskConical className="size-4 text-primary" /> : <Sparkles className="size-4 text-primary" />}
+            {move.icon === CodeXml ? <CodeXml className="size-4 text-foreground" /> : move.icon === FlaskConical ? <FlaskConical className="size-4 text-foreground" /> : <Sparkles className="size-4 text-foreground" />}
             Why this is next
           </div>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -318,7 +318,7 @@ export function NextMove() {
                 <span className="font-medium tabular-nums text-foreground">{move.progressPct}%</span>
               </div>
               <div
-                className="mt-2 h-1.5 overflow-hidden rounded-full bg-primary/10"
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"
                 role="progressbar"
                 aria-valuenow={move.progressPct}
                 aria-valuemin={0}
@@ -339,7 +339,7 @@ export function NextMove() {
               </p>
             </div>
           ) : null}
-          <div className="mt-4 flex items-center gap-2 border-t border-primary/10 pt-3 text-xs text-muted-foreground">
+          <div className="mt-4 flex items-center gap-2 pt-3 text-xs text-muted-foreground">
             {courseQuery.isLoading || problemQuery.isLoading ? "Preparing your context..." : "Context is ready"}
           </div>
         </div>

@@ -41,7 +41,7 @@ const SEAT_STATUS_STYLES: Record<
 > = {
   active: {
     label: "Active",
-    className: "border-primary/40 bg-primary/10 text-primary font-semibold",
+    className: "border-border bg-secondary text-foreground font-semibold",
   },
   invited: {
     label: "Invited",
@@ -143,7 +143,7 @@ export function BillingClient() {
     <PageContainer>
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">
+          <h1 className="font-display text-h1">
             Subscription & seats
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -156,7 +156,7 @@ export function BillingClient() {
           className={cn(
             "px-3 py-1 shadow-sm transition-colors",
             subscription.active
-              ? "border-primary/30 bg-primary/10 text-primary"
+              ? "border-border bg-secondary text-foreground"
               : "border-border bg-secondary text-muted-foreground",
           )}
         >
@@ -170,7 +170,7 @@ export function BillingClient() {
       <div className="mt-10">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-semibold tracking-tight">
+            <h2 className="font-display text-h2">
               Seats
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -188,7 +188,7 @@ export function BillingClient() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-border bg-muted/40 text-caption uppercase tracking-widest text-muted-foreground/70">
+                <tr className="bg-muted/40 text-caption uppercase tracking-widest text-muted-foreground/70">
                   <th className="px-4 py-2.5 font-semibold">Member</th>
                   <th className="px-4 py-2.5 font-semibold">Status</th>
                   <th className="px-4 py-2.5 font-semibold">Assigned course</th>
@@ -203,7 +203,7 @@ export function BillingClient() {
                   return (
                     <tr
                       key={seat.seat_id}
-                      className="border-b border-border/60 transition-colors hover:bg-muted/30 last:border-0"
+                      className="transition-colors hover:bg-muted/30"
                     >
                       <td className="px-4 py-3">
                         <p className="font-medium">{seat.display_name}</p>
@@ -244,7 +244,7 @@ export function BillingClient() {
         <Card className="mt-6 border-border bg-muted/20 shadow-sm">
           <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <CreditCard className="size-6 text-primary shrink-0" />
+              <CreditCard className="size-6 text-foreground shrink-0" />
               <div>
                 <p className="text-sm font-medium">Next invoice</p>
                 <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -254,7 +254,7 @@ export function BillingClient() {
               </div>
             </div>
             <div className="text-right">
-              <p className="font-display text-4xl font-bold tracking-tight">
+              <p className="font-display text-2xl font-bold tracking-tight">
                 {formatMoney(subscription.next_invoice_cents)}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -282,7 +282,7 @@ export function BillingClient() {
 function renderPlans(plans: Plan[], currentPlanId?: string) {
   return (
     <div>
-      <h2 className="font-display text-2xl font-semibold tracking-tight">
+      <h2 className="font-display text-h2">
         Plans
       </h2>
       <div className="mt-3 grid gap-4 md:grid-cols-2">
@@ -297,10 +297,10 @@ function renderPlans(plans: Plan[], currentPlanId?: string) {
               )}
             >
               {isCurrent ? (
-                <Badge className="absolute -top-2.5 right-4">Current plan</Badge>
+                <Badge variant="outline" className="absolute -top-2.5 right-4 bg-secondary text-foreground border-border">Current plan</Badge>
               ) : null}
               <div className="flex items-center gap-3">
-                <Building2 className="size-5 text-primary shrink-0" />
+                <Building2 className="size-5 text-foreground shrink-0" />
                 <div>
                   <p className="font-display text-small font-semibold">{plan.name}</p>
                   <p className="text-xs text-muted-foreground capitalize">
@@ -308,7 +308,7 @@ function renderPlans(plans: Plan[], currentPlanId?: string) {
                   </p>
                 </div>
               </div>
-              <p className="font-display text-4xl font-bold tracking-tight mt-2">
+              <p className="font-display text-2xl font-bold tracking-tight mt-2">
                 {formatMoney(plan.price_per_seat_cents)}
                 <span className="text-base font-medium text-muted-foreground">
                   {" "}

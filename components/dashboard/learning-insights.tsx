@@ -67,7 +67,7 @@ function WeeklyGoal({ activity }: { activity: DemoActivity[] }) {
     <Card className="h-full rounded-2xl">
       <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Weekly goal</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Weekly goal</p>
           <CardTitle className="mt-1 text-lg">Build the habit</CardTitle>
         </div>
         <Target className="size-5 text-muted-foreground" />
@@ -93,7 +93,7 @@ function WeeklyGoal({ activity }: { activity: DemoActivity[] }) {
         <div className="mt-5 grid grid-cols-7 gap-1.5" aria-label="Activity this week">
           {days.map((count, index) => (
              <div key={`${WEEKDAY_LABELS[index]}-${index}`} className="text-center">
-              <span className={`mx-auto grid size-7 place-items-center rounded-lg text-[10px] font-semibold ${count ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`} title={`${count} activities`}>
+              <span className={`mx-auto grid size-7 place-items-center rounded-lg text-[10px] font-semibold ${count ? "bg-foreground text-background" : "bg-secondary text-muted-foreground"}`} title={`${count} activities`}>
                 {count || "·"}
               </span>
                <span className="mt-1 block text-[10px] text-muted-foreground">{WEEKDAY_LABELS[index]}</span>
@@ -112,14 +112,14 @@ function RecentActivity({ activity }: { activity: DemoActivity[] }) {
   const entries = activity.slice(-4).reverse();
   return (
     <Card className="h-full rounded-2xl">
-      <CardHeader className="flex-row items-center gap-2 space-y-0"><CalendarDays className="size-4 text-primary" /><CardTitle className="text-lg">Recent activity</CardTitle></CardHeader>
+      <CardHeader className="flex-row items-center gap-2 space-y-0"><CalendarDays className="size-4 text-foreground" /><CardTitle className="text-lg">Recent activity</CardTitle></CardHeader>
       <CardContent>
         {entries.length ? (
           <div className="space-y-2">
             {entries.map((entry) => <div key={`${entry.created_at}-${entry.label}`} className="flex items-center gap-3 py-1.5"><Flame className="size-4 shrink-0 text-muted-foreground" /><span className="min-w-0 flex-1 truncate text-xs font-medium">{entry.label}</span><span className="shrink-0 text-[10px] text-muted-foreground">{formatShortMonthDay(entry.created_at)}</span></div>)}
           </div>
         ) : <p className="text-sm leading-relaxed text-muted-foreground">Your completed lessons, labs, assessments, and Judge attempts will appear here.</p>}
-        <Button variant="ghost" size="sm" className="mt-4 px-0 text-primary" asChild><Link href="/rank">View your progress <ArrowRight /></Link></Button>
+        <Button variant="ghost" size="sm" className="mt-4 px-0 text-foreground underline hover:text-muted-foreground" asChild><Link href="/rank">View your progress <ArrowRight /></Link></Button>
       </CardContent>
     </Card>
   );

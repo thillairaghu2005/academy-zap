@@ -51,7 +51,7 @@ export function AdminUsersClient() {
       sortValue: (u) => u.display_name,
       cell: (u) => (
         <div className="flex items-center gap-3">
-          <div className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-caption font-bold text-primary">
+          <div className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-secondary text-caption font-bold text-foreground">
             {u.display_name
               .split(" ")
               .map((n) => n[0])

@@ -60,7 +60,7 @@ export function Challenges() {
       <div className="relative overflow-hidden rounded-xl border border-border bg-card p-6 sm:p-8 mb-8 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-3">
-            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-4xl text-foreground">
+            <h1 className="font-display text-h1 text-foreground">
               Hands-on Coding &amp; Architecture Arena
             </h1>
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -82,7 +82,7 @@ export function Challenges() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 flex flex-col gap-4">
           <h2 className="text-lg font-semibold flex items-center gap-2">
-            <CodeXml className="size-5 text-primary" />
+            <CodeXml className="size-5 text-foreground" />
             Problem Set
           </h2>
           {MOCK_CHALLENGES.map((chal, idx) => (
@@ -96,7 +96,7 @@ export function Challenges() {
                 <CardContent className="p-5 flex flex-col sm:flex-row gap-5 items-start sm:items-center justify-between">
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <Badge variant={chal.difficulty === "Hard" ? "destructive" : chal.difficulty === "Medium" ? "default" : "secondary"}>
+                      <Badge variant="outline" className="border-border bg-secondary text-foreground">
                         {chal.difficulty}
                       </Badge>
                       {chal.tags.map(tag => (
@@ -107,11 +107,11 @@ export function Challenges() {
                     </div>
                     <h3 className="font-semibold text-base mb-1 truncate flex items-center gap-2">
                       {chal.title}
-                      {chal.status === "completed" && <CheckCircle2 className="size-4 text-primary" />}
+                      {chal.status === "completed" && <CheckCircle2 className="size-4 text-foreground" />}
                     </h3>
                     <p className="text-sm text-muted-foreground line-clamp-1">{chal.description}</p>
                   </div>
-                  <div className="flex items-center gap-4 shrink-0 w-full sm:w-auto justify-between sm:justify-end border-t border-border sm:border-0 pt-4 sm:pt-0">
+                  <div className="flex items-center gap-4 shrink-0 w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0">
                     <div className="text-right">
                       <p className="text-xs text-muted-foreground mb-0.5">Reward</p>
                       <p className="font-semibold text-foreground flex items-center gap-1 text-sm">
@@ -134,7 +134,7 @@ export function Challenges() {
         {/* Sidebar / Leaderboard Preview */}
         <div className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold flex items-center gap-2">
-            <Trophy className="size-5 text-primary" />
+            <Trophy className="size-5 text-foreground" />
             Top Hackers (This Week)
           </h2>
           <Card className="overflow-hidden">

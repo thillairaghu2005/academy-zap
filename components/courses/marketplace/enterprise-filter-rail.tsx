@@ -167,7 +167,7 @@ export function EnterpriseFilterRail({
       </div>
 
       {/* Skill Level */}
-      <div className="space-y-2 border-t border-border/60 pt-4">
+      <div className="space-y-2 pt-4">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Skill Level
         </h3>
@@ -195,7 +195,7 @@ export function EnterpriseFilterRail({
       </div>
 
       {/* Learning Format */}
-      <div className="space-y-2 border-t border-border/60 pt-4">
+      <div className="space-y-2 pt-4">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Learning Format
         </h3>
@@ -223,7 +223,7 @@ export function EnterpriseFilterRail({
       </div>
 
       {/* Duration */}
-      <div className="space-y-2 border-t border-border/60 pt-4">
+      <div className="space-y-2 pt-4">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Duration
         </h3>
@@ -250,7 +250,7 @@ export function EnterpriseFilterRail({
       </div>
 
       {/* Pricing / Access */}
-      <div className="space-y-2 border-t border-border/60 pt-4">
+      <div className="space-y-2 pt-4">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Access
         </h3>

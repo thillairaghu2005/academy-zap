@@ -87,7 +87,7 @@ export function CertificateDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Award className="size-5 text-primary" />
+            <Award className="size-5 text-foreground" />
             Course complete — certificate
           </DialogTitle>
           <DialogDescription>
@@ -106,11 +106,11 @@ export function CertificateDialog({
           <div className="pointer-events-none absolute -bottom-16 -left-16 size-48 rounded-full bg-primary/10 blur-2xl" />
 
           <div className="relative z-10">
-            <BadgeCheck className="mx-auto size-9 text-primary" />
+            <BadgeCheck className="mx-auto size-9 text-foreground" />
             {/* Animated seal — the ring + check line-draw on open (UI §4.5). */}
             <svg
               viewBox="0 0 96 96"
-              className="pointer-events-none absolute -right-3 -top-3 size-24 text-primary"
+              className="pointer-events-none absolute -right-3 -top-3 size-24 text-foreground"
               aria-hidden="true"
             >
               <motion.circle
@@ -141,7 +141,7 @@ export function CertificateDialog({
                 }
               />
             </svg>
-            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground">
               Zapsters · Certificate of Completion
             </p>
             <p className="mt-4 text-sm text-muted-foreground">This certifies that</p>

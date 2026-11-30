@@ -114,7 +114,7 @@ function ObjectivesPanel({
           variant={allDone ? "secondary" : "outline"}
           className={cn(
             "text-caption",
-            allDone && "border-primary/40 bg-primary/10 text-primary font-semibold",
+            allDone && "border-border bg-secondary text-foreground font-semibold",
           )}
         >
           {session.objectives_completed.length}/{lab.objectives.length}
@@ -130,12 +130,12 @@ function ObjectivesPanel({
               className={cn(
                 "flex items-start gap-2.5 rounded-lg border px-3 py-2.5 transition-colors",
                 completed
-                  ? "border-primary/20 bg-primary/5"
+                  ? "border-border bg-secondary/40"
                   : "border-border bg-card",
               )}
             >
               {completed ? (
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-foreground" />
               ) : (
                 <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground/50" />
               )}
@@ -208,7 +208,7 @@ function SessionEnded({
       className="flex flex-col items-center gap-4 py-10 text-center"
     >
       {isCompleted ? (
-        <CheckCircle2 className="size-12 text-primary" />
+        <CheckCircle2 className="size-12 text-foreground" />
       ) : kind === "timed_out" ? (
         <TimerReset className="size-12 text-muted-foreground" />
       ) : (
@@ -254,7 +254,7 @@ function SessionEnded({
               Submit Writeup
             </Button>
           ) : (
-            <Badge variant="outline" className="h-9 px-3 border-primary/40 bg-primary/10 text-primary font-semibold">
+            <Badge variant="outline" className="h-9 px-3 border-border bg-secondary text-foreground font-semibold">
               Writeup Submitted (Pending Review)
             </Badge>
           )}
@@ -514,7 +514,7 @@ export function LabSessionClient({
               className={cn(
                 "flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-sm font-semibold tabular-nums",
                 low
-                  ? "border-primary/40 bg-primary/10 text-primary font-bold"
+                  ? "border-border bg-secondary text-foreground font-bold"
                   : "border-border bg-secondary text-muted-foreground",
               )}
               title="Hard timeout countdown"
@@ -555,12 +555,12 @@ export function LabSessionClient({
           {/* Terminal / GUI area */}
           <div className="flex flex-col gap-3">
             <div className="overflow-hidden rounded-xl border border-border bg-zinc-950 shadow-sm">
-              <div className="flex items-center justify-between border-b border-white/5 bg-zinc-900 px-3.5 py-2">
+              <div className="flex items-center justify-between bg-zinc-900 px-3.5 py-2">
                 <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                   {lab?.requires_gui ? (
-                    <Monitor className="size-3.5 text-primary" />
+                    <Monitor className="size-3.5 text-foreground" />
                   ) : (
-                    <Terminal className="size-3.5 text-primary" />
+                    <Terminal className="size-3.5 text-foreground" />
                   )}
                   {lab?.requires_gui ? "Guacamole GUI viewer" : "shell — ttyd over WebSocket"}
                 </span>

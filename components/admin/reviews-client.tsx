@@ -29,7 +29,7 @@ import { apiErrorMessage } from "@/lib/api/client";
 function StatusPill({ status }: { status: CredentialReview["status"] }) {
   const styles: Record<string, string> = {
     verified: "border-border bg-secondary text-foreground",
-    flagged: "border-primary/40 bg-primary/10 text-primary font-semibold",
+    flagged: "border-border bg-secondary text-foreground font-semibold",
     revoked: "border-border bg-secondary text-muted-foreground line-through",
   };
   return (
@@ -181,9 +181,9 @@ export function AdminReviewsClient() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
         {/* Queue */}
         <section className="min-w-0 rounded-xl border border-border bg-card">
-          <div className="border-b border-border px-4 py-3">
+          <div className="px-4 py-3">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <ShieldAlert className="size-4 text-primary" />
+              <ShieldAlert className="size-4 text-foreground" />
               Flagged queue
               <span className="ml-auto rounded-full bg-secondary px-2 py-0.5 text-caption font-medium text-muted-foreground">
                 {queueQuery.data?.length ?? 0}
@@ -325,7 +325,7 @@ export function AdminReviewsClient() {
                 )}
               </div>
 
-              <div className="border-t border-border pt-4">
+              <div className="pt-4">
                 <ReviewActions
                   review={activeDetail}
                   onDone={(result) => setDetail({ ...activeDetail, ...result })}

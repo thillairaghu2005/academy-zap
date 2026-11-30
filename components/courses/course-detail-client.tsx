@@ -58,15 +58,15 @@ function formatDuration(seconds: number): string {
 
 function getLessonActivityIcon(lesson: CourseLesson) {
   if (lesson.title.toLowerCase().includes("lab") || lesson.title.toLowerCase().includes("hands-on")) {
-    return <FlaskConical className="size-4 text-primary" />;
+    return <FlaskConical className="size-4 text-foreground" />;
   }
   if (lesson.title.toLowerCase().includes("quiz") || lesson.title.toLowerCase().includes("knowledge check") || lesson.title.toLowerCase().includes("assessment")) {
-    return <Lightbulb className="size-4 text-primary" />;
+    return <Lightbulb className="size-4 text-foreground" />;
   }
   if (lesson.kind === "article") {
-    return <FileText className="size-4 text-primary/80" />;
+    return <FileText className="size-4 text-foreground" />;
   }
-  return <PlayCircle className="size-4 text-primary/80" />;
+  return <PlayCircle className="size-4 text-foreground" />;
 }
 
 function getLessonActivityLabel(lesson: CourseLesson): string {
@@ -106,7 +106,7 @@ function LessonRow({
           className={cn(
             "grid size-6 shrink-0 place-items-center rounded-full border text-[11px] font-semibold",
             completed
-              ? "border-primary/20 bg-primary/10 text-primary"
+              ? "border-border bg-secondary text-foreground"
               : "border-border text-muted-foreground",
           )}
         >
@@ -135,7 +135,7 @@ function LessonRow({
             : formatDuration(lesson.duration_seconds)}
         </span>
         {lesson.isPreview && (
-          <Badge variant="outline" className="text-[10px] uppercase border-primary/30 text-primary py-0 px-1.5">
+          <Badge variant="outline" className="text-[10px] uppercase border-border text-foreground py-0 px-1.5">
             Preview
           </Badge>
         )}
@@ -287,7 +287,7 @@ export function CourseDetailClient({
         </Link>
 
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="font-mono text-[11px] text-primary border-primary/30 bg-primary/10">
+          <Badge variant="outline" className="font-mono text-[11px] text-foreground border-border bg-secondary">
             {meta.courseCode}
           </Badge>
           <span className="text-xs text-muted-foreground hidden sm:inline">
@@ -298,8 +298,8 @@ export function CourseDetailClient({
 
       {/* Preview banner */}
       {isPreview ? (
-        <div className="mt-4 flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3">
-          <Clock className="mt-0.5 size-4 shrink-0 text-primary" />
+        <div className="mt-4 flex items-start gap-3 rounded-xl border border-border bg-secondary px-4 py-3">
+          <Clock className="mt-0.5 size-4 shrink-0 text-foreground" />
           <div className="text-sm">
             <p className="font-medium text-foreground">
               {isDraft
@@ -323,8 +323,8 @@ export function CourseDetailClient({
             <div className="relative z-10 flex flex-col gap-4">
               {/* Partner Badges */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex w-fit max-w-full basis-full flex-wrap items-center gap-1.5 rounded-md bg-primary/10 border border-primary/20 px-2.5 py-1 text-[11px] font-semibold text-primary font-mono break-words sm:basis-auto">
-                  <ShieldCheck className="size-3.5" />
+                <span className="inline-flex w-fit max-w-full basis-full flex-wrap items-center gap-1.5 rounded-md bg-secondary border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground font-mono break-words sm:basis-auto">
+                  <ShieldCheck className="size-3.5 text-foreground" />
                   {meta.courseCode} · Enterprise Standard
                 </span>
                 <Badge variant="outline" className="uppercase tracking-wider text-[11px]">
@@ -340,7 +340,7 @@ export function CourseDetailClient({
               </div>
 
               {/* Title & Subtitle */}
-              <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground leading-tight">
+              <h1 className="font-display text-h1 text-foreground leading-tight">
                 {course.title}
               </h1>
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-3xl">
@@ -348,9 +348,9 @@ export function CourseDetailClient({
               </p>
 
               {/* Metadata KPI Strip */}
-              <div className="grid grid-cols-2 gap-x-3 gap-y-2 py-3 border-y border-border/60 text-xs text-muted-foreground sm:flex sm:flex-wrap sm:gap-x-6">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-2 py-3 text-xs text-muted-foreground sm:flex sm:flex-wrap sm:gap-x-6">
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <Star className="size-3.5 fill-primary text-primary" />
+                  <Star className="size-3.5 fill-foreground text-foreground" />
                   <span className="font-semibold text-foreground">
                     {course.rating > 0 ? course.rating.toFixed(1) : "4.9"}
                   </span>
@@ -367,11 +367,11 @@ export function CourseDetailClient({
                   <span>{course.estimated_hours} Hours total</span>
                 </span>
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <Award className="size-3.5 text-primary" />
+                  <Award className="size-3.5 text-foreground" />
                   <span className="text-foreground font-medium">{meta.badgeInfo.ceuCredits} CEU Credits</span>
                 </span>
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-primary" />
+                  <CheckCircle2 className="size-3.5 text-foreground" />
                   <span>80% Passing Threshold</span>
                 </span>
               </div>
@@ -384,7 +384,7 @@ export function CourseDetailClient({
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <p className="text-sm font-semibold text-foreground">{course.instructor.display_name}</p>
-                    <ShieldCheck className="size-3.5 text-primary" />
+                    <ShieldCheck className="size-3.5 text-foreground" />
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {course.instructor.title} · Certified Enterprise Instructor
@@ -452,7 +452,7 @@ export function CourseDetailClient({
               {/* What you will learn */}
               <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
-                  <Compass className="size-5 text-primary" />
+                  <Compass className="size-5 text-foreground" />
                   <h3 className="font-display text-lg font-bold text-foreground">
                     What you will learn & demonstrate
                   </h3>
@@ -460,7 +460,7 @@ export function CourseDetailClient({
                 <div className="grid gap-3.5 sm:grid-cols-2">
                   {meta.learningObjectives.map((obj, i) => (
                     <div key={i} className="flex items-start gap-2.5">
-                      <Check className="size-4 shrink-0 text-primary mt-0.5" />
+                      <Check className="size-4 shrink-0 text-foreground mt-0.5" />
                       <span className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                         {obj}
                       </span>
@@ -477,7 +477,7 @@ export function CourseDetailClient({
                 <div className="grid gap-3 sm:grid-cols-3">
                   {meta.targetAudience.map((role, i) => (
                     <div key={i} className="rounded-xl border border-border bg-surface-1 p-4">
-                      <Users className="size-5 text-primary mb-2.5" />
+                      <Users className="size-5 text-foreground mb-2.5" />
                       <h4 className="text-sm font-semibold text-foreground">{role.role}</h4>
                       <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                         {role.desc}
@@ -495,7 +495,7 @@ export function CourseDetailClient({
                 <ul className="space-y-2 text-xs sm:text-sm text-muted-foreground">
                   {meta.prerequisites.map((req, i) => (
                     <li key={i} className="flex items-start gap-2.5">
-                      <Check className="size-3.5 text-primary mt-1 shrink-0" />
+                      <Check className="size-3.5 text-foreground mt-1 shrink-0" />
                       <span>{req}</span>
                     </li>
                   ))}
@@ -522,7 +522,7 @@ export function CourseDetailClient({
 
               {/* Related Courses & Next Learning Path (Requirement 5.E) */}
               {relatedCourses.length > 0 && (
-                <section className="space-y-4 pt-6 border-t border-border/60">
+                <section className="space-y-4 pt-6">
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="font-display text-base font-bold text-foreground">
@@ -550,16 +550,16 @@ export function CourseDetailClient({
                           <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
                             {rel.level}
                           </span>
-                          <h4 className="mt-1 font-display text-sm font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors">
+                          <h4 className="mt-1 font-display text-sm font-bold text-foreground line-clamp-2 transition-colors">
                             {rel.title}
                           </h4>
                           <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
                             {rel.description}
                           </p>
                         </div>
-                        <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/50">
+                        <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground pt-2">
                           <span>{rel.durationHours} Hours</span>
-                          <span className="text-primary font-semibold group-hover:underline">Explore</span>
+                          <span className="text-foreground font-semibold group-hover:underline">Explore</span>
                         </div>
                       </Link>
                     ))}
@@ -695,7 +695,7 @@ export function CourseDetailClient({
                       <h3 className="font-display text-lg font-bold text-foreground">
                         {course.instructor.display_name}
                       </h3>
-                      <ShieldCheck className="size-4 text-primary" />
+                      <ShieldCheck className="size-4 text-foreground" />
                     </div>
                     <p className="text-sm text-muted-foreground">{course.instructor.title}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -704,7 +704,7 @@ export function CourseDetailClient({
                   </div>
                 </div>
 
-                <p className="text-sm text-muted-foreground leading-relaxed pt-2 border-t border-border/60">
+                <p className="text-sm text-muted-foreground leading-relaxed pt-2">
                   {course.instructor.display_name} is an enterprise practitioner specializing in production-grade systems architecture, cloud workload hardening, and automated threat detection. With over a decade of real-world experience, they have trained tens of thousands of engineers across Fortune 500 organizations.
                 </p>
 
@@ -753,7 +753,7 @@ export function CourseDetailClient({
             ) : null}
 
             {/* Price Header */}
-            <div className="flex items-baseline justify-between border-b border-border/60 pb-4">
+            <div className="flex items-baseline justify-between pb-2">
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
                   Tuition / Access
@@ -823,36 +823,36 @@ export function CourseDetailClient({
             </div>
 
             {/* Course Curriculum Summary */}
-            <div className="space-y-3 pt-2 border-t border-border/60 text-xs text-muted-foreground">
+            <div className="space-y-3 pt-2 text-xs text-muted-foreground">
               <span className="font-semibold text-foreground block text-[11px] uppercase tracking-wider">
                 Course Details:
               </span>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <Clock className="size-4 text-primary shrink-0" />
+                  <Clock className="size-4 text-foreground shrink-0" />
                   <span>{course.estimated_hours} Hours self-paced learning</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <BookOpen className="size-4 text-primary shrink-0" />
+                  <BookOpen className="size-4 text-foreground shrink-0" />
                   <span>{allLessons.length} technical lessons & exercises</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <FlaskConical className="size-4 text-primary shrink-0" />
+                  <FlaskConical className="size-4 text-foreground shrink-0" />
                   <span>Interactive cloud sandboxes & lab tasks</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Lightbulb className="size-4 text-primary shrink-0" />
+                  <Lightbulb className="size-4 text-foreground shrink-0" />
                   <span>Knowledge check quizzes & module reviews</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className="size-4 text-primary shrink-0" />
+                  <Check className="size-4 text-foreground shrink-0" />
                   <span>Full lifetime access to course content</span>
                 </div>
               </div>
             </div>
 
             {/* Quick action buttons */}
-            <div className="pt-2 border-t border-border/60 flex flex-col gap-2">
+            <div className="pt-2 flex flex-col gap-2">
               <Button
                 variant="outline"
                 size="sm"

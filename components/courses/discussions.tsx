@@ -50,7 +50,7 @@ export function DiscussionsPanel({ lessonId }: { lessonId: string }) {
   });
 
   if (isLoading) {
-    return <div className="flex items-center justify-center p-8"><span className="text-sm text-muted-foreground animate-pulse">Loading discussions...</span></div>;
+    return <div className="flex items-center justify-center p-8"><span className="text-sm text-muted-foreground">Loading discussions...</span></div>;
   }
 
   return (
@@ -92,7 +92,7 @@ export function DiscussionsPanel({ lessonId }: { lessonId: string }) {
                   <Button 
                     variant="ghost" 
                     size="icon" 
-                    className="h-8 w-8 text-muted-foreground hover:text-primary"
+                    className="h-8 w-8 text-muted-foreground hover:text-foreground"
                     onClick={() => upvoteThreadMutation.mutate(thread.id)}
                   >
                     <ThumbsUp className="size-4" />
@@ -137,15 +137,15 @@ export function DiscussionsPanel({ lessonId }: { lessonId: string }) {
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
                                 <span className="text-xs font-semibold">{reply.author.name}</span>
-                                {reply.author.role === "instructor" && <Badge variant="secondary" className="text-[10px] px-1 py-0 h-4 bg-primary/10 text-primary border-transparent">Instructor</Badge>}
+                                {reply.author.role === "instructor" && <Badge variant="secondary" className="text-[10px] px-1 py-0 h-4 border-border bg-secondary text-foreground">Instructor</Badge>}
                                 <span className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(reply.created_at))} ago</span>
                               </div>
                               <div className="flex items-center gap-2">
-                                {reply.is_accepted_answer && <span className="flex items-center gap-1 text-xs text-foreground font-medium"><CheckCircle className="size-3 text-primary" /> Answer</span>}
+                                {reply.is_accepted_answer && <span className="flex items-center gap-1 text-xs text-foreground font-medium"><CheckCircle className="size-3 text-foreground" /> Answer</span>}
                                 <Button 
                                   variant="ghost" 
                                   size="icon" 
-                                  className="h-6 w-6 text-muted-foreground hover:text-primary"
+                                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
                                   onClick={() => upvoteReplyMutation.mutate({ threadId: thread.id, replyId: reply.id })}
                                 >
                                   <ThumbsUp className="size-3" />

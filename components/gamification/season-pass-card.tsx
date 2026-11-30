@@ -52,9 +52,9 @@ export function SeasonPassCard() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/60 px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-card/60 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <Ticket className="size-5 text-primary" />
+          <Ticket className="size-5 text-foreground" />
           <div>
             <p className="font-display text-small font-bold">
               {data.season_name}
@@ -66,7 +66,7 @@ export function SeasonPassCard() {
         </div>
         {data.premium_owned ? (
           <Badge className="border-border bg-secondary text-foreground">
-            <Crown className="size-3 text-primary" /> Premium track
+            <Crown className="size-3 text-foreground" /> Premium track
           </Badge>
         ) : (
           <Badge variant="outline" className="text-caption">

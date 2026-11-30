@@ -70,38 +70,38 @@ function getLessonActivityDetails(lesson: CourseLesson) {
     return {
       type: "lab",
       label: "Hands-on Builder Lab",
-      icon: <FlaskConical className="size-4 text-primary" />,
-      badgeClass: "border-primary/30 bg-primary/10 text-primary",
+      icon: <FlaskConical className="size-4 text-foreground" />,
+      badgeClass: "border-border bg-secondary text-foreground",
     };
   }
   if (title.includes("assessment") || title.includes("capstone") || title.includes("final")) {
     return {
       type: "assessment" as const,
       label: "Graded Final Assessment (10 Questions)",
-      icon: <Award className="size-4 text-primary" />,
-      badgeClass: "border-primary/30 bg-primary/10 text-primary font-bold",
+      icon: <Award className="size-4 text-foreground" />,
+      badgeClass: "border-border bg-secondary text-foreground font-bold",
     };
   }
   if (title.includes("quiz") || title.includes("knowledge check")) {
     return {
       type: "quiz" as const,
       label: "Module Quiz (10 Questions)",
-      icon: <Lightbulb className="size-4 text-primary" />,
-      badgeClass: "border-primary/30 bg-primary/10 text-primary",
+      icon: <Lightbulb className="size-4 text-foreground" />,
+      badgeClass: "border-border bg-secondary text-foreground",
     };
   }
   if (lesson.kind === "article") {
     return {
       type: "guide",
       label: "Interactive Concept Guide",
-      icon: <FileText className="size-4 text-primary/80" />,
+      icon: <FileText className="size-4 text-foreground" />,
       badgeClass: "border-border bg-surface-2 text-foreground",
     };
   }
   return {
     type: "video",
     label: "Multimedia Lecture",
-    icon: <PlayCircle className="size-4 text-primary/80" />,
+    icon: <PlayCircle className="size-4 text-foreground" />,
     badgeClass: "border-border bg-surface-2 text-foreground",
   };
 }
@@ -189,9 +189,9 @@ function SkillBuildArticleBody({ lesson, course }: { lesson: CourseLesson; cours
       </div>
 
       {/* Architecture Best Practice Callout Box */}
-      <div className="rounded-xl border border-primary/25 bg-primary/5 p-4 sm:p-5 text-sm space-y-2">
-        <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
-          <Lightbulb className="size-4" />
+      <div className="rounded-xl border border-border bg-secondary/20 p-4 sm:p-5 text-sm space-y-2">
+        <div className="flex items-center gap-2 text-foreground font-bold text-xs uppercase tracking-wider">
+          <Lightbulb className="size-4 text-foreground" />
           <span>{content.bestPractice.title}</span>
         </div>
         <p className="text-xs sm:text-sm text-foreground leading-relaxed">
@@ -203,13 +203,13 @@ function SkillBuildArticleBody({ lesson, course }: { lesson: CourseLesson; cours
       {content.keyTakeaways && content.keyTakeaways.length > 0 && (
         <div className="rounded-xl border border-border bg-surface-1 p-4 sm:p-5 space-y-3">
           <div className="flex items-center gap-2 text-foreground font-semibold text-xs uppercase tracking-wider">
-            <CheckCircle2 className="size-4 text-primary" />
+            <CheckCircle2 className="size-4 text-foreground" />
             <span>Key Takeaways</span>
           </div>
           <ul className="space-y-1.5 text-xs sm:text-sm text-muted-foreground">
             {content.keyTakeaways.map((takeaway, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <Check className="size-3.5 text-primary shrink-0 mt-0.5" />
+                <Check className="size-3.5 text-foreground shrink-0 mt-0.5" />
                 <span>{takeaway}</span>
               </li>
             ))}
@@ -271,7 +271,7 @@ function SkillBuildLabSandbox({
               <span className="text-xs font-bold text-white uppercase tracking-wider">
                 Cloud Sandbox Session Active
               </span>
-              <Badge variant="outline" className="text-[10px] border-primary/30 text-primary bg-primary/10">
+              <Badge variant="outline" className="text-[10px] border-border text-foreground bg-secondary">
                 Connected
               </Badge>
             </div>
@@ -290,7 +290,7 @@ function SkillBuildLabSandbox({
             size="sm"
             variant="outline"
             onClick={handleValidateLab}
-            className="text-xs border-primary/30 text-primary hover:bg-primary/10 gap-1.5"
+            className="text-xs border-border text-foreground hover:bg-secondary gap-1.5"
           >
             <ShieldCheck className="size-3.5" />
             Validate Lab
@@ -301,7 +301,7 @@ function SkillBuildLabSandbox({
       {/* Lab Overview Card */}
       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
         <div>
-          <Badge variant="outline" className="text-[10px] uppercase border-primary/30 bg-primary/10 text-primary mb-2">
+          <Badge variant="outline" className="text-[10px] uppercase border-border bg-secondary text-foreground mb-2">
             Hands-on Lab Exercise
           </Badge>
           <h3 className="font-display text-xl font-bold text-foreground">
@@ -321,7 +321,7 @@ function SkillBuildLabSandbox({
             {labData.topologyNodes.map((node, i) => (
               <React.Fragment key={node.id}>
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-medium text-foreground">
-                  <Server className="size-3 text-primary shrink-0" />
+                  <Server className="size-3 text-foreground shrink-0" />
                   <span>{node.label}</span>
                 </div>
                 {i < labData.topologyNodes.length - 1 && (
@@ -353,7 +353,7 @@ function SkillBuildLabSandbox({
                   className={cn(
                     "flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors",
                     isDone
-                      ? "border-primary/40 bg-primary/5 text-foreground"
+                      ? "border-border bg-secondary/40 text-foreground"
                       : "border-border bg-surface-1 hover:bg-surface-2/60 text-muted-foreground",
                   )}
                 >
@@ -361,7 +361,7 @@ function SkillBuildLabSandbox({
                     className={cn(
                       "grid size-5 shrink-0 place-items-center rounded-md border text-xs mt-0.5 transition-colors",
                       isDone
-                        ? "border-primary bg-primary text-primary-foreground"
+                        ? "border-foreground bg-foreground text-background"
                         : "border-border bg-card text-transparent",
                     )}
                   >
@@ -375,7 +375,7 @@ function SkillBuildLabSandbox({
                       {task.description}
                     </p>
                     {task.cliHint && (
-                      <div className="pt-1 flex items-center gap-1.5 font-mono text-[11px] text-primary">
+                      <div className="pt-1 flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
                         <Terminal className="size-3" />
                         <code>{task.cliHint}</code>
                       </div>
@@ -391,7 +391,7 @@ function SkillBuildLabSandbox({
         <div className="rounded-xl border border-slate-800 bg-slate-950 overflow-hidden shadow-lg mt-4">
           <div className="flex items-center justify-between bg-slate-900 px-4 py-2.5 border-b border-slate-800 text-xs text-slate-300">
             <div className="flex items-center gap-2 font-mono">
-              <Terminal className="size-3.5 text-primary" />
+              <Terminal className="size-3.5 text-foreground" />
               <span>cloudshell@zapsters-sandbox:~$ {activeCommand}</span>
             </div>
             <div className="flex items-center gap-2">
@@ -536,7 +536,7 @@ function SkillBuildKnowledgeCheck({
         </p>
 
         {/* Live Answering Progress Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs">
           <span className="text-muted-foreground">
             Progress:{" "}
             <strong className="text-foreground">
@@ -647,15 +647,15 @@ function SkillBuildKnowledgeCheck({
                   className={cn(
                     "p-4 rounded-xl border text-xs sm:text-sm leading-relaxed space-y-1.5",
                     isCorrect
-                      ? "border-primary/30 bg-primary/5 text-foreground"
+                      ? "border-border bg-secondary/50 text-foreground"
                       : "border-border bg-secondary/30 text-foreground",
                   )}
                 >
                   <div className="flex items-center gap-1.5 font-bold text-xs">
                     {isCorrect ? (
-                      <CheckCircle2 className="size-4 text-primary" />
+                      <CheckCircle2 className="size-4 text-foreground" />
                     ) : (
-                      <HelpCircle className="size-4 text-primary" />
+                      <HelpCircle className="size-4 text-foreground" />
                     )}
                     <span>Technical Rationale:</span>
                   </div>
@@ -1030,7 +1030,7 @@ export function PlayerClient({ course }: { course: Course }) {
           </Link>
           <span className="text-border">/</span>
           <div className="flex items-center gap-2 truncate text-xs">
-            <Badge variant="outline" className="font-mono text-primary font-semibold text-[10px] border-primary/30 bg-primary/5 hidden sm:inline-flex">
+            <Badge variant="outline" className="font-mono text-foreground font-semibold text-[10px] border-border bg-secondary hidden sm:inline-flex">
               {meta.courseCode}
             </Badge>
             <span className="text-muted-foreground truncate hidden lg:inline">
@@ -1105,7 +1105,7 @@ export function PlayerClient({ course }: { course: Course }) {
           {/* Drawer Header with Course Code & Progress */}
           <div className="shrink-0 bg-card p-4 border-b border-border space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-primary font-mono px-2 py-0.5 rounded bg-primary/10 border border-primary/20">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-foreground font-mono px-2 py-0.5 rounded bg-secondary border border-border">
                 {meta.courseCode}
               </span>
               <span className="text-[11px] font-bold text-muted-foreground font-mono">
@@ -1178,7 +1178,7 @@ export function PlayerClient({ course }: { course: Course }) {
 
                   {/* Module Topics */}
                   {!isCollapsed && (
-                    <div className="bg-surface-1/40 space-y-0.5 p-1 border-t border-border/40">
+                    <div className="bg-surface-1/40 space-y-0.5 p-1">
                       {section.lessons.map((lesson) => {
                         if (filteredLessons && !filteredLessons.has(lesson.id)) return null;
 
@@ -1212,7 +1212,7 @@ export function PlayerClient({ course }: { course: Course }) {
                             </div>
 
                             {done ? (
-                              <Check className="size-4 shrink-0 text-primary stroke-[2.5]" />
+                              <Check className="size-4 shrink-0 text-foreground stroke-[2.5]" />
                             ) : (
                               <span className="size-4 shrink-0" />
                             )}
@@ -1240,7 +1240,7 @@ export function PlayerClient({ course }: { course: Course }) {
                     <div className="flex items-start gap-4">
                       <ShieldCheck className="size-6 text-foreground shrink-0 mt-0.5" />
                       <div className="space-y-1.5 flex-1">
-                        <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary text-xs font-semibold">
+                        <Badge variant="outline" className="border-border bg-secondary text-foreground text-xs font-semibold">
                           Prerequisite Gate · All Modules Required
                         </Badge>
                         <h3 className="font-display text-2xl font-bold text-foreground">
@@ -1255,7 +1255,7 @@ export function PlayerClient({ course }: { course: Course }) {
                     <div className="p-4 rounded-xl border border-border bg-surface-1 space-y-2">
                       <div className="flex items-center justify-between text-xs font-medium">
                         <span className="text-foreground">Module Curriculum Completion</span>
-                        <span className="text-primary font-mono font-bold">
+                        <span className="text-foreground font-mono font-bold">
                           {completedPriorCount} of {priorLessons.length} Topics Completed ({Math.round((completedPriorCount / Math.max(1, priorLessons.length)) * 100)}%)
                         </span>
                       </div>
@@ -1342,7 +1342,7 @@ export function PlayerClient({ course }: { course: Course }) {
                     <div className="space-y-6">
                       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
                         <div className="flex items-center gap-2 text-foreground font-bold text-base">
-                          <Download className="size-5 text-primary" />
+                          <Download className="size-5 text-foreground" />
                           <h3>Course Resources, Whitepapers & Cheatsheets</h3>
                         </div>
                         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
@@ -1399,8 +1399,8 @@ export function PlayerClient({ course }: { course: Course }) {
 
               {/* Lesson Completion Status Alert */}
               {isActiveCompleted && (
-                <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-foreground">
-                  <CheckCircle2 className="size-5 shrink-0 text-primary" />
+                <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary/30 p-4 text-foreground">
+                  <CheckCircle2 className="size-5 shrink-0 text-foreground" />
                   <div className="text-xs sm:text-sm">
                     <p className="font-semibold text-foreground">
                       Topic Completed & Verified
@@ -1417,7 +1417,7 @@ export function PlayerClient({ course }: { course: Course }) {
                 <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <Badge variant="outline" className="text-xs border-primary/30 bg-primary/20 text-primary font-bold mb-2">
+                      <Badge variant="outline" className="text-xs border-border bg-secondary text-foreground font-bold mb-2">
                         Milestone Unlocked · Credential Ready
                       </Badge>
                       <h3 className="font-display text-2xl font-bold text-foreground">
@@ -1427,7 +1427,7 @@ export function PlayerClient({ course }: { course: Course }) {
                         You have met all curriculum requirements and passed the scenario knowledge check. Your official digital credential is ready to be claimed and shared to LinkedIn / Credly.
                       </p>
                     </div>
-                    <Award className="size-10 text-primary shrink-0" />
+                    <Award className="size-10 text-foreground shrink-0" />
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -1442,7 +1442,7 @@ export function PlayerClient({ course }: { course: Course }) {
               <div ref={sentinelRef} className="h-2 w-full" aria-hidden="true" />
 
               {/* Bottom Navigation Strip (Previous / Next Topic) */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-6 border-t border-border">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-6">
                 {previousLesson ? (
                   <Button
                     variant="outline"
@@ -1468,17 +1468,17 @@ export function PlayerClient({ course }: { course: Course }) {
                   {/* Reading / Auto-completion / Quiz status */}
                   {isActiveCompleted ? (
                     <div className="flex items-center gap-1.5 text-xs text-foreground font-medium">
-                      <CheckCircle2 className="size-3.5 text-primary" />
+                      <CheckCircle2 className="size-3.5 text-foreground" />
                       <span>{isQuizOrAssessment ? "Assessment Passed" : "Topic Completed"}</span>
                     </div>
                   ) : isQuizOrAssessment ? (
-                    <div className="flex items-center gap-1.5 text-xs text-primary font-medium">
+                    <div className="flex items-center gap-1.5 text-xs text-foreground font-medium">
                       <Lightbulb className="size-3.5" />
                       <span>Pass quiz (&ge; 80%) to complete</span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <ArrowDown className="size-3.5 text-primary animate-bounce" />
+                      <ArrowDown className="size-3.5 text-foreground" />
                       <span>Scroll to complete ({readingProgress}%)</span>
                     </div>
                   )}

@@ -9,10 +9,10 @@ import { Search } from "lucide-react";
 export default function NotFound() {
   return (
     <PageContainer className="flex min-h-[70vh] flex-col items-center justify-center text-center" as="main" id="main-content">
-      <p className="font-mono text-sm font-medium tracking-widest text-primary">
+      <p className="font-mono text-sm font-medium tracking-widest text-muted-foreground">
         404
       </p>
-      <h1 className="mt-4 font-display text-h3">
+      <h1 className="mt-4 font-display text-h1">
         Page not found
       </h1>
       <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -26,7 +26,7 @@ export default function NotFound() {
           <Link href="/courses">Browse courses</Link>
         </Button>
       </div>
-      <div className="mt-12 w-full max-w-md border-t pt-8">
+      <div className="mt-12 w-full max-w-md pt-8">
         <p className="text-sm text-muted-foreground mb-4">Looking for something specific?</p>
         <Button variant="secondary" className="w-full justify-start text-muted-foreground" onClick={() => window.dispatchEvent(new CustomEvent("zapsters:open-search"))}>
           <Search className="mr-2 size-4" />

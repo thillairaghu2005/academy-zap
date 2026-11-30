@@ -60,9 +60,7 @@ function SearchResult({
       onSelect={onSelect}
       className="group"
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-        <Icon className="size-4" />
-      </span>
+      <Icon className="size-4 shrink-0 text-foreground" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{hit.title}</span>
         <span className="mt-0.5 block truncate text-xs text-muted-foreground">
@@ -142,14 +140,14 @@ export function GlobalSearch({ className }: { className?: string }) {
         <CommandList>
           {!query.trim() && !search.isLoading ? (
             <CommandGroup heading="Quick actions">
-               <CommandItem value="Continue learning resume course" onSelect={() => selectResult("/dashboard#next-move")}><PlayCircle className="size-4 text-primary" /> Resume course <CommandShortcut>Continue</CommandShortcut></CommandItem>
-               <CommandItem value="Start a lab" onSelect={() => selectResult("/labs")}><FlaskConical className="size-4 text-primary" /> Start a lab <CommandShortcut>Open</CommandShortcut></CommandItem>
-               <CommandItem value="Saved items" onSelect={() => selectResult("/saved")}><Bookmark className="size-4 text-primary" /> Open saved items <CommandShortcut>Open</CommandShortcut></CommandItem>
-               <CommandItem value="View rank" onSelect={() => selectResult("/rank")}><Trophy className="size-4 text-primary" /> View rank <CommandShortcut>Open</CommandShortcut></CommandItem>
-               <CommandItem value="Dashboard" onSelect={() => selectResult("/dashboard")}><LayoutDashboard className="size-4 text-primary" /> Dashboard <CommandShortcut>Open</CommandShortcut></CommandItem>
-              <CommandItem value="Settings profile" onSelect={() => selectResult("/profile")}><Settings className="size-4 text-primary" /> Profile & settings <CommandShortcut>Open</CommandShortcut></CommandItem>
-              <CommandItem value="AI Tutor" onSelect={() => runAction("tutor")}><MessageCircle className="size-4 text-primary" /> Ask AI Tutor <CommandShortcut>Open</CommandShortcut></CommandItem>
-              <CommandItem value="Mark lesson complete" onSelect={() => runAction("complete")}><CheckCircle2 className="size-4 text-primary" /> Mark current lesson complete <CommandShortcut>Action</CommandShortcut></CommandItem>
+               <CommandItem value="Continue learning resume course" onSelect={() => selectResult("/dashboard#next-move")}><PlayCircle className="size-4 text-foreground" /> Resume course <CommandShortcut>Continue</CommandShortcut></CommandItem>
+               <CommandItem value="Start a lab" onSelect={() => selectResult("/labs")}><FlaskConical className="size-4 text-foreground" /> Start a lab <CommandShortcut>Open</CommandShortcut></CommandItem>
+               <CommandItem value="Saved items" onSelect={() => selectResult("/saved")}><Bookmark className="size-4 text-foreground" /> Open saved items <CommandShortcut>Open</CommandShortcut></CommandItem>
+               <CommandItem value="View rank" onSelect={() => selectResult("/rank")}><Trophy className="size-4 text-foreground" /> View rank <CommandShortcut>Open</CommandShortcut></CommandItem>
+               <CommandItem value="Dashboard" onSelect={() => selectResult("/dashboard")}><LayoutDashboard className="size-4 text-foreground" /> Dashboard <CommandShortcut>Open</CommandShortcut></CommandItem>
+              <CommandItem value="Settings profile" onSelect={() => selectResult("/profile")}><Settings className="size-4 text-foreground" /> Profile & settings <CommandShortcut>Open</CommandShortcut></CommandItem>
+              <CommandItem value="AI Tutor" onSelect={() => runAction("tutor")}><MessageCircle className="size-4 text-foreground" /> Ask AI Tutor <CommandShortcut>Open</CommandShortcut></CommandItem>
+              <CommandItem value="Mark lesson complete" onSelect={() => runAction("complete")}><CheckCircle2 className="size-4 text-foreground" /> Mark current lesson complete <CommandShortcut>Action</CommandShortcut></CommandItem>
             </CommandGroup>
           ) : search.isLoading ? (
             <div className="flex items-center justify-center gap-2 px-3 py-12 text-sm text-muted-foreground">

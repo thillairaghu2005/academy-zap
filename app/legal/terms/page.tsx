@@ -26,7 +26,7 @@ export default function TermsPage() {
   return (
     <PageContainer as="main" id="main-content">
       <div className="mx-auto max-w-3xl py-12">
-        <h1 className="font-display text-4xl font-bold">Terms of Service</h1>
+        <h1 className="font-display text-h1 font-bold">Terms of Service</h1>
         <LastUpdated date="2026-08-24" className="mt-4" />
         <p className="mt-8 text-sm leading-6 text-muted-foreground">
           Welcome to Zapsters. By creating an account or using the platform, you agree to these terms.

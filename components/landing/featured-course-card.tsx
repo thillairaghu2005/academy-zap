@@ -45,7 +45,7 @@ export function FeaturedCourseCard({ course, visualClass, index: _index }: Featu
 
       {/* Body */}
       <div className="relative z-10 flex flex-1 flex-col">
-        <h3 className="mb-3 line-clamp-2 min-h-[2.6em] font-display text-base font-bold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
+        <h3 className="mb-3 line-clamp-2 min-h-[2.6em] font-display text-base font-bold leading-snug tracking-tight text-foreground transition-colors">
           {course.title}
         </h3>
 
@@ -77,7 +77,7 @@ export function FeaturedCourseCard({ course, visualClass, index: _index }: Featu
           </span>
           <span className="text-[11px] text-muted-foreground">Self-paced</span>
         </div>
-        <div className="inline-flex items-center gap-1 text-xs font-semibold text-primary transition-colors group-hover:text-primary-hover">
+        <div className="inline-flex items-center gap-1 text-xs font-semibold text-foreground transition-colors">
           <span>View Course</span>
           <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
         </div>

@@ -42,7 +42,7 @@ export function CourseInfoPanel({
       <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
         {/* Top Badges */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-secondary text-foreground border border-border">
             <ShieldCheck className="size-3.5" />
             {meta.courseCode}
           </span>
@@ -60,7 +60,7 @@ export function CourseInfoPanel({
 
         {/* Title & Description */}
         <div className="space-y-2">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          <h2 className="font-display text-h2 text-foreground">
             {course.title}
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
@@ -69,32 +69,32 @@ export function CourseInfoPanel({
         </div>
 
         {/* KPI Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-y border-border/60 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 text-xs">
           <div>
             <span className="text-muted-foreground block text-[11px]">Duration</span>
             <span className="font-semibold text-foreground text-sm flex items-center gap-1 mt-0.5">
-              <Clock className="size-3.5 text-primary" />
+              <Clock className="size-3.5 text-foreground" />
               {course.estimated_hours} Hours
             </span>
           </div>
           <div>
             <span className="text-muted-foreground block text-[11px]">CEU Credits</span>
             <span className="font-semibold text-foreground text-sm flex items-center gap-1 mt-0.5">
-              <Award className="size-3.5 text-primary" />
+              <Award className="size-3.5 text-foreground" />
               {meta.badgeInfo.ceuCredits} CEUs
             </span>
           </div>
           <div>
             <span className="text-muted-foreground block text-[11px]">Passing Score</span>
             <span className="font-semibold text-foreground text-sm flex items-center gap-1 mt-0.5">
-              <CheckCircle2 className="size-3.5 text-primary" />
+              <CheckCircle2 className="size-3.5 text-foreground" />
               {meta.badgeInfo.passingScorePct}% on Quizzes
             </span>
           </div>
           <div>
             <span className="text-muted-foreground block text-[11px]">Rating</span>
             <span className="font-semibold text-foreground text-sm flex items-center gap-1 mt-0.5">
-              <Star className="size-3.5 fill-primary text-primary" />
+              <Star className="size-3.5 fill-foreground text-foreground" />
               {course.rating.toFixed(1)} ({course.review_count || 184})
             </span>
           </div>
@@ -114,7 +114,7 @@ export function CourseInfoPanel({
       {/* Learning Objectives Grid */}
       <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="size-5 text-primary" />
+          <CheckCircle2 className="size-5 text-foreground" />
           <h3 className="font-display text-lg font-bold text-foreground">
             What You Will Learn
           </h3>
@@ -128,7 +128,7 @@ export function CourseInfoPanel({
               key={i}
               className="flex items-start gap-3 p-3.5 rounded-xl border border-border/70 bg-surface-1 text-xs text-foreground leading-relaxed"
             >
-              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary/10 text-primary font-bold text-[10px] mt-0.5">
+              <span className="grid size-5 shrink-0 place-items-center rounded-md bg-secondary text-foreground font-mono text-[10px] mt-0.5">
                 {i + 1}
               </span>
               <span>{obj}</span>
@@ -140,7 +140,7 @@ export function CourseInfoPanel({
       {/* Skills Validated Matrix */}
       <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="size-5 text-primary" />
+          <ShieldCheck className="size-5 text-foreground" />
           <h3 className="font-display text-lg font-bold text-foreground">
             Skills & Competencies Validated
           </h3>
@@ -149,7 +149,7 @@ export function CourseInfoPanel({
           {meta.badgeInfo.skillsValidated.map((skill, idx) => (
             <span
               key={idx}
-              className="px-3 py-1.5 rounded-lg border border-border bg-surface-1 text-xs font-medium text-foreground hover:border-primary/40 transition-colors"
+              className="px-3 py-1.5 rounded-lg border border-border bg-surface-1 text-xs font-medium text-foreground hover:border-border-strong transition-colors"
             >
               {skill}
             </span>
@@ -162,7 +162,7 @@ export function CourseInfoPanel({
         {/* Target Audience */}
         <div className="rounded-2xl border border-border bg-card p-6 space-y-3 shadow-xs">
           <div className="flex items-center gap-2">
-            <Users className="size-4 text-primary" />
+            <Users className="size-4 text-foreground" />
             <h3 className="font-display text-base font-bold text-foreground">
               Target Audience
             </h3>
@@ -180,7 +180,7 @@ export function CourseInfoPanel({
         {/* Prerequisites */}
         <div className="rounded-2xl border border-border bg-card p-6 space-y-3 shadow-xs">
           <div className="flex items-center gap-2">
-            <Lightbulb className="size-4 text-primary" />
+            <Lightbulb className="size-4 text-foreground" />
             <h3 className="font-display text-base font-bold text-foreground">
               Prerequisites & Environment
             </h3>
@@ -188,7 +188,7 @@ export function CourseInfoPanel({
           <div className="space-y-2.5 pt-1">
             {meta.prerequisites.map((prereq, idx) => (
               <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl border border-border/70 bg-surface-1 text-xs text-muted-foreground leading-relaxed">
-                <Check className="size-3.5 text-primary shrink-0 mt-0.5" />
+                <Check className="size-3.5 text-foreground shrink-0 mt-0.5" />
                 <span>{prereq}</span>
               </div>
             ))}
@@ -200,7 +200,7 @@ export function CourseInfoPanel({
       <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <BookOpen className="size-5 text-primary" />
+            <BookOpen className="size-5 text-foreground" />
             <h3 className="font-display text-lg font-bold text-foreground">
               Curriculum & Syllabus Breakdown
             </h3>
@@ -224,7 +224,7 @@ export function CourseInfoPanel({
                   {section.lessons.length} topics
                 </span>
               </div>
-              <div className="divide-y divide-border/40 bg-card">
+              <div className="bg-card">
                 {section.lessons.map((lesson, lIdx) => {
                   const isLab = lesson.title.toLowerCase().includes("lab");
                   const isQuiz = lesson.title.toLowerCase().includes("quiz") || lesson.title.toLowerCase().includes("assessment");
@@ -238,9 +238,9 @@ export function CourseInfoPanel({
                           {sIdx + 1}.{lIdx + 1}
                         </span>
                         {isLab ? (
-                          <FlaskConical className="size-3.5 text-primary shrink-0" />
+                          <FlaskConical className="size-3.5 text-foreground shrink-0" />
                         ) : isQuiz ? (
-                          <Lightbulb className="size-3.5 text-primary shrink-0" />
+                          <Lightbulb className="size-3.5 text-foreground shrink-0" />
                         ) : (
                           <FileText className="size-3.5 text-muted-foreground shrink-0" />
                         )}
@@ -256,7 +256,7 @@ export function CourseInfoPanel({
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-7 text-[11px] px-2 text-primary hover:text-primary"
+                            className="h-7 text-[11px] px-2 text-foreground hover:text-foreground"
                             onClick={() => onStartTopic(lesson.id)}
                           >
                             Open
@@ -278,7 +278,7 @@ export function CourseInfoPanel({
           Course Instructor
         </h3>
         <div className="flex items-center gap-4 pt-1">
-          <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 border border-primary/20 text-primary font-bold text-base">
+          <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary border border-border text-foreground font-bold text-base">
             {course.instructor.display_name.charAt(0)}
           </div>
           <div>
@@ -286,7 +286,7 @@ export function CourseInfoPanel({
               <h4 className="font-semibold text-foreground text-sm sm:text-base">
                 {course.instructor.display_name}
               </h4>
-              <ShieldCheck className="size-4 text-primary" />
+              <ShieldCheck className="size-4 text-foreground" />
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               {course.instructor.title} · Certified Enterprise Instructor & Curriculum Author

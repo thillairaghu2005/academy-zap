@@ -26,7 +26,7 @@ export default function PrivacyPage() {
   return (
     <PageContainer as="main" id="main-content">
       <div className="mx-auto max-w-3xl py-12">
-        <h1 className="font-display text-4xl font-bold">Privacy Policy</h1>
+        <h1 className="font-display text-h1 font-bold">Privacy Policy</h1>
         <LastUpdated date="2026-08-24" className="mt-4" />
         <p className="mt-8 text-sm leading-6 text-muted-foreground">
           This policy explains what Zapsters stores, why, and what never leaves your device. It applies to this

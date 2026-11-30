@@ -146,12 +146,12 @@ export function ProfileTranscript({ learnerName: _learnerName }: { learnerName: 
                 <td className="px-4 py-3.5 font-mono font-semibold text-foreground">
                   {record.score}
                 </td>
-                <td className="px-4 py-3.5 font-mono text-primary font-bold">
+                <td className="px-4 py-3.5 font-mono text-foreground font-bold">
                   {record.ceus.toFixed(1)}
                 </td>
                 <td className="px-4 py-3.5">
                   <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-[11px]">
-                    <ShieldCheck className="size-3.5 text-primary shrink-0" />
+                    <ShieldCheck className="size-3.5 text-foreground shrink-0" />
                     <span className="truncate max-w-[120px]">{record.verificationHash}</span>
                   </div>
                 </td>

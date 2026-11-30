@@ -333,7 +333,7 @@ export function CourseForm({ courseId }: { courseId?: string }) {
               <Card className="border-border">
                 <CardHeader className="p-4 pb-2">
                   <CardTitle className="flex items-center gap-2 font-display text-small">
-                    <CheckCircle2 className="size-4 text-primary" />
+                    <CheckCircle2 className="size-4 text-foreground" />
                     Second-reviewer approval
                   </CardTitle>
                 </CardHeader>
@@ -592,7 +592,7 @@ export function CourseForm({ courseId }: { courseId?: string }) {
                 </div>
               </fieldset>
 
-              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-5">
+              <div className="flex flex-wrap items-center gap-2 pt-5">
                 {isEdit ? (
                   <span
                     className="mr-auto text-caption text-muted-foreground"
@@ -608,7 +608,7 @@ export function CourseForm({ courseId }: { courseId?: string }) {
                       </span>
                     ) : autosaveState === "saved" ? (
                       <span className="inline-flex items-center gap-1.5 text-foreground">
-                        <CheckCircle2 className="size-3 text-primary" />
+                        <CheckCircle2 className="size-3 text-foreground" />
                         Draft saved
                       </span>
                     ) : autosaveState === "error" ? (

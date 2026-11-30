@@ -80,7 +80,7 @@ export function ProfilePageClient() {
   return (
     <PageContainer>
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-medium uppercase tracking-widest text-primary">Your learning identity</p>
+        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Your learning identity</p>
         <h1 className="font-display text-h1">Profile</h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">Tune the signals that shape your recommendations and show the community what you are working toward.</p>
       </div>
@@ -112,7 +112,7 @@ export function ProfilePageClient() {
           </Card>
 
           {/* Learning Preferences */}
-          <div className="flex flex-col border-t border-border pt-4">
+          <div className="flex flex-col pt-4">
             <h3 className="font-semibold mb-3">Learning preferences</h3>
             <div className="grid gap-4 text-sm">
               <Info label="Learning path" value={profile.preferred_learning_path} />
@@ -122,7 +122,7 @@ export function ProfilePageClient() {
           </div>
 
           {/* Skill Tags */}
-          <div className="flex flex-col border-t border-border pt-4">
+          <div className="flex flex-col pt-4">
             <h3 className="font-semibold mb-3">Skill tags & Goals</h3>
             <div className="flex flex-wrap content-start gap-2">
               {profile.skill_tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
@@ -178,7 +178,7 @@ function ActivityTabs({
           className={cn(
             "pb-3 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap",
             activeTab === "credentials"
-              ? "border-primary text-primary"
+              ? "border-foreground text-foreground"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
           )}
         >
@@ -189,7 +189,7 @@ function ActivityTabs({
           className={cn(
             "pb-3 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap",
             activeTab === "transcript"
-              ? "border-primary text-primary"
+              ? "border-foreground text-foreground"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
           )}
         >
@@ -200,7 +200,7 @@ function ActivityTabs({
           className={cn(
             "pb-3 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap",
             activeTab === "matrix"
-              ? "border-primary text-primary"
+              ? "border-foreground text-foreground"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
           )}
         >
@@ -211,7 +211,7 @@ function ActivityTabs({
           className={cn(
             "pb-3 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap",
             activeTab === "saved"
-              ? "border-primary text-primary"
+              ? "border-foreground text-foreground"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
           )}
         >
@@ -222,7 +222,7 @@ function ActivityTabs({
           className={cn(
             "pb-3 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap",
             activeTab === "orders"
-              ? "border-primary text-primary"
+              ? "border-foreground text-foreground"
               : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
           )}
         >
@@ -271,21 +271,21 @@ function GamifiedBadges({ achievements, certificates }: { achievements: string[]
     <Card className="overflow-hidden border border-border shadow-sm">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Sparkles className="size-5 text-primary" />
+          <Sparkles className="size-5 text-foreground" />
           <span>Trophies & Badges</span>
         </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {certificates.map((cert) => (
-            <div key={cert} className="group flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface-1 p-4 transition-all hover:border-primary/30 hover:bg-accent hover:shadow-sm">
-              <Medal className="size-8 text-primary transition-transform group-hover:scale-105" />
+            <div key={cert} className="group flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface-1 p-4 transition-all hover:bg-accent hover:shadow-sm">
+              <Medal className="size-8 text-foreground transition-transform group-hover:scale-105" />
               <p className="text-center text-xs font-medium capitalize text-foreground">{cert.replace(/-/g, " ")}</p>
             </div>
           ))}
           {achievements.map((ach) => (
-            <div key={ach} className="group flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface-1 p-4 transition-all hover:border-primary/30 hover:bg-accent hover:shadow-sm">
-              <Trophy className="size-8 text-primary transition-transform group-hover:scale-105" />
+            <div key={ach} className="group flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface-1 p-4 transition-all hover:bg-accent hover:shadow-sm">
+              <Trophy className="size-8 text-foreground transition-transform group-hover:scale-105" />
               <p className="text-center text-xs font-medium capitalize text-foreground">{ach.replace(/-/g, " ")}</p>
             </div>
           ))}
@@ -296,7 +296,7 @@ function GamifiedBadges({ achievements, certificates }: { achievements: string[]
 }
 
 function SavedLabs({ ids }: { ids: string[] }) {
-  return <Card><CardHeader><CardTitle>Bookmarked labs</CardTitle></CardHeader><CardContent>{ids.length === 0 ? <EmptyState icon={FlaskConical} title="No bookmarked labs" description="Bookmark hands-on labs to keep your next practice session close." primaryAction={<Button size="sm" variant="outline" asChild><Link href="/labs">Explore labs</Link></Button>} className="border-0 bg-transparent px-0 py-8" /> : <div className="flex flex-wrap gap-2">{ids.map((id) => <Link key={id} href={`/labs/${id}`} className="rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10">{id}</Link>)}</div>}</CardContent></Card>;
+  return <Card><CardHeader><CardTitle>Bookmarked labs</CardTitle></CardHeader><CardContent>{ids.length === 0 ? <EmptyState icon={FlaskConical} title="No bookmarked labs" description="Bookmark hands-on labs to keep your next practice session close." primaryAction={<Button size="sm" variant="outline" asChild><Link href="/labs">Explore labs</Link></Button>} className="border-0 bg-transparent px-0 py-8" /> : <div className="flex flex-wrap gap-2">{ids.map((id) => <Link key={id} href={`/labs/${id}`} className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary/80">{id}</Link>)}</div>}</CardContent></Card>;
 }
 
 function SavedCourses({ courseIds }: { courseIds: string[] }) {

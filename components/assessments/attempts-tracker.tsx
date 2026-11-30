@@ -66,7 +66,7 @@ export function AttemptsTracker({
             variant={exhausted ? "outline" : "secondary"}
             className={cn(
               "text-caption",
-              exhausted && "border-primary-border bg-primary-light text-primary",
+              exhausted && "border-border bg-secondary text-foreground font-semibold",
             )}
           >
             {used}/{attemptsAllowed} used
@@ -122,7 +122,7 @@ export function AttemptsTracker({
                         {attempt.score} pts · {attempt.correct_count}/
                         {attempt.question_count} correct
                         {attempt.max_combo > 1 ? (
-                          <span className="ml-2 text-primary font-semibold">
+                          <span className="ml-2 text-foreground font-semibold">
                             best {attempt.max_combo}-combo
                           </span>
                         ) : null}
@@ -145,15 +145,15 @@ export function AttemptsTracker({
             ))}
           </div>
 
-          <div className="mt-3 flex items-center gap-2 border-t border-border pt-2.5 text-xs">
+          <div className="mt-3 flex items-center gap-2 pt-2.5 text-xs">
             {exhausted ? (
-              <p className="flex items-center gap-1.5 font-medium text-primary">
+              <p className="flex items-center gap-1.5 font-medium text-foreground">
                 <AlertTriangle className="size-3.5" />
                  Attempts used up — further attempts are blocked by the server.
               </p>
             ) : lastPassed ? (
               <p className="flex items-center gap-1.5 font-medium text-foreground">
-                <CheckCircle2 className="size-3.5 text-primary" />
+                <CheckCircle2 className="size-3.5 text-foreground" />
                 You passed a previous attempt — retakes still allowed.
               </p>
             ) : (
@@ -213,7 +213,7 @@ function AttemptReview({
                 <div key={question.id} className="rounded-xl border border-border bg-surface-1 p-4">
                   <div className="flex items-start gap-3">
                     {answer?.correct ? (
-                      <CheckCircle2 className="size-4 shrink-0 text-primary mt-0.5" />
+                      <CheckCircle2 className="size-4 shrink-0 text-foreground mt-0.5" />
                     ) : (
                       <AlertTriangle className="size-4 shrink-0 text-muted-foreground mt-0.5" />
                     )}

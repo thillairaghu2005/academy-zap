@@ -21,7 +21,7 @@ export default async function MentorsPage() {
     <PageContainer>
       <Breadcrumbs items={[{ label: "Climb" }, { label: "Mentors" }]} />
       <div className="mb-8">
-        <p className="text-xs font-medium uppercase tracking-widest text-primary">Climb with guidance</p>
+        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Climb with guidance</p>
         <h1 className="mt-2 font-display text-h1">Talk to a mentor</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Ask better questions, unblock your next project, and learn from people doing the work.

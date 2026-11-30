@@ -151,11 +151,11 @@ export function AssessmentDetailClient({
                 variant="secondary"
                 className="gap-1 text-caption text-foreground"
               >
-                <Flame className="size-3 text-primary" />
+                <Flame className="size-3 text-foreground" />
                 combo meter active
               </Badge>
             </div>
-            <h1 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl text-foreground">
+            <h1 className="mt-1.5 font-display text-h1 text-foreground">
               {assessment.title}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -165,8 +165,8 @@ export function AssessmentDetailClient({
 
           {/* Exam Blueprint Weighting Table */}
           <div className="rounded-2xl border border-border/70 bg-card/60 p-5 space-y-3">
-            <div className="flex items-center justify-between border-b border-border/40 pb-2">
-              <h2 className="text-xs font-bold font-mono uppercase tracking-wider text-primary flex items-center gap-1.5">
+            <div className="flex items-center justify-between pb-2">
+              <h2 className="text-xs font-bold font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <ShieldCheck className="size-3.5" />
                 Enterprise Competency Blueprint
               </h2>
@@ -192,7 +192,7 @@ export function AssessmentDetailClient({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-4 border-y border-border py-3 text-xs text-muted-foreground">
+          <div className="flex flex-wrap gap-4 py-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <Clock className="size-3.5" />
               Time limit:{" "}
@@ -247,7 +247,7 @@ export function AssessmentDetailClient({
                           className={cn(
                             "rounded-full border px-1.5 py-px font-mono text-[10px]",
                             q.difficulty === "hard"
-                              ? "border-primary/40 bg-primary/10 text-primary font-semibold"
+                              ? "border-border bg-secondary text-foreground font-semibold"
                               : "border-border bg-secondary text-foreground",
                           )}
                         >
@@ -270,7 +270,7 @@ export function AssessmentDetailClient({
           <Card className="flex flex-col gap-4 p-5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold">Start the assessment</span>
-              <Gauge className="size-4 text-primary" />
+              <Gauge className="size-4 text-foreground" />
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
               The timer starts when you begin. Answer flow is one question at a
@@ -278,15 +278,15 @@ export function AssessmentDetailClient({
             </p>
             <ul className="flex flex-col gap-1.5 text-xs text-muted-foreground">
               <li className="flex items-center gap-1.5">
-                <ListChecks className="size-3.5 text-primary" />
+                <ListChecks className="size-3.5 text-foreground" />
                 Deterministic grading — never AI
               </li>
               <li className="flex items-center gap-1.5">
-                <Flame className="size-3.5 text-primary" />
+                <Flame className="size-3.5 text-foreground" />
                 Combo preview ×3.0 max
               </li>
               <li className="flex items-center gap-1.5">
-                <ShieldAlert className="size-3.5 text-primary" />
+                <ShieldAlert className="size-3.5 text-foreground" />
                 Anti-cheat telemetry is captured
               </li>
             </ul>
@@ -315,7 +315,7 @@ export function AssessmentDetailClient({
                 animate={{ opacity: 1 }}
                 className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 p-3 text-xs"
               >
-                <LoaderCircle className="size-3.5 animate-spin text-primary" />
+                <LoaderCircle className="size-3.5 animate-spin text-foreground" />
                 <span>Reserving attempt slot…</span>
               </motion.div>
             ) : null}

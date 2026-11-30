@@ -64,7 +64,7 @@ function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
             <span className="text-[11px] font-medium text-muted-foreground">
               {statusLabel}
             </span>
-            <span className="flex items-center gap-1.5 text-xs font-medium text-primary sm:opacity-0 sm:transition-opacity sm:duration-200 sm:group-hover:opacity-100">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-foreground sm:opacity-0 sm:transition-opacity sm:duration-200 sm:group-hover:opacity-100">
               Open
             <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </span>
@@ -85,15 +85,15 @@ function MomentumPanel({ userId }: { userId: string }) {
   return (
     <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Momentum</p>
-        <Trophy className="size-4 text-primary" />
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Momentum</p>
+        <Trophy className="size-4 text-foreground" />
       </div>
       {isLoading ? (
-        <LoaderCircle className="mt-5 size-5 animate-spin text-primary" aria-label="Loading momentum" />
+        <LoaderCircle className="mt-5 size-5 animate-spin text-foreground" aria-label="Loading momentum" />
       ) : data ? (
         <>
           {data.freeze_status === "frozen_pending_review" ? (
-            <p className="mt-3 flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1.5 text-[11px] font-medium text-primary">
+            <p className="mt-3 flex items-center gap-1.5 rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-[11px] font-medium text-foreground">
               <ShieldAlert className="size-3.5 shrink-0" />
               Progress frozen pending review
             </p>
@@ -127,7 +127,7 @@ function MomentumPanel({ userId }: { userId: string }) {
             </div>
             <RingProgress value={data.rank.rank_progress_pct} size={84} stroke={8} tone="mastery" />
           </div>
-          <Link href="/rank" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary outline-none hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring">
+          <Link href="/rank" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-foreground outline-none underline hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring">
             View rank details <ArrowRight className="size-3.5" />
           </Link>
         </>
@@ -176,8 +176,8 @@ export function Dashboard() {
 
         <div className="relative z-10 grid gap-8 px-6 py-9 sm:px-10 sm:py-11 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Your learning workspace</p>
-            <h1 className="mt-4 max-w-2xl font-display text-[clamp(2.2rem,4vw,3.8rem)] font-semibold leading-[1.02] tracking-[-0.055em]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Your learning workspace</p>
+            <h1 className="mt-4 max-w-2xl font-display text-h1 font-semibold leading-tight">
               Good morning, {firstName}.
               <br />
               <span className="text-muted-foreground">Keep the momentum.</span>

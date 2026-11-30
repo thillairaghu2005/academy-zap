@@ -118,7 +118,7 @@ export function BuyNowButton({
             : "Buy now"}
       </Button>
       {outOfStock ? (
-        <p className="text-caption font-medium text-primary">
+        <p className="text-caption font-medium text-muted-foreground">
           Out of stock — check back later.
         </p>
       ) : lowStock > 0 ? (

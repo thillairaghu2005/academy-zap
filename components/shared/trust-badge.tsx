@@ -14,7 +14,7 @@ const ICONS: Record<TrustSignalKind, typeof BadgeCheck> = {
 
 export function TrustBadge({ kind = "verified", label, detail, href, className }: { kind?: TrustSignalKind; label: string; detail?: string; href?: string; className?: string }) {
   const Icon = ICONS[kind];
-  const content = <><Icon className="size-3.5 text-primary" />{label}</>;
+  const content = <><Icon className="size-3.5 text-foreground" />{label}</>;
   return href ? (
     <Link href={href} className={cn("inline-flex outline-none focus-visible:ring-2 focus-visible:ring-ring", className)} title={detail}>
       <Badge variant="outline" className="border-border bg-secondary text-foreground">{content}</Badge>
