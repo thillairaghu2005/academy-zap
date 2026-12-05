@@ -22,10 +22,11 @@ import { useSession } from "@/components/providers/session-provider";
 import { cn } from "@/lib/utils";
 
 const links = [
+  { href: "/learning-paths", label: "Learning Paths" },
   { href: "/courses", label: "Courses" },
-  { href: "/judge", label: "Challenges" },
   { href: "/labs", label: "Virtual Labs" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/judge", label: "Code Judge" },
+  { href: "/assessments", label: "Assessments" },
 ] as const;
 
 /** Public navigation keeps the landing page distinct from the learner shell. */
@@ -46,7 +47,7 @@ export function MarketingNav() {
     <header
       className={cn(
         "sticky top-0 z-40 px-3 py-3 transition-all duration-200 motion-reduce:transition-none sm:px-5",
-        scrolled ? "bg-background/85 backdrop-blur-md border-b border-border/80 shadow-sm" : "bg-transparent",
+        scrolled ? "bg-background/95 shadow-sm" : "bg-transparent",
       )}
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-0 sm:px-1 lg:h-16">

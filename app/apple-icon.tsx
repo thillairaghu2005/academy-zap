@@ -13,20 +13,28 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#111827",
-          borderRadius: 36,
+          background: "#0A0A0A",
+          borderRadius: 40,
         }}
       >
         <svg
-          width="110"
-          height="110"
+          width="124"
+          height="124"
           viewBox="0 0 32 32"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
-            d="M18 3.5L7 16.5H15.5L14 28.5L25 15.5H16.5L18 3.5Z"
-            fill="#B4233C"
+            d="M8.5 8.5H23.5V11.75L13.75 20.25H23.5V23.5H8.5V20.25L18.25 11.75H8.5V8.5Z"
+            fill="#FFFFFF"
+          />
+          <rect
+            x="8.5"
+            y="13.75"
+            width="3.25"
+            height="4.5"
+            fill="#FFFFFF"
+            fillOpacity="0.35"
           />
         </svg>
       </div>

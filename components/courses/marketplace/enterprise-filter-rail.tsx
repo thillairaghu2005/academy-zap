@@ -8,11 +8,13 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
+import { listCategories, listLearningPaths } from "@/lib/data/learning-paths";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export interface EnterpriseFilterState {
   domain: string;
+  learningPath: string;
   format: string;
   level: string;
   hasBadge: boolean;
@@ -72,8 +74,17 @@ export function EnterpriseFilterRail({
   categoryCounts = {},
   className,
 }: EnterpriseFilterRailProps) {
+  const paths = React.useMemo(() => listLearningPaths(false), []);
+  const domains = React.useMemo(() => {
+    const activeCats = listCategories()
+      .filter((c) => c.active)
+      .map((c) => ({ value: c.name, label: c.name }));
+    return [{ value: "all", label: "All Domains" }, ...activeCats];
+  }, []);
+
   const isFiltered =
     filters.domain !== "all" ||
+    filters.learningPath !== "all" ||
     filters.format !== "all" ||
     filters.level !== "all" ||
     filters.hasBadge ||
@@ -89,7 +100,7 @@ export function EnterpriseFilterRail({
       )}
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border/60 pb-3.5">
+      <div className="flex items-center justify-between pb-1">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="size-4 text-foreground" aria-hidden="true" />
           <h2 className="font-display text-sm font-bold tracking-tight text-foreground">
@@ -135,7 +146,7 @@ export function EnterpriseFilterRail({
           Domain
         </h3>
         <div className="space-y-0.5">
-          {ENTERPRISE_DOMAINS.map((dom) => {
+          {domains.map((dom) => {
             const isSelected = filters.domain === dom.value;
             const count = dom.value === "all" ? totalResults : categoryCounts[dom.value];
 
@@ -160,6 +171,47 @@ export function EnterpriseFilterRail({
                   )}
                   {isSelected && <Check className="size-3.5 text-foreground" />}
                 </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Learning Path Filter */}
+      <div className="space-y-2 pt-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Learning Path
+        </h3>
+        <div className="space-y-0.5">
+          <button
+            type="button"
+            onClick={() => onFilterChange("learningPath", "all")}
+            className={cn(
+              "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors",
+              filters.learningPath === "all"
+                ? "bg-secondary font-semibold text-foreground"
+                : "text-muted-foreground hover:bg-surface-2 hover:text-foreground",
+            )}
+          >
+            <span>All Learning Paths</span>
+            {filters.learningPath === "all" && <Check className="size-3.5 text-foreground" />}
+          </button>
+          {paths.map((lp) => {
+            const isSelected = filters.learningPath === lp.id;
+            return (
+              <button
+                key={lp.id}
+                type="button"
+                onClick={() => onFilterChange("learningPath", lp.id)}
+                className={cn(
+                  "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors",
+                  isSelected
+                    ? "bg-secondary font-semibold text-foreground"
+                    : "text-muted-foreground hover:bg-surface-2 hover:text-foreground",
+                )}
+              >
+                <span className="truncate mr-2">{lp.title.replace(" Path", "")}</span>
+                {isSelected && <Check className="size-3.5 text-foreground shrink-0" />}
               </button>
             );
           })}

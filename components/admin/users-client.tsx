@@ -112,7 +112,9 @@ export function AdminUsersClient() {
               id: "role",
               label: "role",
               options: [
-                { value: "admin", label: "Admin" },
+                { value: "super_admin", label: "Super Admin" },
+                { value: "admin", label: "Administrator" },
+                { value: "instructor", label: "Instructor" },
                 { value: "learner", label: "Learner" },
               ],
               match: (u, value) => u.role === value,
@@ -121,31 +123,53 @@ export function AdminUsersClient() {
           emptyTitle="No users"
           emptyDescription="The user directory is empty."
           actions={(u) => (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={!actor || u.id === actorId}
-              title={
-                u.id === actorId
-                  ? "You can't change your own role"
-                  : u.role === "admin"
-                    ? "Revoke admin"
-                    : "Grant admin"
-              }
-              onClick={() =>
-                setToggleTarget({
-                  user: u,
-                  to: u.role === "admin" ? "learner" : "admin",
-                })
-              }
-            >
-              {u.role === "admin" ? (
-              <ShieldOff className="size-4 text-muted-foreground" />
-            ) : (
-              <ShieldCheck className="size-4" />
-            )}
-              {u.role === "admin" ? "Revoke" : "Make admin"}
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={!actor || u.id === actorId}
+                title={
+                  u.id === actorId
+                    ? "You can't change your own role"
+                    : u.role === "instructor"
+                      ? "Set as learner"
+                      : "Assign instructor"
+                }
+                onClick={() =>
+                  setToggleTarget({
+                    user: u,
+                    to: u.role === "instructor" ? "learner" : "instructor",
+                  })
+                }
+              >
+                {u.role === "instructor" ? "Demote" : "Make instructor"}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={!actor || u.id === actorId}
+                title={
+                  u.id === actorId
+                    ? "You can't change your own role"
+                    : u.role === "admin"
+                      ? "Revoke admin"
+                      : "Grant admin"
+                }
+                onClick={() =>
+                  setToggleTarget({
+                    user: u,
+                    to: u.role === "admin" ? "learner" : "admin",
+                  })
+                }
+              >
+                {u.role === "admin" ? (
+                  <ShieldOff className="size-4 text-muted-foreground" />
+                ) : (
+                  <ShieldCheck className="size-4" />
+                )}
+                {u.role === "admin" ? "Revoke" : "Make admin"}
+              </Button>
+            </div>
           )}
         />
       </div>
@@ -154,16 +178,30 @@ export function AdminUsersClient() {
         open={toggleTarget !== null}
         onOpenChange={(open) => !open && setToggleTarget(null)}
         title={
-          toggleTarget?.to === "admin" ? "Grant admin role?" : "Revoke admin role?"
+          toggleTarget?.to === "admin"
+            ? "Grant admin role?"
+            : toggleTarget?.to === "instructor"
+              ? "Assign instructor role?"
+              : "Set role to learner?"
         }
         description={
           toggleTarget
             ? `${toggleTarget.user.display_name} will become ${
-                toggleTarget.to === "admin" ? "an admin" : "a learner"
+                toggleTarget.to === "admin"
+                  ? "an administrator"
+                  : toggleTarget.to === "instructor"
+                    ? "an instructor"
+                    : "a learner"
               }. The change is logged to the audit trail.`
             : undefined
         }
-        confirmLabel={toggleTarget?.to === "admin" ? "Grant admin" : "Revoke"}
+        confirmLabel={
+          toggleTarget?.to === "admin"
+            ? "Grant admin"
+            : toggleTarget?.to === "instructor"
+              ? "Make instructor"
+              : "Confirm"
+        }
         pending={roleMutation.isPending}
         onConfirm={() => {
           if (toggleTarget) {

@@ -23,6 +23,7 @@ import type { MarketplaceCourse } from "@/lib/mocks/marketplace";
 import {
   MARKETPLACE_COURSES,
 } from "@/lib/mocks/marketplace";
+import { listLearningPaths } from "@/lib/data/learning-paths";
 import { listMyLearning } from "@/lib/data/demo/content";
 import { useSession } from "@/components/providers/session-provider";
 import { useCartQuery } from "@/components/commerce/cart-query";
@@ -83,11 +84,13 @@ type PriceFilter = "all" | "free" | "paid";
 
 const DOMAIN_SHORTCUTS = [
   { value: "all", label: "All Domains" },
-  { value: "Cloud & DevOps", label: "Cloud & Infrastructure" },
-  { value: "Cybersecurity", label: "Cyber Defense" },
-  { value: "AI & ML", label: "AI & Machine Learning" },
-  { value: "Systems", label: "Systems Architecture" },
-  { value: "Web Development", label: "Full-Stack Web" },
+  { value: "Cybersecurity", label: "Cybersecurity" },
+  { value: "Cloud Computing", label: "Cloud Computing" },
+  { value: "AI & ML", label: "AI & ML" },
+  { value: "Web Development", label: "Web Development" },
+  { value: "Software Development", label: "Software Development" },
+  { value: "DevOps & Infrastructure", label: "DevOps & Infrastructure" },
+  { value: "Data Science & Analytics", label: "Data Science" },
 ];
 
 const COURSES_PER_PAGE = 12;
@@ -157,6 +160,7 @@ export function MarketplaceClient() {
   const rawQ = searchParams.get("q")?.trim() ?? "";
   const rawCategory = searchParams.get("category");
   const category = !rawCategory || rawCategory === "All" ? "all" : rawCategory;
+  const learningPath = searchParams.get("path") ?? "all";
   const level = parseLevel(searchParams.get("level"));
   const price = parsePrice(searchParams.get("price"));
   const sort = parseSort(searchParams.get("sort"));
@@ -164,6 +168,19 @@ export function MarketplaceClient() {
   const format = searchParams.get("format") ?? "all";
   const duration = searchParams.get("duration") ?? "all";
   const currentPage = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10) || 1);
+
+  const learningPaths = React.useMemo(() => listLearningPaths(false), []);
+  const selectedPathCourseIds = React.useMemo(() => {
+    if (learningPath === "all") return null;
+    const found = learningPaths.find((p) => p.id === learningPath);
+    if (!found) return null;
+    return new Set(
+      found.stages
+        .flatMap((s) => s.milestones)
+        .filter((m) => m.kind === "course")
+        .map((m) => m.targetId),
+    );
+  }, [learningPath, learningPaths]);
 
   const [searchInput, setSearchInput] = React.useState(rawQ);
   const [prevQuery, setPrevQuery] = React.useState(rawQ);
@@ -213,8 +230,15 @@ export function MarketplaceClient() {
 
     list = list.filter((course) => {
       if (category !== "all") {
-        if (course.category.toLowerCase() !== category.toLowerCase()) return false;
+        const matchesDirect = course.category.toLowerCase() === category.toLowerCase();
+        const matchesCloudAlias =
+          category === "Cloud Computing" && course.category === "Cloud & DevOps";
+        const matchesSoftwareAlias =
+          category === "Software Development" &&
+          (course.category === "Programming" || course.category === "Software Engineering");
+        if (!matchesDirect && !matchesCloudAlias && !matchesSoftwareAlias) return false;
       }
+      if (selectedPathCourseIds && !selectedPathCourseIds.has(course.id)) return false;
       if (level !== "all" && course.level !== level) return false;
       if (price === "free" && !course.isFree) return false;
       if (price === "paid" && course.isFree) return false;
@@ -262,7 +286,7 @@ export function MarketplaceClient() {
         sorted.sort((a, b) => b.studentCount - a.studentCount);
     }
     return sorted;
-  }, [category, courses, duration, format, hasBadge, level, price, rawQ, sort]);
+  }, [category, courses, duration, format, hasBadge, level, price, rawQ, selectedPathCourseIds, sort]);
 
   // Category counts based on active search
   const categoryCounts = React.useMemo(() => {
@@ -285,6 +309,7 @@ export function MarketplaceClient() {
   const hasActiveFilters =
     rawQ !== "" ||
     category !== "all" ||
+    learningPath !== "all" ||
     level !== "all" ||
     price !== "all" ||
     hasBadge ||
@@ -293,6 +318,7 @@ export function MarketplaceClient() {
 
   const filterState: EnterpriseFilterState = {
     domain: category,
+    learningPath,
     format,
     level,
     hasBadge,
@@ -302,6 +328,7 @@ export function MarketplaceClient() {
 
   const handleFilterChange = (key: keyof EnterpriseFilterState, val: string | boolean) => {
     if (key === "domain") setParam("category", String(val), "all");
+    else if (key === "learningPath") setParam("path", String(val), "all");
     else if (key === "hasBadge") setParam("badge", val ? "true" : "", "");
     else setParam(key, String(val), "all");
   };
@@ -453,7 +480,7 @@ export function MarketplaceClient() {
         {/* B. Course Discovery Controls & Catalog Grid */}
         <div className="flex flex-col gap-5 min-w-0">
           {/* Discovery Control Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
             {/* Filter Sheet Trigger */}
             <div>
               <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
@@ -558,6 +585,19 @@ export function MarketplaceClient() {
                     <button
                       type="button"
                       onClick={() => setParam("category", "all", "all")}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                )}
+
+                {learningPath !== "all" && (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2.5 py-1 text-xs text-foreground">
+                    Path: {learningPaths.find((p) => p.id === learningPath)?.title ?? learningPath}
+                    <button
+                      type="button"
+                      onClick={() => setParam("path", "all", "all")}
                       className="text-muted-foreground hover:text-foreground"
                     >
                       <X className="size-3" />

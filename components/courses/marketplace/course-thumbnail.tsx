@@ -118,14 +118,12 @@ export function CourseThumbnail({
         {catCode}
       </div>
 
-      {/* Center brand mark container */}
+      {/* Center monochrome icon */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="grid size-12 place-items-center rounded-xl border border-neutral-800 bg-neutral-950/80 text-neutral-300 shadow-sm transition-transform duration-200 group-hover:scale-105">
-          <Icon className="size-6 text-neutral-200" strokeWidth={1.75} />
-        </div>
+        <Icon className="size-8 text-neutral-300 transition-transform duration-200 group-hover:scale-105" strokeWidth={1.6} />
       </div>
 
-      {/* Subtle bottom line indicator */}
+      {/* Bottom indicator */}
       <div className="absolute inset-x-0 bottom-0 h-0.5 bg-neutral-800" />
     </div>
   );

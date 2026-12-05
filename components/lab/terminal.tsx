@@ -56,8 +56,7 @@ export function LabTerminal({
       cursorBlink: true,
       fontSize: 13,
       lineHeight: 1.25,
-      fontFamily:
-        'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace)',
+      fontFamily: "var(--font-body), sans-serif",
       theme: {
         background: "#18181B",
         foreground: "#d4dbe6",

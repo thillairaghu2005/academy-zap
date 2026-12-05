@@ -476,6 +476,58 @@ const METADATA: Record<string, MarketplaceMetadata> = {
       "Solve timed problem sets under pressure",
     ],
   },
+  "data-engineering-pipelines": {
+    subcategory: "Data Pipelines",
+    badge: "POPULAR",
+    skills: ["Dimensional modeling", "Columnar storage", "Idempotent ETL", "Data contracts"],
+    whatYouWillLearn: [
+      "Design partitioned analytical warehouse schemas",
+      "Build idempotent batch and streaming pipelines",
+      "Enforce schema contracts and data quality checks",
+      "Resolve skewed distributed joins in production",
+    ],
+  },
+  "cross-platform-mobile-engineering": {
+    subcategory: "Mobile Apps",
+    skills: ["React Native", "Offline storage", "Native navigation", "60fps rendering"],
+    whatYouWillLearn: [
+      "Structure multi-screen native navigation stacks",
+      "Persist encrypted offline queues with background sync",
+      "Profile and eliminate JS bridge bottlenecks",
+      "Automate mobile release and OTA verification",
+    ],
+  },
+  "realtime-game-systems": {
+    subcategory: "Game Engines",
+    skills: ["Entity Component System", "Fixed-timestep loops", "Spatial hashing", "Netcode"],
+    whatYouWillLearn: [
+      "Build deterministic fixed-timestep simulation loops",
+      "Organize cache-friendly Entity Component Systems",
+      "Implement spatial grids for fast collision checks",
+      "Add client-side prediction for smooth multiplayer state",
+    ],
+  },
+  "embedded-iot-telemetry": {
+    subcategory: "Edge & IoT",
+    skills: ["MQTT security", "X.509 provisioning", "Edge buffering", "OTA firmware"],
+    whatYouWillLearn: [
+      "Authenticate constrained devices with mutual TLS",
+      "Manage MQTT QoS levels for intermittent networks",
+      "Buffer telemetry locally during link outages",
+      "Verify signed over-the-air firmware updates",
+    ],
+  },
+  "applied-cryptography-web3": {
+    subcategory: "Verifiable Systems",
+    badge: "NEW",
+    skills: ["SHA-256 chains", "Ed25519 signatures", "Merkle proofs", "Zero-knowledge concepts"],
+    whatYouWillLearn: [
+      "Construct tamper-evident append-only hash ledgers",
+      "Sign and verify credentials with Ed25519 keys",
+      "Prove set inclusion with compact Merkle proofs",
+      "Reason about zero-knowledge proof constraints",
+    ],
+  },
 };
 
 function buildMarketplaceCourses(): MarketplaceCourse[] {
@@ -527,13 +579,18 @@ export const MARKETPLACE_COURSES_BY_ID: Map<string, MarketplaceCourse> = new Map
 export const MARKETPLACE_CATEGORIES = [
   "All",
   "Cybersecurity",
+  "Cloud Computing",
+  "AI & ML",
   "Web Development",
+  "Software Development",
+  "Data Science & Analytics",
+  "DevOps & Infrastructure",
+  "Mobile Development",
+  "Game Development",
+  "Internet of Things",
+  "Emerging Technologies",
   "Programming",
   "Cloud & DevOps",
-  "AI & ML",
-  "Networking",
-  "Systems",
-  "Software Engineering",
 ] as const;
 
 /* ------------------------------------------------------------------ */

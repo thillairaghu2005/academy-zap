@@ -36,7 +36,7 @@ export function CopyButton({ value, className, ...props }: CopyButtonProps) {
       aria-label="Copy to clipboard"
       {...props}
     >
-      {copied ? <Check className="size-4 text-green-500" /> : <Copy className="size-4" />}
+      {copied ? <Check className="size-4 text-foreground" /> : <Copy className="size-4" />}
     </Button>
   );
 }

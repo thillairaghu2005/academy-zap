@@ -6,27 +6,28 @@ import { CookieSettingsButton } from "@/components/shared/cookie-settings-button
 
 const columns = [
   {
-    title: "Do the work",
+    title: "Learning",
     links: [
+      ["Learning paths", "/learning-paths"],
       ["Course catalog", "/courses"],
-      ["Python Judge", "/judge"],
-      ["Virtual lab sessions", "/labs"],
+      ["Code Judge", "/judge"],
+      ["Virtual labs", "/labs"],
+    ],
+  },
+  {
+    title: "Proof & Verification",
+    links: [
+      ["Skill assessments", "/assessments"],
+      ["Rank & progression", "/rank"],
       ["Pricing", "/pricing"],
     ],
   },
   {
-    title: "Track the climb",
-    links: [
-      ["Rank ladder", "/rank"],
-      ["Guild boards", "/guilds"],
-    ],
-  },
-  {
-    title: "Keep your account",
+    title: "Account & Support",
     links: [
       ["Sign in", "/login"],
-      ["Create a Zapsters account", "/register"],
-      ["Open a support ticket", "/support"],
+      ["Create account", "/register"],
+      ["Support center", "/support"],
     ],
   },
   {
@@ -49,7 +50,7 @@ export function MarketingFooter() {
         <div>
           <Logo size="sm" />
           <p className="mt-5 max-w-xs text-sm leading-6 text-muted-foreground">
-            Submit solutions, verify objectives, and see the work accumulate in your rank.
+            Learn the technology. Build the capability. Prove the skill.
           </p>
           {CONTACT_EMAIL ? (
             <a
@@ -59,7 +60,7 @@ export function MarketingFooter() {
               {CONTACT_EMAIL}
             </a>
           ) : null}
-          <p className="mt-8 font-mono text-xs text-muted-foreground">© 2026 Zapsters / learn-build-climb</p>
+          <p className="mt-8 text-xs text-muted-foreground">© 2026 Zapsters Academy</p>
         </div>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {columns.map((column) => (
@@ -83,7 +84,7 @@ export function MarketingFooter() {
       </div>
       <div>
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
-          <span>Next command: make a submission.</span>
+          <span>Learn. Build. Prove.</span>
           <CookieSettingsButton className="inline-flex items-center gap-1.5 rounded-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring" />
           <Link href="/courses" className="inline-flex items-center gap-1 font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Open the catalog <ArrowUpRight className="size-3.5" />

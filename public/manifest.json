@@ -1,8 +1,8 @@
 {
-  "name": "Zapsters - Learn. Build. Climb.",
-  "short_name": "Zapsters",
+  "name": "Zapsters Academy — Learn. Build. Prove.",
+  "short_name": "Zapsters Academy",
   "id": "/",
-  "description": "Courses, coding challenges, virtual labs, and skill progression.",
+  "description": "Learn the technology. Build the capability. Prove the skill. Structured technical learning paths, hands-on sandboxes, deterministic code judge, and verifiable credentials.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -9,6 +9,7 @@ import {
   CodeXml,
   Compass,
   FlaskConical,
+  GitBranch,
   LayoutDashboard,
   LifeBuoy,
   ScrollText,
@@ -21,6 +22,7 @@ import { cn } from "@/lib/utils";
 const ADMIN_NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/courses", label: "Courses", icon: BookOpen },
+  { href: "/admin/curriculum", label: "Paths & Categories", icon: GitBranch },
   { href: "/admin/labs", label: "Labs", icon: FlaskConical },
   { href: "/admin/problems", label: "Problems", icon: CodeXml },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },

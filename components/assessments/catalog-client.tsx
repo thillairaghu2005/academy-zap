@@ -65,7 +65,7 @@ function AssessmentCard({
         href={`/assessments/${assessment.id}`}
         className="block h-full outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-2xl"
       >
-        <Card className="relative h-full overflow-hidden border border-border/70 bg-card/90 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_12px_36px_rgba(245,158,11,0.1)] flex flex-col justify-between">
+        <Card className="relative h-full overflow-hidden border border-border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md flex flex-col justify-between">
           <div>
             {/* Header Track Ribbon (Certification Practice Exam vs Diagnostic Check) */}
             <div className="bg-surface-1/50 px-5 py-3 flex items-center justify-between">

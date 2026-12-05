@@ -104,13 +104,28 @@ export const CourseCard = React.memo(function CourseCard({
           </Link>
         </h3>
 
-        {/* 3. Short course description */}
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground flex-1">
-          {course.description}
+        {/* 3. Outcome & Short description */}
+        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+          {course.whatYouWillLearn[0]
+            ? `Outcome: ${course.whatYouWillLearn[0]}.`
+            : course.description}
         </p>
 
+        {course.skills.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1">
+            {course.skills.slice(0, 3).map((skill) => (
+              <span
+                key={skill}
+                className="rounded border border-border bg-surface-1 px-1.5 py-0.5 text-[10px] text-muted-foreground"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        )}
+
         {/* 5, 6 & 8. Difficulty level, Duration, Instructor */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground pt-3">
+        <div className="mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-3 text-xs text-muted-foreground">
           <span className="font-medium text-foreground">{levelLabel}</span>
           <span className="text-border" aria-hidden="true">·</span>
           <span className="inline-flex items-center gap-1">
@@ -187,18 +202,18 @@ export function CourseCardSkeleton({ className }: { className?: string }) {
         className,
       )}
     >
-      <div className="aspect-[16/9] w-full bg-muted animate-pulse" />
-      <div className="flex flex-1 flex-col p-5 space-y-3">
+      <div className="aspect-[16/9] w-full bg-muted" />
+      <div className="flex flex-1 flex-col space-y-3 p-5">
         <div className="flex justify-between">
-          <div className="h-3 w-24 bg-muted rounded animate-pulse" />
-          <div className="h-3 w-16 bg-muted rounded animate-pulse" />
+          <div className="h-3 w-24 rounded bg-muted" />
+          <div className="h-3 w-16 rounded bg-muted" />
         </div>
-        <div className="h-5 w-4/5 bg-muted rounded animate-pulse" />
-        <div className="h-3.5 w-full bg-muted rounded animate-pulse" />
-        <div className="h-3.5 w-2/3 bg-muted rounded animate-pulse" />
+        <div className="h-5 w-4/5 rounded bg-muted" />
+        <div className="h-3.5 w-full rounded bg-muted" />
+        <div className="h-3.5 w-2/3 rounded bg-muted" />
         <div className="mt-auto space-y-2 pt-4">
-          <div className="h-3 w-32 bg-muted rounded animate-pulse" />
-          <div className="h-8 w-full bg-muted rounded animate-pulse" />
+          <div className="h-3 w-32 rounded bg-muted" />
+          <div className="h-8 w-full rounded bg-muted" />
         </div>
       </div>
     </div>

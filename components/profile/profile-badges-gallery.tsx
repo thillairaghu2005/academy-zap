@@ -1,189 +1,209 @@
 "use client";
 
 import * as React from "react";
-import {
-  Calendar,
-  Copy,
-  ExternalLink,
-  Share2,
-} from "lucide-react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { Award, Calendar, Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 
+import { formatLongEnglishDate } from "@/lib/format";
+import { getBadges } from "@/lib/data/demo/gamification";
+import { listEarnedCertificates } from "@/lib/data/learning-paths";
+import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { useSession } from "@/components/providers/session-provider";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/shared/empty-state";
 import { DigitalBadgeMedallion } from "@/components/courses/digital-badge-medallion";
 
-interface DigitalBadgeItem {
-  id: string;
-  name: string;
-  issueDate: string;
-  category: string;
-  skills: string[];
-  verificationId: string;
-  iconBg: string;
-}
-
-const DIGITAL_BADGES: DigitalBadgeItem[] = [
-  {
-    id: "badge-cloud-architect",
-    name: "Enterprise Cloud Solutions Architect Professional",
-    issueDate: "October 12, 2026",
-    category: "Cloud Systems & Architecture",
-    skills: ["Multi-Region HA", "Microservices", "Terraform", "Distributed DBs"],
-    verificationId: "CRED-ZAP-2026-8812-PRO",
-    iconBg: "from-amber-500/20 to-yellow-500/5",
-  },
-  {
-    id: "badge-cyber-defense",
-    name: "Zero-Trust Security & Perimeter Defense Specialist",
-    issueDate: "September 24, 2026",
-    category: "Cyber Defense & Threat Intel",
-    skills: ["Zero-Trust", "Ed25519 Cryptography", "Audit Trail", "Pen-testing"],
-    verificationId: "CRED-ZAP-2026-6419-SEC",
-    iconBg: "from-emerald-500/20 to-teal-500/5",
-  },
-  {
-    id: "badge-redis-specialist",
-    name: "High-Performance Redis Systems & Event Stream Architect",
-    issueDate: "August 30, 2026",
-    category: "Data Systems & Caching",
-    skills: ["Redis Streams", "Lua Scripting", "Distributed Locks", "Outbox Pattern"],
-    verificationId: "CRED-ZAP-2026-4192-DAT",
-    iconBg: "from-blue-500/20 to-indigo-500/5",
-  },
-];
-
 export function ProfileBadgesGallery() {
-  const handleCopyVerification = (id: string) => {
-    navigator.clipboard.writeText(`https://zapsters.academy/verify/${id}`);
-    toast.success("Verification URL copied to clipboard!");
-  };
+  const { user } = useSession();
+  const userId = user?.id ?? "";
+  const [storageTick, setStorageTick] = React.useState(0);
 
-  const handleShareLinkedIn = (badge: DigitalBadgeItem) => {
-    const text = encodeURIComponent(
-      `I just earned the official "${badge.name}" digital badge on Zapsters (Accredited under Zapsters Enterprise Standards)! Verification ID: ${badge.verificationId}`,
-    );
-    window.open(
-      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-        `https://zapsters.academy/verify/${badge.verificationId}`,
-      )}&summary=${text}`,
-      "_blank",
-    );
+  React.useEffect(() => {
+    return subscribeDemoStorage(() => setStorageTick((t) => t + 1));
+  }, []);
+
+  const badgesQuery = useQuery({
+    queryKey: ["badges", userId],
+    queryFn: () => getBadges(userId),
+    enabled: Boolean(userId),
+    retry: false,
+  });
+
+  const certificates = React.useMemo(() => {
+    void storageTick;
+    return listEarnedCertificates(userId);
+  }, [storageTick, userId]);
+
+  const badges = badgesQuery.data ?? [];
+  const totalCount = badges.length + certificates.length;
+
+  const handleCopyVerification = (url: string) => {
+    const fullUrl =
+      typeof window !== "undefined" ? `${window.location.origin}${url}` : url;
+    void navigator.clipboard.writeText(fullUrl);
+    toast.success("Verification link copied to clipboard.");
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-border/70 bg-card/60 p-5">
+      <div className="rounded-xl border border-border bg-card p-5">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono text-muted-foreground">
-              Total Badges: <strong className="text-foreground">{DIGITAL_BADGES.length}</strong>
-            </span>
-          </div>
-          <h3 className="font-display text-base font-bold text-foreground">
-            Verifiable Digital Credentials
+          <span className="text-xs font-medium text-muted-foreground">
+            Earned credentials: <strong className="text-foreground">{totalCount}</strong>
+          </span>
+          <h3 className="font-display text-base font-semibold text-foreground">
+            Verified Credentials &amp; Certificates
           </h3>
           <p className="text-xs text-muted-foreground">
-            Every badge is backed by a cryptographic audit trail, accredited under the Zapsters Enterprise Verified Standard. Share directly to LinkedIn or export verification metadata.
+            Credentials are issued only when actual course, lab, or assessment completion requirements are verified.
           </p>
         </div>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {DIGITAL_BADGES.map((badge) => (
-          <Card
-            key={badge.id}
-            className="group relative flex flex-col justify-between overflow-hidden border border-border/70 bg-card/90 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_12px_36px_rgba(245,158,11,0.1)]"
-          >
-            <div>
-              {/* Top Hex Badge Visual */}
-              <div
-                className={cn(
-                  "relative flex h-36 items-center justify-center border-b border-border/40 bg-gradient-to-br",
-                  badge.iconBg,
-                )}
-              >
-                {/* Hexagonal Credly Medallion */}
-                <div className="relative flex items-center justify-center transition-transform duration-300 group-hover:scale-105 py-2">
+      {totalCount === 0 ? (
+        <EmptyState
+          icon={Award}
+          title="No credentials earned yet"
+          description="Complete a course and pass its final assessment or verify lab milestones to earn your first credential."
+          primaryAction={
+            <Button size="sm" asChild>
+              <Link href="/courses">Explore courses</Link>
+            </Button>
+          }
+          secondaryAction={
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/learning-paths">View learning paths</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {certificates.map((cert) => (
+            <Card
+              key={cert.credentialId}
+              className="flex flex-col justify-between overflow-hidden border border-border bg-card"
+            >
+              <div>
+                <div className="relative flex h-36 items-center justify-center bg-surface-2">
                   <DigitalBadgeMedallion
-                    category={badge.category.split(" ")[0] ?? "Cloud"}
-                    level="Specialist"
-                    credentialId={badge.verificationId}
-                    className="w-28 h-32"
+                    category={cert.category.split(" ")[0] ?? "Course"}
+                    level="Completed"
+                    credentialId={cert.credentialId}
+                    className="h-32 w-28"
                   />
-                </div>
-                <Badge
-                  variant="outline"
-                  className="absolute bottom-2.5 right-3 bg-secondary text-[10px] font-mono border-border text-foreground"
-                >
-                  Verified
-                </Badge>
-              </div>
-
-              <div className="p-5 pb-3 space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
-                  {badge.category}
-                </span>
-                <h4 className="font-display font-bold text-base leading-snug text-foreground transition-colors">
-                  {badge.name}
-                </h4>
-                <p className="text-xs text-muted-foreground flex items-center gap-1.5 font-mono">
-                  <Calendar className="size-3" />
-                  Issued {badge.issueDate}
-                </p>
-              </div>
-            </div>
-
-            <div className="p-5 pt-0 space-y-4">
-              <div className="flex flex-wrap gap-1">
-                {badge.skills.map((s) => (
-                  <span
-                    key={s}
-                    className="rounded bg-surface-1 px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground border border-border/40"
+                  <Badge
+                    variant="outline"
+                    className="absolute bottom-2.5 right-3 border-border bg-card text-[10px] text-foreground"
                   >
-                    {s}
+                    Certificate
+                  </Badge>
+                </div>
+
+                <div className="space-y-2 p-5 pb-3">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {cert.category}
                   </span>
-                ))}
+                  <h4 className="font-display text-base font-semibold leading-snug text-foreground">
+                    {cert.courseTitle}
+                  </h4>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Calendar className="size-3" />
+                    Issued {formatLongEnglishDate(cert.completedAt)}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 text-[11px] font-mono text-muted-foreground">
-                <span className="truncate max-w-[140px] text-[10px]">{badge.verificationId}</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopyVerification(badge.verificationId)}
-                  className="hover:text-foreground transition-colors flex items-center gap-1"
-                >
-                  <Copy className="size-3" />
-                  Copy Link
-                </button>
+              <div className="space-y-3 p-5 pt-0">
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                  <span className="truncate">{cert.credentialId}</span>
+                  <span>{cert.ceus} CEU</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" asChild>
+                    <Link href={cert.verificationUrl}>
+                      <ExternalLink className="size-3" />
+                      Verify
+                    </Link>
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handleCopyVerification(cert.verificationUrl)}
+                    className="h-8 gap-1.5 text-xs"
+                  >
+                    <Copy className="size-3" />
+                    Copy link
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          ))}
+
+          {badges.map((badge) => (
+            <Card
+              key={badge.badge_id}
+              className="flex flex-col justify-between overflow-hidden border border-border bg-card"
+            >
+              <div>
+                <div className="relative flex h-36 items-center justify-center bg-surface-2">
+                  <DigitalBadgeMedallion
+                    category={badge.category.split(" ")[0] ?? "Skill"}
+                    level={badge.status}
+                    credentialId={badge.badge_id}
+                    className="h-32 w-28"
+                  />
+                  <Badge
+                    variant="outline"
+                    className="absolute bottom-2.5 right-3 border-border bg-card text-[10px] capitalize text-foreground"
+                  >
+                    {badge.status}
+                  </Badge>
+                </div>
+
+                <div className="space-y-2 p-5 pb-3">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {badge.category}
+                  </span>
+                  <h4 className="font-display text-base font-semibold leading-snug text-foreground">
+                    {badge.name}
+                  </h4>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Calendar className="size-3" />
+                    Issued {formatLongEnglishDate(badge.earned_at)}
+                  </p>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleCopyVerification(badge.verificationId)}
-                  className="h-8 text-xs font-semibold gap-1.5"
-                >
-                  <ExternalLink className="size-3" />
-                  Verify
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => handleShareLinkedIn(badge)}
-                  className="h-8 text-xs font-semibold gap-1.5"
-                >
-                  <Share2 className="size-3" />
-                  Share
-                </Button>
+              <div className="space-y-3 p-5 pt-0">
+                <p className="line-clamp-2 text-xs text-muted-foreground">
+                  {badge.description}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" asChild>
+                    <Link href={badge.verify_url}>
+                      <ExternalLink className="size-3" />
+                      Verify
+                    </Link>
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handleCopyVerification(badge.verify_url)}
+                    className="h-8 gap-1.5 text-xs"
+                  >
+                    <Copy className="size-3" />
+                    Copy link
+                  </Button>
+                </div>
               </div>
-            </div>
-          </Card>
-        ))}
-      </div>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -16,31 +16,30 @@ import card3 from "@/src/assets/images/card3.png";
 
 const steps = [
   {
-    label: "01 / Learn",
-    title: "Build the pattern",
-    detail: "Courses give you the syntax, reasoning, and operating context before you practice.",
+    label: "01 / Learn the technology",
+    title: "Master core concepts",
+    detail: "Follow ordered courses and learning paths that teach systems context, architecture trade-offs, and technical depth.",
     icon: BookOpen,
     image: card1,
-    imageAlt: "3D illustration of a book, blocks, and a flag representing learning progression",
-    // each card enters from a slightly different direction
+    imageAlt: "Illustration representing structured technical study",
     initial: { opacity: 0, scale: 0.92, x: -24, y: 20 },
   },
   {
-    label: "02 / Build",
-    title: "Prove it in the work",
-    detail: "Send solutions to the Judge and take the same skill into an isolated Lab session.",
+    label: "02 / Build the capability",
+    title: "Practice in real workflows",
+    detail: "Apply every concept in browser-based sandboxes, guided coding tasks, and deterministic Judge Engine challenges.",
     icon: Code2,
     image: card2,
-    imageAlt: "3D illustration of a laptop with a code editor and a submission inbox",
+    imageAlt: "Illustration representing hands-on coding and virtual labs",
     initial: { opacity: 0, scale: 0.92, x: 0, y: 28 },
   },
   {
-    label: "03 / Climb",
-    title: "Make progress visible",
-    detail: "Verified work feeds your rank, streaks, guild, and two independent XP tracks.",
+    label: "03 / Prove the skill",
+    title: "Verify your mastery",
+    detail: "Pass scenario-based assessments and capstone checks to earn verifiable certificates and skill records.",
     icon: Trophy,
     image: card3,
-    imageAlt: "3D illustration of a trophy, staircase, bar chart, and target representing rank progression",
+    imageAlt: "Illustration representing verified skills and credentials",
     initial: { opacity: 0, scale: 0.92, x: 24, y: 20 },
   },
 ] as const;
@@ -58,11 +57,10 @@ export function LearningLoop() {
           <div>
             <h2
               className="font-display text-h2 tracking-[-0.03em]"
-            >Learn. Build. Climb.</h2>
+            >Learn. Build. Prove.</h2>
           </div>
           <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Every surface hands off to the next one. Start with a concept, do
-            the work in a real environment, and keep the verified result.
+            Every surface connects to the next: structured study leads into hands-on execution, and verified completions earn real credentials.
           </p>
         </div>
 
@@ -73,10 +71,6 @@ export function LearningLoop() {
               <div key={step.label} className="rounded-xl h-full">
                 <div className="group block h-full outline-none">
                   <Card className="relative h-full overflow-hidden border-border/80 p-5 transition-colors">
-                    {index < steps.length - 1 ? (
-                      <span className="absolute -right-2 top-1/2 z-10 hidden size-4 -translate-y-1/2 rotate-45 border-r border-t border-border bg-card lg:block" />
-                    ) : null}
-
                     <div className="flex items-center justify-between gap-3">
                       <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
                         {step.label}

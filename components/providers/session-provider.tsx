@@ -25,7 +25,12 @@ import {
   writeDemoStorage,
 } from "@/lib/demo/storage";
 import { AUTH_MODE } from "@/lib/config";
-import { MOCK_LEARNER } from "@/lib/mocks/users";
+import {
+  MOCK_ADMIN,
+  MOCK_INSTRUCTOR,
+  MOCK_LEARNER,
+  MOCK_SUPER_ADMIN,
+} from "@/lib/mocks/users";
 
 interface MockAccount {
   user: SessionUser;
@@ -39,6 +44,8 @@ interface SessionContextValue {
   user: SessionUser | null;
   /** UI hint only for the frontend demo. */
   isAdmin: boolean;
+  isSuperAdmin: boolean;
+  isInstructor: boolean;
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
@@ -46,10 +53,12 @@ interface SessionContextValue {
 
 const SessionContext = React.createContext<SessionContextValue | null>(null);
 
-const DEFAULT_ACCOUNT: MockAccount = {
-  user: MOCK_LEARNER,
-  password: "demo123",
-};
+const DEFAULT_ACCOUNTS: MockAccount[] = [
+  { user: MOCK_LEARNER, password: "demo123" },
+  { user: MOCK_ADMIN, password: "admin123" },
+  { user: MOCK_INSTRUCTOR, password: "instructor123" },
+  { user: MOCK_SUPER_ADMIN, password: "superadmin123" },
+];
 
 function toSessionUser(user: ApiUser): SessionUser {
   return {
@@ -63,7 +72,19 @@ function toSessionUser(user: ApiUser): SessionUser {
 }
 
 function accounts(): MockAccount[] {
-  return readDemoStorage(DEMO_STORAGE_KEYS.authAccounts, [DEFAULT_ACCOUNT]);
+  const stored = readDemoStorage<MockAccount[] | null>(
+    DEMO_STORAGE_KEYS.authAccounts,
+    null,
+  );
+  if (!stored || !Array.isArray(stored) || stored.length === 0) {
+    return DEFAULT_ACCOUNTS;
+  }
+  const emails = new Set(stored.map((a) => a.user.email));
+  const merged = [...stored];
+  for (const def of DEFAULT_ACCOUNTS) {
+    if (!emails.has(def.user.email)) merged.push(def);
+  }
+  return merged;
 }
 
 function createUser(input: RegisterInput): SessionUser {
@@ -178,9 +199,17 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       isLoading: session.status === "loading",
       user: session?.user ?? null,
       isAdmin:
+        session?.user?.role === "super_admin" ||
         session?.user?.role === "org_admin" ||
         session?.user?.role === "platform_ops" ||
         session?.user?.role === "admin",
+      isSuperAdmin: session?.user?.role === "super_admin",
+      isInstructor:
+        session?.user?.role === "instructor" ||
+        session?.user?.role === "super_admin" ||
+        session?.user?.role === "admin" ||
+        session?.user?.role === "org_admin" ||
+        session?.user?.role === "platform_ops",
       login,
       register,
       logout,

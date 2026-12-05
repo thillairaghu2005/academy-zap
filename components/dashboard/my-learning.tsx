@@ -6,37 +6,49 @@ import { useQuery } from "@tanstack/react-query";
 import { m as motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
+  Award,
+  Bookmark,
   BookOpen,
   Check,
+  CheckCircle2,
+  ClipboardCheck,
   Clock3,
-  Compass,
   Flame,
+  GitBranch,
   Play,
   Trophy,
 } from "lucide-react";
 
-import { listMyLearning, type MyLearningItem } from "@/lib/data/demo/content";
+import { listMyLearning, searchCatalog, type MyLearningItem } from "@/lib/data/demo/content";
+import { listAssessments } from "@/lib/data/demo/assessment";
+import {
+  computePathProgress,
+  listEarnedCertificates,
+  listLearningPaths,
+} from "@/lib/data/learning-paths";
+import { listBookmarkedCourseIds } from "@/lib/demo/course-notes";
+import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { mockLabSessions } from "@/lib/mocks/labs";
+import { mockAttempts } from "@/lib/mocks/assessment";
+import { mockSubmissions } from "@/lib/mocks/judge";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import { cn } from "@/lib/utils";
 import { LearningInsights } from "@/components/dashboard/learning-insights";
+import { formatLocalDate } from "@/lib/format";
 
 function lessonCount(item: MyLearningItem): number {
   return item.course.total_lessons === 0
     ? 0
-    : Math.round(
-        (item.course.total_lessons * item.enrollment.progress_pct) / 100,
-      );
+    : Math.round((item.course.total_lessons * item.enrollment.progress_pct) / 100);
 }
 
 function remainingTime(item: MyLearningItem): string {
-  const hours =
-    item.course.estimated_hours * (1 - item.enrollment.progress_pct / 100);
+  const hours = item.course.estimated_hours * (1 - item.enrollment.progress_pct / 100);
   const wholeHours = Math.floor(hours);
   const minutes = Math.round((hours - wholeHours) * 60);
 
@@ -45,35 +57,35 @@ function remainingTime(item: MyLearningItem): string {
   return `${wholeHours}h ${minutes}m left`;
 }
 
-function StatsRow({ items }: { items: MyLearningItem[] }) {
-  const completed = items.filter(
-    (item) => item.enrollment.status === "completed",
-  ).length;
-  const active = items.filter(
-    (item) => item.enrollment.status !== "completed",
-  ).length;
+function StatsRow({
+  items,
+  earnedCertsCount,
+}: {
+  items: MyLearningItem[];
+  earnedCertsCount: number;
+}) {
+  const completed = items.filter((item) => item.enrollment.status === "completed").length;
+  const active = items.filter((item) => item.enrollment.status !== "completed").length;
   const hoursLearned = items.reduce(
-    (hours, item) =>
-      hours + item.course.estimated_hours * (item.enrollment.progress_pct / 100),
+    (hours, item) => hours + item.course.estimated_hours * (item.enrollment.progress_pct / 100),
     0,
   );
   const formattedHours = Number.isInteger(hoursLearned)
     ? String(hoursLearned)
     : hoursLearned.toFixed(1);
+
   const stats = [
     { label: "Courses enrolled", value: items.length, icon: BookOpen },
-    { label: "Active", value: active, icon: Flame },
+    { label: "In progress", value: active, icon: Flame },
     { label: "Completed", value: completed, icon: Trophy },
+    { label: "Certificates", value: earnedCertsCount, icon: Award },
     { label: "Hours learned", value: formattedHours, icon: Clock3 },
   ];
 
   return (
-    <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-4">
+    <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-3 lg:grid-cols-5">
       {stats.map((stat) => (
-        <div
-          key={stat.label}
-          className="flex items-center gap-3 px-4 py-4 sm:px-5 sm:py-5"
-        >
+        <div key={stat.label} className="flex items-center gap-3 px-4 py-4 sm:px-5 sm:py-5">
           <stat.icon className="size-5 shrink-0 text-muted-foreground" />
           <div className="min-w-0">
             <p className="font-display text-xl font-semibold tracking-tight tabular-nums">
@@ -107,14 +119,13 @@ function ContinueLearning({ item }: { item: MyLearningItem }) {
             <Badge variant="outline" className="rounded-md px-2.5 py-1 text-[11px] font-medium">
               {course.category}
             </Badge>
-            <span className="text-xs text-muted-foreground">Up next in your journey</span>
           </div>
 
           <h3 className="mt-5 max-w-xl font-display text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-3xl">
             {course.title}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
-            Instructor <span className="mx-1.5 text-border">/</span> {course.instructor_name}
+            Instructor: {course.instructor_name}
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
@@ -152,15 +163,15 @@ function ContinueLearning({ item }: { item: MyLearningItem }) {
         </div>
 
         <div className="relative flex min-h-[180px] items-end overflow-hidden rounded-xl border border-border bg-surface-1 p-5 lg:min-h-[220px] lg:p-6">
-          <div className="absolute right-5 top-5 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground">
+          <div className="absolute right-5 top-5 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium capitalize text-foreground">
             {course.level} level
           </div>
           <div className="relative z-10">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
-              Your next milestone
+              Active enrollment
             </p>
             <p className="mt-2 max-w-[17rem] font-display text-lg font-semibold leading-snug text-foreground">
-              Keep the momentum going. You&apos;re building a skill that compounds.
+              {course.subtitle}
             </p>
           </div>
         </div>
@@ -169,69 +180,445 @@ function ContinueLearning({ item }: { item: MyLearningItem }) {
   );
 }
 
-
-function LearningJourney({ items }: { items: MyLearningItem[] }) {
-  const hasStarted = items.some((item) => item.enrollment.progress_pct > 0);
-  const hasCompleted = items.some((item) => item.enrollment.status === "completed");
-  const totalProgress = items.length
-    ? Math.round(items.reduce((total, item) => total + item.enrollment.progress_pct, 0) / items.length)
-    : 0;
-  const milestones = [
-    {
-      label: "Choose a direction",
-      detail: `${items.length} ${items.length === 1 ? "course" : "courses"} in your library`,
-      icon: Compass,
-      complete: items.length > 0,
-    },
-    {
-      label: "Build the habit",
-      detail: hasStarted ? "You have momentum. Keep the next session small." : "Start one lesson to make progress visible.",
-      icon: Flame,
-      complete: hasStarted,
-    },
-    {
-      label: "Prove the skill",
-      detail: hasCompleted ? "A completed course is now part of your record." : "Finish a course to unlock your first verified milestone.",
-      icon: Trophy,
-      complete: hasCompleted,
-    },
-    {
-      label: "Keep compounding",
-      detail: totalProgress >= 75 ? "You are close to the next meaningful milestone." : "Your next focused session is the shortest path forward.",
-      icon: ArrowRight,
-      complete: totalProgress >= 75,
-    },
-  ];
+function EnrolledAndCompletedSection({ items }: { items: MyLearningItem[] }) {
+  const [filter, setFilter] = React.useState<"all" | "active" | "completed">("all");
+  const visible = items.filter((item) => {
+    if (filter === "active") return item.enrollment.status !== "completed";
+    if (filter === "completed") return item.enrollment.status === "completed";
+    return true;
+  });
 
   return (
-    <Card className="mt-8 overflow-hidden rounded-xl border border-border bg-card p-5 sm:p-7 shadow-xs">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground">Learning journey</p>
-          <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.035em]">Small steps, visible momentum.</h3>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">The platform keeps the next action close. Follow the line, finish the work, and let each verified effort open the next door.</p>
+          <h3 className="font-display text-xl font-semibold">Enrolled &amp; Completed Courses</h3>
+          <p className="text-xs text-muted-foreground">
+            All courses currently in your library with live completion tracking.
+          </p>
         </div>
-        <div className="rounded-xl border border-border bg-surface-1 px-4 py-3 text-right">
-          <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted-foreground">Library average</p>
-          <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-foreground">{totalProgress}%</p>
+        <div className="flex items-center gap-1.5">
+          {(
+            [
+              ["all", `All (${items.length})`],
+              ["active", `Active (${items.filter((i) => i.enrollment.status !== "completed").length})`],
+              ["completed", `Completed (${items.filter((i) => i.enrollment.status === "completed").length})`],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setFilter(key)}
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                filter === key
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="relative mt-8 grid gap-5 sm:grid-cols-4 sm:gap-4">
-        {milestones.map((milestone) => {
-          const Icon = milestone.icon;
-          return (
-            <div key={milestone.label} className="relative flex items-start gap-3 sm:block sm:text-left">
-              <Icon className={cn("size-5 shrink-0", milestone.complete ? "text-foreground" : "text-muted-foreground")} />
-              <div className="min-w-0 sm:mt-2">
-                <p className={cn("text-sm font-semibold", milestone.complete ? "text-foreground" : "text-muted-foreground")}>{milestone.label}</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{milestone.detail}</p>
+      {visible.length === 0 ? (
+        <Card className="p-6 text-center text-sm text-muted-foreground">
+          No courses in this view yet.
+        </Card>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map(({ course, enrollment }) => {
+            const isComplete = enrollment.status === "completed";
+            return (
+              <Card key={course.id} className="flex flex-col justify-between p-5">
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span>{course.category}</span>
+                    <Badge variant="outline" className="text-[10px] uppercase">
+                      {isComplete ? "Completed" : `${Math.round(enrollment.progress_pct)}%`}
+                    </Badge>
+                  </div>
+                  <h4 className="mt-2 font-display text-base font-semibold leading-snug text-foreground">
+                    {course.title}
+                  </h4>
+                  <p className="mt-1 text-xs text-muted-foreground">{course.instructor_name}</p>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                  <Progress
+                    value={Math.round(enrollment.progress_pct)}
+                    className="h-1.5 bg-secondary"
+                    indicatorClassName="bg-primary"
+                  />
+                  <Button
+                    variant={isComplete ? "outline" : "default"}
+                    size="sm"
+                    className="w-full text-xs"
+                    asChild
+                  >
+                    <Link href={`/courses/${course.id}/learn`}>
+                      {isComplete ? "Review Course" : "Continue"}
+                      <ArrowRight className="size-3.5" />
+                    </Link>
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ActiveLearningPathsSection({
+  userId,
+  items,
+}: {
+  userId: string;
+  items: MyLearningItem[];
+}) {
+  const [tick, setTick] = React.useState(0);
+  React.useEffect(() => subscribeDemoStorage(() => setTick((t) => t + 1)), []);
+
+  const pathCards = React.useMemo(() => {
+    void tick;
+    const enrollments = items.map((i) => i.enrollment);
+    const labs = [...mockLabSessions.values()].filter((s) => s.user_id === userId);
+    const attempts = [...mockAttempts.values()].filter((a) => a.user_id === userId);
+    const solved = new Set(
+      [...mockSubmissions.values()]
+        .filter((s) => s.user_id === userId && s.verdict === "accepted")
+        .map((s) => s.problem_id),
+    );
+
+    const all = listLearningPaths(false).map((path) => ({
+      path,
+      progress: computePathProgress(path, userId, enrollments, labs, attempts, solved),
+    }));
+    const active = all.filter((entry) => entry.progress.status !== "not-started");
+    return active.length > 0 ? active : all.slice(0, 3);
+  }, [items, tick, userId]);
+
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="font-display text-xl font-semibold">Learning Paths</h3>
+          <p className="text-xs text-muted-foreground">
+            Track multi-course and lab progression across structured career pathways.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" asChild className="text-xs">
+          <Link href="/learning-paths">
+            All paths <ArrowRight className="size-3.5" />
+          </Link>
+        </Button>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {pathCards.map(({ path, progress }) => (
+          <Card key={path.id} className="flex flex-col justify-between p-5">
+            <div>
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+                  <GitBranch className="size-3.5" />
+                  {path.category}
+                </span>
+                <Badge variant="outline" className="text-[10px]">
+                  {progress.status === "completed"
+                    ? "Completed"
+                    : progress.status === "in-progress"
+                      ? `${progress.progressPct}%`
+                      : path.difficulty}
+                </Badge>
               </div>
+              <h4 className="mt-2 font-display text-base font-semibold text-foreground">
+                {path.title}
+              </h4>
+              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{path.summary}</p>
             </div>
-          );
-        })}
+            <div className="mt-4 space-y-2.5">
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>
+                  {progress.completedCount} / {progress.totalCount} milestones
+                </span>
+                <span className="font-medium text-foreground">{progress.progressPct}%</span>
+              </div>
+              <Progress
+                value={progress.progressPct}
+                className="h-1.5 bg-secondary"
+                indicatorClassName="bg-primary"
+              />
+              <Button variant="outline" size="sm" className="w-full text-xs" asChild>
+                <Link href={`/learning-paths/${path.id}`}>
+                  {progress.enrolled ? "Continue Path" : "Explore Path"}
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </Button>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function SkillOverviewSection({ items }: { items: MyLearningItem[] }) {
+  const domainProgress = React.useMemo(() => {
+    const map = new Map<string, { totalPct: number; count: number }>();
+    for (const item of items) {
+      const cat = item.course.category;
+      const cur = map.get(cat) ?? { totalPct: 0, count: 0 };
+      cur.totalPct += item.enrollment.progress_pct;
+      cur.count += 1;
+      map.set(cat, cur);
+    }
+    return [...map.entries()].map(([domain, stats]) => ({
+      domain,
+      avgPct: Math.round(stats.totalPct / stats.count),
+      courseCount: stats.count,
+    }));
+  }, [items]);
+
+  if (domainProgress.length === 0) return null;
+
+  return (
+    <Card className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="font-display text-lg font-semibold">Skill Development Overview</h3>
+          <p className="text-xs text-muted-foreground">
+            Calculated directly from your enrolled and completed courses per technology domain.
+          </p>
+        </div>
+        <Button variant="ghost" size="sm" asChild className="text-xs">
+          <Link href="/profile">
+            Full competency matrix <ArrowRight className="size-3.5" />
+          </Link>
+        </Button>
+      </div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {domainProgress.map((d) => (
+          <div key={d.domain} className="rounded-xl border border-border bg-surface-1 p-4 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-foreground">{d.domain}</span>
+              <span className="font-medium tabular-nums text-foreground">{d.avgPct}%</span>
+            </div>
+            <Progress value={d.avgPct} className="h-1.5 bg-secondary" indicatorClassName="bg-primary" />
+            <p className="text-[11px] text-muted-foreground">
+              {d.courseCount} enrolled {d.courseCount === 1 ? "course" : "courses"}
+            </p>
+          </div>
+        ))}
       </div>
     </Card>
+  );
+}
+
+function UpcomingAssessmentsAndSavedSection({
+  userId,
+  enrolledIds,
+}: {
+  userId: string;
+  enrolledIds: Set<string>;
+}) {
+  const [bookmarkIds, setBookmarkIds] = React.useState<string[]>(() => listBookmarkedCourseIds());
+  const [certs, setCerts] = React.useState(() => listEarnedCertificates(userId));
+
+  React.useEffect(() => {
+    const sync = () => {
+      setBookmarkIds(listBookmarkedCourseIds());
+      setCerts(listEarnedCertificates(userId));
+    };
+    sync();
+    return subscribeDemoStorage(sync);
+  }, [userId]);
+
+  const assessmentsQuery = useQuery({
+    queryKey: ["assessments"],
+    queryFn: () => listAssessments(),
+  });
+
+  const catalogQuery = useQuery({
+    queryKey: ["dashboard-catalog"],
+    queryFn: () => searchCatalog({ page: 1, pageSize: 30, sort: "popular" }),
+  });
+
+  const passedAssessmentIds = new Set(
+    [...mockAttempts.values()]
+      .filter((a) => a.user_id === userId && a.passed)
+      .map((a) => a.assessment_id),
+  );
+
+  const upcomingAssessments = (assessmentsQuery.data ?? [])
+    .filter((a) => !passedAssessmentIds.has(a.id))
+    .slice(0, 3);
+
+  const savedCourses = (catalogQuery.data?.hits ?? [])
+    .filter((c) => bookmarkIds.includes(c.id))
+    .slice(0, 3);
+
+  const recommendedCourses = (catalogQuery.data?.hits ?? [])
+    .filter((c) => !enrolledIds.has(c.id))
+    .slice(0, 3);
+
+  return (
+    <div className="space-y-8">
+      <div className="grid gap-4 lg:grid-cols-3">
+        {/* Upcoming Assessments */}
+        <Card>
+          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <ClipboardCheck className="size-4" />
+              Assessments
+            </CardTitle>
+            <Link href="/assessments" className="text-xs font-medium text-muted-foreground hover:text-foreground">
+              View all
+            </Link>
+          </CardHeader>
+          <CardContent className="space-y-2.5">
+            {upcomingAssessments.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                You have passed all currently available assessments.
+              </p>
+            ) : (
+              upcomingAssessments.map((asm) => (
+                <Link
+                  key={asm.id}
+                  href={`/assessments/${asm.id}`}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-1 p-3 transition-colors hover:border-border-strong"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-foreground">{asm.title}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {asm.estimated_minutes} min · {asm.passing_percent}% pass
+                    </p>
+                  </div>
+                  <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
+                </Link>
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Saved Courses */}
+        <Card>
+          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Bookmark className="size-4" />
+              Saved courses
+            </CardTitle>
+            <Link href="/saved" className="text-xs font-medium text-muted-foreground hover:text-foreground">
+              Manage
+            </Link>
+          </CardHeader>
+          <CardContent className="space-y-2.5">
+            {savedCourses.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                Bookmark courses in the catalog to keep them queued here.
+              </p>
+            ) : (
+              savedCourses.map((course) => (
+                <Link
+                  key={course.id}
+                  href={`/courses/${course.id}`}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-1 p-3 transition-colors hover:border-border-strong"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-foreground">{course.title}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {course.category} · {course.estimated_hours}h
+                    </p>
+                  </div>
+                  <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
+                </Link>
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Earned Certificates */}
+        <Card>
+          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Award className="size-4" />
+              Earned certificates
+            </CardTitle>
+            <Link href="/profile" className="text-xs font-medium text-muted-foreground hover:text-foreground">
+              Profile
+            </Link>
+          </CardHeader>
+          <CardContent className="space-y-2.5">
+            {certs.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                Complete a course and pass its final assessment to earn a verified certificate.
+              </p>
+            ) : (
+              certs.slice(0, 3).map((cert) => (
+                <Link
+                  key={cert.credentialId}
+                  href={cert.verificationUrl}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-1 p-3 transition-colors hover:border-border-strong"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-foreground">{cert.courseTitle}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Issued {formatLocalDate(cert.completedAt)} · {cert.ceus} CEU
+                    </p>
+                  </div>
+                  <CheckCircle2 className="size-4 shrink-0 text-foreground" />
+                </Link>
+              ))
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recommended Next Learning */}
+      {recommendedCourses.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-display text-xl font-semibold">Recommended Learning</h3>
+              <p className="text-xs text-muted-foreground">
+                Next courses to expand your practical skill coverage.
+              </p>
+            </div>
+            <Button variant="outline" size="sm" asChild className="text-xs">
+              <Link href="/courses">
+                Full catalog <ArrowRight className="size-3.5" />
+              </Link>
+            </Button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {recommendedCourses.map((course) => (
+              <Link
+                key={course.id}
+                href={`/courses/${course.id}`}
+                className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:border-border-strong"
+              >
+                <div>
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    {course.category}
+                  </span>
+                  <h4 className="mt-1.5 font-display text-sm font-semibold text-foreground">
+                    {course.title}
+                  </h4>
+                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{course.subtitle}</p>
+                </div>
+                <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+                  <span className="capitalize">
+                    {course.level} · {course.estimated_hours}h
+                  </span>
+                  <span className="font-semibold text-foreground">View Course</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
   );
 }
 
@@ -243,21 +630,22 @@ function MyLearningSkeleton() {
           <div key={i} className="h-20 bg-card" />
         ))}
       </div>
-      <Card className="h-[360px] bg-secondary/50 shadow-none" />
-      <div className="grid gap-3 sm:grid-cols-2">
-        {Array.from({ length: 2 }).map((_, i) => (
-          <Card key={i} className="h-[108px] bg-secondary/50 shadow-none" />
-        ))}
-      </div>
+      <Card className="h-[320px] bg-secondary/50 shadow-none" />
     </div>
   );
 }
 
-/** "My learning" — the learner's active journey with live progress. */
 export function MyLearning() {
   const { user } = useSession();
   const reducedMotion = useReducedMotion() ?? false;
   const userId = user?.id ?? "";
+  const [certsCount, setCertsCount] = React.useState(0);
+
+  React.useEffect(() => {
+    const sync = () => setCertsCount(listEarnedCertificates(userId).length);
+    sync();
+    return subscribeDemoStorage(sync);
+  }, [userId]);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["my-learning", userId],
@@ -265,18 +653,21 @@ export function MyLearning() {
     enabled: Boolean(userId),
   });
 
+  const enrolledIds = React.useMemo(
+    () => new Set((data ?? []).map((item) => item.enrollment.course_id)),
+    [data],
+  );
+
   return (
-    <section className="mt-16 sm:mt-20">
+    <section className="mt-12 sm:mt-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Your workspace
           </p>
-          <h2 className="font-display text-h2">
-            My learning
-          </h2>
+          <h2 className="font-display text-h2">My learning</h2>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
-            Pick up where you left off and keep your learning streak moving.
+            Continue active courses, track learning paths, and verify earned credentials.
           </p>
         </div>
         <Button variant="outline" size="sm" className="rounded-lg" asChild>
@@ -291,9 +682,9 @@ export function MyLearning() {
           <EmptyState
             icon={BookOpen}
             title="Sign in to see your learning"
-            description="Your enrollments, progress and resume positions live here once you're signed in."
+            description="Your enrollments, learning paths, and earned certificates live here once you're signed in."
             primaryAction={
-              <Button variant="gradient" size="sm" asChild>
+              <Button variant="default" size="sm" asChild>
                 <Link href="/login">Sign in</Link>
               </Button>
             }
@@ -303,61 +694,64 @@ export function MyLearning() {
         ) : isError ? (
           <ErrorState
             title="Couldn't load your courses"
-            message={
-              error instanceof Error
-                ? error.message
-                 : "Your learning demo data is unavailable."
-            }
+            message={error instanceof Error ? error.message : "Your learning data is unavailable."}
             code="ENROLLMENTS_ERR"
             onRetry={() => refetch()}
           />
-        ) : data && data.length === 0 ? (
-          <EmptyState
-            icon={BookOpen}
-            title="No courses yet"
-            description="Enroll in your first course and it will show up here with live progress."
-            primaryAction={
-              <Button variant="gradient" size="sm" asChild>
-                <Link href="/courses">
-                  Browse the catalog <ArrowRight />
-                </Link>
-              </Button>
-            }
-            secondaryAction={
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/labs">Explore labs</Link>
-              </Button>
-            }
-          />
         ) : data ? (
-          <>
-            <StatsRow items={data} />
+          <div className="space-y-10">
+            <StatsRow items={data} earnedCertsCount={certsCount} />
 
-            {(() => {
-              const featured =
-                data.find(
-                  (item) =>
-                    item.enrollment.status !== "completed" &&
-                    item.enrollment.progress_pct > 0,
-                ) ?? data.find((item) => item.enrollment.status !== "completed") ?? data[0];
-              if (!featured) return null;
+            {data.length === 0 ? (
+              <EmptyState
+                icon={BookOpen}
+                title="No enrolled courses yet"
+                description="Choose a structured learning path or enroll in your first course to start tracking progress."
+                primaryAction={
+                  <Button variant="default" size="sm" asChild>
+                    <Link href="/learning-paths">
+                      Explore Learning Paths <ArrowRight />
+                    </Link>
+                  </Button>
+                }
+                secondaryAction={
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href="/courses">Browse catalog</Link>
+                  </Button>
+                }
+              />
+            ) : (
+              <>
+                {(() => {
+                  const featured =
+                    data.find(
+                      (item) =>
+                        item.enrollment.status !== "completed" &&
+                        item.enrollment.progress_pct > 0,
+                    ) ??
+                    data.find((item) => item.enrollment.status !== "completed") ??
+                    data[0];
+                  if (!featured) return null;
+                  return (
+                    <motion.div
+                      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                      animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+                      transition={reducedMotion ? undefined : { duration: 0.35, ease: "easeOut" }}
+                    >
+                      <ContinueLearning item={featured} />
+                    </motion.div>
+                  );
+                })()}
 
-               return (
-                 <div className="mt-6 space-y-10">
-                  <motion.div
-                    initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                    animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-                    transition={reducedMotion ? undefined : { duration: 0.4, ease: "easeOut" }}
-                  >
-                    <ContinueLearning item={featured} />
-                  </motion.div>
+                <EnrolledAndCompletedSection items={data} />
+                <SkillOverviewSection items={data} />
+              </>
+            )}
 
-                   <LearningJourney items={data} />
-                   <LearningInsights items={data} />
-                 </div>
-               );
-            })()}
-          </>
+            <ActiveLearningPathsSection userId={userId} items={data} />
+            <UpcomingAssessmentsAndSavedSection userId={userId} enrolledIds={enrolledIds} />
+            <LearningInsights items={data} />
+          </div>
         ) : null}
       </div>
     </section>

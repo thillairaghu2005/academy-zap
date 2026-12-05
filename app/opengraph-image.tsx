@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-export const alt = "Zapsters — Learn. Build. Climb.";
+export const alt = "Zapsters Academy — Learn the technology. Build the capability. Prove the skill.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -51,16 +51,16 @@ export default async function OpengraphImage() {
               lineHeight: 1,
             }}
           >
-            Learn. Build. Climb.
+            Learn. Build. Prove.
           </div>
           <div style={{ display: "flex", fontSize: 34, color: "#5b5b5b", lineHeight: 1.3 }}>
-            Courses, a code judge, and virtual labs — with progress you can verify.
+            Learn the technology. Build the capability. Prove the skill.
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div style={{ width: 56, height: 8, background: "#B4233C", borderRadius: 4 }} />
-          <div style={{ display: "flex", fontSize: 26, fontWeight: 600, letterSpacing: "0.14em", color: "#B4233C" }}>
-            ZAPSTERS
+          <div style={{ width: 56, height: 8, background: "#0A0A0A", borderRadius: 4 }} />
+          <div style={{ display: "flex", fontSize: 26, fontWeight: 600, letterSpacing: "0.14em", color: "#0A0A0A" }}>
+            ZAPSTERS ACADEMY
           </div>
         </div>
       </div>

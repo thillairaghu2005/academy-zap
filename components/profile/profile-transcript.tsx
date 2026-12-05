@@ -1,109 +1,147 @@
 "use client";
 
 import * as React from "react";
-import {
-  Download,
-  Printer,
-  ShieldCheck,
-} from "lucide-react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { BookOpen, Download, Printer, ShieldCheck } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { formatLongEnglishDate } from "@/lib/format";
+import { listMyLearning } from "@/lib/data/demo/content";
+import { listAssessments } from "@/lib/data/demo/assessment";
+import { listLabs } from "@/lib/data/lab-facade";
+import { mockAttempts } from "@/lib/mocks/assessment";
+import { mockLabSessions } from "@/lib/mocks/labs";
+import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/empty-state";
 
 interface TranscriptEntry {
   id: string;
   title: string;
-  type: "Course" | "Practice Exam" | "Hands-on Lab" | "Capstone";
+  type: "Course" | "Assessment" | "Hands-on Lab";
   completedDate: string;
-  score: string;
+  result: string;
   ceus: number;
-  instructor: string;
-  verificationHash: string;
+  provider: string;
+  verificationRef: string;
 }
 
-const TRANSCRIPT_RECORDS: TranscriptEntry[] = [
-  {
-    id: "TR-001",
-    title: "Enterprise Cloud Solutions Architecture Pathway",
-    type: "Course",
-    completedDate: "Oct 12, 2026",
-    score: "94% (Pass)",
-    ceus: 3.8,
-    instructor: "Dr. Marcus Vance",
-    verificationHash: "ed25519:7a8f9c1e2b4d6a",
-  },
-  {
-    id: "TR-002",
-    title: "Zero-Trust Perimeter & Cloud Security Checkpoint",
-    type: "Practice Exam",
-    completedDate: "Oct 08, 2026",
-    score: "880 / 1000",
-    ceus: 1.5,
-    instructor: "Elena Rostova",
-    verificationHash: "ed25519:3c5e8b0a9f1d2e",
-  },
-  {
-    id: "TR-003",
-    title: "Redis Distributed Caching & Rate-Limiter Sandbox",
-    type: "Hands-on Lab",
-    completedDate: "Sep 28, 2026",
-    score: "100% (All Objectives)",
-    ceus: 0.5,
-    instructor: "Zapsters Lab Sandbox Engine",
-    verificationHash: "ed25519:9e2b1d4c7a6f0e",
-  },
-  {
-    id: "TR-004",
-    title: "Event-Driven Microservices with Redis Streams",
-    type: "Course",
-    completedDate: "Sep 15, 2026",
-    score: "96% (Pass)",
-    ceus: 2.0,
-    instructor: "Sarah Jenkins",
-    verificationHash: "ed25519:1a2b3c4d5e6f7a",
-  },
-];
-
 export function ProfileTranscript({ learnerName: _learnerName }: { learnerName: string }) {
-  const totalCEUs = TRANSCRIPT_RECORDS.reduce((sum, r) => sum + r.ceus, 0);
+  const { user } = useSession();
+  const userId = user?.id ?? "";
+  const [tick, setTick] = React.useState(0);
 
-  const handlePrint = () => {
-    window.print();
-  };
+  React.useEffect(() => subscribeDemoStorage(() => setTick((t) => t + 1)), []);
+
+  const learningQuery = useQuery({
+    queryKey: ["my-learning", userId],
+    queryFn: () => listMyLearning(userId),
+    enabled: Boolean(userId),
+  });
+
+  const assessmentsQuery = useQuery({
+    queryKey: ["assessments"],
+    queryFn: () => listAssessments(),
+  });
+
+  const labsQuery = useQuery({
+    queryKey: ["labs", ""],
+    queryFn: () => listLabs(),
+  });
+
+  const records = React.useMemo<TranscriptEntry[]>(() => {
+    void tick;
+    const out: TranscriptEntry[] = [];
+
+    for (const item of learningQuery.data ?? []) {
+      if (item.enrollment.status === "completed") {
+        out.push({
+          id: `course-${item.course.id}`,
+          title: item.course.title,
+          type: "Course",
+          completedDate: formatLongEnglishDate(item.enrollment.updated_at),
+          result: "100% Completed",
+          ceus: Math.max(0.5, Number((item.course.estimated_hours * 0.1).toFixed(1))),
+          provider: item.course.instructor_name,
+          verificationRef: `cred-${item.course.id.slice(0, 8)}`,
+        });
+      }
+    }
+
+    const asmById = new Map((assessmentsQuery.data ?? []).map((a) => [a.id, a]));
+    for (const attempt of mockAttempts.values()) {
+      if (attempt.user_id !== userId || !attempt.passed) continue;
+      const asm = asmById.get(attempt.assessment_id);
+      const pct = attempt.total_score
+        ? Math.round((attempt.score / attempt.total_score) * 100)
+        : 100;
+      out.push({
+        id: `asm-${attempt.attempt_id}`,
+        title: asm?.title ?? attempt.assessment_id,
+        type: "Assessment",
+        completedDate: formatLongEnglishDate(attempt.submitted_at ?? attempt.started_at),
+        result: `${pct}% (Passed)`,
+        ceus: 0.5,
+        provider: "Zapsters Assessment Engine",
+        verificationRef: attempt.attempt_id.slice(0, 14),
+      });
+    }
+
+    const labById = new Map((labsQuery.data ?? []).map((l) => [l.id, l]));
+    for (const sess of mockLabSessions.values()) {
+      if (sess.user_id !== userId || sess.status !== "completed") continue;
+      const lab = labById.get(sess.lab_id);
+      out.push({
+        id: `lab-${sess.session_id}`,
+        title: lab?.title ?? sess.lab_id,
+        type: "Hands-on Lab",
+        completedDate: formatLongEnglishDate(sess.ended_at ?? sess.provisioned_at),
+        result: `${sess.objectives_completed.length} Objectives Verified`,
+        ceus: 0.4,
+        provider: "Zapsters Lab Sandbox",
+        verificationRef: sess.session_id.slice(0, 14),
+      });
+    }
+
+    return out;
+  }, [assessmentsQuery.data, labsQuery.data, learningQuery.data, tick, userId]);
+
+  const totalCEUs = records.reduce((sum, r) => sum + r.ceus, 0);
 
   return (
     <div className="space-y-6">
-      {/* Transcript Header Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-border/70 bg-card/60 p-5">
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono text-muted-foreground">
-              Total CEUs: <strong className="text-foreground">{totalCEUs.toFixed(1)}</strong>
-            </span>
-          </div>
-          <h3 className="font-display text-base font-bold text-foreground">
-            Official Academic &amp; Skills Transcript
+          <span className="text-xs font-medium text-muted-foreground">
+            Total earned CEUs: <strong className="text-foreground">{totalCEUs.toFixed(1)}</strong>
+          </span>
+          <h3 className="font-display text-base font-semibold text-foreground">
+            Learning Record &amp; Transcript
           </h3>
           <p className="text-xs text-muted-foreground">
-            Authoritative, tamper-evident record of all completed curricula, verified with cryptographic Ed25519 signatures.
+            Generated exclusively from verified course completions, passed assessments, and completed lab sessions.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex shrink-0 items-center gap-2">
           <Button
             variant="outline"
             size="sm"
-            onClick={handlePrint}
-            className="text-xs gap-1.5 h-8 font-semibold"
+            onClick={() => window.print()}
+            disabled={records.length === 0}
+            className="h-8 gap-1.5 text-xs font-semibold"
           >
             <Printer className="size-3.5" />
-            Print Transcript
+            Print
           </Button>
           <Button
             variant="default"
             size="sm"
-            onClick={handlePrint}
-            className="text-xs gap-1.5 h-8 font-semibold bg-primary text-primary-foreground hover:bg-primary/90"
+            onClick={() => window.print()}
+            disabled={records.length === 0}
+            className="h-8 gap-1.5 text-xs font-semibold"
           >
             <Download className="size-3.5" />
             Export PDF
@@ -111,55 +149,63 @@ export function ProfileTranscript({ learnerName: _learnerName }: { learnerName: 
         </div>
       </div>
 
-      {/* Official Ledger Table */}
-      <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card/40">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-border/40 bg-surface-1/70 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-            <tr>
-              <th className="px-4 py-3">Curriculum / Module</th>
-              <th className="px-4 py-3">Format</th>
-              <th className="px-4 py-3">Completed</th>
-              <th className="px-4 py-3">Score / Grade</th>
-              <th className="px-4 py-3">CEUs</th>
-              <th className="px-4 py-3">Integrity Verification</th>
-            </tr>
-          </thead>
-          <tbody>
-            {TRANSCRIPT_RECORDS.map((record) => (
-              <tr key={record.id} className="hover:bg-surface-1/40 transition-colors">
-                <td className="px-4 py-3.5">
-                  <p className="font-semibold text-foreground text-xs leading-snug">
-                    {record.title}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    {record.instructor}
-                  </p>
-                </td>
-                <td className="px-4 py-3.5 font-mono">
-                  <Badge variant="outline" className="text-[10px] uppercase font-mono">
-                    {record.type}
-                  </Badge>
-                </td>
-                <td className="px-4 py-3.5 font-mono text-muted-foreground whitespace-nowrap">
-                  {record.completedDate}
-                </td>
-                <td className="px-4 py-3.5 font-mono font-semibold text-foreground">
-                  {record.score}
-                </td>
-                <td className="px-4 py-3.5 font-mono text-foreground font-bold">
-                  {record.ceus.toFixed(1)}
-                </td>
-                <td className="px-4 py-3.5">
-                  <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-[11px]">
-                    <ShieldCheck className="size-3.5 text-foreground shrink-0" />
-                    <span className="truncate max-w-[120px]">{record.verificationHash}</span>
-                  </div>
-                </td>
+      {records.length === 0 ? (
+        <EmptyState
+          icon={BookOpen}
+          title="No completed records yet"
+          description="Your transcript populates automatically as you complete courses, pass assessments, and verify sandbox labs."
+          primaryAction={
+            <Button size="sm" asChild>
+              <Link href="/courses">Explore courses</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-surface-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="px-4 py-3">Module / Credential</th>
+                <th className="px-4 py-3">Format</th>
+                <th className="px-4 py-3">Completed</th>
+                <th className="px-4 py-3">Result</th>
+                <th className="px-4 py-3">CEUs</th>
+                <th className="px-4 py-3">Record ID</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {records.map((record) => (
+                <tr key={record.id} className="transition-colors hover:bg-surface-1">
+                  <td className="px-4 py-3.5">
+                    <p className="text-xs font-semibold leading-snug text-foreground">
+                      {record.title}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">{record.provider}</p>
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <Badge variant="outline" className="text-[10px] uppercase">
+                      {record.type}
+                    </Badge>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3.5 text-muted-foreground">
+                    {record.completedDate}
+                  </td>
+                  <td className="px-4 py-3.5 font-semibold text-foreground">{record.result}</td>
+                  <td className="px-4 py-3.5 font-semibold tabular-nums text-foreground">
+                    {record.ceus.toFixed(1)}
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <ShieldCheck className="size-3.5 shrink-0 text-foreground" />
+                      <span className="max-w-[120px] truncate">{record.verificationRef}</span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

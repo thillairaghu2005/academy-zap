@@ -41,38 +41,45 @@ export function HeroSection() {
           variants={containerVariants}
           className="relative z-10 max-w-2xl"
         >
+          <motion.p
+            variants={itemVariants}
+            className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+          >
+            Zapsters Academy
+          </motion.p>
           <motion.h1
             variants={itemVariants}
-            className="mt-5 max-w-2xl font-display font-bold text-h1"
+            className="mt-3 max-w-2xl font-display font-bold text-h1"
           >
-            <TextReveal text="Code. Defend. Advance." mode="words" delay={0.1} />
-            {" "}
+            <TextReveal text="Learn the technology." mode="words" delay={0.05} />{" "}
             <span className="inline-block overflow-hidden align-bottom">
               <motion.span
                 initial={reducedMotion ? false : { opacity: 0, y: "100%" }}
                 animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-                transition={{ duration: motionDurations.slow, ease: motionEasings.out, delay: 0.5 }}
+                transition={{ duration: motionDurations.slow, ease: motionEasings.out, delay: 0.35 }}
                 className="inline-block text-foreground"
               >
-                in real environments.
+                Build the capability. Prove the skill.
               </motion.span>
             </span>
           </motion.h1>
           <motion.p variants={itemVariants} className="mt-5 max-w-lg text-base leading-7 text-muted-foreground sm:text-[17px] sm:leading-8">
-            Immersive labs, automated grading, and real-world scenarios designed to level up your engineering and security skills.
+            Structured learning paths, browser-based sandboxes, a deterministic code judge, and verifiable skill credentials built for serious practitioners.
           </motion.p>
           <motion.div variants={itemVariants} className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Button size="lg" asChild>
-              <Link href="/courses" onClick={() => trackConversion("hero_start_learning", "landing_hero")}>Start learning</Link>
+              <Link href="/learning-paths" onClick={() => trackConversion("hero_start_learning", "landing_hero")}>
+                Explore learning paths
+              </Link>
             </Button>
             <Button variant="outline" size="lg" asChild>
-              <Link href="#how-it-works">See how it works</Link>
+              <Link href="/courses">Browse course catalog</Link>
             </Button>
           </motion.div>
           <motion.div variants={itemVariants} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-foreground" /> Short, focused lessons</span>
-            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-foreground" /> Hands-on practice</span>
-            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-foreground" /> Progress you can see</span>
+            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-foreground" /> Role-based pathways</span>
+            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-foreground" /> Hands-on labs &amp; judge</span>
+            <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-foreground" /> Verifiable credentials</span>
           </motion.div>
         </motion.div>
 

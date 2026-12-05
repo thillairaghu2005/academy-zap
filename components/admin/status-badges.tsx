@@ -51,17 +51,31 @@ export function OrderStatusBadge({ status }: { status: Order["status"] }) {
   );
 }
 
+const ROLE_LABELS: Record<SessionUser["role"], string> = {
+  super_admin: "Super Admin",
+  admin: "Administrator",
+  instructor: "Instructor",
+  learner: "Learner",
+  student: "Learner",
+  user: "Learner",
+  org_admin: "Org Admin",
+  platform_ops: "Platform Ops",
+};
+
 export function RoleBadge({ role }: { role: SessionUser["role"] }) {
+  const elevated =
+    role === "super_admin" ||
+    role === "admin" ||
+    role === "org_admin" ||
+    role === "platform_ops";
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-caption font-semibold uppercase tracking-wide",
-        role === "admin"
-          ? "border-border bg-secondary text-foreground font-semibold"
-          : "border-border bg-secondary text-muted-foreground",
+        "inline-flex items-center rounded-full border border-border bg-secondary px-2 py-0.5 text-caption uppercase tracking-wide",
+        elevated ? "font-semibold text-foreground" : "font-medium text-muted-foreground",
       )}
     >
-      {role}
+      {ROLE_LABELS[role] ?? role}
     </span>
   );
 }

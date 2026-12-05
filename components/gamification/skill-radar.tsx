@@ -26,7 +26,7 @@ export function SkillRadar() {
   }));
 
   return (
-    <div className="rounded-2xl border border-border/50 bg-background/50 backdrop-blur-xl p-6 shadow-sm transition-all hover:border-primary/30">
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-border-strong">
       <p className="flex items-center gap-2 font-display text-sm font-semibold tracking-wide">
         <Radar className="size-4 text-foreground" /> Skill Balance
       </p>

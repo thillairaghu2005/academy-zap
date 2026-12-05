@@ -72,7 +72,7 @@ const DIFFICULTY_STYLES: Record<
   },
   advanced: {
     label: "Advanced",
-    className: "border-primary/30 bg-primary/10 text-primary font-semibold",
+    className: "border-border bg-secondary text-foreground font-semibold",
   },
 };
 
@@ -99,10 +99,10 @@ function LabCard({
       transition={reducedMotion ? undefined : { delay: 0.04 * index, duration: 0.35, ease: "easeOut" }}
       className="group h-full"
     >
-      <Card className="relative flex h-full flex-col overflow-hidden border border-border/70 bg-card/90 transition-all duration-300 group-hover:-translate-y-1 group-hover:border-primary/50 group-hover:shadow-[0_12px_36px_rgba(245,158,11,0.1)]">
+      <Card className="relative flex h-full flex-col overflow-hidden border border-border bg-card transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-border-strong group-hover:shadow-md">
         {/* Accreditation header */}
-        <div className="border-b border-border/40 bg-surface-1/60 px-4 py-2 flex items-center justify-between">
-          <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-primary flex items-center gap-1.5">
+        <div className="bg-surface-1/60 px-4 py-2 flex items-center justify-between">
+          <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-foreground flex items-center gap-1.5">
             Interactive Cloud Sandbox
           </span>
           <span className="text-[10px] text-muted-foreground font-mono">
@@ -145,7 +145,7 @@ function LabCard({
               {lab.description}
             </p>
 
-            <div className="grid grid-cols-3 gap-2 py-2 border-y border-border/40 text-center text-[11px] text-muted-foreground">
+            <div className="grid grid-cols-3 gap-2 py-2.5 text-center text-[11px] text-muted-foreground">
               <div className="flex flex-col items-center">
                 <span className="text-[9px] font-mono uppercase text-muted-foreground/80">Checkpoints</span>
                 <span className="font-semibold text-foreground">{lab.objectives.length} Objectives</span>
@@ -156,12 +156,12 @@ function LabCard({
               </div>
               <div className="flex flex-col items-center">
                 <span className="text-[9px] font-mono uppercase text-muted-foreground/80">Environment</span>
-                <span className="font-semibold text-primary truncate max-w-[70px]">{lab.category}</span>
+                <span className="font-semibold text-foreground truncate max-w-[70px]">{lab.category}</span>
               </div>
             </div>
 
             <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
-              <span className="flex items-center gap-1 text-[11px] text-primary font-medium">
+              <span className="flex items-center gap-1 text-[11px] text-foreground font-medium">
                 <ShieldCheck className="size-3.5" />
                 Live Verification Check
               </span>

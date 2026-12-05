@@ -47,6 +47,8 @@ import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/shared/error-state";
 import { cn } from "@/lib/utils";
 import { PlayerNotes } from "@/components/courses/player-notes";
+import { CertificateDialog } from "@/components/courses/certificate-dialog";
+import { recordEarnedCertificate } from "@/lib/data/learning-paths";
 import { feedback } from "@/lib/feedback";
 import {
   getCourseSkillBuildMeta,
@@ -131,7 +133,7 @@ function CodeBlock({ className, children }: { className?: string; children?: Rea
           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-sans font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
           aria-label="Copy code snippet"
         >
-          {copied ? <CheckCheck className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
+          {copied ? <CheckCheck className="size-3.5 text-white" /> : <Copy className="size-3.5" />}
           <span>{copied ? "Copied" : "Copy"}</span>
         </button>
       </div>
@@ -231,7 +233,8 @@ function SkillBuildLabSandbox({
   onCompleteLab: () => void;
 }) {
   const labData = React.useMemo(() => getLabScenario(course, lesson), [course, lesson]);
-  const [completedTasks, setCompletedTasks] = React.useState<Set<string>>(new Set(["task-1"]));
+  const [completedTasks, setCompletedTasks] = React.useState<Set<string>>(() => new Set());
+  const [executedCommands, setExecutedCommands] = React.useState<Set<string>>(() => new Set());
   const [terminalOutput, setTerminalOutput] = React.useState<string>(labData.cliSamples[0]!.output);
   const [activeCommand, setActiveCommand] = React.useState<string>(labData.cliSamples[0]!.command);
   const [labVerified, setLabVerified] = React.useState(false);
@@ -247,50 +250,59 @@ function SkillBuildLabSandbox({
 
   const runCommand = (cmd: string, output: string) => {
     setActiveCommand(cmd);
+    setExecutedCommands((prev) => new Set(prev).add(cmd));
     setTerminalOutput(`$ ${cmd}\n\n${output}`);
-    toast.success(`Executed: ${cmd.slice(0, 32)}...`);
+    toast.success(`Executed simulated command: ${cmd.slice(0, 32)}…`);
   };
 
   const handleValidateLab = () => {
-    setCompletedTasks(new Set(labData.tasks.map((t) => t.id)));
+    if (completedTasks.size < labData.tasks.length) {
+      toast.error(
+        `Complete all ${labData.tasks.length} lab steps (${completedTasks.size}/${labData.tasks.length} checked) before validating.`,
+      );
+      return;
+    }
+    if (executedCommands.size === 0) {
+      toast.error("Run at least one verification command in the simulated shell before validating.");
+      return;
+    }
     setTerminalOutput(
-      `$ zapsters-audit --evaluate --standard CIS-v1.4\n\n[SANDBOX VALIDATOR] Evaluating state on ${labData.region}...\n[PASS] All 4 Lab Objectives Verified!\n[SUCCESS] Lab Environment Passed with 100% Score.`,
+      `$ zapsters-audit --evaluate --standard CIS-v1.4\n\n[SIMULATED SANDBOX VALIDATOR] Evaluating local session state on ${labData.region}...\n[PASS] All ${labData.tasks.length} Lab Objectives Verified!\n[SUCCESS] Simulated Lab Exercise Completed.`,
     );
     setLabVerified(true);
-    toast.success("All lab tasks verified.");
+    toast.success("All simulated lab tasks verified and recorded.");
     onCompleteLab();
   };
 
   return (
     <div className="space-y-6">
       {/* Sandbox Status Bar */}
-      <div className="rounded-xl border border-border bg-slate-950 p-4 text-white flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div className="rounded-xl border border-border bg-neutral-950 p-4 text-white flex flex-wrap items-center justify-between gap-4 shadow-sm">
         <div className="flex items-center gap-3">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-white uppercase tracking-wider">
-                Cloud Sandbox Session Active
+                Simulated Browser Sandbox
               </span>
-              <Badge variant="outline" className="text-[10px] border-border text-foreground bg-secondary">
-                Connected
+              <Badge variant="outline" className="text-[10px] border-neutral-700 text-neutral-200 bg-neutral-900">
+                Simulated Session
               </Badge>
             </div>
-            <p className="text-[11px] text-slate-400 font-mono mt-0.5">
-              Region: {labData.region} · Session: zapsters-sandbox-cloud-shell
+            <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
+              Environment: {labData.region} · Runs locally in browser (distinct from live infrastructure)
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 text-xs">
-          <span className="text-slate-400">Time Remaining:</span>
-          <span className="font-mono font-bold text-white bg-slate-900 px-2.5 py-1 rounded border border-slate-800">
-            58:45
+          <span className="text-neutral-400">
+            Tasks: {completedTasks.size}/{labData.tasks.length}
           </span>
           <Button
             size="sm"
             variant="outline"
             onClick={handleValidateLab}
-            className="text-xs border-border text-foreground hover:bg-secondary gap-1.5"
+            className="text-xs border-neutral-700 bg-neutral-900 text-white hover:bg-neutral-800 gap-1.5"
           >
             <ShieldCheck className="size-3.5" />
             Validate Lab
@@ -518,12 +530,7 @@ function SkillBuildKnowledgeCheck({
           </div>
           <Badge
             variant="outline"
-            className={cn(
-              "text-xs font-semibold px-2.5 py-1",
-              isFinal
-                ? "border-primary/30 bg-primary/10 text-primary font-bold"
-                : "border-primary/30 bg-primary/10 text-primary",
-            )}
+            className="text-xs font-semibold px-2.5 py-1 border-border bg-secondary text-foreground"
           >
             {isFinal ? "Graded Final Assessment · 80% to Pass" : "10 Questions · 80% Benchmark"}
           </Badge>
@@ -573,10 +580,8 @@ function SkillBuildKnowledgeCheck({
                   <Badge
                     variant="outline"
                     className={cn(
-                      "text-xs font-semibold",
-                      isCorrect
-                        ? "border-primary/40 bg-primary/10 text-primary"
-                        : "border-border bg-secondary text-muted-foreground",
+                      "text-xs font-semibold border-border bg-secondary",
+                      isCorrect ? "text-foreground" : "text-muted-foreground",
                     )}
                   >
                     {isCorrect ? "Correct" : "Incorrect"}
@@ -734,6 +739,7 @@ export function PlayerClient({ course }: { course: Course }) {
   const [collapsedSections, setCollapsedSections] = React.useState<Record<string, boolean>>({});
   const [lessonSearch, setLessonSearch] = React.useState("");
   const [sidebarOpen, setSidebarOpen] = React.useState(true);
+  const [certificateOpen, setCertificateOpen] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState<"content" | "overview" | "lab" | "quiz" | "resources" | "notes">("content");
 
   const meta = React.useMemo(() => getCourseSkillBuildMeta(course), [course]);
@@ -952,6 +958,22 @@ export function PlayerClient({ course }: { course: Course }) {
   const isCourseComplete =
     enrollment?.status === "completed" ||
     (allLessons.length > 0 && completedSet.size >= allLessons.length);
+
+  React.useEffect(() => {
+    if (!isCourseComplete || !user) return;
+    const credentialId = `cred-${course.id.slice(0, 8).toLowerCase()}-${course.id.length}`;
+    recordEarnedCertificate({
+      credentialId,
+      userId: user.id,
+      learnerName: user.display_name,
+      courseId: course.id,
+      courseTitle: course.title,
+      category: course.category,
+      completedAt: enrollment?.updated_at ?? new Date().toISOString(),
+      ceus: meta.badgeInfo.ceuCredits,
+      verificationUrl: `/rank/verify/${credentialId}`,
+    });
+  }, [course.category, course.id, course.title, enrollment?.updated_at, isCourseComplete, meta.badgeInfo.ceuCredits, user]);
 
   const filteredLessons = React.useMemo(() => {
     const q = lessonSearch.trim().toLowerCase();
@@ -1431,10 +1453,20 @@ export function PlayerClient({ course }: { course: Course }) {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <Button variant="default" asChild className="text-xs">
+                    <Button variant="default" className="text-xs" onClick={() => setCertificateOpen(true)}>
+                      <Award className="size-3.5 mr-1.5" />
+                      View &amp; Download Certificate
+                    </Button>
+                    <Button variant="outline" asChild className="text-xs">
                       <Link href="/courses">Explore More Courses <ArrowRight className="size-3.5 ml-1" /></Link>
                     </Button>
                   </div>
+                  <CertificateDialog
+                    open={certificateOpen}
+                    onOpenChange={setCertificateOpen}
+                    course={course}
+                    learnerName={user?.display_name ?? "Learner"}
+                  />
                 </div>
               )}
 

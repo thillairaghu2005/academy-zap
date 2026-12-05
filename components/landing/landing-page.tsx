@@ -13,6 +13,9 @@ import { MarketingFooter } from "@/components/landing/marketing-footer";
 import { MarketingNav } from "@/components/landing/marketing-nav";
 import { PersonalizedHero } from "@/components/landing/personalized-hero";
 import { useSession } from "@/components/providers/session-provider";
+import { listLearningPaths } from "@/lib/data/learning-paths";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { AmbientSection } from "@/components/ui/ambient-section";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,23 +38,92 @@ export interface LandingPageProps {
 
 function LandingSections({ courses, catalogUnavailable = false }: LandingPageProps) {
   const tracks = [
-    { value: "all", label: "All Specializations" },
-    { value: "Cybersecurity", label: "Cybersecurity & Defense" },
-    { value: "Web Development", label: "Systems & Web" },
-    { value: "Cloud & DevOps", label: "Cloud & Infrastructure" },
+    { value: "all", label: "All Domains" },
+    { value: "Cybersecurity", label: "Cybersecurity" },
+    { value: "Cloud Computing", label: "Cloud Computing" },
+    { value: "AI & ML", label: "AI & ML" },
+    { value: "Web Development", label: "Web Development" },
+    { value: "DevOps & Infrastructure", label: "DevOps & Infrastructure" },
   ];
   const [activeCategory, setActiveCategory] = React.useState("all");
 
   const filteredCourses = React.useMemo(() => {
     if (activeCategory === "all") return courses.slice(0, 8);
-    const matched = courses.filter((c) =>
-      c.category.toLowerCase().includes(activeCategory.toLowerCase()),
-    );
+    const matched = courses.filter((c) => {
+      if (c.category.toLowerCase().includes(activeCategory.toLowerCase())) return true;
+      if (activeCategory === "Cloud Computing" && c.category === "Cloud & DevOps") return true;
+      return false;
+    });
     return (matched.length > 0 ? matched : courses).slice(0, 8);
   }, [courses, activeCategory]);
 
+  const featuredPaths = React.useMemo(() => listLearningPaths(false).slice(0, 3), []);
+
   return (
-    <AmbientSection id="featured-courses" tone="subtle" className="scroll-mt-24 bg-background">
+    <>
+      {/* Structured Learning Paths Highlight */}
+      <section className="bg-background py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                Role-Based Pathways
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                Structured journeys from fundamentals to mastery
+              </h2>
+              <p className="mt-3 max-w-2xl text-base text-muted-foreground">
+                Instead of isolated tutorials, follow sequenced pathways combining courses, sandboxes, assessments, and capstone proof.
+              </p>
+            </div>
+            <Button variant="outline" asChild className="shrink-0">
+              <Link href="/learning-paths">
+                All learning paths
+                <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            {featuredPaths.map((path) => (
+              <Link
+                key={path.id}
+                href={`/learning-paths/${path.id}`}
+                className="group block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Card className="flex h-full flex-col justify-between border border-border bg-card p-6 transition-colors group-hover:border-border-strong group-hover:bg-surface-1">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {path.role}
+                      </span>
+                      <Badge variant="outline" className="text-[10px]">
+                        {path.difficulty}
+                      </Badge>
+                    </div>
+                    <h3 className="mt-3 font-display text-lg font-semibold text-foreground">
+                      {path.title}
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                      {path.summary}
+                    </p>
+                  </div>
+                  <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
+                    <span>
+                      {path.estimatedHours}h · {path.stages.length} stages
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                      Explore path <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <AmbientSection id="featured-courses" tone="subtle" className="scroll-mt-24 bg-background">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -103,6 +175,7 @@ function LandingSections({ courses, catalogUnavailable = false }: LandingPagePro
         )}
       </div>
     </AmbientSection>
+    </>
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { m as motion, useReducedMotion } from "framer-motion";
@@ -10,6 +11,7 @@ import {
   Gift,
   Layers,
   LoaderCircle,
+  Megaphone,
   ShieldAlert,
   Trophy,
 } from "lucide-react";
@@ -17,6 +19,8 @@ import {
 import type { SurfaceMeta } from "@/lib/surfaces";
 import { surfaces } from "@/lib/surfaces";
 import { getProgressContext } from "@/lib/data/demo/gamification";
+import { listAnnouncements } from "@/lib/data/learning-paths";
+import { subscribeDemoStorage } from "@/lib/demo/storage";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,7 +44,7 @@ function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
 
   return (
     <Link href={surface.href} className="group block h-full rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
-      <Card className="relative h-full overflow-hidden transition-[transform,border-color,box-shadow] duration-200 group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-xl">
+      <Card className="relative h-full overflow-hidden transition-[border-color,box-shadow] duration-200 group-hover:border-border-strong group-hover:shadow-md">
         <div className={cn("absolute inset-x-0 top-0 h-0.5", surface.status === "shipped" ? "bg-primary" : "bg-border-strong")} />
         <CardHeader className="flex-row items-start gap-3 space-y-0">
           <Icon className="size-5 shrink-0 text-foreground mt-0.5" />
@@ -161,10 +165,33 @@ export function Dashboard() {
   const { user } = useSession();
   const reducedMotion = useReducedMotion() ?? false;
   const firstName = user?.display_name.split(" ")[0] ?? "there";
+  const [announcements, setAnnouncements] = React.useState(() =>
+    listAnnouncements(false).filter((a) => a.audience === "all" || a.audience === "learners"),
+  );
+
+  React.useEffect(() => {
+    return subscribeDemoStorage(() =>
+      setAnnouncements(
+        listAnnouncements(false).filter((a) => a.audience === "all" || a.audience === "learners"),
+      ),
+    );
+  }, []);
 
   return (
     <PageContainer className="pt-8 sm:pt-10">
       <OnboardingDialog />
+      {announcements.length > 0 && (
+        <div className="mb-6 flex items-start gap-3 rounded-xl border border-border bg-surface-1 p-4">
+          <Megaphone className="mt-0.5 size-4 shrink-0 text-foreground" />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-foreground">{announcements[0]!.title}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{announcements[0]!.body}</p>
+          </div>
+          <Link href="/learning-paths" className="shrink-0 text-xs font-semibold text-foreground hover:underline">
+            Explore paths
+          </Link>
+        </div>
+      )}
       {/* Hero */}
       <motion.section
         initial={reducedMotion ? false : { opacity: 0, y: 16 }}
@@ -176,29 +203,32 @@ export function Dashboard() {
 
         <div className="relative z-10 grid gap-8 px-6 py-9 sm:px-10 sm:py-11 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Your learning workspace</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Zapsters Academy Workspace
+            </p>
             <h1 className="mt-4 max-w-2xl font-display text-h1 font-semibold leading-tight">
-              Good morning, {firstName}.
+              Welcome back, {firstName}.
               <br />
-              <span className="text-muted-foreground">Keep the momentum.</span>
+              <span className="text-muted-foreground">Learn. Build. Prove.</span>
             </h1>
             <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">
-              One focused lesson today is enough to keep your skills moving forward. Your next step is waiting below.
+              Continue your structured learning path, practice inside isolated labs and the code judge, and build verifiable technical credentials.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button variant="default" size="lg" asChild>
-                <Link href="/courses">Find your next lesson <ArrowRight /></Link>
+                <Link href="/courses">Explore catalog <ArrowRight /></Link>
               </Button>
               <Button variant="outline" size="lg" asChild>
-                <Link href="/judge">Practice a skill</Link>
+                <Link href="/learning-paths">Learning paths</Link>
               </Button>
             </div>
           </div>
           <div className="grid min-w-[230px] gap-3 sm:grid-cols-2 lg:grid-cols-1">
-            <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-              <div className="text-xs font-medium text-muted-foreground">Current focus</div>
-              <p className="mt-3 font-display text-xl font-semibold tracking-[-0.03em]">One lesson at a time</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Short sessions beat perfect plans.</p>
+            <div className="rounded-xl border border-border bg-card p-4">
+              <div className="text-xs font-medium text-muted-foreground">Methodology</div>
+              <p className="mt-2 font-display text-lg font-semibold tracking-[-0.02em]">
+                Learn the technology. Build the capability. Prove the skill.
+              </p>
             </div>
             <MomentumPanel userId={user?.id ?? ""} />
           </div>

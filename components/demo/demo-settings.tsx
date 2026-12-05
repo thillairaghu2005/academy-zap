@@ -47,7 +47,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { formatLocalTimeMinutes } from "@/lib/format";
 
@@ -246,8 +245,6 @@ export function DemoSettings({ onOpenChange }: { onOpenChange?: (open: boolean) 
             </div>
           </div>
 
-          <Separator />
-
           {/* Local analytics */}
           <div className="flex flex-col gap-2">
             <p className="flex items-center gap-1.5 text-caption font-semibold uppercase tracking-widest text-muted-foreground/60">
@@ -374,8 +371,6 @@ export function DemoSettings({ onOpenChange }: { onOpenChange?: (open: boolean) 
               ))}
             </div>
           </div>
-
-          <Separator />
 
           {/* Reset */}
           <div className="flex flex-col gap-2 rounded-xl border border-destructive/20 bg-destructive/5 p-4">

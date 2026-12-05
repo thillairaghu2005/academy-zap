@@ -6,14 +6,15 @@
  */
 
 export type SessionRole =
-  | "user"
+  | "super_admin"
+  | "admin"
   | "instructor"
+  | "learner"
+  | "user"
   | "org_admin"
   | "platform_ops"
   // Legacy fixture roles remain type-compatible for deferred demo surfaces only.
-  | "student"
-  | "learner"
-  | "admin";
+  | "student";
 
 export interface SessionUser {
   /** Stable identity issued by Platform Core. */

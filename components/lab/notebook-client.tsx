@@ -124,12 +124,12 @@ function CellOutput({ state }: { state: CellExecutionState | undefined }) {
           <pre className="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed text-zinc-200">{state.stdout}</pre>
         ) : null}
         {state.stderr ? (
-          <pre className="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed text-red-300">{state.stderr}</pre>
+          <pre className="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed text-zinc-300">{state.stderr}</pre>
         ) : (
           <p className="px-4 py-3 text-xs text-muted-foreground">The program exited with a non-zero code.</p>
         )}
         <div className="flex items-center gap-3 border-t border-white/5 px-4 py-1.5 text-[11px] text-muted-foreground">
-          <span className="text-red-400">exit {state.exit_code ?? "?"}</span>
+          <span className="text-zinc-200">exit {state.exit_code ?? "?"}</span>
           {typeof state.runtime_ms === "number" ? <span>{formatRuntime(state.runtime_ms)}</span> : null}
         </div>
       </div>

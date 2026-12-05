@@ -57,19 +57,18 @@ export function CertificateDialog({
     if (!node || typeof window === "undefined") return;
     // Plain-text certificate file — a client-generated artifact, no server.
     const text = [
-      "ZAPSTERS — COURSE CERTIFICATE",
-      "==============================",
+      "ZAPSTERS ACADEMY — CERTIFICATE OF COMPLETION",
+      "Learn the technology. Build the capability. Prove the skill.",
+      "============================================================",
       "",
       `This certifies that ${learnerName}`,
-      "has successfully completed the course",
+      "has successfully completed all curriculum modules and assessments for",
       "",
       course.title,
       "",
-      `Completed on ${completedAt}`,
-      `Credential id: ${credentialId}`,
-      "",
-      "Verify this credential at the public verification page",
-      "(frontend demo credential).",
+      `Completed on:  ${completedAt}`,
+      `Credential ID: ${credentialId}`,
+      `Verify at:     /rank/verify/${credentialId}`,
     ].join("\n");
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -99,12 +98,9 @@ export function CertificateDialog({
         <div
           ref={certificateRef}
           className={cn(
-            "relative overflow-hidden rounded-2xl border border-primary-border bg-primary-muted p-6 text-center",
+            "relative overflow-hidden rounded-2xl border border-border bg-surface-2 p-6 text-center",
           )}
         >
-          <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-primary/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-16 -left-16 size-48 rounded-full bg-primary/10 blur-2xl" />
-
           <div className="relative z-10">
             <BadgeCheck className="mx-auto size-9 text-foreground" />
             {/* Animated seal — the ring + check line-draw on open (UI §4.5). */}
@@ -154,8 +150,7 @@ export function CertificateDialog({
             <p className="mt-1 font-display text-xl font-semibold">
               {course.title}
             </p>
-            <div className="mx-auto mt-5 h-px w-3/4 bg-border" />
-            <p className="mt-4 text-xs text-muted-foreground">
+            <p className="mt-6 text-xs text-muted-foreground">
               Completed {completedAt}
             </p>
             <p className="mt-1 font-mono text-[11px] text-muted-foreground/70">

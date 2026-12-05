@@ -17,6 +17,9 @@ function isPublicRoute(pathname: string): boolean {
   // see the "Sign in to save progress / buy" CTA. The notebook sub-route stays guarded.
   if (pathname === "/labs") return true;
   if (/^\/labs\/[^/]+$/.test(pathname)) return true;
+  // Learning paths catalog and detail pages are public for discovery.
+  if (pathname === "/learning-paths") return true;
+  if (/^\/learning-paths\/[^/]+$/.test(pathname)) return true;
   // Mentor directory and individual mentor profiles are fully public.
   if (pathname === "/mentors") return true;
   if (/^\/mentors\/[^/]+$/.test(pathname)) return true;

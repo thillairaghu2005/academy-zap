@@ -16,6 +16,11 @@ export const DEMO_STORAGE_KEYS = {
   commerce: "zapsters.demo.commerce.v1",
   authSession: "zapsters.mock.auth-session.v1",
   authAccounts: "zapsters.mock.auth-accounts.v1",
+  categories: "zapsters.demo.categories.v1",
+  learningPaths: "zapsters.demo.learning-paths.v1",
+  pathEnrollments: "zapsters.demo.path-enrollments.v1",
+  announcements: "zapsters.demo.announcements.v1",
+  certificates: "zapsters.demo.certificates.v1",
 } as const;
 
 export function readDemoStorage<T>(key: string, fallback: T): T {

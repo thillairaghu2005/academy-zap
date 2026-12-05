@@ -122,7 +122,7 @@ export const surfaces: SurfaceMeta[] = [
     stage: "F4",
     status: "shipped",
     icon: ClipboardList,
-    accent: "from-amber-400 to-orange-500",
+    accent: "bg-secondary text-foreground",
     tagline: "MCQ, short-answer & code questions",
     description:
       "Timed MCQ, short-answer, and code flow with deterministic demo grading, a live combo meter, and telemetry capture.",
@@ -212,7 +212,7 @@ export const surfaces: SurfaceMeta[] = [
     stage: "F6",
     status: "shipped",
     icon: ShoppingCart,
-    accent: "from-emerald-400 to-green-500",
+    accent: "bg-secondary text-foreground",
     tagline: "Cart, checkout & billing",
     description:
       "Buy courses and lab passes through a provider-hosted checkout page, manage your entitlements, and review subscriptions and seats — Zapsters never touches your card details.",
@@ -237,7 +237,7 @@ export const surfaces: SurfaceMeta[] = [
     stage: "F7",
     status: "shipped",
     icon: ShieldCheck,
-    accent: "from-slate-400 to-slate-600",
+    accent: "bg-secondary text-foreground",
     tagline: "Authoring, review & audit",
     description:
       "Role-gated console for course authoring, the two-person review flow, manage lists, and an append-only audit log for platform admins.",

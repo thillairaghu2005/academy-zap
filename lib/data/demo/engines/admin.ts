@@ -455,9 +455,17 @@ export async function setUserRole(
   actor: SessionUser,
 ): Promise<SessionUser> {
   await delay(jitter(260));
+  const actorIsAdmin =
+    actor.role === "super_admin" ||
+    actor.role === "admin" ||
+    actor.role === "org_admin" ||
+    actor.role === "platform_ops";
+  if (!actorIsAdmin) {
+    throw new MockDataError("forbidden", "Only administrators can modify user roles.", 403);
+  }
   const user = MOCK_ADMIN_USERS.find((u) => u.id === userId);
   if (!user) throw new MockDataError("user_not_found", "User was not found.", 404);
-  if (user.id === MOCK_DEMO_USER_ID && role === "admin") {
+  if (user.id === MOCK_DEMO_USER_ID && (role === "admin" || role === "super_admin")) {
     // The demo learner stays a learner so the public demo never silently
     // unlocks /admin. Explicit 409 (was a silent no-op that actually
     // applied the role — audit A4 fix).
@@ -474,7 +482,7 @@ export async function setUserRole(
     action: "user.role_changed",
     entity: "user",
     entity_id: userId,
-    detail: `${role === "admin" ? "Granted" : "Revoked"} admin role for ${user.display_name}.`,
+    detail: `Set role to ${role} for ${user.display_name}.`,
   });
   return user;
 }

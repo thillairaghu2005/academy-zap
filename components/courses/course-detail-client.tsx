@@ -49,6 +49,7 @@ import { Progress } from "@/components/ui/progress";
 import { PageContainer } from "@/components/shared/page-container";
 import { ErrorState } from "@/components/shared/error-state";
 import { cn } from "@/lib/utils";
+import { formatMarketPrice } from "@/components/courses/marketplace/price-format";
 import { getCourseSkillBuildMeta } from "@/lib/courses/skillbuild-helpers";
 
 function formatDuration(seconds: number): string {
@@ -394,8 +395,8 @@ export function CourseDetailClient({
             </div>
           </div>
 
-          {/* Enterprise Navigation Tabs (Overview / Syllabus / Instructor) */}
-          <div className="border-b border-border">
+          {/* Navigation Tabs (Overview / Syllabus / Instructor) */}
+          <div>
             <nav className="flex space-x-2 sm:space-x-6 overflow-x-auto pb-1 text-sm font-medium">
               <button
                 type="button"
@@ -620,7 +621,7 @@ export function CourseDetailClient({
                       <button
                         type="button"
                         onClick={() => toggleSection(section.id)}
-                        className="w-full flex items-center justify-between bg-surface-1/80 border-b border-border/60 p-4 text-left transition-colors hover:bg-surface-2"
+                        className="w-full flex items-center justify-between bg-surface-1/80 p-4 text-left transition-colors hover:bg-surface-2"
                         aria-expanded={!isCollapsed}
                       >
                         <div className="flex items-center gap-3 min-w-0">
@@ -759,7 +760,7 @@ export function CourseDetailClient({
                   Tuition / Access
                 </span>
                 <span className="font-display text-4xl font-bold text-foreground">
-                  {isFree ? "Free Access" : `$${(course.price_cents / 100).toFixed(0)}`}
+                  {isFree ? "Free Access" : formatMarketPrice(course.price_cents)}
                 </span>
               </div>
             </div>

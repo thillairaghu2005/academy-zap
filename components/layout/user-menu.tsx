@@ -30,7 +30,7 @@ import { useSession } from "@/components/providers/session-provider";
 import { getInitials } from "@/lib/utils";
 
 export function UserMenu() {
-  const { user, logout } = useSession();
+  const { user, isAdmin, isInstructor, logout } = useSession();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = React.useState(false);
 
@@ -97,7 +97,18 @@ export function UserMenu() {
         {/* Close the menu before opening the settings dialog so the two
             portals never stack (demo settings is a full Dialog). */}
         <DemoSettings onOpenChange={(open) => { if (open) setMenuOpen(false); }} />
-        {user.role === "admin" && (
+        {isInstructor && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/instructor">
+                <Users />
+                Instructor portal
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
+        {isAdmin && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>

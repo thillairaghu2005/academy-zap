@@ -23,7 +23,7 @@ const SkillTree = dynamic(
   () => import("@/components/gamification/skill-tree").then((module) => module.SkillTree),
   {
     ssr: false,
-    loading: () => <div className="h-[460px] rounded-2xl border border-border/50 bg-surface-1/30 backdrop-blur-xl" aria-label="Loading skill tree" />,
+    loading: () => <div className="h-[460px] rounded-2xl border border-border bg-surface-1" aria-label="Loading skill tree" />,
   },
 );
 
@@ -155,8 +155,8 @@ export function GuildClient() {
                   </h2>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-5">
-                  <Card className="relative overflow-hidden border border-border/50 bg-background/50 backdrop-blur-xl p-5 hover:border-primary/50 transition-all duration-300 group hover:-translate-y-1 hover:shadow-lg shadow-sm">
-                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500">
+                  <Card className="relative overflow-hidden border border-border bg-card p-5 hover:border-border-strong transition-colors shadow-sm">
+                    <div className="absolute top-0 right-0 p-4 opacity-5">
                       <Flame className="size-16 text-foreground" />
                     </div>
                     <h3 className="font-semibold text-base mb-1.5">XP Surge</h3>
@@ -167,12 +167,12 @@ export function GuildClient() {
                         <span className="text-foreground">{Math.min(100, Math.round((board.combined_xp_this_week / 50000) * 100))}%</span>
                       </div>
                       <div className="h-2 rounded-full bg-secondary overflow-hidden">
-                        <div className="h-full bg-primary transition-all duration-1000 shadow-[0_0_10px_rgba(var(--primary-rgb),0.5)]" style={{ width: `${Math.min(100, (board.combined_xp_this_week / 50000) * 100)}%` }} />
+                        <div className="h-full bg-primary transition-all duration-1000" style={{ width: `${Math.min(100, (board.combined_xp_this_week / 50000) * 100)}%` }} />
                       </div>
                     </div>
                   </Card>
                   
-                  <Card className="relative overflow-hidden border border-border/50 bg-background/50 backdrop-blur-xl p-5 hover:border-primary/50 transition-all duration-300 group hover:-translate-y-1 hover:shadow-lg shadow-sm">
+                  <Card className="relative overflow-hidden border border-border bg-card p-5 hover:border-border-strong transition-colors shadow-sm">
                     <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500">
                       <Swords className="size-16 text-foreground" />
                     </div>
@@ -203,7 +203,7 @@ export function GuildClient() {
                   </Badge>
                 </div>
                 
-                <Card className="overflow-hidden border border-border/50 bg-background/50 backdrop-blur-xl p-2 space-y-1 shadow-sm">
+                <Card className="overflow-hidden border border-border bg-card p-2 space-y-1 shadow-sm">
                   {board.members.map((m, i) => (
                     <motion.div
                       key={m.user_id}
@@ -278,7 +278,7 @@ function GuildVsCard({
 }) {
   if (!vs) {
     return (
-      <Card className="rounded-2xl border border-border/50 bg-background/50 backdrop-blur-xl p-6 shadow-sm">
+      <Card className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         <p className="flex items-center gap-2 font-display text-sm font-semibold tracking-wide">
           <Swords className="size-4 text-muted-foreground" /> Guild vs Guild
         </p>
@@ -296,7 +296,7 @@ function GuildVsCard({
   );
 
   return (
-    <Card className="rounded-2xl border border-border/50 bg-background/50 backdrop-blur-xl p-6 shadow-[0_8px_40px_-12px_rgba(var(--primary-rgb),0.05)]">
+    <Card className="rounded-2xl border border-border bg-card p-6 shadow-sm">
       <div className="flex items-center justify-between mb-1">
         <p className="flex items-center gap-2 font-display text-sm font-semibold tracking-wide">
           <Swords className="size-4 text-foreground" /> Guild vs Guild
@@ -381,7 +381,7 @@ function VsRow({
           className={cn(
             "absolute inset-y-0 left-0 rounded-full",
             ours
-              ? "bg-gradient-to-r from-primary/80 to-primary shadow-[0_0_12px_rgba(var(--primary-rgb),0.6)]"
+              ? "bg-primary"
               : "bg-muted-foreground/40",
           )}
         />

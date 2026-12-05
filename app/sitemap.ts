@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { MOCK_PROBLEMS } from "@/lib/mocks/judge";
 import { MOCK_LABS } from "@/lib/mocks/labs";
 import { MOCK_COURSES } from "@/lib/mocks/courses";
+import { listLearningPaths } from "@/lib/data/learning-paths";
 import { getSiteUrl } from "@/lib/seo";
 
 const SITE_URL = getSiteUrl().origin;
@@ -12,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/courses`, lastModified, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/learning-paths`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/assessments`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/judge`, lastModified, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/labs`, lastModified, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/pricing`, lastModified, changeFrequency: "monthly", priority: 0.7 },
@@ -37,5 +40,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
-  return [...staticRoutes, ...courseRoutes, ...judgeRoutes, ...labRoutes];
+  const pathRoutes = listLearningPaths(false).map((p) => ({
+    url: `${SITE_URL}/learning-paths/${p.id}`,
+    lastModified,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...pathRoutes, ...courseRoutes, ...judgeRoutes, ...labRoutes];
 }

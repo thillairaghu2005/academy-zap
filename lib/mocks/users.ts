@@ -20,9 +20,27 @@ export const MOCK_LEARNER: SessionUser = {
 export const MOCK_ADMIN: SessionUser = {
   id: "7f3b2c4d-1a9e-4f6b-8c0d-5e2a9f3b7c81",
   display_name: "Priya Nair",
-  email: "priya@zapsters.dev",
+  email: "admin@zapsters.dev",
   avatar_url: null,
   role: "admin",
+  org_id: null,
+};
+
+export const MOCK_SUPER_ADMIN: SessionUser = {
+  id: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  display_name: "Arjun Mehta",
+  email: "superadmin@zapsters.dev",
+  avatar_url: null,
+  role: "super_admin",
+  org_id: null,
+};
+
+export const MOCK_INSTRUCTOR: SessionUser = {
+  id: "9f3b2c4d-1a9e-4f6b-8c0d-5e2a9f3b7c81",
+  display_name: "Sana Iyer",
+  email: "instructor@zapsters.dev",
+  avatar_url: null,
+  role: "instructor",
   org_id: null,
 };
 

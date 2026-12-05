@@ -180,7 +180,6 @@ export function RankHubClient() {
               animate={{ opacity: 1, y: 0 }}
               className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm"
             >
-              <div className="absolute -right-16 -top-16 size-64 rounded-full bg-secondary/50 blur-3xl" />
               <div className="relative flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">

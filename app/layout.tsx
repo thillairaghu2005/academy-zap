@@ -21,31 +21,39 @@ import { UtmTracker } from "@/hooks/use-utm";
 
 export const metadata: Metadata = {
   title: {
-    default: "Zapsters — Learn. Build. Climb.",
-    template: "%s · Zapsters",
+    default: "Zapsters Academy — Learn the technology. Build the capability. Prove the skill.",
+    template: "%s · Zapsters Academy",
   },
   description:
-    "Zapsters Academy is an advanced technical learning platform featuring curated engineering courses, a deterministic code judge, hands-on virtual labs, and verified skill progression.",
-  keywords: ["Zapsters", "cybersecurity courses", "coding judge", "virtual labs", "learning platform"],
+    "Zapsters Academy is an enterprise-grade technology learning ecosystem featuring structured role-based pathways, hands-on sandboxes, a deterministic code judge, and verifiable skill credentials.",
+  keywords: [
+    "Zapsters Academy",
+    "technology learning platform",
+    "cybersecurity labs",
+    "cloud engineering",
+    "coding judge",
+    "learning paths",
+    "verifiable credentials",
+  ],
   robots: { index: true, follow: true },
   metadataBase: getSiteUrl(),
   openGraph: {
     type: "website",
-    siteName: "Zapsters",
-    title: "Zapsters - Learn. Build. Climb.",
+    siteName: "Zapsters Academy",
+    title: "Zapsters Academy — Learn. Build. Prove.",
     description:
-      "Build practical skills through courses, coding challenges, virtual labs, and progression that keeps you moving.",
+      "Learn the technology. Build the capability. Prove the skill through structured pathways, hands-on labs, and verifiable assessments.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Zapsters - Learn. Build. Climb.",
+    title: "Zapsters Academy — Learn. Build. Prove.",
     description:
-      "Build practical skills through courses, coding challenges, virtual labs, and progression that keeps you moving.",
+      "Learn the technology. Build the capability. Prove the skill through structured pathways, hands-on labs, and verifiable assessments.",
   },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico" },
+      { url: "/favicon.ico", sizes: "32x32" },
       { url: "/icons/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
     ],

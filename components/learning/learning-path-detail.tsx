@@ -1,434 +1,503 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   ArrowLeft,
   ArrowRight,
   Award,
   BookOpen,
   CheckCircle2,
+  ClipboardCheck,
   Clock,
+  Code2,
   Download,
   FileText,
   FlaskConical,
-  GraduationCap,
   Layers,
-  Lock,
-  Star,
+  ShieldCheck,
+  Target,
+  Users,
 } from "lucide-react";
-import Link from "next/link";
 
-import { PageContainer } from "@/components/shared/page-container";
+import {
+  computePathProgress,
+  enrollInLearningPath,
+  getLearningPath,
+} from "@/lib/data/learning-paths";
+import { listMyLearning } from "@/lib/data/demo/content";
+import { mockLabSessions } from "@/lib/mocks/labs";
+import { mockAttempts } from "@/lib/mocks/assessment";
+import { mockSubmissions } from "@/lib/mocks/judge";
+import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { useSession } from "@/components/providers/session-provider";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EmptyState } from "@/components/shared/empty-state";
+import { PageContainer } from "@/components/shared/page-container";
 import { cn } from "@/lib/utils";
 
-interface MilestoneItem {
-  id: string;
-  title: string;
-  description: string;
-  duration: string;
-  type: "course" | "lab" | "assessment" | "challenge";
-  status: "completed" | "in-progress" | "locked";
-  xp: number;
-  url: string;
-}
+const MILESTONE_ICON = {
+  course: BookOpen,
+  lab: FlaskConical,
+  assessment: ClipboardCheck,
+  challenge: Code2,
+} as const;
 
-interface MilestoneStage {
-  stageNumber: number;
-  title: string;
-  subtitle: string;
-  items: MilestoneItem[];
-}
+const MILESTONE_LABEL = {
+  course: "Course",
+  lab: "Hands-on Lab",
+  assessment: "Assessment",
+  challenge: "Code Challenge",
+} as const;
 
-const STAGES: MilestoneStage[] = [
-  {
-    stageNumber: 1,
-    title: "Core Fundamentals & Architectural Baseline",
-    subtitle: "Establish baseline proficiency in distributed architectures and pass the initial diagnostic check.",
-    items: [
-      {
-        id: "m-1",
-        title: "Distributed Systems Core Foundations",
-        description: "Consistency models, CAP theorem, partition tolerance, and consensus algorithms.",
-        duration: "4h 15m",
-        type: "course",
-        status: "completed",
-        xp: 1200,
-        url: "/courses/backend-systems-core",
-      },
-      {
-        id: "m-2",
-        title: "Baseline Systems Architecture Diagnostic Check",
-        description: "Adaptive 30-question diagnostic assessment to benchmark foundational gaps.",
-        duration: "45m",
-        type: "assessment",
-        status: "completed",
-        xp: 800,
-        url: "/assessments/asm-sys-diag",
-      },
-    ],
-  },
-  {
-    stageNumber: 2,
-    title: "Enterprise Cloud Implementation & High-Availability",
-    subtitle: "Deep-dive into microservices, asynchronous message queues, and distributed databases.",
-    items: [
-      {
-        id: "m-3",
-        title: "High-Throughput Microservices & Event-Driven Pipelines",
-        description: "FastAPI, asynchronous event streaming with Redis Streams, and worker idempotency.",
-        duration: "6h 30m",
-        type: "course",
-        status: "completed",
-        xp: 2000,
-        url: "/courses/event-driven-architecture",
-      },
-      {
-        id: "m-4",
-        title: "Distributed PostgreSQL Design & Multi-Tenant Sharding",
-        description: "Connection pooling, read-replica routing, zero-downtime migrations, and partition keys.",
-        duration: "5h 45m",
-        type: "course",
-        status: "in-progress",
-        xp: 1800,
-        url: "/courses/distributed-databases-pg",
-      },
-    ],
-  },
-  {
-    stageNumber: 3,
-    title: "Hands-on Cloud Sandboxes & Failure Injection",
-    subtitle: "Provision isolated environments and resolve real-world latency, failover, and data synchronization failures.",
-    items: [
-      {
-        id: "m-5",
-        title: "Redis Distributed Caching & Rate-Limiter Sandbox",
-        description: "Configure distributed token-bucket rate limiters with atomic Lua scripts in Docker.",
-        duration: "2h 30m",
-        type: "lab",
-        status: "locked",
-        xp: 1500,
-        url: "/labs/lab-redis-ratelimit",
-      },
-      {
-        id: "m-6",
-        title: "Multi-Region Cloud Failover & Disaster Recovery Lab",
-        description: "Simulate datacenter severance, test automated DNS failover, and verify RPO/RTO metrics.",
-        duration: "3h 15m",
-        type: "lab",
-        status: "locked",
-        xp: 1800,
-        url: "/labs/lab-cloud-failover",
-      },
-    ],
-  },
-  {
-    stageNumber: 4,
-    title: "Capstone Challenge & Official Credential Exam",
-    subtitle: "Deliver the verified system design capstone and pass the timed certification practice exam.",
-    items: [
-      {
-        id: "m-7",
-        title: "Enterprise Architecture Capstone Design Review",
-        description: "Submit a complete architecture RFC addressing a 100k req/s high-concurrency commerce workload.",
-        duration: "4h 00m",
-        type: "challenge",
-        status: "locked",
-        xp: 2500,
-        url: "/challenges/chal-arch-capstone",
-      },
-      {
-        id: "m-8",
-        title: "Official Cloud Solutions Architect Certification Exam",
-        description: "65-question timed simulation exam (75% passing score required to unlock Credly badge).",
-        duration: "2h 30m",
-        type: "assessment",
-        status: "locked",
-        xp: 3000,
-        url: "/assessments/asm-cloud-architect-pro",
-      },
-    ],
-  },
-];
+export function LearningPathDetail({ id }: { id: string }) {
+  const { user } = useSession();
+  const userId = user?.id ?? "";
+  const [storageTick, setStorageTick] = React.useState(0);
 
-export function LearningPathDetail({ id: _id }: { id: string }) {
-  const totalMilestones = STAGES.flatMap((s) => s.items);
-  const completedCount = totalMilestones.filter((m) => m.status === "completed").length;
-  const progressPct = Math.round((completedCount / totalMilestones.length) * 100);
+  React.useEffect(() => {
+    return subscribeDemoStorage(() => setStorageTick((t) => t + 1));
+  }, []);
+
+  const path = React.useMemo(() => {
+    void storageTick;
+    return getLearningPath(id);
+  }, [id, storageTick]);
+
+  const learningQuery = useQuery({
+    queryKey: ["my-learning", userId],
+    queryFn: () => listMyLearning(userId),
+    enabled: Boolean(userId),
+  });
+
+  const progress = React.useMemo(() => {
+    if (!path) return null;
+    void storageTick;
+    const enrollments = (learningQuery.data ?? []).map((item) => item.enrollment);
+    const labs = [...mockLabSessions.values()].filter((s) => !userId || s.user_id === userId);
+    const attempts = [...mockAttempts.values()].filter((a) => !userId || a.user_id === userId);
+    const solvedProblems = new Set(
+      [...mockSubmissions.values()]
+        .filter((s) => (!userId || s.user_id === userId) && s.verdict === "accepted")
+        .map((s) => s.problem_id),
+    );
+    return computePathProgress(path, userId, enrollments, labs, attempts, solvedProblems);
+  }, [learningQuery.data, path, storageTick, userId]);
+
+  if (!path || !progress) {
+    return (
+      <PageContainer narrow className="py-12">
+        <EmptyState
+          icon={Layers}
+          title="Learning path not found"
+          description="This pathway does not exist or is no longer published."
+          primaryAction={
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/learning-paths">Browse learning paths</Link>
+            </Button>
+          }
+        />
+      </PageContainer>
+    );
+  }
+
+  const allMilestones = path.stages.flatMap((s) => s.milestones);
+  const nextMilestone =
+    allMilestones.find((m) => !progress.completedMilestoneIds.has(m.id)) ??
+    allMilestones[0];
+
+  const handleEnroll = () => {
+    if (!userId) return;
+    enrollInLearningPath(path.id, userId);
+    toast.success(`Enrolled in ${path.title}.`);
+  };
+
+  const handleDownloadSyllabus = () => {
+    const lines = [
+      `ZAPSTERS ACADEMY — LEARNING PATH SYLLABUS`,
+      `Positioning: Learn the technology. Build the capability. Prove the skill.`,
+      `======================================================================`,
+      `PATH:           ${path.title}`,
+      `ROLE:           ${path.role}`,
+      `DOMAIN:         ${path.category}`,
+      `DIFFICULTY:     ${path.difficulty}`,
+      `ESTIMATED TIME: ${path.estimatedHours} hours (${path.ceus} CEU credits)`,
+      `CREDENTIAL:     ${path.credentialTitle}`,
+      ``,
+      `OVERVIEW:`,
+      path.description,
+      ``,
+      `TARGET AUDIENCE:`,
+      ...path.targetAudience.map((a) => `- ${a}`),
+      ``,
+      `PREREQUISITES:`,
+      ...path.prerequisites.map((r) => `- ${r}`),
+      ``,
+      `SKILLS DEVELOPED:`,
+      path.skills.join(", "),
+      ``,
+      `ORDERED MODULES:`,
+      ...path.stages.flatMap((stage) => [
+        `\n[Stage ${stage.stageNumber}: ${stage.title}]`,
+        stage.subtitle,
+        ...stage.milestones.map(
+          (m, idx) =>
+            `  ${stage.stageNumber}.${idx + 1} [${MILESTONE_LABEL[m.kind]}] ${m.title} (${m.durationLabel})`,
+        ),
+      ]),
+      ``,
+      `COMPLETION REQUIREMENTS:`,
+      ...path.completionRequirements.map((req) => `- ${req}`),
+      ``,
+      `CAPSTONE PROJECT:`,
+      `${path.capstoneProject.title}: ${path.capstoneProject.description}`,
+      `Deliverable: ${path.capstoneProject.deliverable}`,
+    ].join("\n");
+
+    const blob = new Blob([lines], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${path.slug}-syllabus.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast.success("Learning path syllabus downloaded.");
+  };
 
   return (
-    <PageContainer className="pt-6 sm:pt-8 pb-16">
-      {/* Back Link */}
+    <PageContainer className="pb-16 pt-6 sm:pt-8">
       <div className="mb-6">
         <Link
           href="/learning-paths"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" />
-          Back to Role Pathways
+          Back to Learning Paths
         </Link>
       </div>
 
-      {/* Hero Overview */}
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card p-6 sm:p-8 mb-8 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
+      {/* Overview Header */}
+      <section className="mb-8 rounded-xl border border-border bg-card p-6 sm:p-8">
+        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-start">
           <div className="max-w-3xl space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="border-border bg-secondary text-foreground text-[11px] font-mono">
-                Professional Level
+              <Badge variant="outline" className="border-border bg-secondary text-[11px] font-medium text-foreground">
+                {path.difficulty}
               </Badge>
+              <Badge variant="outline" className="border-border text-[11px] text-muted-foreground">
+                {path.category}
+              </Badge>
+              <span className="text-xs text-muted-foreground">{path.role}</span>
             </div>
 
             <h1 className="font-display text-h1 text-foreground">
-              Enterprise Cloud Solutions Architecture Pathway
+              {path.title}
             </h1>
 
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              Master distributed systems architecture, high-availability multi-region patterns, data replication, and zero-trust security. Culminates in a verifiable Credly digital badge accredited under the Zapsters Enterprise Verified Standard.
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {path.description}
             </p>
 
-            {/* Pathway Metadata Bar */}
-            <div className="flex flex-wrap items-center gap-6 pt-3 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-6 pt-2 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
                 <Clock className="size-4 text-foreground" />
-                <span>38 Hours Total</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <BookOpen className="size-4 text-foreground" />
-                <span>5 Courses</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <FlaskConical className="size-4 text-foreground" />
-                <span>3 Hands-on Labs</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <GraduationCap className="size-4 text-foreground" />
-                <span>2 Assessments</span>
-              </div>
-              <div className="flex items-center gap-1.5">
+                {path.estimatedHours} Hours Total
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Layers className="size-4 text-foreground" />
+                {path.stages.length} Stages · {allMilestones.length} Modules
+              </span>
+              <span className="flex items-center gap-1.5">
                 <Award className="size-4 text-foreground" />
-                <span>3.8 CEU Credits</span>
-              </div>
+                {path.ceus} CEU Credits
+              </span>
             </div>
           </div>
 
-          {/* Right: Progress Card & Digital Badge Unlocker */}
-          <Card className="w-full lg:w-80 shrink-0 border-border bg-card shadow-sm">
+          {/* Right Progress & Action Card */}
+          <Card className="w-full shrink-0 border-border bg-surface-1 lg:w-80">
             <CardHeader className="p-5 pb-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm font-semibold text-foreground">
                   Pathway Progress
                 </CardTitle>
-                <span className="text-xs font-mono font-bold text-foreground">{progressPct}%</span>
+                <span className="text-xs font-semibold tabular-nums text-foreground">
+                  {user ? `${progress.progressPct}%` : "Not started"}
+                </span>
               </div>
-              <Progress value={progressPct} className="h-2 bg-secondary" indicatorClassName="bg-primary" />
+              <Progress
+                value={user ? progress.progressPct : 0}
+                className="h-2 bg-secondary"
+                indicatorClassName="bg-primary"
+              />
+              {user ? (
+                <p className="pt-1 text-xs text-muted-foreground">
+                  {progress.completedCount} of {progress.totalCount} milestones verified
+                </p>
+              ) : (
+                <p className="pt-1 text-xs text-muted-foreground">
+                  Sign in to enroll and track milestone verification.
+                </p>
+              )}
             </CardHeader>
-            <CardContent className="p-5 pt-0 space-y-4">
-              <div className="rounded-xl border border-border bg-surface-1 p-3 flex items-center gap-3">
-                <Award className="size-6 shrink-0 text-foreground" />
+            <CardContent className="space-y-3 p-5 pt-0">
+              <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
+                <Award className="size-5 shrink-0 text-foreground" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-semibold text-foreground truncate">
-                    Cloud Architect Pro
+                  <p className="truncate text-xs font-semibold text-foreground">
+                    {path.credentialTitle}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
-                    Verifiable Credly Badge
+                  <p className="text-[11px] text-muted-foreground">
+                    Issued upon completing all requirements
                   </p>
                 </div>
               </div>
 
-              <Button className="w-full text-xs font-semibold h-10 shadow-none bg-primary text-primary-foreground hover:bg-primary/90" asChild>
-                <Link href="/courses/distributed-databases-pg">Resume Active Module</Link>
-              </Button>
+              {!user ? (
+                <Button className="h-10 w-full text-xs font-semibold" asChild>
+                  <Link href={`/login?next=${encodeURIComponent(`/learning-paths/${path.id}`)}`}>
+                    Sign in to Start Path
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                </Button>
+              ) : !progress.enrolled ? (
+                <Button
+                  className="h-10 w-full text-xs font-semibold"
+                  onClick={handleEnroll}
+                >
+                  Enroll in Learning Path
+                  <ArrowRight className="size-3.5" />
+                </Button>
+              ) : nextMilestone ? (
+                <Button className="h-10 w-full text-xs font-semibold" asChild>
+                  <Link href={nextMilestone.url}>
+                    {progress.status === "completed" ? "Review First Module" : "Continue Next Step"}
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                </Button>
+              ) : null}
             </CardContent>
           </Card>
         </div>
-      </div>
+      </section>
 
-      {/* Tabs: Visual Roadmap vs Ramp-Up Guide */}
       <Tabs defaultValue="roadmap" className="space-y-8">
-        <TabsList className="bg-surface-1 border border-border/50 p-1">
-          <TabsTrigger value="roadmap" className="text-xs font-semibold gap-1.5">
+        <TabsList className="border border-border bg-surface-1 p-1">
+          <TabsTrigger value="roadmap" className="gap-1.5 text-xs font-semibold">
             <Layers className="size-3.5" />
-            Milestone Journey Roadmap
+            Ordered Curriculum
           </TabsTrigger>
-          <TabsTrigger value="rampup" className="text-xs font-semibold gap-1.5">
+          <TabsTrigger value="overview" className="gap-1.5 text-xs font-semibold">
             <FileText className="size-3.5" />
-            Ramp-Up Guide &amp; Syllabus
+            Requirements &amp; Capstone
           </TabsTrigger>
         </TabsList>
 
-        {/* Tab 1: 4-Stage Milestone Journey */}
+        {/* Tab 1: Ordered Stages & Milestones */}
         <TabsContent value="roadmap" className="space-y-10">
-          {STAGES.map((stage) => (
-            <div key={stage.stageNumber} className="space-y-4">
-              {/* Stage Header */}
-              <div className="flex items-start gap-3 border-b border-border/40 pb-3">
-                <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 font-mono text-xs font-bold text-primary">
-                  0{stage.stageNumber}
-                </div>
-                <div>
-                  <h2 className="font-display text-base font-bold text-foreground">
-                    Stage {stage.stageNumber}: {stage.title}
-                  </h2>
-                  <p className="text-xs text-muted-foreground mt-0.5">{stage.subtitle}</p>
-                </div>
+          {path.stages.map((stage) => (
+            <section key={stage.stageNumber} className="space-y-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Stage {stage.stageNumber}
+                </p>
+                <h2 className="mt-1 font-display text-lg font-semibold text-foreground">
+                  {stage.title}
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {stage.subtitle}
+                </p>
               </div>
 
-              {/* Stage Milestones Grid */}
               <div className="grid gap-4 md:grid-cols-2">
-                {stage.items.map((item) => {
-                  const isCompleted = item.status === "completed";
-                  const isInProgress = item.status === "in-progress";
-                  const isLocked = item.status === "locked";
+                {stage.milestones.map((item) => {
+                  const isCompleted = progress.completedMilestoneIds.has(item.id);
+                  const isInProgress = progress.inProgressMilestoneIds.has(item.id);
+                  const Icon = MILESTONE_ICON[item.kind];
 
                   return (
                     <Card
                       key={item.id}
                       className={cn(
-                        "relative flex flex-col justify-between overflow-hidden border p-5 transition-all",
+                        "flex flex-col justify-between border p-5 transition-colors",
                         isInProgress
-                          ? "border-primary/60 bg-primary/5 shadow-md shadow-primary/5"
-                          : isCompleted
-                          ? "border-border/60 bg-card/70"
-                          : "border-border/30 bg-card/30 opacity-75",
+                          ? "border-border-strong bg-surface-1"
+                          : "border-border bg-card",
                       )}
                     >
                       <div>
-                        {/* Status + Type Row */}
-                        <div className="flex items-center justify-between mb-3">
+                        <div className="mb-3 flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <Badge
                               variant="outline"
-                              className={cn(
-                                "text-[10px] uppercase font-mono font-medium px-2 py-0 border border-border bg-secondary text-foreground",
-                              )}
+                              className="gap-1 border-border bg-secondary px-2 py-0 text-[10px] font-medium uppercase text-foreground"
                             >
-                              {item.type}
+                              <Icon className="size-3" />
+                              {MILESTONE_LABEL[item.kind]}
                             </Badge>
-                            <span className="text-[11px] text-muted-foreground font-mono flex items-center gap-1">
+                            <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
                               <Clock className="size-3" />
-                              {item.duration}
+                              {item.durationLabel}
                             </span>
                           </div>
 
                           {isCompleted ? (
-                            <span className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
-                              <CheckCircle2 className="size-3.5 text-primary" />
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-foreground">
+                              <CheckCircle2 className="size-3.5 text-foreground" />
                               Completed
                             </span>
                           ) : isInProgress ? (
-                            <span className="flex items-center gap-1 text-[11px] font-semibold text-primary">
+                            <span className="text-xs font-semibold text-primary">
                               In Progress
                             </span>
                           ) : (
-                            <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground/60">
-                              <Lock className="size-3" />
-                              Locked
+                            <span className="text-xs text-muted-foreground">
+                              Available
                             </span>
                           )}
                         </div>
 
-                        <h3
-                          className={cn(
-                            "font-semibold text-sm leading-snug",
-                            isLocked ? "text-muted-foreground" : "text-foreground",
-                          )}
-                        >
+                        <h3 className="font-display text-sm font-semibold leading-snug text-foreground">
                           {item.title}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+                        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                           {item.description}
                         </p>
                       </div>
 
-                      {/* Footer */}
                       <div className="mt-4 flex items-center justify-between pt-2">
-                        <span className="text-[11px] font-mono text-foreground font-semibold flex items-center gap-1">
-                          <Star className="size-3" />
-                          +{item.xp} XP
+                        <span className="text-xs font-medium text-muted-foreground">
+                          +{item.xpReward} XP
                         </span>
 
-                        {isCompleted ? (
-                          <Button variant="ghost" size="sm" className="h-8 px-3 text-xs" asChild>
-                            <Link href={item.url}>Review</Link>
-                          </Button>
-                        ) : isInProgress ? (
-                          <Button size="sm" className="h-8 px-3 text-xs font-semibold shadow-none bg-primary text-primary-foreground hover:bg-primary/90" asChild>
-                            <Link href={item.url}>
-                              <span>Resume</span>
-                              <ArrowRight className="ml-1 size-3" />
-                            </Link>
-                          </Button>
-                        ) : (
-                          <Button variant="secondary" size="sm" disabled className="h-8 px-3 text-xs opacity-50">
-                            Prerequisites Req.
-                          </Button>
-                        )}
+                        <Button
+                          variant={isInProgress ? "default" : "outline"}
+                          size="sm"
+                          className="h-8 px-3 text-xs font-semibold"
+                          asChild
+                        >
+                          <Link href={item.url}>
+                            <span>
+                              {isCompleted ? "Review" : isInProgress ? "Continue" : "Open"}
+                            </span>
+                            <ArrowRight className="size-3" />
+                          </Link>
+                        </Button>
                       </div>
                     </Card>
                   );
                 })}
               </div>
-            </div>
+            </section>
           ))}
         </TabsContent>
 
-        {/* Tab 2: Ramp-Up Guide & Syllabus */}
-        <TabsContent value="rampup">
-          <Card className="border-border/60 bg-card/60 p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-6">
+        {/* Tab 2: Target Audience, Prerequisites, Skills, Requirements & Capstone */}
+        <TabsContent value="overview" className="space-y-6">
+          <Card className="space-y-6 border-border bg-card p-6 sm:p-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <h3 className="text-lg font-bold text-foreground">
-                  Official Ramp-Up Guide &amp; Exam Blueprint
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Recommended pacing: 6–8 hours/week over 5 weeks. Includes architecture design patterns and exam preparation checklists.
+                <h2 className="font-display text-lg font-semibold text-foreground">
+                  Pathway Specification &amp; Completion Criteria
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Recommended pacing: 6–8 hours per week. All progress is recorded against real course, lab, and assessment completions.
                 </p>
               </div>
-              <Button variant="outline" size="sm" className="gap-2 text-xs font-semibold shrink-0">
-                <Download className="size-3.5 text-foreground" />
-                Download PDF Syllabus
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleDownloadSyllabus}
+                className="shrink-0 gap-2 text-xs font-semibold"
+              >
+                <Download className="size-3.5" />
+                Download Syllabus
               </Button>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground font-mono">
-                  Target Competencies Tested
-                </h4>
-                <ul className="space-y-2 text-xs text-muted-foreground">
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="size-4 text-foreground shrink-0 mt-0.5" />
-                    <span>Domain 1: Multi-tier high-availability microservice design (30%)</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="size-4 text-foreground shrink-0 mt-0.5" />
-                    <span>Domain 2: Distributed consensus, event streaming, and outbox queues (28%)</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="size-4 text-foreground shrink-0 mt-0.5" />
-                    <span>Domain 3: Zero-trust network policy and cryptographic identity (22%)</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="size-4 text-foreground shrink-0 mt-0.5" />
-                    <span>Domain 4: Performance optimization, database sharding &amp; SRE (20%)</span>
-                  </li>
+                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Users className="size-3.5 text-foreground" />
+                  Target Audience
+                </h3>
+                <ul className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+                  {path.targetAudience.map((aud) => (
+                    <li key={aud} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-foreground" />
+                      <span>{aud}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground font-mono">
-                  Prerequisites &amp; Prior Knowledge
-                </h4>
-                <ul className="space-y-2 text-xs text-muted-foreground list-disc pl-4">
-                  <li>Familiarity with HTTP/2, REST APIs, and relational SQL database modeling.</li>
-                  <li>Working knowledge of containerization concepts (Docker runtime, port bindings).</li>
-                  <li>Basic comprehension of public key cryptography (Ed25519, TLS certificates).</li>
+                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Target className="size-3.5 text-foreground" />
+                  Prerequisites
+                </h3>
+                <ul className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+                  {path.prerequisites.map((req) => (
+                    <li key={req} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-foreground" />
+                      <span>{req}</span>
+                    </li>
+                  ))}
                 </ul>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Skills You Will Develop
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {path.skills.map((skill) => (
+                  <Badge key={skill} variant="secondary" className="text-xs">
+                    {skill}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="rounded-xl border border-border bg-surface-1 p-5 space-y-3">
+                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground">
+                  <ShieldCheck className="size-4" />
+                  Completion Requirements
+                </h3>
+                <ul className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+                  {path.completionRequirements.map((req) => (
+                    <li key={req} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-foreground" />
+                      <span>{req}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-border bg-surface-1 p-5 space-y-2">
+                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground">
+                  <Award className="size-4" />
+                  Final Capstone &amp; Skill Demonstration
+                </h3>
+                <p className="font-display text-sm font-semibold text-foreground">
+                  {path.capstoneProject.title}
+                </p>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {path.capstoneProject.description}
+                </p>
+                <p className="pt-1 text-xs font-medium text-foreground">
+                  Deliverable: {path.capstoneProject.deliverable}
+                </p>
               </div>
             </div>
           </Card>

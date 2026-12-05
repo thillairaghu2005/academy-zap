@@ -37,10 +37,6 @@ export function EmptyState({
       )}
     >
       <NoiseOverlay className="opacity-30" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-16 left-1/2 size-48 -translate-x-1/2 rounded-full bg-primary/8 blur-3xl"
-      />
       {Icon ? (
         <Icon className="relative mb-4 size-8 text-muted-foreground" aria-hidden="true" />
       ) : null}

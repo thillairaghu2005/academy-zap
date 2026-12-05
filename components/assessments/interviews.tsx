@@ -57,7 +57,6 @@ export function Interviews() {
       </div>
 
       <div className="mb-12 rounded-2xl border border-border bg-surface-1 p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
-        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-primary/5 blur-3xl" />
         <div className="relative z-10 max-w-xl">
           <h2 className="text-xl font-semibold mb-2">Upcoming Scheduled Interview</h2>
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground">
