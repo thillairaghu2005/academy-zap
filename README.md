@@ -1,4 +1,4 @@
-# Zapsters Academy
+n# Zapsters Academy
 
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.2.12-black?style=flat&logo=next.js)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19.2.4-blue?style=flat&logo=react)](https://react.dev/)
@@ -30,32 +30,38 @@ Zapsters Academy eliminates generic SaaS aesthetics and AI-generated UI patterns
 ## Core Pillars & Capabilities
 
 ### 1. Course Player & Curriculum Delivery
+
 - **Fluid Content Delivery:** Video streaming powered by Video.js with playback rate memory, picture-in-picture, and interactive transcript tracking.
 - **Structured Syllabi:** Markdown-rendered reading topics featuring KaTeX mathematical expressions, syntax-highlighted code blocks, and scroll-depth progression sentinels.
 - **Digital Skill Badging:** Embedded CEU credits, passing score criteria, and instant digital badge claims compatible with Credly and LinkedIn certification standards.
 
 ### 2. In-Browser Cloud Sandbox Labs
+
 - **Interactive Terminal:** Integrated xterm.js terminal emulator with command snippet runners, session persistence, and real-time execution feedback.
 - **Topology Architecture Visualizer:** Node-graph representation of lab network topologies and deployed services.
 - **Automated Validation:** Step-by-step task checklist with automated verification routines evaluating simulated sandbox states.
 
 ### 3. Automated Code Judge
+
 - **Monaco Code Editor:** Multi-language IDE environment (Python, TypeScript, Go, Rust, C++) with syntax highlighting, autocomplete, and theme coordination.
 - **Deterministic Evaluation:** Multi-case test runner reporting execution runtimes, memory consumption, diff comparisons, and deterministic server verdicts.
 - **Peer Solutions & Contests:** Community submission explorer, algorithmic discussion threads, and time-boxed competitive coding rounds.
 
 ### 4. Accredited Exam Blueprints & Assessments
+
 - **Domain Weighting:** Assessments broken down into weighted enterprise competencies (e.g., Threat Modeling, Secure Coding, IAM).
 - **Anti-Guessing Scoring:** Real-time combo meter multiplier rewarding consecutive correct answers on first attempts.
 - **Server-Side Grading:** Deterministic scoring with immediate technical rationales, documentation citations, and automated review flags.
 
 ### 5. Hash-Chained Gamification & Integrity Core
+
 - **Append-Only Ledger (§7.2):** Every XP delta is recorded as an immutable ledger transaction with SHA-256 hash-chain verification (`prev_hash` $\to$ `entry_hash`).
 - **Dual XP System:** Independent Completion XP (curriculum progression) and Mastery XP (challenges, labs, and competitive judge victories).
 - **Verifiable Credentials:** Issues digital credentials signed with Ed25519 keypairs, resolvable via rate-limited public verification endpoints (`/rank/verify/[credentialId]`).
 - **Reconciliation Engine:** Real-time detection and alerting for balance drift between the immutable ledger sum and cached projection models.
 
 ### 6. Enterprise Administration & Operations
+
 - **Two-Person Publishing Rule:** Strict draft-to-publish workflow requiring an independent second reviewer to approve course revisions with visual diff inspection.
 - **Ledger Audit & Integrity Gate:** Administrative console to inspect raw ledger entries, context version snapshots, and flag or reverse suspicious transactions.
 - **Support Operations:** Ticket management queue with internal staff notes, status transitions, and user inquiry threading.
@@ -108,19 +114,20 @@ Zapsters Academy implements a decoupled architectural boundary governed by the `
 
 The interface is engineered to adhere to strict institutional design principles:
 
-| Principle | Specification |
-|:---|:---|
-| **Typography System** | Strict two-font system. Primary: **Geist** (`--font-heading`) for titles, display, and CTAs with consistent scale and weights. Secondary: **Inter** (`--font-body`) for body copy, data tables, and UI labels with consistent body thickness. |
-| **Color System** | Built on perceptual OKLCH color spaces. High-contrast neutral surfaces (`surface-1`, `surface-2`, `surface-3`) with a single crimson brand accent (`#D92640`). |
-| **Monochrome Iconography** | Strictly unified Lucide icons. Eliminates arbitrary multi-color icons in favor of monochrome foreground, muted foreground, or primary brand tokens. |
-| **Clean Surfaces** | Removed artificial icon background boxes, divided border lines (`divide-y`), and blinking status dots. Icons and data points render cleanly and directly. |
-| **Accessibility** | Minimum 4.5:1 text contrast on all surfaces (WCAG AA), accessible focus rings with double offsets, keyboard-navigable modals, and ARIA live regions for dynamic announcements. |
+| Principle                  | Specification                                                                                                                                                                                                                                 |
+| :------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Typography System**      | Strict two-font system. Primary: **Geist** (`--font-heading`) for titles, display, and CTAs with consistent scale and weights. Secondary: **Inter** (`--font-body`) for body copy, data tables, and UI labels with consistent body thickness. |
+| **Color System**           | Built on perceptual OKLCH color spaces. High-contrast neutral surfaces (`surface-1`, `surface-2`, `surface-3`) with a single crimson brand accent (`#D92640`).                                                                                |
+| **Monochrome Iconography** | Strictly unified Lucide icons. Eliminates arbitrary multi-color icons in favor of monochrome foreground, muted foreground, or primary brand tokens.                                                                                           |
+| **Clean Surfaces**         | Removed artificial icon background boxes, divided border lines (`divide-y`), and blinking status dots. Icons and data points render cleanly and directly.                                                                                     |
+| **Accessibility**          | Minimum 4.5:1 text contrast on all surfaces (WCAG AA), accessible focus rings with double offsets, keyboard-navigable modals, and ARIA live regions for dynamic announcements.                                                                |
 
 ---
 
 ## Technology Stack
 
 ### Frontend
+
 - **Framework:** Next.js 16.2.12 (Turbopack, App Router, React Server Components)
 - **Runtime:** React 19.2.4
 - **Language:** TypeScript 5.9.3 (Strict Mode)
@@ -132,6 +139,7 @@ The interface is engineered to adhere to strict institutional design principles:
 - **Testing:** Vitest 4.1.10
 
 ### Backend (Foundational Services)
+
 - **Framework:** FastAPI (0.141.x line), Starlette (patched 1.x line), Pydantic v2
 - **Database:** PostgreSQL 16 + TimescaleDB, SQLAlchemy 2.0 (async), Alembic
 - **Caching & Event Bus:** Redis 7, Redis Streams outbox pattern, Arq worker pool
@@ -184,28 +192,33 @@ academy-zap/
 ## Getting Started
 
 ### Prerequisites
+
 - **Node.js:** `>= 20.18.0` (LTS recommended)
 - **Package Manager:** `pnpm >= 9.0.0`
-- *(Optional for Backend)*: Python `3.12`, Docker Desktop
+- _(Optional for Backend)_: Python `3.12`, Docker Desktop
 
 ### Installation
 
 1. **Clone the repository:**
+
    ```bash
    git clone https://github.com/thillairaghu2005/academy-zap.git
    cd academy-zap
    ```
 
 2. **Install frontend dependencies:**
+
    ```bash
    pnpm install
    ```
 
 3. **Configure environment variables:**
+
    ```bash
    cp .env.example .env.local
    ```
-   *(The default configuration runs in standalone demo mode with no external dependencies required.)*
+
+   _(The default configuration runs in standalone demo mode with no external dependencies required.)_
 
 4. **Start the development server:**
    ```bash
@@ -242,11 +255,11 @@ pnpm start
 
 When running in demo mode (`NEXT_PUBLIC_AUTH_MODE=demo`), the following pre-seeded user accounts are available:
 
-| Account Type | Email | Password | Role / Access Level |
-|:---|:---|:---|:---|
-| **Learner** | `demo@zapsters.dev` | `demo123` | Full student profile, active streak, enrolled courses |
-| **Admin** | `admin@zapsters.dev` | `admin123` | Course review workflow, ledger reconciliation, audit logs |
-| **Instructor** | `instructor@zapsters.dev` | `instructor123` | Course authoring console, student metrics |
+| Account Type   | Email                     | Password        | Role / Access Level                                       |
+| :------------- | :------------------------ | :-------------- | :-------------------------------------------------------- |
+| **Learner**    | `demo@zapsters.dev`       | `demo123`       | Full student profile, active streak, enrolled courses     |
+| **Admin**      | `admin@zapsters.dev`      | `admin123`      | Course review workflow, ledger reconciliation, audit logs |
+| **Instructor** | `instructor@zapsters.dev` | `instructor123` | Course authoring console, student metrics                 |
 
 ---
 
@@ -254,18 +267,18 @@ When running in demo mode (`NEXT_PUBLIC_AUTH_MODE=demo`), the following pre-seed
 
 The backend infrastructure architecture enforces explicit status transparency between functional foundation slices and planned extensions:
 
-| Subsystem | Scope | Foundation Implementation Status |
-|:---|:---|:---|
-| **B0: Platform Core** | Auth, RBAC, Organizations | **Production Live** (Argon2id, JWT cookies, Redis denylist, audit logging) |
-| **B1: Event Bus** | Messaging & Outbox | **Production Live** (Redis Streams producer/consumer, DLQ, idempotency store) |
-| **B2: Content Engine** | Courses & Lessons | **Production Live** (Catalog, lesson progress, completion events) |
-| **B3: Ledger & Integrity** | Gamification Ledger | **Production Live** (Append-only SHA-256 chain, Integrity Gate, review queue) |
-| **B4: Progress Context** | Ranks, Streaks, Leagues | **Production Live** (Dual XP tracks, Redis projections, Ed25519 credentials) |
-| **B5: Code Judge** | Sandbox Execution | Typed HTTP 501 Stubs (Browser simulation active in frontend) |
-| **B6: Virtual Labs** | Cloud Runtime | Typed HTTP 501 Stubs (Browser terminal active in frontend) |
-| **B7: Assessments** | Exams & Knowledge Checks | **Production Live** (MCQ deterministic server grading, telemetry pipeline) |
-| **B8: Commerce** | Orders & Billing | Typed HTTP 501 Stubs (Simulated checkout flow active in frontend) |
-| **B9: Search & Notifications**| Indexing & Dispatch | Typed HTTP 501 Stubs (Local search active in frontend) |
+| Subsystem                      | Scope                     | Foundation Implementation Status                                              |
+| :----------------------------- | :------------------------ | :---------------------------------------------------------------------------- |
+| **B0: Platform Core**          | Auth, RBAC, Organizations | **Production Live** (Argon2id, JWT cookies, Redis denylist, audit logging)    |
+| **B1: Event Bus**              | Messaging & Outbox        | **Production Live** (Redis Streams producer/consumer, DLQ, idempotency store) |
+| **B2: Content Engine**         | Courses & Lessons         | **Production Live** (Catalog, lesson progress, completion events)             |
+| **B3: Ledger & Integrity**     | Gamification Ledger       | **Production Live** (Append-only SHA-256 chain, Integrity Gate, review queue) |
+| **B4: Progress Context**       | Ranks, Streaks, Leagues   | **Production Live** (Dual XP tracks, Redis projections, Ed25519 credentials)  |
+| **B5: Code Judge**             | Sandbox Execution         | Typed HTTP 501 Stubs (Browser simulation active in frontend)                  |
+| **B6: Virtual Labs**           | Cloud Runtime             | Typed HTTP 501 Stubs (Browser terminal active in frontend)                    |
+| **B7: Assessments**            | Exams & Knowledge Checks  | **Production Live** (MCQ deterministic server grading, telemetry pipeline)    |
+| **B8: Commerce**               | Orders & Billing          | Typed HTTP 501 Stubs (Simulated checkout flow active in frontend)             |
+| **B9: Search & Notifications** | Indexing & Dispatch       | Typed HTTP 501 Stubs (Local search active in frontend)                        |
 
 ---
 
