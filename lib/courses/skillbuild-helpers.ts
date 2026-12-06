@@ -1,5 +1,11 @@
 import type { Course, CourseLesson } from "@/lib/contracts/content";
 import { getLessonContent, type LessonContentPayload } from "./lesson-content";
+import {
+  aiMlQuestions,
+  backendSystemsQuestions,
+  devopsContainersQuestions,
+  goAlgorithmsQuestions,
+} from "./curriculum/quizzes";
 
 export { getLessonContent, type LessonContentPayload };
 
@@ -201,10 +207,151 @@ export function getCourseSkillBuildMeta(course: Course) {
  * Automatically tailors to frontend / web development vs cloud / security workloads.
  */
 export function getLabScenario(course: Course, lesson: CourseLesson): LabScenarioData {
+  const titleLower = course.title.toLowerCase();
+  const catLower = course.category.toLowerCase();
   const isWebDev =
-    course.title.toLowerCase().includes("react") ||
-    course.title.toLowerCase().includes("typescript") ||
-    course.category.toLowerCase().includes("web");
+    titleLower.includes("react") ||
+    titleLower.includes("typescript") ||
+    titleLower.includes("next.js") ||
+    catLower.includes("web");
+  const isAiData =
+    titleLower.includes("machine learning") ||
+    titleLower.includes("pytorch") ||
+    titleLower.includes("generative ai") ||
+    titleLower.includes("data pipelines") ||
+    catLower.includes("ai") ||
+    catLower.includes("data");
+  const isGoDsa = titleLower.includes("algorithms in go");
+  const isDevOps =
+    titleLower.includes("docker") ||
+    titleLower.includes("kubernetes") ||
+    titleLower.includes("terraform") ||
+    titleLower.includes("continuous delivery");
+
+  if (isAiData) {
+    return {
+      scenarioTitle: `Hands-on ML & Data Sandbox: ${lesson.title}`,
+      region: "Python 3.12 · scikit-learn · PyTorch 2.x · DuckDB",
+      architectureSummary:
+        "In this sandbox, you validate leakage-free feature pipelines, run regression evaluation checks, and inspect reproducible model artifacts.",
+      topologyNodes: [
+        { id: "ingest", label: "Raw Parquet / Corpus", type: "storage" },
+        { id: "prep", label: "Pipeline / Hybrid Retriever", type: "gateway" },
+        { id: "train", label: "Training & Eval Worker", type: "compute" },
+        { id: "guard", label: "Schema & Guardrail Gate", type: "security" },
+        { id: "client", label: "Evaluation Report", type: "client" },
+      ],
+      tasks: [
+        {
+          id: "task-1",
+          title: "Task 1: Verify Split Integrity & Leakage Checks",
+          description: "Confirm scalers and encoders are fit strictly on training folds with zero temporal leakage.",
+          cliHint: "pytest tests/test_pipeline_splits.py -q",
+        },
+        {
+          id: "task-2",
+          title: "Task 2: Run Regression Evaluation Harness",
+          description: "Measure PR-AUC / Recall@5 against the golden evaluation dataset.",
+          cliHint: "python -m evals.run --suite golden-v2",
+        },
+        {
+          id: "task-3",
+          title: "Task 3: Validate Output Schema & Latency Budget",
+          description: "Verify p95 inference latency and structured output compliance.",
+          cliHint: "python -m evals.verify_contracts --strict",
+        },
+      ],
+      cliSamples: [
+        {
+          command: "pytest tests/test_pipeline_splits.py -q",
+          output: `...                                                                      [100%]\n3 passed in 0.42s — zero train/test leakage detected.`,
+        },
+        {
+          command: "python -m evals.run --suite golden-v2",
+          output: `[EVAL] Suite: golden-v2 (120 cases)\n  PR-AUC / Recall@5 : 0.894 (threshold >= 0.850)\n  Faithfulness      : 0.960 (threshold >= 0.900)\n[PASS] Evaluation benchmark satisfied.`,
+        },
+      ],
+    };
+  }
+
+  if (isGoDsa) {
+    return {
+      scenarioTitle: `Hands-on Go Algorithms Sandbox: ${lesson.title}`,
+      region: "Go 1.22 · go test -race · go test -bench",
+      architectureSummary:
+        "In this sandbox, you implement idiomatic Go data structures, verify concurrency safety with the race detector, and benchmark memory allocations.",
+      topologyNodes: [
+        { id: "input", label: "Test Fixtures & Graph Inputs", type: "client" },
+        { id: "algo", label: "Go Package Implementation", type: "compute" },
+        { id: "race", label: "Race Detector (-race)", type: "security" },
+        { id: "bench", label: "Allocation Profiler (-benchmem)", type: "storage" },
+      ],
+      tasks: [
+        {
+          id: "task-1",
+          title: "Task 1: Run Unit & Edge-Case Tests",
+          description: "Verify empty inputs, cyclic graphs, and boundary indices pass.",
+          cliHint: "go test -v ./...",
+        },
+        {
+          id: "task-2",
+          title: "Task 2: Benchmark Time & Memory Allocations",
+          description: "Confirm O(1) amortized preallocation with minimal heap allocs/op.",
+          cliHint: "go test -bench=. -benchmem ./...",
+        },
+      ],
+      cliSamples: [
+        {
+          command: "go test -v -race ./...",
+          output: `=== RUN   TestShortestPathBFS\n--- PASS: TestShortestPathBFS (0.00s)\n=== RUN   TestTopologicalCycleDetection\n--- PASS: TestTopologicalCycleDetection (0.00s)\nPASS`,
+        },
+        {
+          command: "go test -bench=. -benchmem ./...",
+          output: `BenchmarkShortestPathBFS-8   148291   7842 ns/op   1024 B/op   4 allocs/op`,
+        },
+      ],
+    };
+  }
+
+  if (isDevOps) {
+    return {
+      scenarioTitle: `Hands-on Infrastructure Sandbox: ${lesson.title}`,
+      region: "Kubernetes 1.30 · Terraform 1.8 · OPA Conftest",
+      architectureSummary:
+        "In this sandbox, you validate container hardening, inspect Kubernetes workload endpoints, and gate Terraform plans with OPA policy checks.",
+      topologyNodes: [
+        { id: "git", label: "Git PR + CI Pipeline", type: "client" },
+        { id: "opa", label: "OPA Policy-as-Code Gate", type: "security" },
+        { id: "ingress", label: "Ingress + TLS", type: "gateway" },
+        { id: "pods", label: "Non-Root Workload Pods", type: "compute" },
+        { id: "state", label: "Locked Remote State", type: "storage" },
+      ],
+      tasks: [
+        {
+          id: "task-1",
+          title: "Task 1: Validate Terraform Plan & Policy Gate",
+          description: "Run `terraform plan` and verify OPA blocks unencrypted or public resources.",
+          cliHint: "conftest test tfplan.json -p policy/",
+        },
+        {
+          id: "task-2",
+          title: "Task 2: Inspect Pod Probes & Endpoints",
+          description: "Confirm readiness probes pass and Service endpoints map to healthy non-root pods.",
+          cliHint: "kubectl get endpoints,pods -n production",
+        },
+      ],
+      cliSamples: [
+        {
+          command: "conftest test tfplan.json -p policy/",
+          output: `4 tests, 4 passed, 0 warnings, 0 failures`,
+        },
+        {
+          command: "kubectl get endpoints,pods -n production",
+          output: `NAME                    ENDPOINTS                                AGE\nendpoints/api-service   10.20.16.14:8080,10.20.32.21:8080      12m\nNAME                              READY   STATUS    RESTARTS   AGE\npod/api-service-7d9f8c6b4-x9k2p   1/1     Running   0          12m`,
+        },
+      ],
+    };
+  }
 
   if (isWebDev) {
     return {
@@ -497,15 +644,42 @@ export function getKnowledgeCheckQuestions(course: Course, lesson: CourseLesson)
   let sourcePool: KnowledgeCheckQuestion[];
 
   if (
+    courseTitleLower.includes("machine learning") ||
+    courseTitleLower.includes("pytorch") ||
+    courseTitleLower.includes("generative ai") ||
+    courseTitleLower.includes("data pipelines") ||
+    categoryLower.includes("ai") ||
+    categoryLower.includes("data")
+  ) {
+    sourcePool = aiMlQuestions;
+  } else if (courseTitleLower.includes("algorithms in go")) {
+    sourcePool = goAlgorithmsQuestions;
+  } else if (
+    courseTitleLower.includes("docker") ||
+    courseTitleLower.includes("kubernetes") ||
+    courseTitleLower.includes("terraform") ||
+    courseTitleLower.includes("continuous delivery")
+  ) {
+    sourcePool = devopsContainersQuestions;
+  } else if (
     courseTitleLower.includes("react") ||
     courseTitleLower.includes("typescript") ||
-    courseTitleLower.includes("frontend") ||
-    categoryLower.includes("web")
+    courseTitleLower.includes("next.js")
   ) {
     sourcePool = reactTsQuestions;
   } else if (
+    courseTitleLower.includes("node.js") ||
+    courseTitleLower.includes("production python") ||
+    courseTitleLower.includes("software architecture") ||
+    courseTitleLower.includes("mobile") ||
+    courseTitleLower.includes("game") ||
+    courseTitleLower.includes("iot") ||
+    courseTitleLower.includes("zero-knowledge")
+  ) {
+    sourcePool = backendSystemsQuestions;
+  } else if (
     courseTitleLower.includes("cloud") ||
-    courseTitleLower.includes("infra") ||
+    courseTitleLower.includes("zero trust") ||
     courseTitleLower.includes("network") ||
     categoryLower.includes("cloud")
   ) {

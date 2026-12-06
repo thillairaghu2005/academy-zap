@@ -4,14 +4,21 @@
  * systems engineering, web development, and algorithms.
  */
 
-export interface LessonContentPayload {
-  body: string;
-  bestPractice: {
-    title: string;
-    description: string;
-  };
-  keyTakeaways: string[];
-}
+import { AI_DATA_BLUEPRINTS } from "./curriculum/ai-data";
+import { CLOUD_DEVOPS_BLUEPRINTS } from "./curriculum/cloud-devops";
+import { composeLessonFromBlueprint, findBestBlueprint } from "./curriculum/composer";
+import { SECURITY_BLUEPRINTS } from "./curriculum/security";
+import { WEB_SOFTWARE_BLUEPRINTS } from "./curriculum/web-software";
+import type { LessonContentPayload } from "./curriculum/types";
+
+export type { LessonContentPayload };
+
+const ALL_BLUEPRINTS = [
+  ...SECURITY_BLUEPRINTS,
+  ...CLOUD_DEVOPS_BLUEPRINTS,
+  ...WEB_SOFTWARE_BLUEPRINTS,
+  ...AI_DATA_BLUEPRINTS,
+];
 
 export function getLessonContent(
   courseTitle: string,
@@ -19,6 +26,11 @@ export function getLessonContent(
   lessonTitle: string,
   lessonId: string,
 ): LessonContentPayload {
+  const matchedBlueprint = findBestBlueprint(ALL_BLUEPRINTS, courseTitle, lessonTitle);
+  if (matchedBlueprint) {
+    return composeLessonFromBlueprint(matchedBlueprint, courseTitle, category, lessonTitle);
+  }
+
   const titleLower = courseTitle.toLowerCase();
   const lessonLower = lessonTitle.toLowerCase();
   const catLower = category.toLowerCase();
@@ -791,7 +803,304 @@ When resolving a domain name like \`academy.zapsters.dev\`:
   }
 
   /* ==================================================================== */
-  /* 7. GENERAL ACADEMY TECHNICAL MODULE (COMPREHENSIVE FALLBACK)         */
+  /* 7. AI, MACHINE LEARNING, PYTORCH & RAG PIPELINES                     */
+  /* ==================================================================== */
+  if (
+    titleLower.includes("machine learning") ||
+    titleLower.includes("pytorch") ||
+    titleLower.includes("generative ai") ||
+    catLower.includes("ai") ||
+    lessonLower.includes("rag") ||
+    lessonLower.includes("gradient") ||
+    lessonLower.includes("bias-variance")
+  ) {
+    return {
+      body: `## ${lessonTitle}
+### Applied AI & Machine Learning · ${courseTitle}
+
+Production machine learning systems fail most often from **data leakage, uncalibrated evaluation splits, and silent distribution drift**—not from model choice. In this lesson, we focus on reproducible pipelines and deterministic verification.
+
+---
+
+### 1. Preventing Leakage Across Split Boundaries
+
+Always fit scalers, encoders, and feature selectors strictly inside the training fold, never on the combined dataset:
+
+\`\`\`python
+from sklearn.model_selection import StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+pipeline = Pipeline([
+    ("scaler", StandardScaler()),
+    ("clf", LogisticRegression(max_iter=1000, class_weight="balanced")),
+])
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+# Fit inside each fold so validation statistics never bleed into training
+\`\`\`
+
+---
+
+### 2. Evaluation & Guardrails in Production
+
+- **Imbalanced Targets:** Track Precision-Recall AUC alongside calibration error rather than raw accuracy.
+- **LLM & RAG Pipelines:** Gate prompt or retriever changes with automated regression evals measuring retrieval recall, citation faithfulness, and prompt-injection resistance.
+- **Inference Budgets:** Measure p95 latency and token/VRAM budgets under realistic concurrent load before shipping.`,
+      bestPractice: {
+        title: "Encapsulate Preprocessing Inside the Model Pipeline",
+        description:
+          "Bundle feature transformations, tokenizers, and estimators into a single versioned artifact so training and inference never diverge.",
+      },
+      keyTakeaways: [
+        "Fit all normalization and encoding steps exclusively on training folds to eliminate target leakage.",
+        "Use Precision-Recall curves and calibration checks for imbalanced classification workloads.",
+        "Gate RAG and LLM updates with deterministic regression evaluation suites.",
+      ],
+    };
+  }
+
+  /* ==================================================================== */
+  /* 8. DATA STRUCTURES & ALGORITHMS IN GO                                */
+  /* ==================================================================== */
+  if (
+    titleLower.includes("algorithms in go") ||
+    lessonLower.includes("slices") ||
+    lessonLower.includes("heap") ||
+    lessonLower.includes("bfs") ||
+    lessonLower.includes("topological") ||
+    lessonLower.includes("trie") ||
+    lessonLower.includes("dynamic programming")
+  ) {
+    return {
+      body: `## ${lessonTitle}
+### Systems Algorithms in Go · ${courseTitle}
+
+Go emphasizes predictable memory layout, explicit slice capacity management, and zero-overhead standard interfaces. In this lesson, we analyze time/space complexity alongside idiomatic Go implementations.
+
+---
+
+### 1. Predictable Complexity & Memory Layout
+
+\`\`\`go
+package graph
+
+// TopologicalOrder returns a valid ordering for a DAG using Kahn's algorithm: O(V + E).
+func TopologicalOrder(n int, edges [][2]int) ([]int, bool) {
+\tadj := make([][]int, n)
+\tindegree := make([]int, n)
+\tfor _, e := range edges {
+\t\tadj[e[0]] = append(adj[e[0]], e[1])
+\t\tindegree[e[1]]++
+\t}
+
+\tqueue := make([]int, 0, n)
+\tfor i, deg := range indegree {
+\t\tif deg == 0 {
+\t\t\tqueue = append(queue, i)
+\t\t}
+\t}
+
+\torder := make([]int, 0, n)
+\tfor head := 0; head < len(queue); head++ {
+\t\tu := queue[head]
+\t\torder = append(order, u)
+\t\tfor _, v := range adj[u] {
+\t\t\tindegree[v]--
+\t\t\tif indegree[v] == 0 {
+\t\t\t\tqueue = append(queue, v)
+\t\t\t}
+\t\t}
+\t}
+\treturn order, len(order) == n
+}
+\`\`\`
+
+---
+
+### 2. Engineering Notes
+
+- **Preallocate Slices:** Use \`make([]T, 0, cap)\` when upper bounds are known to avoid repeated backing-array copies.
+- **Cycle Detection:** Always check \`len(order) == n\` before trusting a topological schedule.`,
+      bestPractice: {
+        title: "Preallocate Backing Arrays on Hot Paths",
+        description:
+          "Use explicit capacity hints in Go slices and maps to eliminate amortized reallocation spikes during latency-sensitive traversals.",
+      },
+      keyTakeaways: [
+        "Analyze both worst-case time complexity and hidden slice-reallocation costs.",
+        "Use container/heap or explicit index queues to avoid O(n) slice-shift overhead.",
+        "Validate structural invariants such as DAG acyclicity before returning results.",
+      ],
+    };
+  }
+
+  /* ==================================================================== */
+  /* 9. CONTAINERS, KUBERNETES, TERRAFORM & CI/CD                         */
+  /* ==================================================================== */
+  if (
+    titleLower.includes("docker") ||
+    titleLower.includes("kubernetes") ||
+    titleLower.includes("terraform") ||
+    titleLower.includes("continuous delivery") ||
+    catLower.includes("devops")
+  ) {
+    return {
+      body: `## ${lessonTitle}
+### Infrastructure & Delivery · ${courseTitle}
+
+Reliable infrastructure engineering treats **container images, cluster manifests, and cloud state as immutable, policy-checked artifacts**.
+
+---
+
+### 1. Reproducible Delivery & Least-Privilege Runtime
+
+\`\`\`dockerfile
+# Multi-stage build: compile in builder, ship minimal non-root runtime
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY package.json pnpm-lock.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm build
+
+FROM gcr.io/distroless/nodejs22-debian12:nonroot
+WORKDIR /app
+COPY --from=builder /app/.next/standalone ./
+USER nonroot:nonroot
+EXPOSE 3000
+CMD ["server.js"]
+\`\`\`
+
+---
+
+### 2. Operational Checkpoints
+
+1. **Readiness vs. Liveness:** Separate dependency checks (readiness) from deadlock checks (liveness) so transient downstream hiccups do not trigger cascading pod restarts.
+2. **Remote State Locking:** Always back Terraform state with locking and automated \`plan\` policy checks in CI before applying changes.
+3. **Progressive Rollouts:** Gate canary promotions on real error-budget and p95 latency thresholds with automated rollback.`,
+      bestPractice: {
+        title: "Ship Minimal Non-Root Images with Explicit Health Probes",
+        description:
+          "Strip build toolchains from runtime images, run as a non-root UID, and define distinct readiness and liveness probes.",
+      },
+      keyTakeaways: [
+        "Multi-stage builds reduce attack surface and image pull latency.",
+        "Remote state locking and policy-as-code prevent out-of-band infrastructure drift.",
+        "Canary rollouts paired with SLO gates catch regressions before full-fleet impact.",
+      ],
+    };
+  }
+
+  /* ==================================================================== */
+  /* 10. FULL-STACK NEXT.JS & HIGH-CONCURRENCY NODE.JS                    */
+  /* ==================================================================== */
+  if (
+    titleLower.includes("next.js") ||
+    titleLower.includes("node.js") ||
+    titleLower.includes("mobile")
+  ) {
+    return {
+      body: `## ${lessonTitle}
+### Modern Application Engineering · ${courseTitle}
+
+Full-stack reliability depends on **clean server/client boundaries, idempotent mutations, and explicit cache invalidation**.
+
+---
+
+### 1. Idempotent Request Handling
+
+\`\`\`typescript
+import { z } from "zod";
+
+const CreateOrderSchema = z.object({
+  idempotencyKey: z.string().uuid(),
+  courseId: z.string().min(1),
+});
+
+export async function handleCreateOrder(rawBody: unknown) {
+  const parsed = CreateOrderSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return { status: 400 as const, error: "Invalid order payload" };
+  }
+  // Check idempotency store before mutating billing or enrollment state
+  return { status: 201 as const, idempotencyKey: parsed.data.idempotencyKey };
+}
+\`\`\`
+
+---
+
+### 2. Boundary Discipline
+
+- **Server-First Data Fetching:** Keep secrets, database clients, and authorization checks strictly in server boundaries; pass only minimal serializable props to client components.
+- **Explicit Cache Lifetimes:** Use \`cache: "no-store"\` for user-specific authenticated state and tag-based revalidation for shared catalog views.`,
+      bestPractice: {
+        title: "Validate Every Boundary & Design for Retries",
+        description:
+          "Parse untrusted payloads with strict schemas and attach idempotency keys to state-changing endpoints so client retries never double-charge or duplicate records.",
+      },
+      keyTakeaways: [
+        "Keep server-only credentials and authorization enforcement out of client bundles.",
+        "Use schema validation at API boundaries before executing business logic.",
+        "Design mutations to be idempotent under network retries.",
+      ],
+    };
+  }
+
+  /* ==================================================================== */
+  /* 11. DATA ENGINEERING, GAME SYSTEMS, IOT & APPLIED CRYPTOGRAPHY       */
+  /* ==================================================================== */
+  if (
+    titleLower.includes("data pipelines") ||
+    titleLower.includes("game engine") ||
+    titleLower.includes("iot") ||
+    titleLower.includes("zero-knowledge") ||
+    titleLower.includes("software architecture") ||
+    titleLower.includes("production python")
+  ) {
+    return {
+      body: `## ${lessonTitle}
+### Specialized Systems · ${courseTitle}
+
+This module explores the invariants that keep specialized systems deterministic under scale, constrained hardware, or adversarial verification.
+
+---
+
+### 1. Explicit Invariants & Tamper-Evident Design
+
+\`\`\`python
+import hashlib
+import json
+
+def compute_entry_hash(prev_hash: str, payload: dict[str, object]) -> str:
+    \"\"\"Link each immutable record to its predecessor via SHA-256.\"\"\"
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha256(f"{prev_hash}:{canonical}".encode("utf-8")).hexdigest()
+    return digest
+\`\`\`
+
+---
+
+### 2. Core Engineering Principles
+
+- **Deterministic State Transitions:** Whether processing partitioned Parquet backfills, fixed-timestep ECS frames, or MQTT telemetry batches, isolate pure state transitions from I/O side effects.
+- **Contract-First Verification:** Enforce schema contracts, hash-chain integrity, or cryptographic signatures at every ingestion boundary.`,
+      bestPractice: {
+        title: "Make State Transitions Deterministic and Verifiable",
+        description:
+          "Separate pure computation from I/O and verify data contracts or cryptographic proofs before committing downstream state.",
+      },
+      keyTakeaways: [
+        "Canonical serialization and deterministic execution make debugging and replay reliable.",
+        "Partitioning, backpressure, and bounded buffers protect systems under burst load.",
+        "Cryptographic hashes and signatures provide tamper-evident auditability.",
+      ],
+    };
+  }
+
+  /* ==================================================================== */
+  /* 12. GENERAL ACADEMY TECHNICAL MODULE (COMPREHENSIVE FALLBACK)        */
   /* ==================================================================== */
   return {
     body: `## ${lessonTitle}

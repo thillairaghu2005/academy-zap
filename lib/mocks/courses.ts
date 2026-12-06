@@ -1,6 +1,7 @@
 import type {
   Course,
   CourseInstructor,
+  CourseLesson,
   CourseSection,
   CourseSummary,
 } from "@/lib/contracts/content";
@@ -75,26 +76,40 @@ function lessonSeconds(id: string, index: number): number {
 }
 
 function marketplaceCourseFromSpec(spec: MarketplaceCourseSpec): Course {
-  const syllabus: CourseSection[] = spec.sections.map(([title, lessons], sectionIndex) => ({
-    id: `${spec.id}-sec-${sectionIndex + 1}`,
-    title,
-    position: sectionIndex + 1,
-    lessons: lessons.map((lessonTitle, lessonIndex) => {
+  const syllabus: CourseSection[] = spec.sections.map(([title, lessons], sectionIndex) => {
+    const sectionLessons: CourseLesson[] = lessons.map((lessonTitle, lessonIndex) => {
       const id = `${spec.id}-l${sectionIndex + 1}${lessonIndex + 1}`;
+      const isArticle =
+        lessonTitle.toLowerCase().startsWith("lab:") ||
+        (lessonIndex === lessons.length - 1 && sectionIndex === spec.sections.length - 1);
       return {
         id,
         title: lessonTitle,
-        kind: lessonIndex === lessons.length - 1 && sectionIndex === spec.sections.length - 1 ? ("article" as const) : ("video" as const),
+        kind: isArticle ? ("article" as const) : ("video" as const),
         duration_seconds: lessonSeconds(id, lessonIndex),
         position: lessonIndex + 1,
         isPreview: sectionIndex === 0 && lessonIndex === 0,
-        preview_body:
-          sectionIndex === 0 && lessonIndex === 0
-            ? `Start here with ${lessonTitle.toLowerCase()}. This free preview introduces the core idea and shows how the lesson connects to the hands-on work in the rest of the course.`
-            : null,
+        preview_body: getLessonContent(spec.title, spec.category, lessonTitle, id).body,
       };
-    }),
-  }));
+    });
+
+    sectionLessons.push({
+      id: `${spec.id}-sec-${sectionIndex + 1}-quiz`,
+      title: `Quiz: ${title} (10 Questions)`,
+      kind: "article" as const,
+      duration_seconds: 600,
+      position: sectionLessons.length + 1,
+      isPreview: true,
+      preview_body: null,
+    });
+
+    return {
+      id: `${spec.id}-sec-${sectionIndex + 1}`,
+      title,
+      position: sectionIndex + 1,
+      lessons: sectionLessons,
+    };
+  });
   return {
     id: spec.id,
     title: spec.title,
@@ -139,8 +154,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "cyber_security",
     instructor_id: "priya",
     sections: [
-      ["SOC Triage Lifecycle", ["Alert severity and false-positive filtering", "Enriching indicators with threat feeds", "Lab: Triage a multi-host alert queue"]],
-      ["Escalation & Containment", ["Timeline reconstruction from endpoint logs", "Writing actionable incident handoffs"]],
+      ["SOC Triage Lifecycle", ["Alert severity and false-positive filtering", "Enriching indicators with threat feeds", "Normalizing SIEM logs and event schemas", "Lab: Triage a multi-host alert queue"]],
+      ["Endpoint & Network Correlation", ["Process tree analysis and parent-child anomalies", "Correlating DNS, proxy, and firewall logs", "Detecting credential dumping and lateral movement"]],
+      ["Escalation & Containment", ["Timeline reconstruction from endpoint logs", "Host isolation and account containment playbooks", "Writing actionable incident handoffs"]],
     ],
   },
   {
@@ -161,8 +177,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "cloud",
     instructor_id: "arjun",
     sections: [
-      ["Network & Identity Core", ["VPC CIDR planning and subnet isolation", "Least-privilege IAM roles and policy boundaries", "Lab: Harden a multi-tier cloud perimeter"]],
-      ["Resilience & Observability", ["Multi-AZ database failover patterns", "Cost controls, budgets, and telemetry alarms"]],
+      ["Network & Identity Core", ["VPC CIDR planning and subnet isolation", "Route tables, NAT gateways, and security groups", "Least-privilege IAM roles and policy boundaries", "Lab: Harden a multi-tier cloud perimeter"]],
+      ["Compute & Storage Resilience", ["Auto-scaling groups and health-check tuning", "S3 durability, lifecycle policies, and KMS encryption", "Cross-region replication and disaster recovery"]],
+      ["Resilience & Observability", ["Multi-AZ database failover patterns", "Distributed tracing and structured cloud logs", "Cost controls, budgets, and telemetry alarms"]],
     ],
   },
   {
@@ -183,8 +200,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "cloud",
     instructor_id: "arjun",
     sections: [
-      ["Container Craft", ["Multi-stage builds and layer caching", "Rootless containers and image scanning"]],
-      ["Kubernetes Workload Operations", ["Deployments, services, and readiness probes", "Lab: Diagnose CrashLoopBackOff and DNS failures"]],
+      ["Container Craft", ["Multi-stage builds and layer caching", "Distroless base images and SBOM generation", "Rootless containers and image scanning"]],
+      ["Kubernetes Workload Operations", ["Deployments, services, and readiness probes", "ConfigMaps, Secrets, and resource quotas", "Ingress routing and TLS termination", "Lab: Diagnose CrashLoopBackOff and DNS failures"]],
+      ["Scaling & Cluster Reliability", ["Horizontal Pod Autoscaler and pod disruption budgets", "NetworkPolicies for namespace isolation", "Rolling updates and safe cluster upgrades"]],
     ],
   },
   {
@@ -205,8 +223,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "cloud",
     instructor_id: "arjun",
     sections: [
-      ["State & Modules", ["Remote backends and state locking", "Composing versioned infrastructure modules"]],
-      ["Policy & Drift", ["Automated plan reviews and policy-as-code", "Lab: Remediate out-of-band infrastructure drift"]],
+      ["State & Modules", ["Remote backends and state locking", "Composing versioned infrastructure modules", "Workspaces vs. directory-per-environment isolation"]],
+      ["Lifecycle & Refactoring", ["Safe state moves with moved blocks", "Zero-downtime resource replacements with create_before_destroy", "Managing provider upgrades and dependency locks"]],
+      ["Policy & Drift", ["Automated plan reviews and policy-as-code", "OPA/Rego guardrails in pull request pipelines", "Lab: Remediate out-of-band infrastructure drift"]],
     ],
   },
   {
@@ -227,8 +246,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "cloud",
     instructor_id: "kabir",
     sections: [
-      ["Pipeline Engineering", ["Deterministic builds and cache keying", "Parallelizing unit and contract test suites"]],
-      ["Progressive Delivery", ["Canary rollouts and error-budget gates", "Automated rollback triggers"]],
+      ["Pipeline Engineering", ["Deterministic builds and cache keying", "Parallelizing unit and contract test suites", "Ephemeral preview environments per pull request"]],
+      ["Supply Chain & Artifact Security", ["SLSA provenance and container artifact signing", "Secret scanning and OIDC short-lived credentials", "Dependency pinning and vulnerability gates"]],
+      ["Progressive Delivery", ["Canary rollouts and error-budget gates", "Feature flags for decoupled releases", "Automated rollback triggers"]],
     ],
   },
   {
@@ -249,8 +269,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "web_development",
     instructor_id: "sana",
     sections: [
-      ["Server & Client Boundaries", ["Streaming RSC payloads and data fetching", "Typed route handlers and validation"]],
-      ["Auth & Production Delivery", ["Session cookies and CSRF defense", "Lab: Audit caching and revalidation headers"]],
+      ["Server & Client Boundaries", ["Streaming RSC payloads and data fetching", "Typed route handlers and validation", "Server Actions vs. REST endpoints"]],
+      ["Data Caching & Performance", ["Request memoization, Data Cache, and revalidateTag", "Optimistic UI updates with rollback safety", "Bundle splitting and dynamic imports"]],
+      ["Auth & Production Delivery", ["Session cookies and CSRF defense", "Role-based route protection and middleware", "Content Security Policy and security headers", "Lab: Audit caching and revalidation headers"]],
     ],
   },
   {
@@ -271,8 +292,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "web_development",
     instructor_id: "divya",
     sections: [
-      ["Resilient API Design", ["Idempotency keys and schema validation", "Rate limiting and graceful shutdown"]],
-      ["Workers & Telemetry", ["Retry queues with dead-letter handling", "Structured logging and request tracing"]],
+      ["Resilient API Design", ["Idempotency keys and schema validation", "Rate limiting and graceful shutdown", "Connection pooling and query timeouts"]],
+      ["Concurrency & Backpressure", ["Event loop diagnostics and worker threads", "Streaming large payloads without memory spikes", "Circuit breakers for downstream dependencies"]],
+      ["Workers & Telemetry", ["Retry queues with dead-letter handling", "Structured logging and request tracing", "OpenTelemetry spans and health endpoints"]],
     ],
   },
   {
@@ -293,8 +315,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "interview_prep",
     instructor_id: "vikram",
     sections: [
-      ["Python Data Model & Typing", ["Dunder protocols and dataclasses", "Static typing with mypy and Protocols"]],
-      ["Idiomatic Patterns", ["Decorators, context managers, and generators", "Packaging and deterministic testing"]],
+      ["Python Data Model & Typing", ["Dunder protocols and dataclasses", "Static typing with mypy and Protocols", "Pydantic v2 models at system boundaries"]],
+      ["Idiomatic Patterns", ["Decorators, context managers, and generators", "Asyncio task groups and structured concurrency", "Memory profiling and iterator pipelines"]],
+      ["Packaging & Testing", ["pyproject.toml, wheels, and lockfiles", "Parametrized pytest fixtures and mocking", "Packaging and deterministic testing"]],
     ],
   },
   {
@@ -315,8 +338,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "interview_prep",
     instructor_id: "divya",
     sections: [
-      ["Boundaries & Coupling", ["Identifying accidental coupling early", "Hexagonal ports and adapters"]],
-      ["Evolutionary Refactoring", ["Strangler fig migrations without downtime", "Architecture decision records"]],
+      ["Boundaries & Coupling", ["Identifying accidental coupling early", "Hexagonal ports and adapters", "Aggregate roots and domain invariants"]],
+      ["Modularity at Scale", ["Modular monolith package enforcement", "Event-driven integration and outbox patterns", "API versioning and backward compatibility"]],
+      ["Evolutionary Refactoring", ["Strangler fig migrations without downtime", "Characterization tests for legacy code", "Architecture decision records"]],
     ],
   },
   {
@@ -337,8 +361,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "ai_ml",
     instructor_id: "vikram",
     sections: [
-      ["Supervised Learning Core", ["Bias-variance trade-off and regularization", "Gradient boosting and decision trees"]],
-      ["Validation & Evaluation", ["Preventing target leakage in pipelines", "Lab: Benchmark classification metrics"]],
+      ["Supervised Learning Core", ["Bias-variance trade-off and regularization", "Linear and logistic regression diagnostics", "Gradient boosting and decision trees"]],
+      ["Feature Engineering & Splits", ["Encoding categoricals and scaling numeric features", "Time-aware and grouped cross-validation", "Hyperparameter search without overfitting"]],
+      ["Validation & Evaluation", ["Preventing target leakage in pipelines", "Precision-recall vs. ROC-AUC on imbalanced data", "Lab: Benchmark classification metrics"]],
     ],
   },
   {
@@ -359,8 +384,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "ai_ml",
     instructor_id: "vikram",
     sections: [
-      ["Autograd & Architectures", ["Custom training loops and gradient clipping", "Attention blocks and transformer fine-tuning"]],
-      ["Serving & Profiling", ["Quantization and batch inference serving", "Lab: Diagnose vanishing gradients"]],
+      ["Autograd & Architectures", ["Tensors, broadcasting, and autograd graphs", "Custom training loops and gradient clipping", "Attention blocks and transformer fine-tuning"]],
+      ["Training Efficiency", ["Mixed-precision AMP and gradient accumulation", "DataLoader workers and pinned memory", "Distributed DataParallel fundamentals"]],
+      ["Serving & Profiling", ["Quantization and batch inference serving", "TorchScript, ONNX export, and latency profiling", "Lab: Diagnose vanishing gradients"]],
     ],
   },
   {
@@ -381,8 +407,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "ai_ml",
     instructor_id: "vikram",
     sections: [
-      ["Retrieval & Context Engineering", ["Chunking, embeddings, and hybrid re-ranking", "Structured JSON outputs and tool calling"]],
-      ["Evaluations & Safety", ["Automated regression evals for LLM pipelines", "Lab: Harden a RAG endpoint against prompt injection"]],
+      ["Retrieval & Context Engineering", ["Chunking, embeddings, and hybrid re-ranking", "Metadata filtering and vector index tuning", "Structured JSON outputs and tool calling"]],
+      ["Agentic Workflows & Reliability", ["Deterministic tool execution and retries", "Semantic caching and token budget control", "Streaming responses and citation grounding"]],
+      ["Evaluations & Safety", ["Automated regression evals for LLM pipelines", "Measuring faithfulness and retrieval recall", "Lab: Harden a RAG endpoint against prompt injection"]],
     ],
   },
   {
@@ -403,8 +430,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "data_science",
     instructor_id: "kabir",
     sections: [
-      ["Data Modeling & Storage", ["Star schemas, partitioning, and Parquet layouts", "Incremental backfills and idempotency"]],
-      ["Quality & Orchestration", ["Schema contracts and anomaly assertions", "Lab: Debug a skewed distributed join"]],
+      ["Data Modeling & Storage", ["Star schemas, partitioning, and Parquet layouts", "Slowly changing dimensions and event tables", "Incremental backfills and idempotency"]],
+      ["Distributed Processing", ["Partition pruning and shuffle optimization", "Watermarks and late-arriving streaming data", "Compaction and small-file remediation"]],
+      ["Quality & Orchestration", ["Schema contracts and anomaly assertions", "DAG lineage, SLA alerts, and incident replay", "Lab: Debug a skewed distributed join"]],
     ],
   },
   {
@@ -425,8 +453,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "web_development",
     instructor_id: "sana",
     sections: [
-      ["Mobile Architecture & Navigation", ["Native stack transitions and deep linking", "Offline storage and optimistic sync"]],
-      ["Performance & Release", ["Eliminating JS bridge bottlenecks", "Automated store builds and OTA checks"]],
+      ["Mobile Architecture & Navigation", ["Native stack transitions and deep linking", "Offline storage and optimistic sync", "Biometric auth and secure keychain storage"]],
+      ["Rendering & Gestures", ["60fps list virtualization and image caching", "Native-thread gesture animations", "Accessible touch targets and screen-reader labels"]],
+      ["Performance & Release", ["Eliminating JS bridge bottlenecks", "Crash reporting and startup time profiling", "Automated store builds and OTA checks"]],
     ],
   },
   {
@@ -447,8 +476,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "game_dev",
     instructor_id: "kabir",
     sections: [
-      ["Simulation Loops & ECS", ["Fixed timesteps and frame-rate independence", "Data-oriented Entity Component Systems"]],
-      ["Physics & Networking", ["Spatial hashing for broad-phase collision", "Client-side prediction and reconciliation"]],
+      ["Simulation Loops & ECS", ["Fixed timesteps and frame-rate independence", "Data-oriented Entity Component Systems", "Memory arenas and cache-friendly component arrays"]],
+      ["Rendering & Scene Systems", ["Transform hierarchies and camera frustum culling", "Asset streaming and deterministic RNG seeds", "Audio mixing and frame-budget profiling"]],
+      ["Physics & Networking", ["Spatial hashing for broad-phase collision", "Snapshot interpolation and lag compensation", "Client-side prediction and reconciliation"]],
     ],
   },
   {
@@ -469,8 +499,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "cloud",
     instructor_id: "kabir",
     sections: [
-      ["Device Identity & Protocols", ["MQTT QoS tiers and TLS mutual auth", "Provisioning fleets with X.509 certificates"]],
-      ["Edge Resilience", ["Store-and-forward buffering on intermittent links", "Signed OTA firmware rollouts"]],
+      ["Device Identity & Protocols", ["MQTT QoS tiers and TLS mutual auth", "Provisioning fleets with X.509 certificates", "Topic ACLs and device shadow state"]],
+      ["Firmware & Power Budgets", ["Low-power sleep cycles and telemetry batching", "Watchdog timers and fault recovery", "Signed OTA firmware rollouts"]],
+      ["Edge Resilience", ["Store-and-forward buffering on intermittent links", "Time-series ingestion and anomaly alerting", "Fleet telemetry dashboards and remote diagnostics"]],
     ],
   },
   {
@@ -491,8 +522,9 @@ const MARKETPLACE_COURSE_SPECS: MarketplaceCourseSpec[] = [
     career_track: "cyber_security",
     instructor_id: "meera",
     sections: [
-      ["Integrity & Signatures", ["SHA-256 hash-chained audit logs", "Ed25519 key generation and verification"]],
-      ["Verifiable Credentials & ZK", ["Tamper-evident credential registries", "Zero-knowledge proof intuition and circuits"]],
+      ["Integrity & Signatures", ["SHA-256 hash-chained audit logs", "Ed25519 key generation and verification", "Merkle inclusion proofs and log compaction"]],
+      ["Cryptographic Protocols", ["Key rotation, revocation registries, and HSMs", "Envelope encryption and authenticated AEAD", "Replay protection and nonce management"]],
+      ["Verifiable Credentials & ZK", ["Tamper-evident credential registries", "Zero-knowledge proof intuition and circuits", "Verifying selective-disclosure claims"]],
     ],
   },
 ];
@@ -622,6 +654,7 @@ export const MOCK_COURSES: Course[] = [
         l("a1b2c3d4-0001", "Why Python for security work", 342),
         l("a1b2c3d4-0002", "Environment setup (venv, linters)", 517),
         l("a1b2c3d4-0003", "Your first log parser", 448),
+        l("a1b2c3d4-0011", "Structured JSON & syslog normalization", 495),
       ]),
       s("sec-2", "Log & Telemetry Analysis", [
         l("a1b2c3d4-0004", "Auth-log forensics with regex", 611),
@@ -632,6 +665,7 @@ export const MOCK_COURSES: Course[] = [
       s("sec-3", "Automating Scans", [
         l("a1b2c3d4-0008", "A minimal TCP port scanner", 702),
         l("a1b2c3d4-0009", "Parsing Nmap XML at scale", 533),
+        l("a1b2c3d4-0012", "Rate-limited HTTP banner grabbing", 584),
         l("a1b2c3d4-0010", "Course capstone: IoC enrichment bot", 815),
       ]),
     ],
@@ -668,9 +702,11 @@ export const MOCK_COURSES: Course[] = [
         l("b2c3d4e5-0004", "SQL injection fundamentals", 662),
         l("b2c3d4e5-0005", "XSS to session theft", 588),
         l("b2c3d4e5-0006", "IDOR & broken access control", 521),
+        l("b2c3d4e5-0009", "SSRF, CSRF & request smuggling", 610),
       ]),
       s("sec-3", "Exploitation & Reporting", [
         l("b2c3d4e5-0007", "Chaining bugs for RCE", 743),
+        l("b2c3d4e5-0010", "JWT & OAuth2 authentication bypasses", 594),
         l("b2c3d4e5-0008", "Writing the pentest report", 410, "article"),
       ]),
     ],
@@ -701,14 +737,17 @@ export const MOCK_COURSES: Course[] = [
       s("sec-1", "Modelling State", [
         l("c3d4e5f6-0001", "Types first: the shape of data", 512),
         l("c3d4e5f6-0002", "Discriminated unions in practice", 601),
+        l("c3d4e5f6-0007", "Exhaustive reducers and state machines", 548),
       ]),
       s("sec-2", "Data Layers", [
         l("c3d4e5f6-0003", "Contracts, mocks and the real API", 578),
         l("c3d4e5f6-0004", "Server state with TanStack Query", 644),
+        l("c3d4e5f6-0008", "Optimistic mutations and race-condition cancellation", 612),
       ]),
       s("sec-3", "Rendering & Testing", [
         l("c3d4e5f6-0005", "Render optimisation without memo-spam", 590),
         l("c3d4e5f6-0006", "Testing the data layer, not the DOM", 466),
+        l("c3d4e5f6-0009", "Error boundaries, suspense, and accessible focus", 530),
       ]),
     ],
   },
@@ -738,14 +777,17 @@ export const MOCK_COURSES: Course[] = [
       s("sec-1", "The Shell", [
         l("d4e5f6a7-0001", "Navigation & file system layout", 420),
         l("d4e5f6a7-0002", "Permissions and ownership", 505),
+        l("d4e5f6a7-0007", "Shell redirection, streams, and exit codes", 468),
       ]),
       s("sec-2", "Text Power", [
         l("d4e5f6a7-0003", "grep, sed, awk pipelines", 634),
         l("d4e5f6a7-0004", "Working with log streams", 512),
+        l("d4e5f6a7-0008", "jq and structured command output", 489),
       ]),
       s("sec-3", "Processes & Services", [
         l("d4e5f6a7-0005", "Processes, signals and jobs", 547),
         l("d4e5f6a7-0006", "Systemd services in practice", 431),
+        l("d4e5f6a7-0009", "SSH hardening, sockets, and firewall basics", 564),
       ]),
     ],
   },
@@ -775,14 +817,17 @@ export const MOCK_COURSES: Course[] = [
       s("sec-1", "Identity", [
         l("e5f6a7b8-0001", "IAM policies and roles", 603),
         l("e5f6a7b8-0002", "The identity boundary", 541),
+        l("e5f6a7b8-0007", "Short-lived federation and OIDC trust", 522),
       ]),
       s("sec-2", "Network", [
         l("e5f6a7b8-0003", "VPC segmentation patterns", 588),
         l("e5f6a7b8-0004", "Ingress/egress control", 502),
+        l("e5f6a7b8-0008", "Private endpoints and zero-trust gateways", 549),
       ]),
       s("sec-3", "Detection", [
         l("e5f6a7b8-0005", "Centralized logging architecture", 476),
         l("e5f6a7b8-0006", "Detecting drift and exfiltration", 559),
+        l("e5f6a7b8-0009", "KMS key policies and envelope encryption", 514),
       ]),
     ],
   },
@@ -812,14 +857,17 @@ export const MOCK_COURSES: Course[] = [
       s("sec-1", "Foundations", [
         l("f6a7b8c9-0001", "Arrays, slices and complexity", 490),
         l("f6a7b8c9-0002", "Linked structures in Go", 566),
+        l("f6a7b8c9-0007", "Hash maps, sets, and collision trade-offs", 518),
       ]),
       s("sec-2", "Trees & Heaps", [
         l("f6a7b8c9-0003", "Binary trees and traversal", 623),
         l("f6a7b8c9-0004", "Heap mechanics", 541),
+        l("f6a7b8c9-0008", "Tries and prefix-search indexes", 574),
       ]),
       s("sec-3", "Graphs", [
         l("f6a7b8c9-0005", "BFS/DFS and shortest paths", 689),
         l("f6a7b8c9-0006", "Topological sort in practice", 470),
+        l("f6a7b8c9-0009", "Dynamic programming and memoization in Go", 640),
       ]),
     ],
   },
@@ -849,10 +897,16 @@ export const MOCK_COURSES: Course[] = [
       s("sec-1", "The Layer Cake", [
         l("0a1b2c3d-0001", "Why the OSI model still matters", 398),
         l("0a1b2c3d-0002", "IPv4 addressing and subnets", 542),
+        l("0a1b2c3d-0005", "ARP, switching, and VLAN boundaries", 484),
       ]),
       s("sec-2", "Transport & DNS", [
         l("0a1b2c3d-0003", "TCP handshake, three ways", 461),
         l("0a1b2c3d-0004", "DNS resolution end to end", 528),
+        l("0a1b2c3d-0006", "TLS handshakes and certificate chains", 575),
+      ]),
+      s("sec-3", "Packet Analysis", [
+        l("0a1b2c3d-0007", "Reading tcpdump and Wireshark filters", 590),
+        l("0a1b2c3d-0008", "Diagnosing retransmissions and MTU drops", 512),
       ]),
     ],
   },
@@ -882,10 +936,12 @@ export const MOCK_COURSES: Course[] = [
       s("sec-1", "Principles", [
         l("1b2c3d4e-0001", "Why trust is the attack surface", 442),
         l("1b2c3d4e-0002", "Identity-first access", 389),
+        l("1b2c3d4e-0005", "Device posture and workload attestation", 495),
       ]),
       s("sec-2", "Architecture", [
         l("1b2c3d4e-0003", "Micro-segmentation patterns", 510),
         l("1b2c3d4e-0004", "Continuous verification loops", 466),
+        l("1b2c3d4e-0006", "mTLS service meshes and policy enforcement", 548),
       ]),
     ],
   },
@@ -917,10 +973,12 @@ export const MOCK_COURSES: Course[] = [
       s("sec-1", "Sigma Foundations", [
         l("2c3d4e5f-0001", "Detection-as-code with Sigma", 431),
         l("2c3d4e5f-0002", "Writing your first rule", 498),
+        l("2c3d4e5f-0005", "Logsource taxonomy and field mappings", 518),
       ]),
       s("sec-2", "Validation & Tuning", [
         l("2c3d4e5f-0003", "Testing against capture files", 552),
         l("2c3d4e5f-0004", "False-positive triage", 489),
+        l("2c3d4e5f-0006", "Correlation rules and SIEM pipeline deployment", 574),
       ]),
     ],
   },
