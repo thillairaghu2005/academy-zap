@@ -340,8 +340,6 @@ export function DigitalBadgeDialog({
               ref={certificateRef}
               className="relative overflow-hidden rounded-2xl border-4 border-double border-primary/40 bg-slate-950 p-8 sm:p-12 text-center shadow-2xl"
             >
-              {/* Background watermark */}
-              <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#e11d48_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
               <div className="relative z-10 space-y-6 max-w-xl mx-auto">
                 {/* Institution Heading */}
                 <div className="space-y-1">

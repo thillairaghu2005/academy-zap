@@ -115,15 +115,13 @@ function LabCard({
           className="flex-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <div className="relative h-28 w-full overflow-hidden bg-surface-1">
-            <div className="absolute inset-0 aurora opacity-50" aria-hidden="true" />
-            <div className="absolute inset-0 bg-grid opacity-40" aria-hidden="true" />
             <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
               <h3 className="font-display font-bold text-base text-foreground group-hover:text-primary transition-colors">
                 {lab.title}
               </h3>
               <span
                 className={cn(
-                  "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase font-mono tracking-wide backdrop-blur-sm",
+                  "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase font-mono tracking-wide",
                   diff.className,
                 )}
               >
@@ -170,7 +168,7 @@ function LabCard({
           </CardContent>
         </Link>
 
-        <button type="button" onClick={() => setBookmarked(toggleLabBookmark(lab.id))} className="absolute left-3 top-3 z-10 grid size-8 place-items-center rounded-full border border-white/80 bg-white/80 text-muted-foreground shadow-sm backdrop-blur-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={bookmarked ? `Remove ${lab.title} from bookmarks` : `Bookmark ${lab.title}`} aria-pressed={bookmarked}>
+        <button type="button" onClick={() => setBookmarked(toggleLabBookmark(lab.id))} className="absolute left-3 top-3 z-10 grid size-8 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={bookmarked ? `Remove ${lab.title} from bookmarks` : `Bookmark ${lab.title}`} aria-pressed={bookmarked}>
           {bookmarked ? <BookmarkCheck className="size-3.5 text-foreground" /> : <Bookmark className="size-3.5" />}
         </button>
 

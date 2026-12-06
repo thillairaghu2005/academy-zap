@@ -73,7 +73,7 @@ export function MobileCtaBar({ label = "Start learning free", href = "/register"
           role="complementary"
           aria-label="Quick sign-up"
         >
-          <div className="border-t border-border bg-card/95 px-4 py-3 shadow-[0_-4px_16px_rgb(23_23_23_/_6%)] backdrop-blur-sm">
+          <div className="border-t border-border bg-card px-4 py-3 shadow-[0_-4px_16px_rgb(23_23_23_/_6%)]">
             <div className="flex items-center gap-2">
               <Button size="lg" className="h-11 min-h-11 flex-1" asChild>
                 <Link href={href} onClick={() => trackConversion("mobile_cta_click", analyticsLabel)}>

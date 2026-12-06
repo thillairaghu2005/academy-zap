@@ -113,12 +113,6 @@
   --color-danger-strong: oklch(0.46 0.164 17);    /* ~6:1  on white */
   --color-info-strong: oklch(0.488 0.217 264);    /* 7.3:1 on white */
 
-  /* Readable status text on dark surfaces */
-  --color-success-on-dark: oklch(0.8 0.182 152);
-  --color-warning-on-dark: oklch(0.837 0.164 84);
-  --color-danger-on-dark: oklch(0.711 0.166 22);
-  --color-info-on-dark: oklch(0.78 0.13 250);
-
   /* ------------------------------------------------------------ */
   /* Dual XP tracks — NEVER blended (gamification §5.2).           */
   /* Colorblind-safe: completion is crimson, mastery is violet —   */
@@ -180,15 +174,11 @@
   @keyframes materialize {
     from {
       opacity: 0;
-      transform: scale(0.96);
-      -webkit-backdrop-filter: blur(0px) saturate(100%);
-      backdrop-filter: blur(0px) saturate(100%);
+      transform: scale(0.98);
     }
     to {
       opacity: 1;
       transform: scale(1);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      backdrop-filter: blur(20px) saturate(180%);
     }
   }
   @keyframes fade-up {
@@ -246,22 +236,6 @@
   letter-spacing: 0.01em;
 }
 
-/* Themed decorative layers — recolored via color-mix so they hold up
-   in dark mode and honor prefers-reduced-transparency / data-reduce-data. */
-@utility aurora {
-  background-image: none;
-}
-
-/* Stripe channel for the mastery XP track — meaning never relies on
-   hue alone (item A4). */
-@utility pattern-stripes {
-  background-image: repeating-linear-gradient(
-    45deg,
-    color-mix(in oklab, oklch(1 0 0) 24%, transparent) 0 6px,
-    transparent 6px 12px
-  );
-}
-
 @utility glass {
   background: var(--color-card);
   border: 1px solid var(--color-border);
@@ -269,36 +243,6 @@
 
 @utility hairline {
   border: 1px solid var(--color-border);
-}
-
-@utility bg-grid-dark {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, oklch(1 0 0) 10%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, oklch(1 0 0) 10%, transparent) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-@utility bg-grid {
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in oklab, var(--color-border) 45%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in oklab, var(--color-border) 45%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 44px 44px;
-}
-
-@utility bg-noise {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-}
-
-@utility text-gradient-zap {
-  color: var(--color-primary);
 }
 
 @layer base {
@@ -353,17 +297,8 @@
     }
   }
 
-  /* Ease the theme flip (SKILL §14): when html[data-theme] changes the
-     shell adds .theme-flip for ~400ms so colors cross-fade instead of
-     jumping. */
-  html.theme-flip,
-  html.theme-flip *,
-  html.theme-flip *::before,
-  html.theme-flip *::after {
-    transition-property: background-color, background, border-color, color, fill, stroke, box-shadow;
-    transition-duration: 320ms !important;
-    transition-timing-function: var(--ease-zap-in-out);
-  }
+  /* Stripe channel for the mastery XP track — meaning never relies on
+     hue alone (item A4). */
 
   /* ------------------------------------------------------------ */
   /* Demo display preferences (persisted, see DemoPreferences)    */
@@ -384,17 +319,6 @@
 
   html[data-reduce-data="true"] body {
     background-image: none;
-  }
-
-  html[data-reduce-data="true"] .bg-grid,
-  html[data-reduce-data="true"] .bg-grid-dark,
-  html[data-reduce-data="true"] .bg-noise,
-  html[data-reduce-data="true"] .aurora,
-  html[data-reduce-data="true"] [class*="blur-3xl"],
-  html[data-reduce-data="true"] [class*="blur-2xl"],
-  html[data-reduce-data="true"] [class*="blur-xl"] {
-    background-image: none !important;
-    display: none !important;
   }
 
   html[data-reduce-data="true"] *,
@@ -472,28 +396,13 @@
     );
   }
 
-  /* Materialize glass on enter/exit (SKILL §12): blur + scale together
-     so translucency reads as arriving material, not a plain fade.
-     Bigger surfaces read as thicker material (heavier blur). */
+  /* Solid surface transitions for overlays and menus. */
   [data-slot="sheet-content"],
   [data-slot="dialog-content"],
   [data-slot="dropdown-menu-content"],
   [data-slot="dropdown-menu-sub-content"],
   [data-slot="select-content"] {
-    transition:
-      backdrop-filter var(--duration-slow) var(--ease-spring),
-      background-color var(--duration-base) ease;
-  }
-  [data-slot="sheet-content"][data-state="open"],
-  [data-slot="dialog-content"][data-state="open"] {
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    backdrop-filter: blur(28px) saturate(180%);
-  }
-  [data-slot="dropdown-menu-content"][data-state="open"],
-  [data-slot="dropdown-menu-sub-content"][data-state="open"],
-  [data-slot="select-content"][data-state="open"] {
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    backdrop-filter: blur(20px) saturate(160%);
+    transition: background-color var(--duration-base) ease;
   }
 
   /* Marketplace rails: native horizontal scroll with no visible scrollbar.
@@ -530,13 +439,9 @@
   [data-slot="dropdown-menu-sub-content"],
   [data-slot="select-content"] {
     background: var(--color-popover) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
     box-shadow: 0 8px 24px rgb(23 23 23 / 10%) !important;
   }
-  .chrome-edge-bottom::after,
-  .aurora,
-  .bg-noise {
+  .chrome-edge-bottom::after {
     display: none !important;
   }
 }

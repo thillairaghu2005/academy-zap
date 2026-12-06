@@ -2,7 +2,6 @@ import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { NoiseOverlay } from "@/components/ui/noise-overlay";
 
 interface EmptyStateProps {
   icon?: LucideIcon;
@@ -36,7 +35,6 @@ export function EmptyState({
         className,
       )}
     >
-      <NoiseOverlay className="opacity-30" />
       {Icon ? (
         <Icon className="relative mb-4 size-8 text-muted-foreground" aria-hidden="true" />
       ) : null}

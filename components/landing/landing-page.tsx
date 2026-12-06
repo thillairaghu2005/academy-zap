@@ -28,7 +28,6 @@ import { MobileCtaBar } from "@/components/shared/mobile-cta-bar";
 import {
   FaqSection,
   FinalCta,
-  TestimonialWall,
 } from "@/components/landing/premium-sections";
 
 export interface LandingPageProps {
@@ -197,7 +196,6 @@ export function LandingPage({ courses, catalogUnavailable = false }: LandingPage
         <StatsBand />
         <ComparisonSection />
         <CaseStudySection />
-        <TestimonialWall />
         <FaqSection />
         <FinalCta />
       </main>

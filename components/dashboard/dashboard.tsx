@@ -36,7 +36,6 @@ import { OnboardingDialog } from "@/components/dashboard/onboarding-dialog";
 import { Progress } from "@/components/ui/progress";
 import { ProgressPulse } from "@/components/dashboard/progress-pulse";
 import { AnimatedNumber } from "@/components/motion/animated-number";
-import { RingProgress } from "@/components/viz/ring-progress";
 
 function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
   const Icon = surface.icon;
@@ -117,19 +116,16 @@ function MomentumPanel({ userId }: { userId: string }) {
               <p className="mt-1 text-[11px] text-muted-foreground">Day streak</p>
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-between gap-4">
-            <div className="flex-1">
-              <div className="mb-2 flex items-center justify-between text-[11px] text-muted-foreground">
-                <span>Next rank</span>
-                <span className="font-medium tabular-nums text-foreground">{data.rank.rank_progress_pct}%</span>
-              </div>
-              <Progress value={data.rank.rank_progress_pct} className="h-1.5 bg-primary/10" indicatorClassName="bg-primary" />
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground">
-                <span><span className="font-semibold text-foreground">{(data.rank.completion_xp + data.rank.mastery_xp).toLocaleString()}</span> total XP</span>
-                <span><span className="font-semibold text-foreground">{data.rank.rank_progress_pct}%</span> to next rank</span>
-              </div>
+          <div className="mt-4">
+            <div className="mb-2 flex items-center justify-between text-[11px] text-muted-foreground">
+              <span>Next rank</span>
+              <span className="font-medium tabular-nums text-foreground">{data.rank.rank_progress_pct}%</span>
             </div>
-            <RingProgress value={data.rank.rank_progress_pct} size={84} stroke={8} tone="mastery" />
+            <Progress value={data.rank.rank_progress_pct} className="h-1.5 bg-primary/10" indicatorClassName="bg-primary" />
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground">
+              <span><span className="font-semibold text-foreground">{(data.rank.completion_xp + data.rank.mastery_xp).toLocaleString()}</span> total XP</span>
+              <span><span className="font-semibold text-foreground">{data.rank.rank_progress_pct}%</span> to next rank</span>
+            </div>
           </div>
           <Link href="/rank" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-foreground outline-none underline hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring">
             View rank details <ArrowRight className="size-3.5" />

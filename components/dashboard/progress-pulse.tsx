@@ -12,6 +12,7 @@ import { getDemoActivity, type DemoActivity } from "@/lib/demo/activity";
 import { subscribeDemoStorage } from "@/lib/demo/storage";
 import { formatRelativeLocalDate } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 const ACTIVITY_CELL_KEYS = Array.from({ length: 84 }, (_, index) => `activity-${index}`);
@@ -115,32 +116,29 @@ function DailyFocus({ todayCount }: { todayCount: number }) {
   const goal = 3;
   const progress = Math.min(100, Math.round((todayCount / goal) * 100));
   return (
-    <div className="flex items-center gap-4">
-      <div
-        className="relative grid size-24 shrink-0 place-items-center rounded-full"
-        style={{
-          background: `conic-gradient(var(--color-primary) ${progress}%, var(--color-primary-light) 0)`,
-        }}
-        aria-label={`${todayCount} of ${goal} daily activities`}
-      >
-        <div className="grid size-[4.5rem] place-items-center rounded-full bg-card">
-          <span className="font-display text-xl font-semibold tabular-nums">{todayCount}</span>
-          <span className="-mt-1 text-[10px] text-muted-foreground">/ {goal} tasks</span>
-        </div>
-      </div>
-      <div>
+    <div className="space-y-3">
+      <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-semibold">Today&apos;s activity</p>
-        <p className="mt-1 text-xs leading-5 text-muted-foreground">
-          {todayCount >= goal
-            ? "Daily practice target reached."
-            : todayCount === 0
-              ? "Complete a lesson, lab, or assessment to log today's activity."
-              : `${goal - todayCount} more ${goal - todayCount === 1 ? "activity" : "activities"} to reach today's target.`}
-        </p>
-        <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-foreground">
-          <Flame className="size-3.5" />
-          {todayCount} recorded today
-        </div>
+        <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+          {todayCount} / {goal} tasks
+        </span>
+      </div>
+      <Progress
+        value={progress}
+        className="h-2 bg-muted"
+        indicatorClassName="bg-primary"
+        aria-label={`${todayCount} of ${goal} daily activities`}
+      />
+      <p className="text-xs leading-5 text-muted-foreground">
+        {todayCount >= goal
+          ? "Daily practice target reached."
+          : todayCount === 0
+            ? "Complete a lesson, lab, or assessment to log today's activity."
+            : `${goal - todayCount} more ${goal - todayCount === 1 ? "activity" : "activities"} to reach today's target.`}
+      </p>
+      <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+        <Flame className="size-3.5" aria-hidden="true" />
+        {todayCount} recorded today
       </div>
     </div>
   );

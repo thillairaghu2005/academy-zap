@@ -171,12 +171,8 @@ export function CaseStudySection() {
           <div>
             <SectionTitle
               title="Verified engineering progression"
-              description="From syntax to applied systems defense. Every completed lab, challenge, and assessment builds an immutable record in your profile."
+              description="From syntax to applied systems defense. Every completed lab, challenge, and assessment builds a verifiable record in your profile."
             />
-            <div className="mt-6">
-              <p className="text-sm font-semibold text-foreground">Priya S.</p>
-              <p className="text-xs text-muted-foreground">Security Analyst · Active learner</p>
-            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

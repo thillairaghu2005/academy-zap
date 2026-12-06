@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
-import { Check, ChevronDown, Play, ShieldCheck, Star, Users, ArrowRight, BadgeCheck, CreditCard, Info, Lock } from "lucide-react";
+import { Check, ChevronDown, Play, ShieldCheck, Star, ArrowRight, BadgeCheck, CreditCard, Info, Lock } from "lucide-react";
 
 import { MARKETING_FAQ, MARKETING_TESTIMONIALS, MARKETING_PLANS } from "@/lib/mocks/marketing";
 import { Button } from "@/components/ui/button";
@@ -94,7 +94,7 @@ export function FinalCta() {
 }
 
 export function MarketingProofBar() {
-  return <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground"><span className="flex items-center gap-2"><Users className="size-4 text-foreground" /> 12,000+ learners</span><span className="flex items-center gap-2"><ShieldCheck className="size-4 text-foreground" /> Demo-safe by design</span><span className="flex items-center gap-2"><Check className="size-4 text-foreground" /> No credit card required</span></div>;
+  return <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground"><span className="flex items-center gap-2"><ShieldCheck className="size-4 text-foreground" /> Demo-safe by design</span><span className="flex items-center gap-2"><Check className="size-4 text-foreground" /> No credit card required</span></div>;
 }
 
 export function DetailedPricingSection({ standalone = false, headingAs: Heading = "h2" }: { standalone?: boolean; headingAs?: "h1" | "h2" }) {

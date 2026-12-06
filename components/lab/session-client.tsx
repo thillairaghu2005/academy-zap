@@ -196,8 +196,7 @@ function SessionEnded({
       <LabReportModal 
         isOpen={reportModalOpen} 
         onClose={() => setReportModalOpen(false)} 
-        onSubmit={(report) => {
-          console.log("Submitted report:", report);
+        onSubmit={() => {
           setReportSubmitted(true);
         }}
         isSubmitting={false}

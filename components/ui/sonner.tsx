@@ -13,7 +13,7 @@ function Toaster({ ...props }: ToasterProps) {
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:rounded-xl group-[.toaster]:border group-[.toaster]:border-border group-[.toaster]:bg-card/95 group-[.toaster]:text-card-foreground group-[.toaster]:shadow-[0_12px_32px_rgb(23_23_23_/_10%)] group-[.toaster]:backdrop-blur-sm group-[.toaster]:px-4 group-[.toaster]:py-3",
+            "group toast group-[.toaster]:rounded-xl group-[.toaster]:border group-[.toaster]:border-border group-[.toaster]:bg-card group-[.toaster]:text-card-foreground group-[.toaster]:shadow-[0_12px_32px_rgb(23_23_23_/_10%)] group-[.toaster]:px-4 group-[.toaster]:py-3",
           title: "group-[.toast]:text-sm group-[.toast]:font-semibold",
           description: "group-[.toast]:text-xs group-[.toast]:text-muted-foreground",
           actionButton:

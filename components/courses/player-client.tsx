@@ -1040,7 +1040,7 @@ export function PlayerClient({ course }: { course: Course }) {
   return (
     <div className="flex h-full flex-col bg-background text-foreground overflow-hidden">
       {/* Enterprise LMS Header Bar (AWS Skill Builder & IBM SkillsBuild standard) */}
-      <header className="shrink-0 flex h-14 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6 relative z-20">
+      <header className="shrink-0 flex h-14 items-center justify-between border-b border-border bg-card px-4 sm:px-6 relative z-20">
         {/* Left: Breadcrumbs & Back link */}
         <div className="flex items-center gap-3 min-w-0">
           <Link
@@ -1111,7 +1111,7 @@ export function PlayerClient({ course }: { course: Course }) {
         {/* Mobile backdrop */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 z-30 bg-black/50 backdrop-blur-xs lg:hidden"
+            className="fixed inset-0 z-30 bg-foreground/40 lg:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-hidden="true"
           />

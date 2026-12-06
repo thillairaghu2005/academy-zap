@@ -10,12 +10,9 @@ export function GradientBorder({ className, innerClassName, children, ...props }
   return (
     <div
       {...props}
-      className={cn(
-        "rounded-[inherit] bg-[linear-gradient(135deg,color-mix(in_oklab,var(--color-border)_60%,transparent),var(--color-border)_38%,transparent)] p-px",
-        className,
-      )}
+      className={cn("rounded-[inherit] border border-border bg-card", innerClassName, className)}
     >
-      <div className={cn("rounded-[inherit] bg-card", innerClassName)}>{children}</div>
+      {children}
     </div>
   );
 }

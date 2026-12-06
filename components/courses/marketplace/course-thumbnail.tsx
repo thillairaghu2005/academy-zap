@@ -110,9 +110,6 @@ export function CourseThumbnail({
         className,
       )}
     >
-      {/* Subtle architectural grid pattern */}
-      <div className="absolute inset-0 bg-grid-dark opacity-20" />
-
       {/* Monogram / watermark in background */}
       <div className="absolute right-3 top-2 text-[10px] font-mono tracking-widest text-neutral-600 font-semibold uppercase">
         {catCode}

@@ -9,6 +9,7 @@ import {
   LogOut,
   ShieldCheck,
   Trophy,
+  UserRound,
   Users,
 } from "lucide-react";
 
@@ -73,6 +74,12 @@ export function UserMenu() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/profile">
+            <UserRound />
+            Profile &amp; preferences
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/rank">
             <Trophy />

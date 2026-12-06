@@ -55,9 +55,7 @@ export function GuildClient() {
   return (
     <div className="min-h-screen bg-background selection:bg-primary/30 pb-20">
       {/* Premium Hero Section */}
-      <div className="relative overflow-hidden border-b border-border/40 bg-surface-1/30">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background pointer-events-none" />
-        <div className="absolute inset-0 bg-grid opacity-20 [mask-image:linear-gradient(to_bottom,white,transparent)] pointer-events-none" />
+      <div className="relative overflow-hidden border-b border-border bg-surface-1">
         
         <PageContainer className="relative py-16 sm:py-24">
            {!user ? (
@@ -95,7 +93,7 @@ export function GuildClient() {
                  initial={reducedMotion ? false : { opacity: 0, x: 20 }}
                  animate={reducedMotion ? undefined : { opacity: 1, x: 0 }}
                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                 className="flex gap-6 sm:gap-8 p-6 rounded-2xl bg-background/50 border border-border/50 backdrop-blur-md shadow-sm"
+                 className="flex gap-6 sm:gap-8 p-6 rounded-2xl bg-card border border-border shadow-sm"
                >
                  <div className="flex flex-col gap-1.5">
                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Weekly XP</span>

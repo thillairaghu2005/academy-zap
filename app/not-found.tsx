@@ -1,12 +1,24 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
-
-import { Button } from "@/components/ui/button";
-import { PageContainer } from "@/components/shared/page-container";
+import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { PageContainer } from "@/components/shared/page-container";
+
 export default function NotFound() {
+  const router = useRouter();
+  const [query, setQuery] = React.useState("");
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = query.trim();
+    router.push(trimmed ? `/courses?q=${encodeURIComponent(trimmed)}` : "/courses");
+  };
+
   return (
     <PageContainer className="flex min-h-[70vh] flex-col items-center justify-center text-center" as="main" id="main-content">
       <p className="font-mono text-sm font-medium tracking-widest text-muted-foreground">
@@ -26,13 +38,27 @@ export default function NotFound() {
           <Link href="/courses">Browse courses</Link>
         </Button>
       </div>
-      <div className="mt-12 w-full max-w-md pt-8">
-        <p className="text-sm text-muted-foreground mb-4">Looking for something specific?</p>
-        <Button variant="secondary" className="w-full justify-start text-muted-foreground" onClick={() => window.dispatchEvent(new CustomEvent("zapsters:open-search"))}>
-          <Search className="mr-2 size-4" />
-          Search Zapsters...
-        </Button>
-      </div>
+      <form onSubmit={handleSubmit} className="mt-12 w-full max-w-md pt-4">
+        <label htmlFor="not-found-search" className="mb-3 block text-sm text-muted-foreground">
+          Looking for a specific course?
+        </label>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input
+              id="not-found-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search courses..."
+              className="pl-9"
+            />
+          </div>
+          <Button type="submit" variant="secondary">
+            Search
+          </Button>
+        </div>
+      </form>
     </PageContainer>
   );
 }
