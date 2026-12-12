@@ -125,8 +125,8 @@ function RailArrow({
       tabIndex={visible ? 0 : -1}
       onClick={onClick}
       className={cn(
-        "absolute top-1/2 z-20 size-10 -translate-y-1/2 rounded-full border-border bg-card shadow-[0_8px_24px_rgb(17_24_39_/_0.18)] transition-all duration-200",
-        "hover:bg-card hover:shadow-[0_10px_28px_rgb(17_24_39_/_0.22)]",
+        "absolute top-1/2 z-20 size-10 -translate-y-1/2 rounded-full border-border bg-card shadow-md transition-all duration-200",
+        "hover:bg-card hover:shadow-lg",
         // Fade in only while the section is hovered or the button is focused.
         "opacity-0 pointer-events-none group-hover/rail:pointer-events-auto group-hover/rail:opacity-100 focus-visible:opacity-100 focus-visible:pointer-events-auto",
         side === "left" ? "-left-4 lg:-left-5" : "-right-4 lg:-right-5",

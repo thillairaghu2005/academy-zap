@@ -40,7 +40,7 @@ export function CourseReviews({ courseId, rating, reviewCount }: CourseReviewsPr
   return (
     <div className="mt-12">
       <h2 className="font-display text-h2">Reviews</h2>
-      <div className="mt-4 flex flex-col items-start gap-6 rounded-[28px] border border-border bg-card p-8 shadow-[0_12px_32px_rgb(17_24_39_/_0.04)] sm:flex-row sm:items-start">
+      <div className="mt-4 flex flex-col items-start gap-6 rounded-2xl border border-border bg-card p-6 shadow-sm sm:flex-row sm:items-start sm:p-8">
         <div className="text-center sm:text-left shrink-0">
           <p className="font-display text-h1">
             {rating > 0 ? rating.toFixed(1) : "—"}

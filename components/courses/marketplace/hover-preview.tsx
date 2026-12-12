@@ -229,7 +229,7 @@ function PreviewPanel({
       aria-label={`${course.title} preview`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className="fixed z-[80] w-[344px] rounded-2xl border border-border bg-card p-5 shadow-[0_24px_64px_rgb(17_24_39_/_0.18)] transition-[opacity,transform] duration-200 ease-out"
+      className="fixed z-[80] w-[344px] rounded-2xl border border-border bg-card p-5 shadow-xl transition-[opacity,transform] duration-200 ease-out"
       style={{
         left: position?.left ?? -9999,
         top: position?.top ?? -9999,

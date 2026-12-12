@@ -75,8 +75,8 @@ test("auth preserves ?next= and ?plan= across login and register", async ({ page
   await dismissCookieBanner(page);
   await page.getByRole("link", { name: "Create an account" }).click();
   await expect(page).toHaveURL(/\/register\?next=%2Fcart/);
-  await dismissCookieBanner(page);
-  await page.getByRole("link", { name: "Sign in" }).click();
+  await page.getByRole("link", { name: "Sign in" }).focus();
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/login\?next=%2Fcart/);
 });
 
