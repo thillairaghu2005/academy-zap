@@ -95,6 +95,41 @@ test("signed-out /support and /checkout/billing redirect to login with ?next=", 
   await expect(page).toHaveURL(/\/login\?next=%2Fcheckout%2Fbilling/);
 });
 
+test("demo auth persists sessions and supports registration and logout", async ({ page }) => {
+  await page.goto("/login");
+  await dismissCookieBanner(page);
+  await page.getByLabel("Email").fill("demo@zapsters.dev");
+  await page.getByRole("textbox", { name: "Password" }).fill("demo123");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /Welcome back/ })).toBeVisible({ timeout: 10_000 });
+  await dismissCookieBanner(page);
+  await dismissDialogs(page);
+
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login/);
+
+  const email = `playwright-${Date.now()}@zapsters.dev`;
+  await page.goto("/register");
+  const registerForm = page.locator("form").last();
+  await registerForm.locator('input[name="display_name"]').fill("Playwright Learner");
+  await registerForm.locator('input[name="email"]').fill(email);
+  await registerForm.locator('input[name="password"]').fill("Playwright1!");
+  await registerForm.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/thank-you/);
+
+  await page.goto("/dashboard");
+  await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible({ timeout: 10_000 });
+  await dismissCookieBanner(page);
+  await dismissDialogs(page);
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login/);
+});
+
 test("authenticated student workflows: dashboard, challenges redirect, learning player, interviews, assessments, cart", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));

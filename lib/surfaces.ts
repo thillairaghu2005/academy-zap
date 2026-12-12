@@ -51,13 +51,13 @@ export const surfaces: SurfaceMeta[] = [
     status: "shipped",
     icon: BookOpen,
     accent: "bg-primary/10 text-primary",
-    tagline: "Udemy-shaped course catalog & video player",
+    tagline: "Course catalog & interactive lesson player",
     description:
-      "Browse the catalog, open a course, and play video lessons with captions, playback speed and resume position.",
+      "Browse the catalog, open a course, and work through interactive lessons with progress tracking.",
     planned: [
       "Catalog/browse page wired to a mock Meilisearch response shape",
       "Course detail: syllabus, enrollment CTA, reviews placeholder",
-      "video.js player with mock signed-manifest URLs + lesson sidebar",
+      "Interactive lesson player with structured course content and lesson sidebar",
       "Per-lesson progress feeding mock enrollments state",
     ],
     notBuiltYet: [
