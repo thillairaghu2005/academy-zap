@@ -1,39 +1,37 @@
 "use client";
 
+import Link from "next/link";
 import { m as motion, useReducedMotion } from "framer-motion";
-import { CalendarClock, Users, Database, Code, MessageSquare, Video, ArrowRight, Clock } from "lucide-react";
+import { Users, Database, Code, MessageSquare, Video, ArrowRight, Clock, CalendarClock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageContainer } from "@/components/shared/page-container";
 
-const MOCK_INTERVIEWS = [
+const INTERVIEW_FORMATS = [
   {
     id: "int-1",
     type: "Data Structures & Algorithms",
-    description: "45-minute live coding session. Focus on problem-solving, code quality, and communication.",
+    description: "45-minute live coding session focused on problem-solving, code quality, and technical communication.",
     icon: Code,
     duration: "45 min",
     format: "Video + Code Editor",
-    availability: "Next available: Today, 3:00 PM",
   },
   {
     id: "int-2",
     type: "System Design",
-    description: "60-minute architecture discussion. Focus on scalability, trade-offs, and component design.",
+    description: "60-minute architecture discussion focused on scalability, trade-offs, and component design.",
     icon: Database,
     duration: "60 min",
     format: "Video + Whiteboard",
-    availability: "Next available: Tomorrow, 10:00 AM",
   },
   {
     id: "int-3",
     type: "Behavioral & Leadership",
-    description: "30-minute culture fit and past experience discussion. Focus on STAR method responses.",
+    description: "30-minute experience discussion focused on structured STAR responses and engineering judgment.",
     icon: MessageSquare,
     duration: "30 min",
     format: "Video only",
-    availability: "Next available: Thursday, 1:00 PM",
-  }
+  },
 ];
 
 export function Interviews() {
@@ -44,7 +42,7 @@ export function Interviews() {
       <div className="mb-10 max-w-2xl">
         <div className="flex items-center gap-2 mb-3">
           <span className="flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground uppercase tracking-wider">
-            <Users className="size-3.5" />
+            <Users className="size-3.5" aria-hidden="true" />
             1-on-1 Sessions
           </span>
         </div>
@@ -52,31 +50,37 @@ export function Interviews() {
           Mock Interviews
         </h1>
         <p className="mt-3 text-base text-muted-foreground">
-          Prepare for the real thing with peer-to-peer and mentor-led mock interviews. Get actionable feedback on your technical and communication skills.
+          Prepare for technical interviews with structured practice. Live peer-to-peer and mentor-led interview scheduling is coming soon.
         </p>
       </div>
 
-      <div className="mb-12 rounded-2xl border border-border bg-surface-1 p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
-        <div className="relative z-10 max-w-xl">
-          <h2 className="text-xl font-semibold mb-2">Upcoming Scheduled Interview</h2>
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5 text-foreground font-medium"><CalendarClock className="size-4" /> Tomorrow, 2:00 PM EST</span>
-            <span className="hidden sm:inline text-border">•</span>
-            <span>System Design with Senior Engineer</span>
+      <div className="mb-12 rounded-2xl border border-border bg-surface-1 p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="max-w-xl">
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+            <CalendarClock className="size-3.5" aria-hidden="true" />
+            Scheduling unavailable
           </div>
+          <h2 className="text-xl font-semibold mb-1.5">Live Interview Rooms Are Coming Soon</h2>
+          <p className="text-sm text-muted-foreground">
+            Peer matching and live video interview rooms are not yet active. In the meantime, practice timed problems in the Coding Judge or connect with mentors directly.
+          </p>
         </div>
-        <div className="relative z-10 shrink-0 w-full md:w-auto flex gap-3">
-          <Button variant="outline" className="flex-1 md:flex-none">Reschedule</Button>
-          <Button className="flex-1 md:flex-none gap-2">
-            <Video className="size-4" />
-            Join Room
+        <div className="shrink-0 w-full md:w-auto flex flex-wrap gap-3">
+          <Button variant="outline" asChild>
+            <Link href="/mentors">Browse mentors</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/judge">
+              Practice in Judge
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
           </Button>
         </div>
       </div>
 
-      <h2 className="text-xl font-semibold mb-6">Schedule a New Session</h2>
+      <h2 className="text-xl font-semibold mb-6">Planned Interview Formats</h2>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {MOCK_INTERVIEWS.map((interview, idx) => {
+        {INTERVIEW_FORMATS.map((interview, idx) => {
           const Icon = interview.icon;
           return (
             <motion.div
@@ -86,32 +90,28 @@ export function Interviews() {
               transition={reducedMotion ? undefined : { duration: 0.4, delay: idx * 0.1 }}
               className="h-full"
             >
-              <Card className="h-full flex flex-col transition-[border-color,box-shadow,transform] hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
+              <Card className="h-full flex flex-col">
                 <CardHeader>
-                  <Icon className="size-6 text-foreground mb-3" />
+                  <Icon className="size-6 text-foreground mb-3" aria-hidden="true" />
                   <CardTitle className="text-lg">{interview.type}</CardTitle>
                   <CardDescription>{interview.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1 pb-4">
                   <div className="flex flex-col gap-2.5">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground flex items-center gap-2"><Clock className="size-4" /> Duration</span>
+                      <span className="text-muted-foreground flex items-center gap-2"><Clock className="size-4" aria-hidden="true" /> Duration</span>
                       <span className="font-medium">{interview.duration}</span>
                     </div>
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground flex items-center gap-2"><Video className="size-4" /> Format</span>
+                      <span className="text-muted-foreground flex items-center gap-2"><Video className="size-4" aria-hidden="true" /> Format</span>
                       <span className="font-medium">{interview.format}</span>
                     </div>
                   </div>
                 </CardContent>
-                <CardFooter className="flex-col items-stretch gap-3 mt-auto pt-4">
-                  <p className="text-xs text-muted-foreground text-center font-medium">
-                    {interview.availability}
+                <CardFooter className="mt-auto border-t border-border/60 pt-4">
+                  <p className="text-xs text-muted-foreground font-medium">
+                    Available when live scheduling launches
                   </p>
-                  <Button variant="default" className="w-full gap-2 group/btn">
-                    Find a Partner
-                    <ArrowRight className="size-4 transition-transform group-hover/btn:translate-x-1" />
-                  </Button>
                 </CardFooter>
               </Card>
             </motion.div>

@@ -17,7 +17,7 @@ export default function PricingPage() {
   return (
     <div className="min-h-dvh overflow-x-hidden bg-background">
       <MarketingNav />
-      <main>
+      <main id="main-content">
         <DetailedPricingSection standalone headingAs="h1" />
         <FaqSection />
         <FinalCta />

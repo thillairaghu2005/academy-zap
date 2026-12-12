@@ -206,7 +206,7 @@ function HostedEmbed({
         </div>
 
         {payMutation.isError ? (
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex items-center gap-2 rounded-lg border border-destructive/25 bg-destructive/10 p-3 text-xs text-destructive-foreground">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex items-center gap-2 rounded-lg border border-destructive/25 bg-destructive/10 p-3 text-xs text-destructive" role="alert">
             <TriangleAlert className="size-4 shrink-0" />
             <span className="font-medium">
               {payMutation.error instanceof Error
@@ -406,6 +406,7 @@ export function CheckoutClient({ checkoutId }: { checkoutId: string }) {
   const sessionQuery = useQuery({
     queryKey: ["checkout", checkoutId],
     queryFn: () => getCheckout(checkoutId),
+    enabled: Boolean(user),
   });
 
   const isPaid = sessionQuery.data?.status === "paid";
@@ -419,7 +420,7 @@ export function CheckoutClient({ checkoutId }: { checkoutId: string }) {
   const orderQuery = useQuery({
     queryKey: ["order-for-checkout", checkoutId],
     queryFn: () => getOrderForCheckout(checkoutId),
-    enabled: Boolean(isPaid),
+    enabled: Boolean(user && isPaid),
   });
 
   const [paidOrder, setPaidOrder] = React.useState<Order | null>(null);
@@ -437,6 +438,25 @@ export function CheckoutClient({ checkoutId }: { checkoutId: string }) {
     },
     onError: (error: Error) => toast.error(error.message),
   });
+
+  if (!user) {
+    return (
+      <PageContainer narrow>
+        <EmptyState
+          icon={ShieldCheck}
+          title="Sign in to complete checkout"
+          description="Checkout sessions are tied to your account. Sign in to review and pay for your order."
+          action={
+            <Button variant="gradient" asChild>
+              <Link href={`/login?next=${encodeURIComponent(`/checkout/${checkoutId}`)}`}>
+                Sign in
+              </Link>
+            </Button>
+          }
+        />
+      </PageContainer>
+    );
+  }
 
   const refreshSession = (order: Order | null) => {
     setPaidOrder(order);

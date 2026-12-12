@@ -584,10 +584,11 @@ export function MarketplaceClient() {
                     Domain: {category}
                     <button
                       type="button"
+                      aria-label={`Remove domain filter ${category}`}
                       onClick={() => setParam("category", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
+                      className="rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <X className="size-3" />
+                      <X className="size-3" aria-hidden="true" />
                     </button>
                   </span>
                 )}
@@ -597,10 +598,11 @@ export function MarketplaceClient() {
                     Path: {learningPaths.find((p) => p.id === learningPath)?.title ?? learningPath}
                     <button
                       type="button"
+                      aria-label="Remove learning path filter"
                       onClick={() => setParam("path", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
+                      className="rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <X className="size-3" />
+                      <X className="size-3" aria-hidden="true" />
                     </button>
                   </span>
                 )}
@@ -610,10 +612,11 @@ export function MarketplaceClient() {
                     Level: {level}
                     <button
                       type="button"
+                      aria-label={`Remove level filter ${level}`}
                       onClick={() => setParam("level", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
+                      className="rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <X className="size-3" />
+                      <X className="size-3" aria-hidden="true" />
                     </button>
                   </span>
                 )}
@@ -623,10 +626,11 @@ export function MarketplaceClient() {
                     Format: {format}
                     <button
                       type="button"
+                      aria-label={`Remove format filter ${format}`}
                       onClick={() => setParam("format", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
+                      className="rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <X className="size-3" />
+                      <X className="size-3" aria-hidden="true" />
                     </button>
                   </span>
                 )}
@@ -636,10 +640,11 @@ export function MarketplaceClient() {
                     Duration: {duration}
                     <button
                       type="button"
+                      aria-label={`Remove duration filter ${duration}`}
                       onClick={() => setParam("duration", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
+                      className="rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <X className="size-3" />
+                      <X className="size-3" aria-hidden="true" />
                     </button>
                   </span>
                 )}
@@ -649,10 +654,11 @@ export function MarketplaceClient() {
                     Verifiable Badge
                     <button
                       type="button"
+                      aria-label="Remove verifiable badge filter"
                       onClick={() => setParam("badge", "", "")}
-                      className="text-muted-foreground hover:text-foreground"
+                      className="rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <X className="size-3" />
+                      <X className="size-3" aria-hidden="true" />
                     </button>
                   </span>
                 )}
@@ -662,10 +668,11 @@ export function MarketplaceClient() {
                     {price}
                     <button
                       type="button"
+                      aria-label={`Remove price filter ${price}`}
                       onClick={() => setParam("price", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
+                      className="rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <X className="size-3" />
+                      <X className="size-3" aria-hidden="true" />
                     </button>
                   </span>
                 )}

@@ -81,7 +81,7 @@ export function AdminLabsClient() {
       <div>
         <h1 className="font-display text-h1">Labs</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Read-only catalog view — lab authoring is out of the F7 scope.
+          Read-only catalog of available hands-on labs.
         </p>
       </div>
 

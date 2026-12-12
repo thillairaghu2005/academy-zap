@@ -110,6 +110,23 @@ export function TicketThreadClient({ ticketId }: { ticketId: string }) {
     }
   };
 
+  if (!user) {
+    return (
+      <PageContainer>
+        <EmptyState
+          icon={LifeBuoy}
+          title="Sign in to view this ticket"
+          description="Support conversations are private to their owner. Sign in to continue."
+          action={
+            <Button variant="gradient" asChild>
+              <Link href={`/login?next=${encodeURIComponent(`/support/${ticketId}`)}`}>Sign in</Link>
+            </Button>
+          }
+        />
+      </PageContainer>
+    );
+  }
+
   if (ticketQuery.isLoading) {
     return (
       <PageContainer>

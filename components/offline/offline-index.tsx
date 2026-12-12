@@ -54,20 +54,20 @@ export function OfflineIndex() {
   };
 
   return (
-    <PageContainer className="flex min-h-[60dvh] flex-col items-center justify-center py-20 text-center">
-      <p className="flex items-center gap-2 font-display text-h1">
+    <PageContainer as="main" id="main-content" className="flex min-h-[60dvh] flex-col items-center justify-center py-20 text-center">
+      <h1 className="flex items-center gap-2 font-display text-h1">
         {online ? (
           <>
-            <WifiOff className="size-8 text-foreground" />
+            <WifiOff className="size-8 text-foreground" aria-hidden="true" />
             Offline reading
           </>
         ) : (
           <>
-            <WifiOff className="size-8 text-foreground" />
+            <WifiOff className="size-8 text-foreground" aria-hidden="true" />
             You are offline
           </>
         )}
-      </p>
+      </h1>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
         Courses saved on this device remain readable without a connection.
         {online
@@ -125,7 +125,7 @@ export function OfflineIndex() {
                     variant="ghost"
                     size="sm"
                     onClick={() => remove(course.course_id)}
-                    aria-label={`Remove offline copy of ${course.course_id}`}
+                    aria-label={`Remove offline copy of ${course.title}`}
                   >
                    <Trash2 className="size-3.5" />
                    <span className="sr-only">Remove</span>

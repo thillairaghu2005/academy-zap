@@ -80,7 +80,7 @@ export function AdminOrdersClient() {
       <div>
         <h1 className="font-display text-h1">Orders</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Read-only payments view from the mock `orders` table.
+          Read-only order and payment records.
         </p>
       </div>
 

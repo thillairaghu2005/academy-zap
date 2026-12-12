@@ -150,7 +150,7 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
                         [section.id]: !isCollapsed,
                       }))
                     }
-                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs font-medium hover:bg-accent/60"
+                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs font-medium outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <ChevronDown
                       className={cn(
@@ -168,9 +168,10 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
                           <button
                             key={lesson.id}
                             type="button"
+                            aria-current={active ? "true" : undefined}
                             onClick={() => setActiveLessonId(lesson.id)}
                             className={cn(
-                              "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs transition-colors",
+                              "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                               active
                                 ? "bg-secondary text-foreground font-semibold"
                                 : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",

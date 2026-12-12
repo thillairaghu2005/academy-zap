@@ -52,13 +52,14 @@ const registerSchema = z.object({
 
 type RegisterValues = z.infer<typeof registerSchema>;
 
-export function RegisterForm({ next }: { next?: string }) {
+export function RegisterForm({ next, plan }: { next?: string; plan?: string }) {
   const router = useRouter();
   const { register, session, isLoading } = useSession();
   const [pending, setPending] = React.useState(false);
-  // A valid `next` returns the learner to their intended surface; otherwise a
-  // friendly confirmation step precedes the dashboard.
-  const destination = next ? safeNext(next) : "/thank-you";
+  const normalizedPlan = plan === "pro" || plan === "teams" ? plan : undefined;
+  // A valid `next` returns the learner to their intended surface; a selected
+  // paid plan routes to billing; otherwise a confirmation step precedes the dashboard.
+  const destination = next ? safeNext(next) : normalizedPlan ? `/checkout/billing?plan=${normalizedPlan}` : "/thank-you";
 
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -101,7 +102,11 @@ export function RegisterForm({ next }: { next?: string }) {
       <CardHeader className="items-center gap-2 pb-6 pt-8 text-center">
         <Logo size="lg" linkTo={null} />
         <CardTitle as="h1" className="mt-2 text-xl">Join the climb</CardTitle>
-          <CardDescription>Start with a guided path, then make your progress visible through practice.</CardDescription>
+          <CardDescription>
+            {normalizedPlan
+              ? `Create your account to continue with the ${normalizedPlan === "pro" ? "Pro" : "Teams"} plan.`
+              : "Start with a guided path, then make your progress visible through practice."}
+          </CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -214,7 +219,10 @@ export function RegisterForm({ next }: { next?: string }) {
 
         <p className="mt-5 text-center text-xs text-muted-foreground">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-primary hover:underline">
+          <Link
+            href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
+            className="font-medium text-primary hover:underline"
+          >
             Sign in
           </Link>
         </p>

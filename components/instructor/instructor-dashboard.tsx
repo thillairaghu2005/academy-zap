@@ -159,6 +159,22 @@ export function InstructorDashboard() {
         <h2 className="mb-4 font-display text-lg font-semibold">Curriculum Portfolio</h2>
         {coursesQuery.isLoading ? (
           <SkeletonGrid count={3} />
+        ) : coursesQuery.isError ? (
+          <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm" role="alert">
+            <p className="font-medium text-destructive">Unable to load curriculum portfolio.</p>
+            <p className="mt-1 text-muted-foreground">
+              {coursesQuery.error instanceof Error ? coursesQuery.error.message : "Please try again."}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-3"
+              onClick={() => void coursesQuery.refetch()}
+            >
+              Retry
+            </Button>
+          </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {displayCourses.map((course) => (

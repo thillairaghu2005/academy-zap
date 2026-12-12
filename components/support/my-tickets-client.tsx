@@ -51,6 +51,23 @@ export function MyTicketsClient() {
       ? ticketsQuery.data
       : ticketsQuery.data?.filter((t) => t.status === tab);
 
+  if (!user) {
+    return (
+      <PageContainer>
+        <EmptyState
+          icon={LifeBuoy}
+          title="Sign in to view your support tickets"
+          description="Support requests are private to your account. Sign in to view open threads or create a new ticket."
+          action={
+            <Button variant="gradient" asChild>
+              <Link href="/login?next=/support">Sign in</Link>
+            </Button>
+          }
+        />
+      </PageContainer>
+    );
+  }
+
   return (
     <PageContainer>
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">

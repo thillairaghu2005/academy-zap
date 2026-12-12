@@ -168,9 +168,9 @@ export function ProgressPulse({ userId }: { userId: string }) {
 
   if (query.isLoading) {
     return (
-      <div className="mt-7 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-        <Card className="h-56 bg-surface-1" />
-        <Card className="h-56 bg-surface-1" />
+      <div className="mt-7 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]" aria-busy="true" aria-label="Loading progress pulse">
+        <Card className="h-56 animate-pulse bg-surface-2" />
+        <Card className="h-56 animate-pulse bg-surface-2" />
       </div>
     );
   }
@@ -184,9 +184,12 @@ export function ProgressPulse({ userId }: { userId: string }) {
   }
 
   const { streak, rank } = query.data;
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const toLocalDateKey = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const todayKey = toLocalDateKey(now);
   const todayCount = activity.filter(
-    (entry) => new Date(entry.created_at).toISOString().slice(0, 10) === todayKey,
+    (entry) => toLocalDateKey(new Date(entry.created_at)) === todayKey,
   ).length;
 
   const activeCourse = learningQuery.data?.find((item) => item.enrollment.status !== "completed");

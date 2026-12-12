@@ -77,6 +77,11 @@ export function BillingClient() {
           icon={Building2}
           title="Sign in to manage your subscription"
           description="B2B seat management and invoices are tied to your org account."
+          action={
+            <Button variant="gradient" asChild>
+              <Link href="/login?next=/checkout/billing">Sign in</Link>
+            </Button>
+          }
         />
       </PageContainer>
     );
@@ -267,10 +272,8 @@ export function BillingClient() {
         </Card>
 
         <p className="mt-4 flex items-start gap-1.5 text-caption leading-relaxed text-muted-foreground">
-          <CheckCircle2 className="mt-0.5 size-3 shrink-0" />
-          Mock-only read model. Seat
-          provisioning, invites and reassignment are deferred — the docs leave
-          them open.
+          <CheckCircle2 className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
+          Seat provisioning, invites, and seat reassignment are not yet available in this workspace.
         </p>
       </div>
     </PageContainer>

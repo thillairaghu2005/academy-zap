@@ -445,11 +445,12 @@ export function CartClient() {
                     disabled={qtyMutation.isPending}
                     onClick={() => {
                       addToCart(userId, "course-boom", 1)
-                        .then(() =>
+                        .then(() => {
+                          void queryClient.invalidateQueries({ queryKey: ["cart", userId] });
                           toast.info(
                             "Outage product added — hit “Checkout securely” to see the 503 state.",
-                          ),
-                        )
+                          );
+                        })
                         .catch((e: Error) => toast.error(e.message));
                     }}
                   >

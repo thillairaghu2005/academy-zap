@@ -74,8 +74,7 @@ export function AdminProblemsClient() {
           Problems
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Read-only judge catalog view — problem authoring is out of the F7
-          scope.
+          Read-only catalog of coding judge problems.
         </p>
       </div>
 

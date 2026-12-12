@@ -1,4 +1,4 @@
-n# Zapsters Academy
+Zapsters Academy
 
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.2.12-black?style=flat&logo=next.js)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19.2.4-blue?style=flat&logo=react)](https://react.dev/)

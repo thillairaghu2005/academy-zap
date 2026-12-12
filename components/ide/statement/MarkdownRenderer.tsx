@@ -19,27 +19,33 @@ export function HighlightedText({ text, term, startAt, current }: { text: string
   return <>{highlightText(text, term, startAt, current)}</>;
 }
 
-function StatementCodeBlock({ code, language, colorizeCode }: { code: string; language: string; colorizeCode?: (code: string, language: string) => Promise<string> }) {
+function StatementCodeBlock({ code, language, colorizeCode }: { code: string; language: string; colorizeCode?: (code: string, language: string) => Promise<string | null> }) {
   const [highlighted, setHighlighted] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     let active = true;
     if (colorizeCode) {
-      void colorizeCode(code, language).then((html) => {
-        if (active) setHighlighted(html);
-      });
+      void colorizeCode(code, language)
+        .then((html) => {
+          if (active) setHighlighted(html);
+        })
+        .catch(() => {
+          if (active) setHighlighted(null);
+        });
+    } else {
+      setHighlighted(null);
     }
     return () => { active = false; };
   }, [code, colorizeCode, language]);
 
   return (
     <pre className={styles.statementCodeBlock}>
-      {highlighted ? <code dangerouslySetInnerHTML={{ __html: highlighted }} /> : <code>{code}</code>}
+      {highlighted !== null ? <code dangerouslySetInnerHTML={{ __html: highlighted }} /> : <code>{code}</code>}
     </pre>
   );
 }
 
-export function MarkdownRenderer({ content, searchTerm = "", matchOffset = 0, currentMatch = -1, colorizeCode }: { content: string; searchTerm?: string; matchOffset?: number; currentMatch?: number; colorizeCode?: (code: string, language: string) => Promise<string> }) {
+export function MarkdownRenderer({ content, searchTerm = "", matchOffset = 0, currentMatch = -1, colorizeCode }: { content: string; searchTerm?: string; matchOffset?: number; currentMatch?: number; colorizeCode?: (code: string, language: string) => Promise<string | null> }) {
   const occurrence = { value: matchOffset };
   const markChildren = (children: React.ReactNode) => React.Children.map(children, (child) => {
     if (typeof child !== "string") return child;

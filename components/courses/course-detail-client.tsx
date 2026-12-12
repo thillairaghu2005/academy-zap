@@ -200,6 +200,7 @@ export function CourseDetailClient({
     data: progress,
     isLoading: progressLoading,
     isError: progressError,
+    refetch: refetchProgress,
   } = useQuery({
     queryKey: ["course-progress", course.id, userId],
     queryFn: () => getCourseProgress(course.id, userId),
@@ -782,6 +783,10 @@ export function CourseDetailClient({
                 <ErrorState
                   title="Access status unavailable"
                   message="Please refresh to retry."
+                  onRetry={() => {
+                    void refetchProgress();
+                    if (!isFree) void ownedQuery.refetch();
+                  }}
                   className="p-3"
                 />
               ) : enrollment ? (

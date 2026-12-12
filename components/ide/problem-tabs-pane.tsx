@@ -7,7 +7,7 @@ import type { Problem } from "@/lib/contracts/judge";
 import { StatementPane } from "./statement/StatementPane";
 import { EditorialTab } from "./editorial-tab";
 import { PeerSolutionsTab } from "./peer-solutions-tab";
-export function ProblemTabsPane({ problem, colorizeCode }: { problem: Problem; colorizeCode?: (code: string, language: string) => Promise<string> }) {
+export function ProblemTabsPane({ problem, colorizeCode }: { problem: Problem; colorizeCode?: (code: string, language: string) => Promise<string | null> }) {
   const [activeTab, setActiveTab] = React.useState("statement");
 
   return (

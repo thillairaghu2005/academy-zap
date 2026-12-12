@@ -33,7 +33,6 @@ import { useSession } from "@/components/providers/session-provider";
 import { LabTerminalShell } from "@/components/lab/terminal-shell";
 import { GuacamoleStub } from "@/components/lab/guacamole-stub";
 import { HintsPanel } from "@/components/lab/hints-panel";
-import { TeamPresence, SharedCursorOverlay } from "@/components/lab/team-presence";
 import { LabReportModal } from "@/components/lab/lab-report-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -329,8 +328,6 @@ export function LabSessionClient({
   const [checkResults, setCheckResults] = React.useState<
     Record<string, ObjectiveResult>
   >({});
-  
-  const [teamModeEnabled, setTeamModeEnabled] = React.useState(false);
 
   const terminate = useMutation({
     mutationFn: () => terminateSession(sessionId),
@@ -485,8 +482,6 @@ export function LabSessionClient({
             </p>
           </div>
         </div>
-        
-        <TeamPresence isEnabled={teamModeEnabled} onToggle={setTeamModeEnabled} />
 
         <div className="flex items-center gap-2">
           {!ended ? (
@@ -579,13 +574,10 @@ export function LabSessionClient({
                 {lab?.requires_gui ? (
                   <GuacamoleStub sessionId={sessionId} />
                 ) : (
-                  <>
-                    <SharedCursorOverlay isEnabled={teamModeEnabled} />
-                    <LabTerminalShell
-                      sessionId={sessionId}
-                      onCommand={handleTerminalCommand}
-                    />
-                  </>
+                  <LabTerminalShell
+                    sessionId={sessionId}
+                    onCommand={handleTerminalCommand}
+                  />
                 )}
               </div>
             </div>

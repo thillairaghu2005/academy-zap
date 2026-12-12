@@ -61,17 +61,19 @@ export function DiscussionsPanel({ lessonId }: { lessonId: string }) {
         </h3>
         <input 
           type="text"
+          aria-label="Discussion title"
           placeholder="Title of your question..."
           value={newTitle}
           onChange={e => setNewTitle(e.target.value)}
-          className="w-full mb-3 rounded-md border border-input bg-surface-1 px-3 py-2 text-sm outline-none placeholder:text-muted-foreground/60"
+          className="w-full mb-3 rounded-md border border-input bg-surface-1 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring placeholder:text-muted-foreground/60"
         />
         <textarea 
+          aria-label="Discussion details"
           placeholder="What do you need help with?"
           value={newContent}
           onChange={e => setNewContent(e.target.value)}
           rows={3}
-          className="w-full mb-3 rounded-md border border-input bg-surface-1 px-3 py-2 text-sm outline-none placeholder:text-muted-foreground/60"
+          className="w-full mb-3 rounded-md border border-input bg-surface-1 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring placeholder:text-muted-foreground/60"
         />
         <Button 
           onClick={() => createMutation.mutate()} 
@@ -163,10 +165,11 @@ export function DiscussionsPanel({ lessonId }: { lessonId: string }) {
                   <div className="mt-4 flex gap-2">
                     <input 
                       type="text"
+                      aria-label={`Reply to ${thread.title}`}
                       placeholder="Write a reply..."
                       value={replyContent[thread.id] || ""}
                       onChange={e => setReplyContent(prev => ({ ...prev, [thread.id]: e.target.value }))}
-                      className="flex-1 rounded-md border border-input bg-surface-1 px-3 py-1.5 text-sm outline-none placeholder:text-muted-foreground/60"
+                      className="flex-1 rounded-md border border-input bg-surface-1 px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring placeholder:text-muted-foreground/60"
                     />
                     <Button 
                       size="sm" 

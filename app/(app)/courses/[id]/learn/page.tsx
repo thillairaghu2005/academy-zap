@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { getCourse } from "@/lib/data/demo/content";
+import { ApiError } from "@/lib/api/client";
 import { MockDataError } from "@/lib/data/demo/errors";
 import { PlayerClient } from "@/components/courses/player-client";
 
@@ -21,7 +22,7 @@ export default async function LearnPage({ params }: LearnPageProps) {
   try {
     course = await getCourse(id);
   } catch (err) {
-    if (err instanceof MockDataError && err.status === 404) notFound();
+    if ((err instanceof MockDataError || err instanceof ApiError) && err.status === 404) notFound();
     throw err;
   }
 

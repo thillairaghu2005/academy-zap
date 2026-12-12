@@ -19,12 +19,12 @@ export const metadata: Metadata = {
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; plan?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, plan } = await searchParams;
   return (
     <AuthBackdrop>
-      <RegisterForm next={next} />
+      <RegisterForm next={next} plan={plan} />
     </AuthBackdrop>
   );
 }

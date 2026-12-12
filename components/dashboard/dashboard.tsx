@@ -6,10 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { m as motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  BadgeCheck,
   Flame,
-  Gift,
-  Layers,
   LoaderCircle,
   Megaphone,
   ShieldAlert,
@@ -79,7 +76,7 @@ function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
 }
 
 function MomentumPanel({ userId }: { userId: string }) {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["progress-context", userId],
     queryFn: () => getProgressContext(userId),
     enabled: Boolean(userId),
@@ -89,10 +86,21 @@ function MomentumPanel({ userId }: { userId: string }) {
     <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Momentum</p>
-        <Trophy className="size-4 text-foreground" />
+        <Trophy className="size-4 text-foreground" aria-hidden="true" />
       </div>
       {isLoading ? (
         <LoaderCircle className="mt-5 size-5 animate-spin text-foreground" aria-label="Loading momentum" />
+      ) : isError ? (
+        <div className="mt-4 space-y-2" role="alert">
+          <p className="text-xs text-destructive">Unable to load rank and streak right now.</p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="text-xs font-semibold text-foreground underline outline-none hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Retry
+          </button>
+        </div>
       ) : data ? (
         <>
           {data.freeze_status === "frozen_pending_review" ? (
@@ -138,24 +146,6 @@ function MomentumPanel({ userId }: { userId: string }) {
   );
 }
 
-
-const howItClimbs = [
-  {
-    icon: Layers,
-    title: "Every effort counts",
-    body: "Courses, judge, labs and assessments all feed one XP system — no single surface is a dead end.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Ranks you can prove",
-    body: "Every earned badge and credential links to a public verification page.",
-  },
-  {
-    icon: Gift,
-    title: "One account, everything",
-    body: "Cart, entitlements, billing and support live in the same place.",
-  },
-];
 
 export function Dashboard() {
   const { user } = useSession();
@@ -259,33 +249,6 @@ export function Dashboard() {
               transition={reducedMotion ? undefined : { delay: 0.04 * i, duration: 0.4, ease: "easeOut" }}
             >
               <SurfaceCard surface={surface} />
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* How the climb works */}
-      <section className="mt-12">
-        <h2 className="font-display text-h2">
-          How the climb works
-        </h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          {howItClimbs.map((item, i) => (
-            <motion.div
-              key={item.title}
-              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-              transition={reducedMotion ? undefined : { delay: 0.05 * i, duration: 0.4, ease: "easeOut" }}
-            >
-              <div className="flex h-full flex-col gap-3 p-2">
-                <div className="flex items-center gap-2.5">
-                  <item.icon className="size-5 shrink-0 text-foreground" />
-                  <h3 className="font-semibold text-foreground text-sm">{item.title}</h3>
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {item.body}
-                </p>
-              </div>
             </motion.div>
           ))}
         </div>

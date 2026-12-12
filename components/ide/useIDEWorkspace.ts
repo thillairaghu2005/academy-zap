@@ -173,7 +173,10 @@ export function useIDEWorkspace({ initialFiles, storageKey = "ide:files", proble
   const handleFormat = React.useCallback(() => { void editorRef.current?.getAction("editor.action.formatDocument")?.run(); }, []);
   const handleCursorChange = React.useCallback((line: number, column: number) => setCursor({ line, column }), []);
   const layoutEditor = React.useCallback(() => editorRef.current?.layout(), []);
-  const colorizeCode = React.useCallback(async (code: string, language: string) => monacoReady && monacoRef.current ? monacoRef.current.editor.colorize(code, language, {}) : code, [monacoReady]);
+  const colorizeCode = React.useCallback(async (code: string, language: string): Promise<string | null> => {
+    if (!monacoReady || !monacoRef.current) return null;
+    return monacoRef.current.editor.colorize(code, language, {});
+  }, [monacoReady]);
   const toggleFullscreen = React.useCallback(() => { if (document.fullscreenElement) void document.exitFullscreen(); else void workspaceRef.current?.requestFullscreen(); }, []);
   const togglePanel = React.useCallback(() => chrome.setBottomPanelOpen(!chrome.bottomPanelOpen), [chrome]);
 

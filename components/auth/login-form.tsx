@@ -160,7 +160,10 @@ export function LoginForm({ next }: { next?: string }) {
 
         <p className="mt-5 text-center text-xs text-muted-foreground">
           New here?{" "}
-          <Link href="/register" className="font-medium text-primary hover:underline">
+          <Link
+            href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"}
+            className="font-medium text-primary hover:underline"
+          >
             Create an account
           </Link>
         </p>

@@ -27,7 +27,7 @@ function offsetFor(segments: string[], index: number, term: string): number {
   return segments.slice(0, index).reduce((total, segment) => total + countMatches(segment, term), 0);
 }
 
-export const StatementPane = React.memo(function StatementPane({ problem, colorizeCode }: { problem: Problem; colorizeCode?: (code: string, language: string) => Promise<string> }) {
+export const StatementPane = React.memo(function StatementPane({ problem, colorizeCode }: { problem: Problem; colorizeCode?: (code: string, language: string) => Promise<string | null> }) {
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const searchInputRef = React.useRef<HTMLInputElement>(null);
   const [activeId, setActiveId] = React.useState<string>(STATEMENT_SECTIONS[0].id);

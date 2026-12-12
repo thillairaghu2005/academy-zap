@@ -7,7 +7,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import Link from "next/link";
-import { AnimatePresence, m as motion } from "framer-motion";
+import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -107,10 +107,11 @@ function AttemptSummary({
   };
   passed: boolean;
 }) {
+  const reducedMotion = useReducedMotion() ?? false;
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+      animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
       className="mx-auto flex max-w-lg flex-col items-center gap-5 py-10 text-center"
     >
       {passed ? (
