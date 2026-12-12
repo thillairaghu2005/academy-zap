@@ -26,6 +26,17 @@ export function CookieBanner() {
     return () => window.removeEventListener(CONSENT_RESET_EVENT, onReset);
   }, []);
 
+  React.useEffect(() => {
+    if (!show) {
+      document.body.style.paddingBottom = "";
+      return;
+    }
+    document.body.style.paddingBottom = "calc(10rem + env(safe-area-inset-bottom))";
+    return () => {
+      document.body.style.paddingBottom = "";
+    };
+  }, [show]);
+
   const saveConsent = (value: "all" | "essential") => {
     localStorage.setItem(CONSENT_STORAGE_KEY, value);
     window.dispatchEvent(new Event(CONSENT_EVENT));
@@ -44,17 +55,17 @@ export function CookieBanner() {
           animate={{ y: 0, opacity: 1 }}
           exit={reducedMotion ? { opacity: 0 } : { y: 100, opacity: 0 }}
           transition={motionSprings.default}
-          className="pointer-events-none fixed bottom-0 left-0 right-0 z-50 p-4 sm:p-6"
-          style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+          className="pointer-events-none fixed bottom-0 left-0 right-0 z-50 p-3 sm:p-6"
+          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
           <div
             role="region"
             aria-label="Cookie consent"
-            className="pointer-events-auto mx-auto max-w-4xl rounded-2xl border border-border bg-card p-4 shadow-2xl sm:flex sm:items-center sm:justify-between sm:p-5"
+            className="pointer-events-auto relative mx-auto max-w-4xl rounded-2xl border border-border bg-card p-4 shadow-lg sm:flex sm:items-center sm:justify-between sm:p-5"
           >
             <div className="pr-8">
               <h2 className="text-sm font-semibold">We value your privacy</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
                 We use essential storage to keep you signed in, and optional analytics only with your consent. Read our{" "}
                 <Link href="/legal/privacy" className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
                   Privacy Policy
@@ -62,7 +73,7 @@ export function CookieBanner() {
                 .
               </p>
             </div>
-            <div className="mt-4 flex flex-col gap-2 sm:mt-0 sm:flex-row sm:items-center sm:shrink-0">
+            <div className="mt-3 flex flex-row flex-wrap items-center gap-2 sm:mt-0 sm:shrink-0">
               <Button variant="outline" size="sm" onClick={handleDecline}>
                 Essential only
               </Button>
@@ -71,11 +82,12 @@ export function CookieBanner() {
               </Button>
             </div>
             <button
+              type="button"
               onClick={handleDecline}
-              className="absolute right-4 top-4 text-muted-foreground hover:text-foreground"
+              className="absolute right-3 top-3 rounded p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Decline optional cookies and close"
             >
-              <X className="size-4" />
+              <X className="size-4" aria-hidden="true" />
             </button>
           </div>
         </motion.div>

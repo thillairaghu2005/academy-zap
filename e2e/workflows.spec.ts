@@ -67,16 +67,23 @@ for (const [width, height] of SWEEP_VIEWPORTS) {
   }
 }
 
-test("auth preserves ?next= and ?plan= across login and register", async ({ page }) => {
+test("auth preserves ?next= and ?plan= across login and register without cookie banner overlap", async ({ page }) => {
   await page.goto("/register?plan=pro");
   await expect(page.getByText("Create your account to continue with the Pro plan.")).toBeVisible();
 
+  // Verify on short mobile viewport (375×667) that CookieBanner does not overlap the Sign in link
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(page.getByRole("region", { name: "Cookie consent" })).toBeVisible({ timeout: 5000 });
+  const signInLink = page.getByRole("link", { name: "Sign in" });
+  await signInLink.scrollIntoViewIfNeeded();
+  await signInLink.click();
+  await expect(page).toHaveURL(/\/login/);
+
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/login?next=/cart");
-  await dismissCookieBanner(page);
   await page.getByRole("link", { name: "Create an account" }).click();
   await expect(page).toHaveURL(/\/register\?next=%2Fcart/);
-  await page.getByRole("link", { name: "Sign in" }).focus();
-  await page.keyboard.press("Enter");
+  await page.getByRole("link", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fcart/);
 });
 

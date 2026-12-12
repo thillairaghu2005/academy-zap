@@ -155,7 +155,9 @@ test("admin operations: course form validation, user filtering, and support queu
   // Course form validation on empty submit
   await page.goto("/admin/courses/new");
   await dismissDialogs(page);
-  await page.getByRole("button", { name: /Save|Create/i }).first().click();
+  await expect(page.getByRole("heading", { name: /New course/i })).toBeVisible({ timeout: 10000 });
+  await dismissDialogs(page);
+  await page.locator('button[type="submit"]').first().click();
   await expect(page.locator('[data-slot="form-message"]').first()).toBeVisible({ timeout: 5000 });
 
   // Admin users search
