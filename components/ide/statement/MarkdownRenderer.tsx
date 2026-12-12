@@ -23,24 +23,23 @@ function StatementCodeBlock({ code, language, colorizeCode }: { code: string; la
   const [highlighted, setHighlighted] = React.useState<string | null>(null);
 
   React.useEffect(() => {
+    if (!colorizeCode) return;
     let active = true;
-    if (colorizeCode) {
-      void colorizeCode(code, language)
-        .then((html) => {
-          if (active) setHighlighted(html);
-        })
-        .catch(() => {
-          if (active) setHighlighted(null);
-        });
-    } else {
-      setHighlighted(null);
-    }
+    void colorizeCode(code, language)
+      .then((html) => {
+        if (active) setHighlighted(html);
+      })
+      .catch(() => {
+        if (active) setHighlighted(null);
+      });
     return () => { active = false; };
   }, [code, colorizeCode, language]);
 
+  const renderedHtml = colorizeCode ? highlighted : null;
+
   return (
     <pre className={styles.statementCodeBlock}>
-      {highlighted !== null ? <code dangerouslySetInnerHTML={{ __html: highlighted }} /> : <code>{code}</code>}
+      {renderedHtml !== null ? <code dangerouslySetInnerHTML={{ __html: renderedHtml }} /> : <code>{code}</code>}
     </pre>
   );
 }

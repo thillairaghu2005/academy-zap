@@ -39,6 +39,8 @@ const eslintConfig = defineConfig([
     "backend/**",
     ".pytest_cache/**",
     ".pytest_cache",
+    // Workspace AI agent skills & companion scripts are outside the app lint boundary.
+    ".agents/**",
   ]),
 ]);
 

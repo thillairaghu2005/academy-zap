@@ -85,7 +85,7 @@ export function LoginForm({ next }: { next?: string }) {
   };
 
   return (
-    <Card className="w-full max-w-md border-border bg-card shadow-[0_12px_36px_rgb(23_23_23_/_8%)]">
+    <Card className="w-full max-w-md border-border bg-card shadow-sm">
       <CardHeader className="items-center gap-2 pb-6 pt-8 text-center">
         <Logo size="lg" linkTo={null} />
          <CardTitle as="h1" className="mt-2 text-xl">Welcome back</CardTitle>

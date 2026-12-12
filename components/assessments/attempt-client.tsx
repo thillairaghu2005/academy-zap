@@ -762,13 +762,15 @@ export function AssessmentAttemptClient({
                 return (
                   <button
                     key={q.id}
+                    type="button"
+                    aria-current={isCurrent ? "step" : undefined}
                     onClick={() => {
                       setLastResult(null);
                       setIndex(i);
                     }}
                     aria-label={`Go to question ${i + 1}`}
                     className={cn(
-                      "size-9 sm:size-7 md:size-6 rounded-md border font-mono text-xs sm:text-[11px] md:text-[10px] font-medium transition-colors",
+                      "size-9 sm:size-7 md:size-6 rounded-md border font-mono text-xs sm:text-[11px] md:text-[10px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                        isAnswered
                          ? "border-border bg-secondary text-foreground font-semibold"
                          : "border-border bg-card text-muted-foreground",
@@ -798,26 +800,20 @@ export function AssessmentAttemptClient({
                <span className="rounded-lg border border-border bg-surface-1 px-2.5 py-2">{answeredCount} answered</span>
                <span className="rounded-lg border border-border bg-surface-1 px-2.5 py-2">{flaggedCount} flagged</span>
              </div>
-            <Button
-              onClick={() => finalizeMutation.mutate()}
-              disabled={!allAnswered || finalizeMutation.isPending}
-              className="w-full gap-2"
-            >
-              {finalizeMutation.isPending ? (
-                <LoaderCircle className="size-4 animate-spin" />
-              ) : (
-                <ClipboardCheck className="size-4" />
-              )}
-              {finalizeMutation.isPending ? "Submitting…" : "Submit assessment"}
-            </Button>
-            {finalizeMutation.isError ? (
-              <p className="flex items-start gap-1.5 text-xs text-destructive">
-                <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-                {finalizeMutation.error instanceof Error
+            <FinalizePanel
+              allAnswered={allAnswered}
+              answeredCount={answeredCount}
+              flaggedCount={flaggedCount}
+              totalQuestions={assessment.questions.length}
+              isPending={finalizeMutation.isPending}
+              isError={finalizeMutation.isError}
+              errorMessage={
+                finalizeMutation.error instanceof Error
                   ? finalizeMutation.error.message
-                  : "Could not submit."}
-              </p>
-            ) : null}
+                  : "Could not submit."
+              }
+              onConfirmSubmit={() => finalizeMutation.mutate()}
+            />
             <p className="flex items-start gap-1.5 text-caption text-muted-foreground">
               <Lock className="mt-0.5 size-3 shrink-0" />
               Tab-switches and paste events are captured as anti-cheat
@@ -827,5 +823,90 @@ export function AssessmentAttemptClient({
         </div>
       </div>
     </PageContainer>
+  );
+}
+
+function FinalizePanel({
+  allAnswered,
+  answeredCount,
+  flaggedCount,
+  totalQuestions,
+  isPending,
+  isError,
+  errorMessage,
+  onConfirmSubmit,
+}: {
+  allAnswered: boolean;
+  answeredCount: number;
+  flaggedCount: number;
+  totalQuestions: number;
+  isPending: boolean;
+  isError: boolean;
+  errorMessage: string;
+  onConfirmSubmit: () => void;
+}) {
+  const [confirming, setConfirming] = React.useState(false);
+
+  if (confirming) {
+    return (
+      <div className="space-y-2.5 rounded-lg border border-border bg-surface-1 p-3" role="region" aria-label="Confirm assessment submission">
+        <p className="text-xs font-semibold text-foreground">
+          Submit all {totalQuestions} answers for final grading?
+        </p>
+        {flaggedCount > 0 ? (
+          <p className="text-xs text-muted-foreground">
+            You still have {flaggedCount} {flaggedCount === 1 ? "question" : "questions"} flagged for review.
+          </p>
+        ) : null}
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            size="sm"
+            className="flex-1 gap-1.5"
+            disabled={isPending}
+            onClick={() => {
+              setConfirming(false);
+              onConfirmSubmit();
+            }}
+          >
+            {isPending ? <LoaderCircle className="size-3.5 animate-spin" /> : <ClipboardCheck className="size-3.5" />}
+            {isPending ? "Submitting…" : "Confirm submit"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isPending}
+            onClick={() => setConfirming(false)}
+          >
+            Cancel
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Button
+        type="button"
+        onClick={() => setConfirming(true)}
+        disabled={!allAnswered || isPending}
+        className="w-full gap-2"
+      >
+        {isPending ? (
+          <LoaderCircle className="size-4 animate-spin" />
+        ) : (
+          <ClipboardCheck className="size-4" />
+        )}
+        {isPending ? "Submitting…" : `Submit assessment (${answeredCount}/${totalQuestions})`}
+      </Button>
+      {isError ? (
+        <p className="flex items-start gap-1.5 text-xs text-destructive" role="alert">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
+          {errorMessage}
+        </p>
+      ) : null}
+    </>
   );
 }

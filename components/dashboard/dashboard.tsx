@@ -75,12 +75,19 @@ function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
   );
 }
 
-function MomentumPanel({ userId }: { userId: string }) {
-  const { data, isLoading, isError, refetch } = useQuery({
+function MomentumPanel({ userId, isStaff }: { userId: string; isStaff: boolean }) {
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["progress-context", userId],
     queryFn: () => getProgressContext(userId),
     enabled: Boolean(userId),
+    retry: false,
   });
+
+  const isMissingContext =
+    isError &&
+    error instanceof Error &&
+    ((error as { code?: string }).code === "user_not_found" ||
+      (error as { status?: number }).status === 404);
 
   return (
     <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
@@ -90,6 +97,20 @@ function MomentumPanel({ userId }: { userId: string }) {
       </div>
       {isLoading ? (
         <LoaderCircle className="mt-5 size-5 animate-spin text-foreground" aria-label="Loading momentum" />
+      ) : isMissingContext ? (
+        <div className="mt-4 space-y-2.5">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {isStaff
+              ? "Staff workspace active. Learner XP and streaks begin once you enroll and complete a lesson."
+              : "Your rank and streak begin after your first verified lesson, lab, or assessment."}
+          </p>
+          <Link
+            href={isStaff ? "/admin" : "/courses"}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-foreground underline outline-none hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {isStaff ? "Open admin console" : "Browse courses"} <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
       ) : isError ? (
         <div className="mt-4 space-y-2" role="alert">
           <p className="text-xs text-destructive">Unable to load rank and streak right now.</p>
@@ -148,7 +169,7 @@ function MomentumPanel({ userId }: { userId: string }) {
 
 
 export function Dashboard() {
-  const { user } = useSession();
+  const { user, isAdmin, isInstructor } = useSession();
   const reducedMotion = useReducedMotion() ?? false;
   const firstName = user?.display_name.split(" ")[0] ?? "there";
   const [announcements, setAnnouncements] = React.useState(() =>
@@ -216,7 +237,7 @@ export function Dashboard() {
                 Learn the technology. Build the capability. Prove the skill.
               </p>
             </div>
-            <MomentumPanel userId={user?.id ?? ""} />
+            <MomentumPanel userId={user?.id ?? ""} isStaff={isAdmin || isInstructor} />
           </div>
         </div>
       </motion.section>

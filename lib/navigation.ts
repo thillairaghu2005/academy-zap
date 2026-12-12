@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   Bookmark,
   ShoppingCart,
-  Trophy,
   UserRound,
   Users,
   GitBranch,
@@ -39,7 +38,6 @@ export const sideNavGroups: NavGroup[] = [
     items: [
       { href: "/judge", label: "Judge Engine", icon: CodeXml },
       { href: "/labs", label: "Virtual Labs", icon: FlaskConical },
-      { href: "/challenges", label: "Challenges", icon: Trophy },
     ],
   },
   {

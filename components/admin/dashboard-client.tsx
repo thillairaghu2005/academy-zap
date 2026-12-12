@@ -69,7 +69,7 @@ export function AdminDashboardClient() {
             message={
               dashboardQuery.error instanceof Error
                 ? dashboardQuery.error.message
-                : "The admin demo data is unavailable."
+                : "Unable to load admin overview right now."
             }
             code="ADMIN_ERR"
             onRetry={() => dashboardQuery.refetch()}

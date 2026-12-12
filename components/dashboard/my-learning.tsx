@@ -9,7 +9,6 @@ import {
   Award,
   BookOpen,
   Check,
-  CheckCircle2,
   Clock3,
   Flame,
   GitBranch,
@@ -30,13 +29,12 @@ import { mockSubmissions } from "@/lib/mocks/judge";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { UpcomingAssessmentsAndSavedSection } from "@/components/dashboard/upcoming-and-saved";
 import { LearningInsights } from "@/components/dashboard/learning-insights";
-import { formatLocalDate } from "@/lib/format";
 
 function lessonCount(item: MyLearningItem): number {
   return item.course.total_lessons === 0

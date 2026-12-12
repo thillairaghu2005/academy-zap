@@ -199,11 +199,12 @@ export function DataTable<T>({
               />
               {query ? (
                 <button
+                  type="button"
                   onClick={() => setQueryAndReset("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label="Clear search"
                 >
-                  <X className="size-4" />
+                  <X className="size-4" aria-hidden="true" />
                 </button>
               ) : null}
             </div>
@@ -215,7 +216,7 @@ export function DataTable<T>({
               value={filterValues[filter.id] ?? "all"}
               onValueChange={(v) => setFilterAndReset(filter.id, v)}
             >
-              <SelectTrigger className="w-full lg:w-[150px]">
+              <SelectTrigger className="w-full lg:w-[150px]" aria-label={`Filter by ${filter.label}`}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -237,7 +238,7 @@ export function DataTable<T>({
       {error ? (
         <ErrorState
           title="Couldn't load this list"
-          message={errorMessage ?? "The admin demo data is unavailable."}
+          message={errorMessage ?? "Unable to load this table right now."}
           code="ADMIN_ERR"
           onRetry={onRetry}
         />

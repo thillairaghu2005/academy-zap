@@ -9,6 +9,7 @@ import {
   Layers,
   Pencil,
   Plus,
+  Search,
   ShieldX,
   Star,
   Users,
@@ -20,12 +21,15 @@ import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { SkeletonGrid } from "@/components/shared/skeletons";
 
 export function InstructorDashboard() {
   const { user, isLoading, isInstructor, isAdmin } = useSession();
+  const [search, setSearch] = React.useState("");
+  const [statusFilter, setStatusFilter] = React.useState<"all" | "published" | "draft">("all");
 
   const coursesQuery = useQuery({
     queryKey: ["instructor-courses"],
@@ -67,6 +71,20 @@ export function InstructorDashboard() {
           c.instructor.display_name === user.display_name,
       );
   const displayCourses = authoredCourses.length > 0 ? authoredCourses : allCourses.slice(0, 6);
+  const showingCatalogOverview = !isAdmin && authoredCourses.length === 0 && allCourses.length > 0;
+  const filteredCourses = displayCourses.filter((course) => {
+    const q = search.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      course.title.toLowerCase().includes(q) ||
+      course.category.toLowerCase().includes(q);
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "published"
+        ? course.status === "published"
+        : course.status !== "published");
+    return matchesSearch && matchesStatus;
+  });
   const totalEnrolled = displayCourses.reduce((sum, c) => sum + c.enrolled_count, 0);
   const rated = displayCourses.filter((c) => c.rating > 0);
   const avgRating =
@@ -156,7 +174,41 @@ export function InstructorDashboard() {
 
       {/* Course Portfolio */}
       <div>
-        <h2 className="mb-4 font-display text-lg font-semibold">Curriculum Portfolio</h2>
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-lg font-semibold">Curriculum Portfolio</h2>
+            {showingCatalogOverview ? (
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Showing published catalog overview. Course authoring and publishing require administrator permissions.
+              </p>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-56">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Filter portfolio…"
+                aria-label="Filter instructor course portfolio"
+                className="h-8 pl-8 text-xs"
+              />
+            </div>
+            {(["all", "published", "draft"] as const).map((tab) => (
+              <Button
+                key={tab}
+                type="button"
+                size="sm"
+                variant={statusFilter === tab ? "default" : "outline"}
+                aria-pressed={statusFilter === tab}
+                onClick={() => setStatusFilter(tab)}
+                className="h-8 text-xs capitalize"
+              >
+                {tab === "draft" ? "Draft / Review" : tab}
+              </Button>
+            ))}
+          </div>
+        </div>
         {coursesQuery.isLoading ? (
           <SkeletonGrid count={3} />
         ) : coursesQuery.isError ? (
@@ -175,9 +227,15 @@ export function InstructorDashboard() {
               Retry
             </Button>
           </div>
+        ) : filteredCourses.length === 0 ? (
+          <EmptyState
+            icon={BookOpen}
+            title="No matching courses"
+            description="Adjust your search or status filter to view courses in your portfolio."
+          />
         ) : (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {displayCourses.map((course) => (
+            {filteredCourses.map((course) => (
               <Card key={course.id} className="flex flex-col justify-between p-5">
                 <div>
                   <div className="flex items-center justify-between gap-2">

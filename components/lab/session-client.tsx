@@ -162,8 +162,8 @@ function ObjectivesPanel({
       </div>
 
       <p className="text-caption leading-relaxed text-muted-foreground/80">
-        Terminal objectives verify automatically when the flag is found
-        (demo-service). GUI objectives use the Check button.
+        Terminal objectives verify automatically when the expected flag is captured.
+        GUI objectives use the Check button.
       </p>
     </Card>
   );
@@ -556,7 +556,7 @@ export function LabSessionClient({
                   ) : (
                     <Terminal className="size-3.5 text-foreground" />
                   )}
-                  {lab?.requires_gui ? "Guacamole GUI viewer" : "shell — ttyd over WebSocket"}
+                  {lab?.requires_gui ? "Guacamole GUI viewer" : "Simulated sandbox shell"}
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="flex items-center gap-1 text-caption text-muted-foreground">
@@ -589,7 +589,7 @@ export function LabSessionClient({
                   <code className="rounded bg-muted px-1">help</code>,{" "}
                   <code className="rounded bg-muted px-1">ls /root</code>,{" "}
                   <code className="rounded bg-muted px-1">cat /root/flag.txt</code>{" "}
-                   to capture flags — objective state is derived by the demo service.
+                  in the simulated shell to capture flags and verify terminal objectives.
                 </p>
               </div>
             ) : null}
@@ -675,24 +675,79 @@ export function LabSessionClient({
                 </Button>
               ) : null}
 
-              <Button
-                variant="outline"
-                className="w-full gap-2"
-                onClick={() => terminate.mutate()}
-                disabled={terminate.isPending || !user}
-              >
-                {terminate.isPending ? (
-                  <LoaderCircle className="size-4 animate-spin" />
-                ) : (
-                  <Power className="size-4" />
-                )}
-                End session
-              </Button>
+              <EndSessionButton
+                isPending={terminate.isPending}
+                disabled={!user}
+                onConfirmEnd={() => terminate.mutate()}
+              />
             </div>
           </div>
         </div>
       )}
     </PageContainer>
+  );
+}
+
+function EndSessionButton({
+  isPending,
+  disabled,
+  onConfirmEnd,
+}: {
+  isPending: boolean;
+  disabled: boolean;
+  onConfirmEnd: () => void;
+}) {
+  const [confirming, setConfirming] = React.useState(false);
+
+  if (confirming) {
+    return (
+      <div className="space-y-2 rounded-lg border border-border bg-surface-1 p-3" role="region" aria-label="Confirm end session">
+        <p className="text-xs font-medium text-foreground">
+          End this lab session? Unsaved terminal state will be lost.
+        </p>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            className="flex-1"
+            disabled={isPending}
+            onClick={() => {
+              setConfirming(false);
+              onConfirmEnd();
+            }}
+          >
+            {isPending ? "Ending…" : "Confirm end"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isPending}
+            onClick={() => setConfirming(false)}
+          >
+            Cancel
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      className="w-full gap-2"
+      onClick={() => setConfirming(true)}
+      disabled={isPending || disabled}
+    >
+      {isPending ? (
+        <LoaderCircle className="size-4 animate-spin" />
+      ) : (
+        <Power className="size-4" />
+      )}
+      End session
+    </Button>
   );
 }
 

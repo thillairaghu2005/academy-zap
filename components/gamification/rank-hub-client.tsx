@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { formatLocalDate } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
 import { m as motion } from "framer-motion";
@@ -31,6 +32,7 @@ import { DEMO_MODE } from "@/lib/config";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { SkeletonLines } from "@/components/shared/skeletons";
@@ -96,6 +98,13 @@ export function RankHubClient() {
 
   return (
     <PageContainer>
+      <header className="mb-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          Progression &amp; Credentials
+        </p>
+        <h1 className="mt-1 font-display text-h1">Rank &amp; Credentials</h1>
+      </header>
+
       {/* Demo-state switcher — demos the four required states. Gated: it's
           demo scaffolding and never renders in a production-shaped build. */}
       {DEMO_MODE ? (
@@ -107,6 +116,8 @@ export function RankHubClient() {
             {DEMO_USERS.map((d) => (
               <button
                 key={d.id}
+                type="button"
+                aria-pressed={demoUser === d.id}
                 onClick={() => setDemoUser(d.id)}
                 className={cn(
                   "px-3 py-1.5 text-xs font-medium transition-colors",
@@ -129,26 +140,40 @@ export function RankHubClient() {
           </div>
         </div>
       ) : ctxQuery.isError || !ctx ? (
-        <ErrorState
-          title={
-            ctxQuery.error instanceof Error
-              ? (ctxQuery.error as { code?: string }).code === "gamification_down"
+        ctxQuery.error instanceof Error &&
+        ((ctxQuery.error as { code?: string }).code === "user_not_found" ||
+          (ctxQuery.error as { status?: number }).status === 404) ? (
+          <EmptyState
+            icon={Trophy}
+            title="No learner rank yet"
+            description="Rank, XP, and streaks appear once you complete your first verified lesson, lab, or assessment."
+            primaryAction={
+              <Button asChild>
+                <Link href="/courses">Explore courses</Link>
+              </Button>
+            }
+          />
+        ) : (
+          <ErrorState
+            title={
+              ctxQuery.error instanceof Error &&
+              (ctxQuery.error as { code?: string }).code === "gamification_down"
                 ? "Gamification engine unreachable"
-                : "No progress context yet"
-              : "No progress context yet"
-          }
-          message={
-            ctxQuery.error instanceof Error
-              ? ctxQuery.error.message
-              : "This learner has no gamification data yet."
-          }
-          code={
-            ctxQuery.error instanceof Error
-              ? (ctxQuery.error as { code?: string }).code
-              : undefined
-          }
-          onRetry={() => ctxQuery.refetch()}
-        />
+                : "Progress data unavailable"
+            }
+            message={
+              ctxQuery.error instanceof Error
+                ? ctxQuery.error.message
+                : "Unable to load gamification data right now."
+            }
+            code={
+              ctxQuery.error instanceof Error
+                ? (ctxQuery.error as { code?: string }).code
+                : undefined
+            }
+            onRetry={() => ctxQuery.refetch()}
+          />
+        )
       ) : (
         <>
           {/* Frozen banner — edge case: public display frozen, XP still accrues. */}

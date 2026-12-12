@@ -407,9 +407,10 @@ export function MarketplaceClient() {
                   <button
                     key={item.value}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setParam("category", item.value, "all")}
                     className={cn(
-                      "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors border",
+                      "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium outline-none transition-colors border focus-visible:ring-2 focus-visible:ring-ring",
                       isSelected
                         ? "border-foreground bg-foreground text-background font-semibold"
                         : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground",

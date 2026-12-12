@@ -22,7 +22,6 @@ import {
   Type,
   Trophy,
   Zap,
-  CalendarDays,
   X
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -270,7 +269,6 @@ export function ProblemListClient() {
     ? progressQuery.data.rank.completion_xp + progressQuery.data.rank.mastery_xp
     : 0;
   const streak = progressQuery.data?.streak.current_streak_days ?? 0;
-  const readiness = 74; // Mocked for redesign
 
   const nextProblem = React.useMemo(() => {
     if (!data) return null;
@@ -322,7 +320,7 @@ export function ProblemListClient() {
             
             <div className="shrink-0 w-full sm:w-auto">
               {nextProblem ? (
-                <Button asChild size="lg" className="w-full sm:w-auto h-14 px-8 text-base font-semibold shadow-xl shadow-primary/20 bg-primary hover:bg-primary-hover text-primary-foreground group transition-all">
+                <Button asChild size="lg" className="w-full sm:w-auto h-14 px-8 text-base font-semibold shadow-sm bg-primary hover:bg-primary-hover text-primary-foreground group transition-all">
                   <Link href={`/judge/${nextProblem.id}`}>
                     Continue Challenge <ArrowUpRight className="ml-2 size-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
                   </Link>
@@ -346,105 +344,14 @@ export function ProblemListClient() {
             <span className="text-sm font-medium text-muted-foreground">Streak</span>
           </div>
           <div className="flex items-center gap-2.5">
-            <Trophy className="size-5 text-muted-foreground" />
+            <Trophy className="size-5 text-muted-foreground" aria-hidden="true" />
             <span className="font-semibold text-foreground text-base">{formatNumber(totalXp)}</span>
             <span className="text-sm font-medium text-muted-foreground">XP</span>
           </div>
-          <div className="flex items-center gap-2.5">
-            <BarChart3 className="size-5 text-muted-foreground" />
-            <span className="font-semibold text-foreground text-base">{readiness}%</span>
-            <span className="text-sm font-medium text-muted-foreground">Interview Readiness</span>
-          </div>
         </div>
       </section>
 
-      {/* 3. Upcoming Contests/Events */}
-      <section className="mb-20">
-        <h3 className="font-display text-2xl font-semibold mb-6 text-foreground flex items-center gap-2">
-          <Trophy className="size-6 text-foreground" /> Upcoming Events
-        </h3>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Event Card 1 */}
-          <Card className="relative overflow-hidden group border border-border bg-card shadow-xs hover:border-border-strong transition-colors">
-            <div className="p-6 relative z-10 flex flex-col h-full">
-              <div className="flex justify-between items-start mb-4">
-                <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-foreground">
-                  Weekly Contest
-                </div>
-                <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground bg-secondary px-2.5 py-1 rounded-md">
-                  <Timer className="size-4 text-foreground" /> 2d 14h
-                </div>
-              </div>
-              <h4 className="font-display text-xl font-semibold mb-2">Zapster Weekly 142</h4>
-              <p className="text-[14px] text-muted-foreground mb-6 flex-1">
-                4 problems, 90 minutes. Compete with peers and improve your global ranking!
-              </p>
-              <div className="flex items-center justify-between mt-auto">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground font-medium">
-                  <CalendarDays className="size-4" /> Sat, 8:00 PM
-                </div>
-                <Button variant="outline" size="sm" className="font-semibold h-8 rounded-lg group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors">
-                  Register
-                </Button>
-              </div>
-            </div>
-          </Card>
-
-          {/* Event Card 2 */}
-          <Card className="relative overflow-hidden group border border-border bg-card shadow-xs hover:border-border-strong transition-colors">
-            <div className="p-6 relative z-10 flex flex-col h-full">
-              <div className="flex justify-between items-start mb-4">
-                <div className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-secondary-foreground">
-                  Mock Interview
-                </div>
-                <div className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground bg-surface-3/50 px-2.5 py-1 rounded-md">
-                  <Timer className="size-4" /> 5d 10h
-                </div>
-              </div>
-              <h4 className="font-display text-xl font-semibold mb-2">System Design: Chat App</h4>
-              <p className="text-[14px] text-muted-foreground mb-6 flex-1">
-                Live mock interview session focusing on scalable architecture and real-time data.
-              </p>
-              <div className="flex items-center justify-between mt-auto">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground font-medium">
-                  <CalendarDays className="size-4" /> Tue, 6:30 PM
-                </div>
-                <Button variant="outline" size="sm" className="font-semibold h-8 rounded-lg hover:bg-foreground hover:text-background transition-colors">
-                  Join Waitlist
-                </Button>
-              </div>
-            </div>
-          </Card>
-
-          {/* Event Card 3 */}
-          <Card className="relative overflow-hidden group border border-border bg-card shadow-xs hover:border-border-strong transition-colors hidden lg:flex flex-col">
-            <div className="p-6 relative z-10 flex flex-col h-full">
-              <div className="flex justify-between items-start mb-4">
-                <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-foreground">
-                  Hackathon
-                </div>
-                <div className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground bg-surface-3/50 px-2.5 py-1 rounded-md">
-                  <Timer className="size-4" /> 12d 0h
-                </div>
-              </div>
-              <h4 className="font-display text-xl font-semibold mb-2">Build with AI</h4>
-              <p className="text-[14px] text-muted-foreground mb-6 flex-1">
-                A 48-hour hackathon to build the most innovative AI-powered productivity tool.
-              </p>
-              <div className="flex items-center justify-between mt-auto">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground font-medium">
-                  <CalendarDays className="size-4" /> Sep 15 - Sep 17
-                </div>
-                <Button variant="outline" size="sm" className="font-semibold h-8 rounded-lg">
-                  Explore
-                </Button>
-              </div>
-            </div>
-          </Card>
-        </div>
-      </section>
-
-      {/* 4. Practice Library */}
+      {/* 3. Practice Library */}
       <section className="mb-20">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 mb-8">
           <h3 className="font-display text-3xl font-semibold">Practice Library</h3>

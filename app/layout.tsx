@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 
 import "./globals.css";
 import { fontHeading, fontBody } from "./fonts";
@@ -88,15 +87,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <head>
-        {process.env.NODE_ENV === "development" && (
-          <Script
-            src="https://unpkg.com/react-scan/dist/auto.global.js"
-            strategy="afterInteractive"
-            crossOrigin="anonymous"
-          />
-        )}
-      </head>
+      <head />
 
       <body className="min-h-full">
         <ThemeManager />

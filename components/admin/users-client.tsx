@@ -34,9 +34,15 @@ export function AdminUsersClient() {
     mutationFn: ({ userId, role }: { userId: string; role: SessionUser["role"] }) =>
       setUserRole(userId, role, actor!),
     onSuccess: (updated) => {
-      toast.success(
-        `${updated.display_name} is now ${updated.role === "admin" ? "an admin" : "a learner"}.`,
-      );
+      const roleLabel =
+        updated.role === "super_admin"
+          ? "a super admin"
+          : updated.role === "admin"
+            ? "an admin"
+            : updated.role === "instructor"
+              ? "an instructor"
+              : "a learner";
+      toast.success(`${updated.display_name} is now ${roleLabel}.`);
       setToggleTarget(null);
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
@@ -87,8 +93,7 @@ export function AdminUsersClient() {
       <div>
         <h1 className="font-display text-h1">Users</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Directory + role management. The demo learner stays a learner so the
-          public demo never silently unlocks /admin.
+          Directory and role management across learner, instructor, and administrator accounts.
         </p>
       </div>
 

@@ -15,7 +15,6 @@ import {
   Download,
   FileText,
   FlaskConical,
-  HelpCircle,
   Info,
   Layers,
   Lightbulb,
@@ -114,7 +113,7 @@ export function PlayerClient({ course }: { course: Course }) {
   const [pickedLessonId, setPickedLessonId] = React.useState<string | null>(null);
   const [collapsedSections, setCollapsedSections] = React.useState<Record<string, boolean>>({});
   const [lessonSearch, setLessonSearch] = React.useState("");
-  const [sidebarOpen, setSidebarOpen] = React.useState(true);
+  const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [certificateOpen, setCertificateOpen] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState<"content" | "overview" | "lab" | "quiz" | "resources" | "notes">("content");
 

@@ -17,7 +17,7 @@ export const ADMIN_WALKTHROUGH_STEPS: WalkthroughStep[] = [
   {
     title: "Dashboard",
     element: "The page you're on",
-    copy: "Stat cards with live mock counts (courses, labs, problems, orders, users) plus the five most recent audit entries.",
+    copy: "Summary cards for courses, labs, problems, orders, and users, plus the five most recent audit entries.",
     href: "/admin",
   },
   {
@@ -41,13 +41,13 @@ export const ADMIN_WALKTHROUGH_STEPS: WalkthroughStep[] = [
   {
     title: "Orders",
     element: "Left sidebar → Orders",
-    copy: "Every mock order from the checkout flow, with paid / failed / refunded status badges.",
+    copy: "Order and payment records from the checkout flow, with paid, failed, and refunded status badges.",
     href: "/admin/orders",
   },
   {
     title: "Users",
     element: "Left sidebar → Users",
-    copy: "The platform's mock identities with role toggles (learner ⇄ admin). This is a frontend-only demo role check.",
+    copy: "Workspace identities with role toggles (learner ⇄ admin) for previewing role-based views.",
     href: "/admin/users",
   },
   {

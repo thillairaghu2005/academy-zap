@@ -835,24 +835,43 @@ export function CourseDetailClient({
               </span>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <Clock className="size-4 text-foreground shrink-0" />
+                  <Clock className="size-4 text-foreground shrink-0" aria-hidden="true" />
                   <span>{course.estimated_hours} Hours self-paced learning</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <BookOpen className="size-4 text-foreground shrink-0" />
-                  <span>{allLessons.length} technical lessons & exercises</span>
+                  <BookOpen className="size-4 text-foreground shrink-0" aria-hidden="true" />
+                  <span>{allLessons.length} technical lessons &amp; exercises</span>
                 </div>
+                {(() => {
+                  const labCount = allLessons.filter(
+                    (l) => l.title.toLowerCase().includes("lab") || l.title.toLowerCase().includes("hands-on"),
+                  ).length;
+                  const quizCount = allLessons.filter(
+                    (l) =>
+                      l.title.toLowerCase().includes("quiz") ||
+                      l.title.toLowerCase().includes("knowledge check") ||
+                      l.title.toLowerCase().includes("assessment"),
+                  ).length;
+                  return (
+                    <>
+                      {labCount > 0 ? (
+                        <div className="flex items-center gap-2">
+                          <FlaskConical className="size-4 text-foreground shrink-0" aria-hidden="true" />
+                          <span>{labCount} interactive {labCount === 1 ? "lab exercise" : "lab exercises"}</span>
+                        </div>
+                      ) : null}
+                      {quizCount > 0 ? (
+                        <div className="flex items-center gap-2">
+                          <Lightbulb className="size-4 text-foreground shrink-0" aria-hidden="true" />
+                          <span>{quizCount} knowledge {quizCount === 1 ? "check & review" : "checks & reviews"}</span>
+                        </div>
+                      ) : null}
+                    </>
+                  );
+                })()}
                 <div className="flex items-center gap-2">
-                  <FlaskConical className="size-4 text-foreground shrink-0" />
-                  <span>Interactive cloud sandboxes & lab tasks</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Lightbulb className="size-4 text-foreground shrink-0" />
-                  <span>Knowledge check quizzes & module reviews</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="size-4 text-foreground shrink-0" />
-                  <span>Full lifetime access to course content</span>
+                  <Check className="size-4 text-foreground shrink-0" aria-hidden="true" />
+                  <span>Full access to course content</span>
                 </div>
               </div>
             </div>

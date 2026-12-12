@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { m as motion, useReducedMotion } from "framer-motion";
 import {
-  Award,
   BarChart3,
   ClipboardList,
   Clock,
@@ -36,11 +35,9 @@ const TYPE_META: Record<QuestionType, { label: string; icon: typeof Code2 }> = {
 function AssessmentCard({
   assessment,
   index,
-  isTrackPracticeExam,
 }: {
   assessment: Assessment;
   index: number;
-  isTrackPracticeExam: boolean;
 }) {
   const reducedMotion = useReducedMotion() ?? false;
   const types = [...new Set(assessment.questions.map((q) => q.type))];
@@ -67,14 +64,10 @@ function AssessmentCard({
       >
         <Card className="relative h-full overflow-hidden border border-border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md flex flex-col justify-between">
           <div>
-            {/* Header Track Ribbon (Certification Practice Exam vs Diagnostic Check) */}
+            {/* Header Category Ribbon */}
             <div className="bg-surface-1/50 px-5 py-3 flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-muted-foreground">
-                <span>
-                  {isTrackPracticeExam
-                    ? "Official Practice Exam"
-                    : "Diagnostic Skill Check"}
-                </span>
+                <span>{assessment.category}</span>
               </div>
               <Badge
                 variant="outline"
@@ -133,14 +126,6 @@ function AssessmentCard({
               </div>
             </div>
 
-            {/* Credential Note */}
-            {isTrackPracticeExam && (
-              <div className="rounded-lg bg-surface-1 border border-border px-2.5 py-1.5 flex items-center gap-2 text-[11px] text-foreground">
-                <Award className="size-3.5 shrink-0 text-foreground" />
-                <span className="truncate">Unlocks Verifiable Credly Badge</span>
-              </div>
-            )}
-
             <Button
               variant="outline"
               className="w-full justify-between h-9 text-xs font-semibold group/btn hover:border-primary/50 hover:bg-primary/5"
@@ -156,22 +141,23 @@ function AssessmentCard({
 }
 
 export function AssessmentCatalogClient() {
-  const [activeTab, setActiveTab] = React.useState<"all" | "practice" | "diagnostic">("all");
+  const [selectedCategory, setSelectedCategory] = React.useState<string>("all");
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["assessments"],
     queryFn: () => listAssessments(),
   });
 
+  const categories = React.useMemo(
+    () => [...new Set((data ?? []).map((a) => a.category))].sort(),
+    [data],
+  );
+
   const filteredAssessments = React.useMemo(() => {
     if (!data) return [];
-    if (activeTab === "all") return data;
-    if (activeTab === "practice") {
-      // Treat multi-question assessments with high passing percent as practice exams
-      return data.filter((a, idx) => idx % 2 === 0);
-    }
-    return data.filter((a, idx) => idx % 2 !== 0);
-  }, [activeTab, data]);
+    if (selectedCategory === "all") return data;
+    return data.filter((a) => a.category === selectedCategory);
+  }, [selectedCategory, data]);
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -206,32 +192,29 @@ export function AssessmentCatalogClient() {
       </div>
 
       <PageContainer className="py-8 sm:py-10">
-        {/* Track Filter Pills */}
-        <div className="flex items-center gap-2 mb-8 pb-4">
+        {/* Category Filter Pills */}
+        <div className="flex flex-wrap items-center gap-2 mb-8 pb-4">
           <Button
-            variant={activeTab === "all" ? "default" : "secondary"}
+            variant={selectedCategory === "all" ? "default" : "secondary"}
             size="sm"
-            onClick={() => setActiveTab("all")}
+            aria-pressed={selectedCategory === "all"}
+            onClick={() => setSelectedCategory("all")}
             className="rounded-full text-xs"
           >
             All Assessments ({data?.length ?? 0})
           </Button>
-          <Button
-            variant={activeTab === "practice" ? "default" : "secondary"}
-            size="sm"
-            onClick={() => setActiveTab("practice")}
-            className="rounded-full text-xs"
-          >
-            Official Practice Exams
-          </Button>
-          <Button
-            variant={activeTab === "diagnostic" ? "default" : "secondary"}
-            size="sm"
-            onClick={() => setActiveTab("diagnostic")}
-            className="rounded-full text-xs"
-          >
-            Diagnostic Skill Checks
-          </Button>
+          {categories.map((cat) => (
+            <Button
+              key={cat}
+              variant={selectedCategory === cat ? "default" : "secondary"}
+              size="sm"
+              aria-pressed={selectedCategory === cat}
+              onClick={() => setSelectedCategory(cat)}
+              className="rounded-full text-xs"
+            >
+              {cat}
+            </Button>
+          ))}
         </div>
 
         {isLoading ? (
@@ -261,7 +244,6 @@ export function AssessmentCatalogClient() {
                 key={assessment.id}
                 assessment={assessment}
                 index={i}
-                isTrackPracticeExam={i % 2 === 0}
               />
             ))}
           </div>
