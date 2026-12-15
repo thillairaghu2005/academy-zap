@@ -15,22 +15,6 @@
 
 @theme {
   /* ------------------------------------------------------------ */
-  /* Typography mappings                                          */
-  /* ------------------------------------------------------------ */
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-
-  /* Calibrated lighter weights across entire site */
-  --font-weight-normal: 400;
-  --font-weight-medium: 450;
-  --font-weight-semibold: 550;
-  --font-weight-bold: 600;
-  --font-weight-extrabold: 700;
-  --font-weight-black: 800;
-
-  /* ------------------------------------------------------------ */
   /* Surfaces (3-step elevation). AA for small text verified on   */
   /* every surface: muted-foreground = 4.98:1 on white, 4.77:1 on */
   /* surface-2, 4.76:1 on surface-3.                              */

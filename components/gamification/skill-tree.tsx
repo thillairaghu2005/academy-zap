@@ -2,7 +2,14 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import * as d3 from "d3";
+import {
+  hierarchy as d3Hierarchy,
+  linkHorizontal,
+  select,
+  tree as d3Tree,
+  type HierarchyPointLink,
+  type HierarchyPointNode,
+} from "d3";
 import { GitFork } from "lucide-react";
 
 import { getSkillTree } from "@/lib/data/demo/gamification";
@@ -41,7 +48,7 @@ export function SkillTree() {
   React.useEffect(() => {
     if (!data || data.length === 0 || !svgRef.current) return;
 
-    const svg = d3.select(svgRef.current);
+    const svg = select(svgRef.current);
     svg.selectAll("*").remove();
 
     const root: TreeNodeDatum = {
@@ -58,9 +65,8 @@ export function SkillTree() {
       })),
     };
 
-    const hierarchy = d3.hierarchy<TreeNodeDatum>(root);
-    const tree = d3
-      .tree<TreeNodeDatum>()
+    const hierarchy = d3Hierarchy<TreeNodeDatum>(root);
+    const tree = d3Tree<TreeNodeDatum>()
       .size([HEIGHT - 40, WIDTH - 140])
       .separation((a, b) => (a.parent === b.parent ? 1.15 : 1.6));
     const layout = tree(hierarchy);
@@ -81,11 +87,10 @@ export function SkillTree() {
       .attr("stroke-width", 1.2)
       .attr(
         "d",
-        d3
-          .linkHorizontal<
-            d3.HierarchyPointLink<TreeNodeDatum>,
-            d3.HierarchyPointNode<TreeNodeDatum>
-          >()
+        linkHorizontal<
+          HierarchyPointLink<TreeNodeDatum>,
+          HierarchyPointNode<TreeNodeDatum>
+        >()
           .x((d) => d.y)
           .y((d) => d.x),
       );
@@ -93,7 +98,7 @@ export function SkillTree() {
     // Nodes
     const nodes = g
       .append("g")
-      .selectAll<SVGGElement, d3.HierarchyPointNode<TreeNodeDatum>>("g")
+      .selectAll<SVGGElement, HierarchyPointNode<TreeNodeDatum>>("g")
       .data(layout.descendants())
       .join("g")
       .attr("transform", (d) => `translate(${d.y},${d.x})`);

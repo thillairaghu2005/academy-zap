@@ -12,6 +12,7 @@ import { getDemoActivity, type DemoActivity } from "@/lib/demo/activity";
 import { subscribeDemoStorage } from "@/lib/demo/storage";
 import { formatRelativeLocalDate } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
@@ -169,8 +170,8 @@ export function ProgressPulse({ userId }: { userId: string }) {
   if (query.isLoading) {
     return (
       <div className="mt-7 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]" aria-busy="true" aria-label="Loading progress pulse">
-        <Card className="h-56 animate-pulse bg-surface-2" />
-        <Card className="h-56 animate-pulse bg-surface-2" />
+        <Skeleton className="h-56 w-full rounded-xl" />
+        <Skeleton className="h-56 w-full rounded-xl" />
       </div>
     );
   }

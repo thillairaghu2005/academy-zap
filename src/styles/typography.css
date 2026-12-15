@@ -19,15 +19,10 @@
  */
 
 :root {
-  --font-heading: "Geist Variable", "Geist", system-ui, sans-serif;
-  --font-body: "Inter Variable", "Inter", system-ui, sans-serif;
-  /*
-   * Strict two-font system:
-   * Primary: Geist (--font-heading)
-   * Secondary: Inter (--font-body)
-   * Fallback aliases ensure no third font family is ever loaded on the site.
-   */
-  --font-mono: var(--font-body);
+  /* --font-heading (Geist) and --font-body (Inter) are injected onto <html>
+     by next/font/google in app/fonts.ts. Monospace uses system monospace
+     stacks so code editors, terminals, and badges align cleanly. */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   /* ------------------------------------------------------------------ */
   /* Fluid type scale — clamp(min, fluid, max) so text breathes across   */
@@ -83,10 +78,10 @@
 /* resolve to our tokens rather than Tailwind defaults.                 */
 /* ------------------------------------------------------------------ */
 @theme inline {
-  --font-sans: var(--font-body);
-  --font-display: var(--font-heading);
-  --font-serif: var(--font-heading);
-  --font-mono: var(--font-body);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   /* Calibrated lighter weights across entire site */
   --font-weight-normal: 400;

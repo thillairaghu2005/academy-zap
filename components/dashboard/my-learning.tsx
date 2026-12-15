@@ -33,6 +33,7 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { UpcomingAssessmentsAndSavedSection } from "@/components/dashboard/upcoming-and-saved";
 import { LearningInsights } from "@/components/dashboard/learning-insights";
 
@@ -416,10 +417,10 @@ function MyLearningSkeleton() {
     <div className="space-y-5" aria-busy="true" aria-label="Loading my learning">
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-20 animate-pulse bg-surface-2" />
+          <Skeleton key={i} className="h-20 rounded-none" />
         ))}
       </div>
-      <Card className="h-[320px] animate-pulse bg-surface-2 shadow-none" />
+      <Skeleton className="h-[320px] w-full rounded-xl" />
     </div>
   );
 }

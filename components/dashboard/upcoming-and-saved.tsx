@@ -19,6 +19,7 @@ import { subscribeDemoStorage } from "@/lib/demo/storage";
 import { mockAttempts } from "@/lib/mocks/assessment";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function formatLocalDate(iso: string): string {
   const date = new Date(iso);
@@ -33,8 +34,8 @@ function formatLocalDate(iso: string): string {
 function ListSkeleton() {
   return (
     <div className="space-y-2.5" aria-busy="true" aria-label="Loading items">
-      <div className="h-14 animate-pulse rounded-lg bg-surface-2" />
-      <div className="h-14 animate-pulse rounded-lg bg-surface-2" />
+      <Skeleton className="h-14 w-full rounded-lg" />
+      <Skeleton className="h-14 w-full rounded-lg" />
     </div>
   );
 }

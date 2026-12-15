@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 import { Button } from "@/components/ui/button";
 import { motionSprings } from "@/components/motion/motion-tokens";

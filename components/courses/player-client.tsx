@@ -291,20 +291,30 @@ export function PlayerClient({ course }: { course: Course }) {
       observer.observe(sentinelRef.current);
     }
 
+    let scrollRaf = 0;
+    const scheduleCompute = () => {
+      if (scrollRaf) return;
+      scrollRaf = window.requestAnimationFrame(() => {
+        scrollRaf = 0;
+        computeProgress();
+      });
+    };
+
     const mainEl = mainRef.current;
-    window.addEventListener("scroll", computeProgress, { passive: true });
-    window.addEventListener("resize", computeProgress, { passive: true });
+    window.addEventListener("scroll", scheduleCompute, { passive: true });
+    window.addEventListener("resize", scheduleCompute, { passive: true });
     if (mainEl) {
-      mainEl.addEventListener("scroll", computeProgress, { passive: true });
+      mainEl.addEventListener("scroll", scheduleCompute, { passive: true });
     }
 
     computeProgress();
 
     return () => {
-      window.removeEventListener("scroll", computeProgress);
-      window.removeEventListener("resize", computeProgress);
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
+      window.removeEventListener("scroll", scheduleCompute);
+      window.removeEventListener("resize", scheduleCompute);
       if (mainEl) {
-        mainEl.removeEventListener("scroll", computeProgress);
+        mainEl.removeEventListener("scroll", scheduleCompute);
       }
       if (observer) {
         observer.disconnect();
