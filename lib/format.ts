@@ -86,3 +86,17 @@ export function formatReviewDate(value: string | Date): string {
 export function formatNotificationTime(value: string | Date): string {
   return NOTIFICATION_TIME_FORMATTER.format(new Date(value));
 }
+
+export function formatTimeAgo(
+  iso: string,
+  options?: { nowMs?: number; compactSeconds?: boolean },
+): string {
+  const nowMs = options?.nowMs ?? Date.now();
+  const seconds = Math.max(0, Math.round((nowMs - new Date(iso).getTime()) / 1000));
+  if (seconds < 60) return options?.compactSeconds ? `${seconds}s ago` : "just now";
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.round(hours / 24)}d ago`;
+}

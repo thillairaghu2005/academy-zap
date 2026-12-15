@@ -18,19 +18,10 @@ import { PageContainer } from "@/components/shared/page-container";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { CodeEditorSkeleton, SkeletonLines } from "@/components/shared/skeletons";
+import { formatTimeAgo } from "@/lib/format";
 
 const POLL_INTERVAL_MS = 1100;
 const QUEUE_TIMEOUT_S = 15;
-
-function timeAgo(iso: string): string {
-  const seconds = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
-  if (seconds < 60) return "just now";
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.round(hours / 24)}d ago`;
-}
 
 /** History stays page content, below the focused coding workspace. */
 function SubmissionHistory({ problemId, userId }: { problemId: string; userId: string }) {
@@ -57,7 +48,7 @@ function SubmissionHistory({ problemId, userId }: { problemId: string; userId: s
           {data.map((result) => (
             <div key={result.submission_id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5">
               <div className="flex min-w-0 items-center gap-2.5"><VerdictBadge verdict={result.verdict} /><span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">{result.submission_id}</span></div>
-              <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] text-muted-foreground"><span>{result.test_cases_passed}/{result.test_cases_total}</span><span>{result.runtime_ms}ms</span><span className="hidden sm:inline">{timeAgo(result.graded_at)}</span></div>
+              <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] text-muted-foreground"><span>{result.test_cases_passed}/{result.test_cases_total}</span><span>{result.runtime_ms}ms</span><span className="hidden sm:inline">{formatTimeAgo(result.graded_at)}</span></div>
             </div>
           ))}
         </div>

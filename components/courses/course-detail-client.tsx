@@ -51,6 +51,7 @@ import { PageContainer } from "@/components/shared/page-container";
 import { ErrorState } from "@/components/shared/error-state";
 import { cn } from "@/lib/utils";
 import { formatMarketPrice } from "@/components/courses/marketplace/price-format";
+import { classifyLessonActivity } from "@/lib/courses/lesson-activity";
 import { getCourseSkillBuildMeta } from "@/lib/courses/skillbuild-helpers";
 
 function formatDuration(seconds: number): string {
@@ -59,32 +60,11 @@ function formatDuration(seconds: number): string {
 }
 
 function getLessonActivityIcon(lesson: CourseLesson) {
-  if (lesson.title.toLowerCase().includes("lab") || lesson.title.toLowerCase().includes("hands-on")) {
-    return <FlaskConical className="size-4 text-foreground" />;
-  }
-  if (lesson.title.toLowerCase().includes("quiz") || lesson.title.toLowerCase().includes("knowledge check") || lesson.title.toLowerCase().includes("assessment")) {
-    return <Lightbulb className="size-4 text-foreground" />;
-  }
-  if (lesson.kind === "article") {
-    return <FileText className="size-4 text-foreground" />;
-  }
+  const { type } = classifyLessonActivity(lesson);
+  if (type === "lab") return <FlaskConical className="size-4 text-foreground" />;
+  if (type === "assessment" || type === "quiz") return <Lightbulb className="size-4 text-foreground" />;
+  if (type === "guide") return <FileText className="size-4 text-foreground" />;
   return <PlayCircle className="size-4 text-foreground" />;
-}
-
-function getLessonActivityLabel(lesson: CourseLesson): string {
-  if (lesson.title.toLowerCase().includes("lab") || lesson.title.toLowerCase().includes("hands-on")) {
-    return "Hands-on Lab";
-  }
-  if (lesson.title.toLowerCase().includes("assessment") || lesson.title.toLowerCase().includes("capstone")) {
-    return "Final Assessment";
-  }
-  if (lesson.title.toLowerCase().includes("quiz") || lesson.title.toLowerCase().includes("knowledge check")) {
-    return "Knowledge Check";
-  }
-  if (lesson.kind === "article") {
-    return "Interactive Guide";
-  }
-  return "Digital Lecture";
 }
 
 function LessonRow({
@@ -98,7 +78,7 @@ function LessonRow({
   index: number;
   onPreview?: () => void;
 }) {
-  const activityLabel = getLessonActivityLabel(lesson);
+  const activityLabel = classifyLessonActivity(lesson).shortLabel;
   const icon = getLessonActivityIcon(lesson);
 
   const content = (

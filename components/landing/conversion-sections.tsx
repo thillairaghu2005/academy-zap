@@ -13,38 +13,8 @@ import {
 } from "lucide-react";
 
 import { SectionTitle } from "@/components/landing/section-title";
-import { AmbientSection } from "@/components/ui/ambient-section";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-
-/* ------------------------------------------------------------------ */
-/* 2.2 — Technical capabilities bar                                   */
-/* ------------------------------------------------------------------ */
-
-const TECHNICAL_PILLARS = [
-  "Hands-on Cloud Sandboxes",
-  "Deterministic Code Judge",
-  "Architecture Topologies",
-  "Verifiable Skill Credentials",
-  "Applied Incident Scenarios",
-  "Dual XP Gamification",
-] as const;
-
-export function TrustBar() {
-  return (
-    <section aria-label="Zapsters technical learning pillars" className="bg-surface-1 py-4">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs font-medium text-muted-foreground">
-          {TECHNICAL_PILLARS.map((pillar) => (
-            <span key={pillar} className="inline-flex items-center">
-              <span>{pillar}</span>
-            </span>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* 2.3 — Comparison: generic tutorial vs. Zapsters                     */
@@ -66,7 +36,7 @@ const COMPARISON_ROWS: Array<{
 
 export function ComparisonSection() {
   return (
-    <AmbientSection tone="subtle" className="bg-muted/40">
+    <section className="relative isolate overflow-hidden bg-muted/40">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <SectionTitle
           title="Hands-On Execution, No Passive Theory"
@@ -109,7 +79,7 @@ export function ComparisonSection() {
           </Button>
         </div>
       </div>
-    </AmbientSection>
+    </section>
   );
 }
 
@@ -165,7 +135,7 @@ const CASE_TIMELINE = [
 
 export function CaseStudySection() {
   return (
-    <AmbientSection tone="subtle" className="bg-background">
+    <section className="relative isolate overflow-hidden bg-background">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div>
@@ -195,6 +165,6 @@ export function CaseStudySection() {
           </div>
         </div>
       </div>
-    </AmbientSection>
+    </section>
   );
 }

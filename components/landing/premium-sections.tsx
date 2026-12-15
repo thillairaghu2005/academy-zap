@@ -3,46 +3,16 @@
 import * as React from "react";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
-import { Check, ChevronDown, Play, ShieldCheck, Star, ArrowRight, BadgeCheck, CreditCard, Info, Lock } from "lucide-react";
+import { Check, ChevronDown, ArrowRight, BadgeCheck, CreditCard, Info, Lock, ShieldCheck } from "lucide-react";
 
-import { MARKETING_FAQ, MARKETING_TESTIMONIALS, MARKETING_PLANS } from "@/lib/mocks/marketing";
+import { MARKETING_FAQ, MARKETING_PLANS } from "@/lib/mocks/marketing";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { JsonLd } from "@/components/seo/json-ld";
 import { motionSprings } from "@/components/motion/motion-tokens";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { cn } from "@/lib/utils";
-
-
-
-export function PricingSection({ standalone = false, headingAs = "h2" }: { standalone?: boolean; headingAs?: "h1" | "h2" }) {
-  return <DetailedPricingSection standalone={standalone} headingAs={headingAs} />;
-}
-
-export function TestimonialWall() {
-  const [active, setActive] = React.useState<(typeof MARKETING_TESTIMONIALS)[number] | null>(null);
-  return (
-    <section className="bg-background">
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Learner signal</p><h2 className="mt-3 font-display font-semibold text-3xl tracking-[-0.045em]">Progress is measured in shipped code and active defense.</h2></div><p className="max-w-md text-sm leading-6 text-muted-foreground">A rigorous environment for engineers who demand hands-on practice, verified skills, and absolute clarity on what to learn next.</p></div>
-        <div className="mt-9 grid gap-4 lg:grid-cols-3">
-          {MARKETING_TESTIMONIALS.map((testimonial) => (
-            <Card key={testimonial.name} className={cn("p-6", testimonial.featured && "border-border bg-surface-2")}>
-              <div role="img" className="flex items-center gap-1 text-foreground" aria-label={`${testimonial.rating} out of 5 stars`}>{Array.from({ length: testimonial.rating }).map((_, index) => <Star key={index} className="size-3.5 fill-current" />)}</div>
-              <p className="mt-5 font-display text-xl font-medium leading-8 tracking-[-0.025em]">&ldquo;{testimonial.quote}&rdquo;</p>
-              <div className="mt-7 flex items-center gap-3"><span className="grid size-9 place-items-center rounded-full bg-secondary border border-border text-xs font-semibold text-foreground">{testimonial.initials}</span><div><p className="text-sm font-semibold">{testimonial.name}</p><p className="text-xs text-muted-foreground">{testimonial.role}</p></div><button type="button" onClick={() => setActive(testimonial)} className="ml-auto inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground" aria-label={`Play video testimonial from ${testimonial.name}`}><Play className="size-3.5 fill-current" /></button></div>
-            </Card>
-          ))}
-        </div>
-      </div>
-      <Dialog open={Boolean(active)} onOpenChange={(open) => !open && setActive(null)}>
-        <DialogContent><DialogHeader><DialogTitle>{active?.name}&apos;s Zapsters story</DialogTitle><DialogDescription>{active?.role}</DialogDescription></DialogHeader><div className="grid aspect-video place-items-center rounded-xl bg-primary-deep text-primary-foreground"><Play className="size-12 fill-current" /><p className="sr-only">Demo testimonial video preview</p></div><p className="text-sm leading-6 text-muted-foreground">This video-style testimonial is a frontend demo preview. The real experience remains the same: focused lessons, practical work, and a record of progress.</p></DialogContent>
-      </Dialog>
-    </section>
-  );
-}
 
 export function FaqSection() {
   const [open, setOpen] = React.useState(0);
@@ -91,10 +61,6 @@ export function FinalCta() {
       </div>
     </section>
   );
-}
-
-export function MarketingProofBar() {
-  return <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground"><span className="flex items-center gap-2"><ShieldCheck className="size-4 text-foreground" /> Demo-safe by design</span><span className="flex items-center gap-2"><Check className="size-4 text-foreground" /> No credit card required</span></div>;
 }
 
 export function DetailedPricingSection({ standalone = false, headingAs: Heading = "h2" }: { standalone?: boolean; headingAs?: "h1" | "h2" }) {

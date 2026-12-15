@@ -12,7 +12,6 @@ export const cardVariants = cva(
         default: "border-border bg-card shadow-sm",
         interactive:
           "border-border bg-card shadow-sm hover:border-border-strong hover:shadow-md transition-[border-color,box-shadow] duration-200 cursor-pointer",
-        glass: "bg-card border-border shadow-sm",
         glow: "border-border bg-card shadow-sm hover:border-primary-border transition-colors duration-200",
         bento: "border-border bg-surface-2 shadow-none",
         outline: "border-border bg-transparent shadow-none",

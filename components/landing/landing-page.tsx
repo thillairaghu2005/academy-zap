@@ -16,7 +16,6 @@ import { useSession } from "@/components/providers/session-provider";
 import { listLearningPaths } from "@/lib/data/learning-paths";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { AmbientSection } from "@/components/ui/ambient-section";
 import { Button } from "@/components/ui/button";
 import {
   CaseStudySection,
@@ -122,7 +121,7 @@ function LandingSections({ courses, catalogUnavailable = false }: LandingPagePro
         </div>
       </section>
 
-      <AmbientSection id="featured-courses" tone="subtle" className="scroll-mt-24 bg-background">
+      <section id="featured-courses" className="relative isolate overflow-hidden scroll-mt-24 bg-background">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -173,7 +172,7 @@ function LandingSections({ courses, catalogUnavailable = false }: LandingPagePro
           </>
         )}
       </div>
-    </AmbientSection>
+    </section>
     </>
   );
 }

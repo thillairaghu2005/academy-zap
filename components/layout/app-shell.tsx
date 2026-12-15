@@ -8,7 +8,6 @@ import { SideNav } from "@/components/layout/side-nav";
 import { BottomNavigation } from "@/components/layout/bottom-navigation";
 import { NavigationTour } from "@/components/demo/navigation-tour";
 import { AuthGuard } from "@/components/providers/auth-guard";
-import { DemoModeBadge } from "@/components/layout/demo-mode-badge";
 import { XpFlyout } from "@/components/gamification/xp-flyout";
 import { LevelUpCelebration } from "@/components/gamification/level-up-celebration";
 import { useSession } from "@/components/providers/session-provider";
@@ -48,7 +47,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         {!isLearningCourse && <TopNav />}
-        {!isLearningCourse && <DemoModeBadge />}
         <div className={cn("flex min-h-0 flex-1", isLearningCourse && "h-full overflow-hidden")}>
           <SideNav />
           <main

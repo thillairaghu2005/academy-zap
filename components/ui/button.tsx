@@ -10,12 +10,10 @@ function Button({
   className,
   variant,
   size,
-  sheen,
   asChild = false,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    sheen?: boolean;
     asChild?: boolean;
   }) {
   const Comp = asChild ? Slot : "button";
@@ -23,7 +21,7 @@ function Button({
   return (
     <Comp
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, sheen, className }))}
+      className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
   );

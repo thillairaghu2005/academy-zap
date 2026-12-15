@@ -41,6 +41,7 @@ import { PlayerNotes } from "@/components/courses/player-notes";
 import { CertificateDialog } from "@/components/courses/certificate-dialog";
 import { recordEarnedCertificate } from "@/lib/data/learning-paths";
 import { feedback } from "@/lib/feedback";
+import { classifyLessonActivity } from "@/lib/courses/lesson-activity";
 import { getCourseSkillBuildMeta } from "@/lib/courses/skillbuild-helpers";
 import { CourseInfoPanel } from "@/components/courses/course-info-panel";
 import {
@@ -58,44 +59,24 @@ function PlayerSkeleton() {
 }
 
 function getLessonActivityDetails(lesson: CourseLesson) {
-  const title = lesson.title.toLowerCase();
-  if (title.includes("lab") || title.includes("hands-on")) {
-    return {
-      type: "lab",
-      label: "Hands-on Builder Lab",
-      icon: <FlaskConical className="size-4 text-foreground" />,
-      badgeClass: "border-border bg-secondary text-foreground",
-    };
-  }
-  if (title.includes("assessment") || title.includes("capstone") || title.includes("final")) {
-    return {
-      type: "assessment" as const,
-      label: "Graded Final Assessment (10 Questions)",
-      icon: <Award className="size-4 text-foreground" />,
-      badgeClass: "border-border bg-secondary text-foreground font-bold",
-    };
-  }
-  if (title.includes("quiz") || title.includes("knowledge check")) {
-    return {
-      type: "quiz" as const,
-      label: "Module Quiz (10 Questions)",
-      icon: <Lightbulb className="size-4 text-foreground" />,
-      badgeClass: "border-border bg-secondary text-foreground",
-    };
-  }
-  if (lesson.kind === "article") {
-    return {
-      type: "guide",
-      label: "Interactive Concept Guide",
-      icon: <FileText className="size-4 text-foreground" />,
-      badgeClass: "border-border bg-surface-2 text-foreground",
-    };
-  }
+  const meta = classifyLessonActivity(lesson);
+  const icon =
+    meta.type === "lab" ? (
+      <FlaskConical className="size-4 text-foreground" />
+    ) : meta.type === "assessment" ? (
+      <Award className="size-4 text-foreground" />
+    ) : meta.type === "quiz" ? (
+      <Lightbulb className="size-4 text-foreground" />
+    ) : meta.type === "guide" ? (
+      <FileText className="size-4 text-foreground" />
+    ) : (
+      <PlayCircle className="size-4 text-foreground" />
+    );
   return {
-    type: "video",
-    label: "Multimedia Lecture",
-    icon: <PlayCircle className="size-4 text-foreground" />,
-    badgeClass: "border-border bg-surface-2 text-foreground",
+    type: meta.type,
+    label: meta.detailLabel,
+    icon,
+    badgeClass: meta.badgeClass,
   };
 }
 

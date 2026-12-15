@@ -7,10 +7,8 @@ import { X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { motionSprings } from "@/components/motion/motion-tokens";
-import { trackConversion } from "@/lib/analytics";
+import { CONSENT_EVENT, CONSENT_STORAGE_KEY, trackConversion } from "@/lib/analytics";
 
-const CONSENT_STORAGE_KEY = "zapsters-cookie-consent";
-const CONSENT_EVENT = "zapsters:consent";
 const DISMISSAL_KEY = "zapsters-mobile-cta-dismissed";
 
 /**

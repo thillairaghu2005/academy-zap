@@ -42,6 +42,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SkeletonLines, TerminalSkeleton } from "@/components/shared/skeletons";
 import { cn } from "@/lib/utils";
+import { formatTimeAgo } from "@/lib/format";
 
 /* ------------------------------------------------------------------ */
 /*  Lab session — the live F3 surface.                                 */
@@ -75,17 +76,6 @@ function formatCountdown(ms: number): string {
   const m = Math.floor(totalSeconds / 60);
   const s = totalSeconds % 60;
   return `${m}:${s.toString().padStart(2, "0")}`;
-}
-
-function timeAgo(iso: string): string {
-  const seconds = Math.max(
-    0,
-    Math.round((Date.now() - new Date(iso).getTime()) / 1000),
-  );
-  if (seconds < 60) return `${seconds}s ago`;
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  return `${Math.round(minutes / 60)}h ago`;
 }
 
 /* ---------- Objectives panel ---------- */
@@ -239,7 +229,7 @@ function SessionEnded({
       ) : (
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Clock className="size-3.5" />
-          Session {timeAgo(session.provisioned_at)} ·{" "}
+          Session {formatTimeAgo(session.provisioned_at, { compactSeconds: true })} ·{" "}
           {session.objectives_completed.length}/
           {lab.objectives.length} objectives completed
         </div>
@@ -644,7 +634,7 @@ export function LabSessionClient({
               <h3 className="font-display text-h3">
                 Session info
               </h3>
-              <InfoRow label="Started" value={timeAgo(session.provisioned_at)} />
+              <InfoRow label="Started" value={formatTimeAgo(session.provisioned_at, { compactSeconds: true })} />
               <InfoRow
                 label="Hard timeout"
                 value={formatCountdown(remainingMs)}
