@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProblemDetailClient } from "@/components/judge/problem-detail-client";
-import { getProblem } from "@/lib/data/demo/judge";
+import { ApiError } from "@/lib/api/client";
+import { getProblem } from "@/lib/data/judge-facade";
 import { MockDataError } from "@/lib/data/demo/errors";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
@@ -27,7 +28,7 @@ export default async function JudgeProblemPage({
 }: JudgeProblemPageProps) {
   const { id } = await params;
   const problem = await getProblem(id).catch((error: unknown) => {
-    if (error instanceof MockDataError && error.status === 404) notFound();
+    if ((error instanceof MockDataError || error instanceof ApiError) && error.status === 404) notFound();
     throw error;
   });
 

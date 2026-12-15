@@ -27,7 +27,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import type { Problem, ProblemDifficulty } from "@/lib/contracts/judge";
-import { listProblems, listSolvedProblemIds } from "@/lib/data/demo/judge";
+import { listProblems, listSolvedProblemIds } from "@/lib/data/judge-facade";
 import { getProgressContext } from "@/lib/data/demo/gamification";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";

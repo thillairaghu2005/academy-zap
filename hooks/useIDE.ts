@@ -19,7 +19,7 @@ export const SANDBOX_DOCUMENT = `<!doctype html><html><body><script>
     catch { return null; }
   })();
   window.addEventListener("message", (event) => {
-    if (event.source !== window.parent || !parentOrigin || event.origin !== parentOrigin) return;
+    if (event.source !== window.parent || (parentOrigin && event.origin !== parentOrigin)) return;
     const data = event.data;
     if (!data || data.type !== "ide-run" || typeof data.runId !== "string" || typeof data.source !== "string") return;
     const entries = [];
@@ -37,7 +37,8 @@ export const SANDBOX_DOCUMENT = `<!doctype html><html><body><script>
     } catch (error) {
       write("error", [error]);
     }
-    window.setTimeout(() => event.source?.postMessage({ type: "ide-run-result", runId: data.runId, entries }, event.origin), 150);
+    const targetOrigin = event.origin && event.origin !== "null" ? event.origin : "*";
+    window.setTimeout(() => event.source?.postMessage({ type: "ide-run-result", runId: data.runId, entries }, targetOrigin), 150);
   });
 })();
 </script></body></html>`;
@@ -56,6 +57,17 @@ function isSandboxMessage(value: unknown): value is SandboxMessage {
     const item = entry as { level?: unknown; text?: unknown };
     return (item.level === "log" || item.level === "info" || item.level === "warn" || item.level === "error") && typeof item.text === "string";
   });
+}
+
+export function isTrustedSandboxResultEvent<T>(
+  event: MessageEvent<unknown>,
+  frameWindow: Window | null | undefined,
+  hostOrigin: string,
+  pendingRuns: ReadonlyMap<string, T>,
+): event is MessageEvent<SandboxMessage> {
+  if (!frameWindow || event.source !== frameWindow) return false;
+  if (event.origin !== "null" && event.origin !== hostOrigin) return false;
+  return isSandboxMessage(event.data) && pendingRuns.has(event.data.runId);
 }
 
 export function useIDE() {
@@ -112,7 +124,16 @@ export function useIDE() {
 
   React.useEffect(() => {
     const onMessage = (event: MessageEvent<unknown>) => {
-      if (event.source !== frameRef.current?.contentWindow || event.origin !== window.location.origin || !isSandboxMessage(event.data)) return;
+      if (
+        !isTrustedSandboxResultEvent(
+          event,
+          frameRef.current?.contentWindow,
+          window.location.origin,
+          pendingRuns.current,
+        )
+      ) {
+        return;
+      }
       const data = event.data;
       const resolve = pendingRuns.current.get(data.runId);
       if (!resolve) return;

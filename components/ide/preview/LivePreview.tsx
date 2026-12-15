@@ -25,9 +25,25 @@ export function LivePreview({ files }: { files: IDEFile[] }) {
   const document = React.useMemo(() => previewDocument(files), [files]);
   const width = viewport === "responsive" ? "100%" : `${viewport}px`;
 
+  const blobUrlRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+        blobUrlRef.current = null;
+      }
+    };
+  }, []);
+
   const openNewTab = () => {
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current);
+    }
     const blob = new Blob([document], { type: "text/html" });
-    window.open(URL.createObjectURL(blob), "_blank", "noopener,noreferrer");
+    const url = URL.createObjectURL(blob);
+    blobUrlRef.current = url;
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   return (

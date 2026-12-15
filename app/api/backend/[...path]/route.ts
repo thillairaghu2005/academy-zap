@@ -15,7 +15,13 @@ async function proxy(request: Request, context: RouteContext): Promise<Response>
 
   const headers = new Headers(request.headers);
   headers.delete("host");
-  const body = request.method === "GET" ? undefined : await request.arrayBuffer();
+  headers.delete("connection");
+  headers.delete("content-length");
+  headers.delete("transfer-encoding");
+  const body =
+    request.method === "GET" || request.method === "HEAD"
+      ? undefined
+      : await request.arrayBuffer();
 
   let response: Response;
   try {
@@ -38,12 +44,23 @@ async function proxy(request: Request, context: RouteContext): Promise<Response>
   responseHeaders.delete("content-encoding");
   responseHeaders.delete("content-length");
 
-  const setCookie = responseHeaders.get("set-cookie");
-  if (setCookie) {
-    responseHeaders.set(
-      "set-cookie",
-      setCookie.replace(/Path=\/api\/v1\/auth/gi, "Path=/api/backend/auth"),
-    );
+  const setCookies =
+    typeof response.headers.getSetCookie === "function"
+      ? response.headers.getSetCookie()
+      : [];
+  const fallbackCookie =
+    setCookies.length === 0 ? response.headers.get("set-cookie") : null;
+  const cookiesToRewrite =
+    setCookies.length > 0 ? setCookies : fallbackCookie ? [fallbackCookie] : [];
+
+  if (cookiesToRewrite.length > 0) {
+    responseHeaders.delete("set-cookie");
+    for (const cookie of cookiesToRewrite) {
+      responseHeaders.append(
+        "set-cookie",
+        cookie.replace(/Path=\/api\/v1\/auth/gi, "Path=/api/backend/auth"),
+      );
+    }
   }
 
   return new Response(response.body, {
