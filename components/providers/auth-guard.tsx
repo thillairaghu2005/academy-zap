@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AppRouteLoading } from "@/components/shared/route-loading";
 import { useSession } from "@/components/providers/session-provider";
 
-function isPublicRoute(pathname: string): boolean {
+export function isPublicRoute(pathname: string): boolean {
   if (pathname === "/" || pathname === "/offline") return true;
   // Course listing and detail pages are public — guests can browse and read
   // course details without an account. The learn/player sub-route (/courses/:id/learn)

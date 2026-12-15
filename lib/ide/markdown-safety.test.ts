@@ -52,4 +52,13 @@ describe("MarkdownRenderer rendering safety", () => {
     expect(html).not.toContain("onerror=");
     expect(html).not.toContain("javascript:");
   });
+
+  it("renders inline KaTeX math without stripping KaTeX spans or MathML", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(MarkdownRenderer, { content: "Energy formula: $E = mc^2$" }),
+    );
+
+    expect(html).toContain('class="katex"');
+    expect(html).toContain("<math");
+  });
 });

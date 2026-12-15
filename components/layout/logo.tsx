@@ -37,7 +37,7 @@ export function Logo({
       height={logoSource.height}
       alt="Zapsters Logo"
       sizes="(max-width: 768px) 120px, 160px"
-      loading={eager ? "eager" : "lazy"}
+      loading={eager ? undefined : "lazy"}
       priority={eager}
       decoding="async"
       data-variant={variant}

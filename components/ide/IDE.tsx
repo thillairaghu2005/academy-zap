@@ -70,7 +70,7 @@ export function IDE(props: IDEProps) {
     <div ref={workspaceRef} className={`ide-workspace ${styles.workspace} ${dragging ? styles.workspaceDragging : ""}`} data-ide-root data-running={runBusy || effectiveExecution.status === "running" ? "true" : undefined} data-frontend={isFrontend ? "true" : undefined} style={style}>
        <Toolbar title={problem?.title ?? problemTitle} difficulty={problem?.difficulty} topics={problem?.topics} language={getJudgeLanguageConfig(active?.language).value} theme={chrome.theme} settings={settings} settingsOpen={settingsOpen} canRun={Boolean(active)} runBusy={runBusy} primaryAction={primaryAction} onLanguageChange={changeLanguage} onThemeChange={(theme: IDETheme) => changeTheme(theme)} onSettingsToggle={() => setSettingsOpen((current) => !current)} onSettingsChange={updateSettings} onRun={handleRun} onFontStep={stepFont} onOpenPalette={() => setPaletteOpen(true)} />
       {problem ? <div className={styles.mobileTabs} role="tablist" aria-label="Mobile IDE views"><button type="button" role="tab" aria-selected={mobileView === "problem"} onClick={() => setMobileView("problem")}>Problem</button><button type="button" role="tab" aria-selected={mobileView === "code"} onClick={() => setMobileView("code")}>Code</button><button type="button" role="tab" aria-selected={mobileView === "results"} onClick={() => { setMobileView("results"); chrome.setBottomPanel("results"); }}>Results</button></div> : null}
-      <main className={`${styles.splitLayout} ${!problem || !statementVisible ? styles.statementHidden : ""}`} data-dragging={dragging ? "true" : undefined}>
+      <div role="region" aria-label="Code workspace" className={`${styles.splitLayout} ${!problem || !statementVisible ? styles.statementHidden : ""}`} data-dragging={dragging ? "true" : undefined}>
         {problem ? <div className={`${styles.statementSlot} ${mobileView === "problem" ? styles.mobileVisible : ""}`}><ProblemTabsPane problem={problem} colorizeCode={colorizeCode} /></div> : null}
         <SplitDivider value={split} onChange={setSplit} onDragEnd={layoutEditor} onDraggingChange={setDragging} />
         <div className={`${styles.codeColumn} ${mobileView === "results" ? styles.codeResultsMode : ""}`}>
@@ -79,7 +79,7 @@ export function IDE(props: IDEProps) {
           </div>
           <BottomPanel execution={effectiveExecution} output={chrome.output} logs={logs} lastRunAt={chrome.lastRunAt} requestTab={chrome.bottomPanel} open={chrome.bottomPanelOpen} height={chrome.bottomPanelHeight} mobileResults={mobileView === "results"} onClearOutput={chrome.clearOutput} onToggle={togglePanel} onHeightChange={chrome.setBottomPanelHeight} files={filesState.files} isFrontend={isFrontend} />
         </div>
-      </main>
+      </div>
       <StatusBar file={active} cursor={cursor} saved={!localDirty} execution={effectiveExecution} />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} actions={actions} />
       {isFrontend ? <SandboxFrame onReady={chrome.setFrame} /> : null}

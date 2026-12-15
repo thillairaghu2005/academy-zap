@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   useMutation,
   useQuery,
@@ -161,6 +162,7 @@ export function CourseDetailClient({
   previewMode?: boolean;
 }) {
   const { user } = useSession();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const userId = user?.id ?? "";
   const isEnrolledUser = Boolean(user);
@@ -354,16 +356,18 @@ export function CourseDetailClient({
                 <span className="flex min-w-0 items-center gap-1.5">
                   <Star className="size-3.5 fill-foreground text-foreground" />
                   <span className="font-semibold text-foreground">
-                    {course.rating > 0 ? course.rating.toFixed(1) : "4.9"}
+                    {course.rating > 0 ? course.rating.toFixed(1) : "New"}
                   </span>
-                  <span>
-                    ({(course.review_count || 184).toLocaleString()} reviews)
+                  {course.review_count > 0 && (
+                    <span>({course.review_count.toLocaleString()} reviews)</span>
+                  )}
+                </span>
+                {course.enrolled_count > 0 && (
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <Users className="size-3.5 text-muted-foreground" />
+                    <span className="break-words">{course.enrolled_count.toLocaleString()} enrolled learners</span>
                   </span>
-                </span>
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <Users className="size-3.5 text-muted-foreground" />
-                  <span className="break-words">{(course.enrolled_count || 12450).toLocaleString()} enrolled learners</span>
-                </span>
+                )}
                 <span className="flex min-w-0 items-center gap-1.5">
                   <Clock className="size-3.5 text-muted-foreground" />
                   <span>{course.estimated_hours} Hours total</span>
@@ -666,7 +670,7 @@ export function CourseDetailClient({
                                 lesson.isPreview
                                   ? () => {
                                       if (enrollment) {
-                                        window.location.href = `/courses/${course.id}/learn`;
+                                        router.push(`/courses/${course.id}/learn`);
                                       } else {
                                         toast.info(`Previewing: ${lesson.title}`);
                                       }
@@ -712,16 +716,16 @@ export function CourseDetailClient({
 
                 <div className="grid sm:grid-cols-3 gap-3 pt-2">
                   <div className="p-3 rounded-xl bg-surface-1 border border-border text-xs">
-                    <span className="text-muted-foreground block text-[10px] uppercase">Learners Taught</span>
-                    <span className="text-sm font-bold text-foreground">50,000+ Engineers</span>
+                    <span className="text-muted-foreground block text-[10px] uppercase">Course Scope</span>
+                    <span className="text-sm font-bold text-foreground">{allLessons.length} Lessons · {course.estimated_hours}h</span>
                   </div>
                   <div className="p-3 rounded-xl bg-surface-1 border border-border text-xs">
-                    <span className="text-muted-foreground block text-[10px] uppercase">Course Rating</span>
-                    <span className="text-sm font-bold text-foreground">4.9 / 5.0 Average</span>
+                    <span className="text-muted-foreground block text-[10px] uppercase">Skill Level</span>
+                    <span className="text-sm font-bold text-foreground capitalize">{course.level}</span>
                   </div>
                   <div className="p-3 rounded-xl bg-surface-1 border border-border text-xs">
-                    <span className="text-muted-foreground block text-[10px] uppercase">Accredited Tracks</span>
-                    <span className="text-sm font-bold text-foreground">Cloud, Security, AI</span>
+                    <span className="text-muted-foreground block text-[10px] uppercase">Track Domain</span>
+                    <span className="text-sm font-bold text-foreground">{course.category}</span>
                   </div>
                 </div>
               </div>

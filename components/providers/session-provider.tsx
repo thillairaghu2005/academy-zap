@@ -102,6 +102,60 @@ function persistSession(user: SessionUser): void {
   writeDemoStorage(DEMO_STORAGE_KEYS.authSession, user);
 }
 
+export function restoreDemoSession(): SessionUser | null {
+  return readDemoStorage<SessionUser | null>(DEMO_STORAGE_KEYS.authSession, null);
+}
+
+export function clearDemoSession(): void {
+  removeDemoStorage(DEMO_STORAGE_KEYS.authSession);
+}
+
+export function authenticateDemoAccount(input: LoginInput): SessionUser {
+  const account = accounts().find(
+    (candidate) => candidate.user.email === input.email.trim().toLowerCase(),
+  );
+  if (!account || account.password !== input.password) {
+    throw new Error("Invalid email or password.");
+  }
+  persistSession(account.user);
+  return account.user;
+}
+
+export function registerDemoAccount(input: RegisterInput): SessionUser {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  if (accounts().some((candidate) => candidate.user.email === normalizedEmail)) {
+    throw new Error("An account with that email already exists.");
+  }
+  const user = createUser({ ...input, email: normalizedEmail });
+  writeDemoStorage(DEMO_STORAGE_KEYS.authAccounts, [
+    ...accounts(),
+    { user, password: input.password },
+  ]);
+  persistSession(user);
+  return user;
+}
+
+export function roleFlagsForUser(user: SessionUser | null): {
+  isAdmin: boolean;
+  isSuperAdmin: boolean;
+  isInstructor: boolean;
+} {
+  return {
+    isAdmin:
+      user?.role === "super_admin" ||
+      user?.role === "org_admin" ||
+      user?.role === "platform_ops" ||
+      user?.role === "admin",
+    isSuperAdmin: user?.role === "super_admin",
+    isInstructor:
+      user?.role === "instructor" ||
+      user?.role === "super_admin" ||
+      user?.role === "admin" ||
+      user?.role === "org_admin" ||
+      user?.role === "platform_ops",
+  };
+}
+
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = React.useState<SessionState>({ status: "loading", user: null });
 
@@ -121,7 +175,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     }
 
     const restore = () => {
-      const user = readDemoStorage<SessionUser | null>(DEMO_STORAGE_KEYS.authSession, null);
+      const user = restoreDemoSession();
       setSession(user ? { status: "authenticated", user } : { status: "anonymous", user: null });
     };
     restore();
@@ -138,17 +192,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const account = accounts().find(
-        (candidate) => candidate.user.email === input.email.trim().toLowerCase(),
-      );
-      if (!account || account.password !== input.password) {
-        throw new Error("Invalid email or password.");
-      }
-      persistSession(account.user);
-      setSession({ status: "authenticated", user: account.user });
-      toast.success(
-        `Welcome back, ${account.user.display_name}.`,
-      );
+      const user = authenticateDemoAccount(input);
+      setSession({ status: "authenticated", user });
+      toast.success(`Welcome back, ${user.display_name}.`);
     },
     [],
   );
@@ -163,13 +209,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const normalizedEmail = input.email.trim().toLowerCase();
-      if (accounts().some((candidate) => candidate.user.email === normalizedEmail)) {
-        throw new Error("An account with that email already exists.");
-      }
-      const user = createUser({ ...input, email: normalizedEmail });
-      writeDemoStorage(DEMO_STORAGE_KEYS.authAccounts, [...accounts(), { user, password: input.password }]);
-      persistSession(user);
+      const user = registerDemoAccount(input);
       setSession({ status: "authenticated", user });
       toast.success("Account created — welcome to Zapsters.");
     },
@@ -188,34 +228,23 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    removeDemoStorage(DEMO_STORAGE_KEYS.authSession);
+    clearDemoSession();
     setSession({ status: "anonymous", user: null });
     toast.info("Signed out.");
   }, []);
 
-  const value = React.useMemo<SessionContextValue>(
-    () => ({
+  const value = React.useMemo<SessionContextValue>(() => {
+    const activeUser = session?.user ?? null;
+    return {
       session: session ?? { status: "loading", user: null },
       isLoading: session.status === "loading",
-      user: session?.user ?? null,
-      isAdmin:
-        session?.user?.role === "super_admin" ||
-        session?.user?.role === "org_admin" ||
-        session?.user?.role === "platform_ops" ||
-        session?.user?.role === "admin",
-      isSuperAdmin: session?.user?.role === "super_admin",
-      isInstructor:
-        session?.user?.role === "instructor" ||
-        session?.user?.role === "super_admin" ||
-        session?.user?.role === "admin" ||
-        session?.user?.role === "org_admin" ||
-        session?.user?.role === "platform_ops",
+      user: activeUser,
+      ...roleFlagsForUser(activeUser),
       login,
       register,
       logout,
-    }),
-    [session, login, register, logout],
-  );
+    };
+  }, [session, login, register, logout]);
 
   return (
     <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

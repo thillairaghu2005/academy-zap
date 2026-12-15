@@ -77,7 +77,7 @@ export function MarkdownRenderer({ content, searchTerm = "", matchOffset = 0, cu
 
   return (
     <div className={styles.markdown}>
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex, rehypeSanitize]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeSanitize, rehypeKatex]} components={components}>
         {content}
       </ReactMarkdown>
     </div>
