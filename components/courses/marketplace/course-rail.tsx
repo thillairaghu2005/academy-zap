@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import type { MarketplaceCourse } from "@/lib/mocks/marketplace";
+import type { MarketplaceCourse } from "@/lib/fixtures/seed/marketplace";
 import { CourseCard } from "@/components/courses/marketplace/course-card";
 import { useCourseHoverPreview } from "@/components/courses/marketplace/hover-preview";
 import { Button } from "@/components/ui/button";

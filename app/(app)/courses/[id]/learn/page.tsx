@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { getCourse } from "@/lib/data/demo/content";
-import { MockDataError } from "@/lib/data/demo/errors";
+import { getCourse } from "@/lib/fixtures/services/content";
+import { MockDataError } from "@/lib/fixtures/services/errors";
 import { PlayerClient } from "@/components/courses/player-client";
 
 interface LearnPageProps {

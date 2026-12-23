@@ -28,8 +28,8 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import type { Problem, ProblemDifficulty } from "@/lib/contracts/judge";
-import { listProblems, listSolvedProblemIds } from "@/lib/data/demo/judge";
-import { getProgressContext } from "@/lib/data/demo/gamification";
+import { listProblems, listSolvedProblemIds } from "@/lib/fixtures/services/judge";
+import { getProgressContext } from "@/lib/fixtures/services/gamification";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

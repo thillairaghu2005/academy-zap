@@ -31,14 +31,14 @@ import {
   Users,
 } from "lucide-react";
 
-import { MARKETPLACE_COURSES } from "@/lib/mocks/marketplace";
+import { MARKETPLACE_COURSES } from "@/lib/fixtures/seed/marketplace";
 import type { Course, CourseLesson } from "@/lib/contracts/content";
 import {
   enroll,
   getCourseProgress,
   type CourseProgress,
-} from "@/lib/data/demo/content";
-import { hasEntitlement } from "@/lib/data/demo/commerce";
+} from "@/lib/fixtures/services/content";
+import { hasEntitlement } from "@/lib/fixtures/services/commerce";
 import { AddToCartButton } from "@/components/commerce/add-to-cart-button";
 import { BuyNowButton } from "@/components/commerce/buy-now-button";
 import { useSession } from "@/components/providers/session-provider";

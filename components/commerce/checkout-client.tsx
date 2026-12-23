@@ -34,8 +34,8 @@ import {
   getOrderForCheckout,
   replayWebhook,
   simulatePaymentCompletion,
-} from "@/lib/data/demo/commerce";
-import { downloadReceipt } from "@/lib/demo/receipts";
+} from "@/lib/fixtures/services/commerce";
+import { downloadReceipt } from "@/lib/fixtures/store/receipts";
 import { formatMoney } from "@/lib/format";
 import { DEMO_MODE } from "@/lib/config";
 import { cartQueryKey } from "@/components/commerce/cart-query";

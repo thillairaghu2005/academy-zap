@@ -38,7 +38,7 @@ import {
   getNotifications,
   markAllNotificationsRead,
   markNotificationRead,
-} from "@/lib/data/demo/notifications";
+} from "@/lib/fixtures/services/notifications";
 import { cn } from "@/lib/utils";
 import { formatNotificationTime } from "@/lib/format";
 import { Button } from "@/components/ui/button";

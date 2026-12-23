@@ -29,9 +29,9 @@ import {
   listDemoCoupons,
   removeCoupon,
   removeFromCart,
-} from "@/lib/data/demo/commerce";
+} from "@/lib/fixtures/services/commerce";
 import type { Cart } from "@/lib/contracts/commerce";
-import { MockDataError } from "@/lib/data/demo/errors";
+import { MockDataError } from "@/lib/fixtures/services/errors";
 import { formatMoney } from "@/lib/format";
 import { DEMO_MODE } from "@/lib/config";
 import { CheckoutOutage } from "@/components/commerce/checkout-outage";

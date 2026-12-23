@@ -5,7 +5,7 @@ import Link from "next/link";
 import { m as motion } from "framer-motion";
 import { Check, ChevronDown, Play, ShieldCheck, Star, ArrowRight, BadgeCheck, CreditCard, Info, Lock } from "lucide-react";
 
-import { MARKETING_FAQ, MARKETING_TESTIMONIALS, MARKETING_PLANS } from "@/lib/mocks/marketing";
+import { MARKETING_FAQ, MARKETING_TESTIMONIALS, MARKETING_PLANS } from "@/lib/fixtures/seed/marketing";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";

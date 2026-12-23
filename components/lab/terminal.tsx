@@ -4,14 +4,14 @@ import * as React from "react";
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 
-import { MockLabSocket } from "@/lib/mocks/lab-terminal";
+import { MockLabSocket } from "@/lib/fixtures/seed/lab-terminal";
 
 import "@xterm/xterm/css/xterm.css";
 
 /**
  * xterm.js terminal (Lab Engine, platform §2.7 — xterm.js locked).
  *
- * Wired to the mock ttyd-style WebSocket bridge (lib/mocks/lab-terminal.ts).
+ * Wired to the mock ttyd-style WebSocket bridge (lib/fixtures/seed/lab-terminal.ts).
  * The component uses exactly the browser WebSocket surface (onmessage/send/
  * close) — swapping to the real ttyd endpoint later is a constructor change.
  *

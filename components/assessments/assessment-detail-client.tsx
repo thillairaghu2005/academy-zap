@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 
 import type { Assessment, QuestionType } from "@/lib/contracts/assessment";
-import { getAssessment, startAttempt } from "@/lib/data/demo/assessment";
+import { getAssessment, startAttempt } from "@/lib/fixtures/services/assessment";
 import { AUTH_MODE } from "@/lib/config";
 import { useSession } from "@/components/providers/session-provider";
 import { ComboCurveTeaser } from "@/components/assessments/combo-curve-teaser";

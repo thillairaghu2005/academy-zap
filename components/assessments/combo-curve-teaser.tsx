@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { m as motion } from "framer-motion";
 import { Flame, TrendingUp } from "lucide-react";
 
-import { getComboCurve } from "@/lib/data/demo/assessment";
+import { getComboCurve } from "@/lib/fixtures/services/assessment";
 import { SkeletonLines } from "@/components/shared/skeletons";
 import { cn } from "@/lib/utils";
 

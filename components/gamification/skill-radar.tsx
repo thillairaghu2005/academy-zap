@@ -4,7 +4,7 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Radar } from "lucide-react";
 
-import { getSkillTree } from "@/lib/data/demo/gamification";
+import { getSkillTree } from "@/lib/fixtures/services/gamification";
 import { useSession } from "@/components/providers/session-provider";
 import { RadarChart } from "@/components/viz/radar-chart";
 import { EmptyState } from "@/components/shared/empty-state";

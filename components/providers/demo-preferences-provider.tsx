@@ -10,8 +10,8 @@ import {
   type CatalogView,
   saveCatalogView,
   type DemoPreferences,
-} from "@/lib/demo/preferences";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+} from "@/lib/fixtures/store/preferences";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 
 interface DemoPreferencesContextValue extends DemoPreferences {
   setCompactMode: (value: boolean) => void;

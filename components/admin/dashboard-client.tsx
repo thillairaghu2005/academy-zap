@@ -15,7 +15,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { getAdminDashboard } from "@/lib/data/demo/admin";
+import { getAdminDashboard } from "@/lib/fixtures/services/admin";
 import { DEMO_MODE } from "@/lib/config";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";

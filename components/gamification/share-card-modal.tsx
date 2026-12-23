@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { m as motion } from "framer-motion";
 import { Check, Download, Loader2, Share2, ShieldCheck, X } from "lucide-react";
 
-import { getShareCard } from "@/lib/data/demo/gamification";
+import { getShareCard } from "@/lib/fixtures/services/gamification";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

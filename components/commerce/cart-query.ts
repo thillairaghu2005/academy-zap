@@ -4,7 +4,7 @@ import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { Cart } from "@/lib/contracts/commerce";
-import { getCart } from "@/lib/data/demo/commerce";
+import { getCart } from "@/lib/fixtures/services/commerce";
 
 export const CART_UPDATED_EVENT = "zapsters:cart-updated";
 

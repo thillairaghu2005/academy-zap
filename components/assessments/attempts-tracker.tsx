@@ -11,7 +11,7 @@ import {
   TimerReset,
 } from "lucide-react";
 
-import { getAssessment, getAttempt, listAttemptsForAssessment } from "@/lib/data/demo/assessment";
+import { getAssessment, getAttempt, listAttemptsForAssessment } from "@/lib/fixtures/services/assessment";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { SkeletonLines } from "@/components/shared/skeletons";

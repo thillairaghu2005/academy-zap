@@ -6,10 +6,10 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CalendarDays, Flame, Target } from "lucide-react";
 
-import type { MyLearningItem } from "@/lib/data/demo/content";
-import { getProfile } from "@/lib/data/demo/profile";
-import { getDemoActivity, type DemoActivity } from "@/lib/demo/activity";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+import type { MyLearningItem } from "@/lib/fixtures/services/content";
+import { getProfile } from "@/lib/fixtures/services/profile";
+import { getDemoActivity, type DemoActivity } from "@/lib/fixtures/store/activity";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -11,9 +11,9 @@ import {
   LockKeyhole,
 } from "lucide-react";
 
-import type { MyLearningItem } from "@/lib/data/demo/content";
-import { getDemoActivity, type DemoActivity } from "@/lib/demo/activity";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+import type { MyLearningItem } from "@/lib/fixtures/services/content";
+import { getDemoActivity, type DemoActivity } from "@/lib/fixtures/store/activity";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";

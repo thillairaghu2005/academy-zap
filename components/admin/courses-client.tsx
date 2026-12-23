@@ -18,7 +18,7 @@ import {
   deleteCourse,
   listCoursesAdmin,
   submitCourseForReview,
-} from "@/lib/data/demo/admin";
+} from "@/lib/fixtures/services/admin";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
 import { PageContainer } from "@/components/shared/page-container";

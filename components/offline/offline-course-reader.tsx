@@ -31,7 +31,7 @@ function formatClock(seconds: number): string {
 
 /**
  * Offline course reader — renders the cached course syllabus + article bodies
- * entirely from IndexedDB (lib/demo/idb.ts), with zero network. Works fully
+ * entirely from IndexedDB (lib/fixtures/store/idb.ts), with zero network. Works fully
  * disconnected; the top nav shows the offline pill while disconnected.
  */
 export function OfflineCourseReader({ courseId }: { courseId: string }) {

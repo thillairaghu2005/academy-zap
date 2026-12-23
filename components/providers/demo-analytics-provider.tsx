@@ -3,7 +3,7 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 
-import { trackDemoEvent } from "@/lib/demo/analytics";
+import { trackDemoEvent } from "@/lib/fixtures/store/analytics";
 
 export function DemoAnalyticsProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

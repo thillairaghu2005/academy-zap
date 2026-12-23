@@ -13,7 +13,7 @@ import {
   getCredentialReview,
   listCredentialReviews,
   transitionCredentialReview,
-} from "@/lib/data/demo/admin";
+} from "@/lib/fixtures/services/admin";
 import { useSession } from "@/components/providers/session-provider";
 import { PageContainer } from "@/components/shared/page-container";
 import { EmptyState } from "@/components/shared/empty-state";

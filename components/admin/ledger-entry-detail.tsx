@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 import type { IntegrityStatus } from "@/lib/contracts/gamification";
-import { getLedgerEntryDetail } from "@/lib/data/demo/gamification";
+import { getLedgerEntryDetail } from "@/lib/fixtures/services/gamification";
 import { SkeletonLines } from "@/components/shared/skeletons";
 import { ErrorState } from "@/components/shared/error-state";
 import { cn } from "@/lib/utils";

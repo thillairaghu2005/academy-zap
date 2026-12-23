@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 import type { Plan, SeatStatus } from "@/lib/contracts/commerce";
-import { getSubscription, listPlans } from "@/lib/data/demo/commerce";
+import { getSubscription, listPlans } from "@/lib/fixtures/services/commerce";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/components/providers/session-provider";

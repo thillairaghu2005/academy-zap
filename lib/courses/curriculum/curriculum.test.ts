@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MOCK_COURSES } from "@/lib/mocks/courses";
+import { MOCK_COURSES } from "@/lib/fixtures/seed/courses";
 import { getLessonContent } from "@/lib/courses/lesson-content";
 import { getKnowledgeCheckQuestions, getLabScenario } from "@/lib/courses/skillbuild-helpers";
 

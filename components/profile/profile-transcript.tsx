@@ -6,12 +6,12 @@ import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Download, Printer, ShieldCheck } from "lucide-react";
 
 import { formatLongEnglishDate } from "@/lib/format";
-import { listMyLearning } from "@/lib/data/demo/content";
-import { listAssessments } from "@/lib/data/demo/assessment";
+import { listMyLearning } from "@/lib/fixtures/services/content";
+import { listAssessments } from "@/lib/fixtures/services/assessment";
 import { listLabs } from "@/lib/data/lab-facade";
-import { mockAttempts } from "@/lib/mocks/assessment";
-import { mockLabSessions } from "@/lib/mocks/labs";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { mockAttempts } from "@/lib/fixtures/seed/assessment";
+import { mockLabSessions } from "@/lib/fixtures/seed/labs";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

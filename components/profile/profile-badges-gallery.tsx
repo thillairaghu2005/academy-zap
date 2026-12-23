@@ -7,9 +7,9 @@ import { Award, Calendar, Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 
 import { formatLongEnglishDate } from "@/lib/format";
-import { getBadges } from "@/lib/data/demo/gamification";
+import { getBadges } from "@/lib/fixtures/services/gamification";
 import { listEarnedCertificates } from "@/lib/data/learning-paths";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

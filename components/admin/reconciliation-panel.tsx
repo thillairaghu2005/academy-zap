@@ -9,8 +9,8 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
-import { reconcileLedgerBalance } from "@/lib/data/demo/gamification";
-import { MOCK_ADMIN_USERS } from "@/lib/mocks/admin";
+import { reconcileLedgerBalance } from "@/lib/fixtures/services/gamification";
+import { MOCK_ADMIN_USERS } from "@/lib/fixtures/seed/admin";
 import { useSession } from "@/components/providers/session-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";

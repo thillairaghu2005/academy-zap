@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProblemDetailClient } from "@/components/judge/problem-detail-client";
-import { getProblem } from "@/lib/data/demo/judge";
-import { MockDataError } from "@/lib/data/demo/errors";
+import { getProblem } from "@/lib/fixtures/services/judge";
+import { MockDataError } from "@/lib/fixtures/services/errors";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";

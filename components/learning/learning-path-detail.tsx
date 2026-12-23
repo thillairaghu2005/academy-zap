@@ -27,11 +27,11 @@ import {
   enrollInLearningPath,
   getLearningPath,
 } from "@/lib/data/learning-paths";
-import { listMyLearning } from "@/lib/data/demo/content";
-import { mockLabSessions } from "@/lib/mocks/labs";
-import { mockAttempts } from "@/lib/mocks/assessment";
-import { mockSubmissions } from "@/lib/mocks/judge";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { listMyLearning } from "@/lib/fixtures/services/content";
+import { mockLabSessions } from "@/lib/fixtures/seed/labs";
+import { mockAttempts } from "@/lib/fixtures/seed/assessment";
+import { mockSubmissions } from "@/lib/fixtures/seed/judge";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

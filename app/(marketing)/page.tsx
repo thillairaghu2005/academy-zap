@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { LandingPage } from "@/components/landing/landing-page";
-import { searchCatalog } from "@/lib/data/demo/content";
+import { searchCatalog } from "@/lib/fixtures/services/content";
 import type { CourseSummary } from "@/lib/contracts/content";
 
 export const metadata: Metadata = {

@@ -13,7 +13,7 @@ import {
   DEMO_STORAGE_KEYS,
   readDemoStorage,
   writeDemoStorage,
-} from "@/lib/demo/storage";
+} from "@/lib/fixtures/store/storage";
 
 /* ------------------------------------------------------------------ */
 /*  Technology Categories (Manageable via Admin CMS)                   */

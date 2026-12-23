@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, CheckCircle2, Flame, Target } from "lucide-react";
 
-import { getProgressContext } from "@/lib/data/demo/gamification";
-import { listMyLearning } from "@/lib/data/demo/content";
-import { listAssessments } from "@/lib/data/demo/assessment";
-import { getDemoActivity, type DemoActivity } from "@/lib/demo/activity";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { getProgressContext } from "@/lib/fixtures/services/gamification";
+import { listMyLearning } from "@/lib/fixtures/services/content";
+import { listAssessments } from "@/lib/fixtures/services/assessment";
+import { getDemoActivity, type DemoActivity } from "@/lib/fixtures/store/activity";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { formatRelativeLocalDate } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";

@@ -29,7 +29,7 @@ import {
   provisionSession,
 } from "@/lib/data/lab-facade";
 import { DEMO_MODE } from "@/lib/config";
-import { getCatalogProduct, hasEntitlement } from "@/lib/data/demo/commerce";
+import { getCatalogProduct, hasEntitlement } from "@/lib/fixtures/services/commerce";
 import { AddToCartButton } from "@/components/commerce/add-to-cart-button";
 import { BuyNowButton } from "@/components/commerce/buy-now-button";
 import { useSession } from "@/components/providers/session-provider";

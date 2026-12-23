@@ -73,14 +73,14 @@
  *     snake_case per the codebase convention, where the task brief named them
  *     `reviewedBy?`. The review workflow APIs (saveDraft / submitForReview /
  *     publishCourse / unpublishCourse / getCourseReviewDiff) live in
-  *     lib/data/demo/admin.ts, NOT lib/data/demo/content.ts: content.ts is the public
+  *     lib/fixtures/services/admin.ts, NOT lib/fixtures/services/content.ts: content.ts is the public
  *     read surface (get_course / manifest / catalog), and F7 established
  *     admin.ts as the authoring surface — splitting authoring writes across
  *     the two would break that separation. Draft autosave (saveDraft) is
  *     silent by design — no audit row per keystroke-save; the explicit
  *     "Save changes" (updateCourse) logs to the audit trail.
  *   - admin (F7 Task 2/3 follow-up) : the published-version snapshot map in
- *     lib/mocks/courses.ts stands in for the CMS's versioned `courses`
+ *     lib/fixtures/seed/courses.ts stands in for the CMS's versioned `courses`
  *     rows, so the review diff has a "last published version" to compare
   *     against. The diff is computed by the local demo service; the client renders
  *     it. Audit rows that changed XP/economy state carry an optional

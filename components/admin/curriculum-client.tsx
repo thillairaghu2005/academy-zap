@@ -20,7 +20,7 @@ import {
   saveCategories,
   saveLearningPaths,
 } from "@/lib/data/learning-paths";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

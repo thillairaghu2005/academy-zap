@@ -14,7 +14,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { listCoursesAdmin } from "@/lib/data/demo/admin";
+import { listCoursesAdmin } from "@/lib/fixtures/services/admin";
 import { listLearningPaths } from "@/lib/data/learning-paths";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";

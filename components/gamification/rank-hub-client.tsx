@@ -26,7 +26,7 @@ import {
   getLeagueStanding,
   getProgressContext,
   getRankLadder,
-} from "@/lib/data/demo/gamification";
+} from "@/lib/fixtures/services/gamification";
 import { DEMO_MODE } from "@/lib/config";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";

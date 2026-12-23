@@ -3,8 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { FileDiff, Info } from "lucide-react";
 
-import type { CoursePublishedSnapshot } from "@/lib/mocks/courses";
-import { getCourseReviewDiff } from "@/lib/data/demo/admin";
+import type { CoursePublishedSnapshot } from "@/lib/fixtures/seed/courses";
+import { getCourseReviewDiff } from "@/lib/fixtures/services/admin";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SkeletonLines } from "@/components/shared/skeletons";

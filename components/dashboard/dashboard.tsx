@@ -18,9 +18,9 @@ import {
 
 import type { SurfaceMeta } from "@/lib/surfaces";
 import { surfaces } from "@/lib/surfaces";
-import { getProgressContext } from "@/lib/data/demo/gamification";
+import { getProgressContext } from "@/lib/fixtures/services/gamification";
 import { listAnnouncements } from "@/lib/data/learning-paths";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {

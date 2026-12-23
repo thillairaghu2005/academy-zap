@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ApiError } from "@/lib/api/client";
-import { getCourse } from "@/lib/data/demo/content";
-import { MockDataError } from "@/lib/data/demo/errors";
+import { getCourse } from "@/lib/fixtures/services/content";
+import { MockDataError } from "@/lib/fixtures/services/errors";
 import { CourseDetailClient } from "@/components/courses/course-detail-client";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";

@@ -15,7 +15,7 @@ import {
   getPublicGuildBoard,
   getPublicLeaderboardPreview,
   getRankLadder,
-} from "@/lib/data/demo/gamification";
+} from "@/lib/fixtures/services/gamification";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import type { SupportTicket, TicketMessage } from "@/lib/contracts/support";
-import { getTicket, replyToTicket } from "@/lib/data/demo/support";
+import { getTicket, replyToTicket } from "@/lib/fixtures/services/support";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Activity, BarChart3, Clock3, FlaskConical, LoaderCircle, Play, Trophy, TrendingUp } from "lucide-react";
 
-import { getAnalyticsSummary } from "@/lib/demo/analytics";
+import { getAnalyticsSummary } from "@/lib/fixtures/store/analytics";
 import { AreaChart } from "@/components/viz/area-chart";
 import { ActivityHeatmap } from "@/components/dashboard/progress-pulse";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

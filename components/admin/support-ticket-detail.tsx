@@ -21,7 +21,7 @@ import {
   listSupportAgents,
   replyToTicket,
   updateTicketStatus,
-} from "@/lib/data/demo/support";
+} from "@/lib/fixtures/services/support";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

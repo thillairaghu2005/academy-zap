@@ -25,13 +25,13 @@ import {
   clearDemoAnalytics,
   getAnalyticsSummary,
   trackDemoEvent,
-} from "@/lib/demo/analytics";
-import { getDemoActivity } from "@/lib/demo/activity";
-import { downloadDemoBackup, importDemoBackup } from "@/lib/demo/backup";
+} from "@/lib/fixtures/store/analytics";
+import { getDemoActivity } from "@/lib/fixtures/store/activity";
+import { downloadDemoBackup, importDemoBackup } from "@/lib/fixtures/store/backup";
 import {
   resetDemoStorage,
   subscribeDemoStorage,
-} from "@/lib/demo/storage";
+} from "@/lib/fixtures/store/storage";
 import {
   useDemoPreferences,
 } from "@/components/providers/demo-preferences-provider";
@@ -56,7 +56,7 @@ import { formatLocalTimeMinutes } from "@/lib/format";
 /*   - Reset demo data   → wipes cart/progress/attempts/notifications */
 /*   - Display prefs     → compact density + reduce-data mode         */
 /*   - Local analytics   → page views / lesson / lab / assessment     */
-/*     / judge events tracked in the browser (see lib/demo/analytics) */
+/*     / judge events tracked in the browser (see lib/fixtures/store/analytics) */
 /*   - Recent activity   → the last demo activity feed entries        */
 /*                                                                    */
 /*  There is no server: "reset" reloads the page after clearing the   */

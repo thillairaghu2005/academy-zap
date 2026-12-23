@@ -13,7 +13,7 @@ import {
   ShieldQuestion,
 } from "lucide-react";
 
-import { getBadges } from "@/lib/data/demo/gamification";
+import { getBadges } from "@/lib/fixtures/services/gamification";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

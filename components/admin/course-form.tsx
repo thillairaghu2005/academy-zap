@@ -28,9 +28,9 @@ import {
   submitCourseForReview,
   unpublishCourse,
   updateCourse,
-} from "@/lib/data/demo/admin";
-import { getCourse } from "@/lib/data/demo/content";
-import { MOCK_REVIEWERS } from "@/lib/mocks/users";
+} from "@/lib/fixtures/services/admin";
+import { getCourse } from "@/lib/fixtures/services/content";
+import { MOCK_REVIEWERS } from "@/lib/fixtures/seed/users";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -65,7 +65,7 @@ import { SkeletonLines } from "@/components/shared/skeletons";
 import { CourseStatusBadge } from "@/components/admin/status-badges";
 import { CourseReviewDiffCard } from "@/components/admin/course-review-diff";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
-import { MOCK_ADMIN_USERS } from "@/lib/mocks/admin";
+import { MOCK_ADMIN_USERS } from "@/lib/fixtures/seed/admin";
 import { formatMoney } from "@/lib/format";
 
 const CATEGORIES = [

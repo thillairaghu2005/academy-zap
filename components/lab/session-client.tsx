@@ -28,7 +28,7 @@ import {
   getLab,
   getSession,
   terminateSession,
-} from "@/lib/data/demo/lab";
+} from "@/lib/fixtures/services/lab";
 import { useSession } from "@/components/providers/session-provider";
 import { LabTerminalShell } from "@/components/lab/terminal-shell";
 import { GuacamoleStub } from "@/components/lab/guacamole-stub";

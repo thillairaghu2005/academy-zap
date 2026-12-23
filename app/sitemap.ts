@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 
-import { MOCK_PROBLEMS } from "@/lib/mocks/judge";
-import { MOCK_LABS } from "@/lib/mocks/labs";
-import { MOCK_COURSES } from "@/lib/mocks/courses";
+import { MOCK_PROBLEMS } from "@/lib/fixtures/seed/judge";
+import { MOCK_LABS } from "@/lib/fixtures/seed/labs";
+import { MOCK_COURSES } from "@/lib/fixtures/seed/courses";
 import { listLearningPaths } from "@/lib/data/learning-paths";
 import { getSiteUrl } from "@/lib/seo";
 

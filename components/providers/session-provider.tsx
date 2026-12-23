@@ -23,14 +23,14 @@ import {
   removeDemoStorage,
   subscribeDemoStorage,
   writeDemoStorage,
-} from "@/lib/demo/storage";
+} from "@/lib/fixtures/store/storage";
 import { AUTH_MODE } from "@/lib/config";
 import {
   MOCK_ADMIN,
   MOCK_INSTRUCTOR,
   MOCK_LEARNER,
   MOCK_SUPER_ADMIN,
-} from "@/lib/mocks/users";
+} from "@/lib/fixtures/seed/users";
 
 interface MockAccount {
   user: SessionUser;

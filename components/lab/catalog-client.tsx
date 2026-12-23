@@ -19,7 +19,7 @@ import {
 import type { Lab, LabDifficulty } from "@/lib/contracts/lab";
 import type { CatalogProduct } from "@/lib/contracts/commerce";
 import { searchLabs } from "@/lib/data/lab-facade";
-import { listCatalogProducts } from "@/lib/data/demo/commerce";
+import { listCatalogProducts } from "@/lib/fixtures/services/commerce";
 import { DEMO_MODE } from "@/lib/config";
 import { AddToCartButton } from "@/components/commerce/add-to-cart-button";
 import { BuyNowButton } from "@/components/commerce/buy-now-button";
@@ -40,8 +40,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { SkeletonLabGrid } from "@/components/shared/skeletons";
 import { cn } from "@/lib/utils";
-import { isLabBookmarked, toggleLabBookmark } from "@/lib/demo/lab-bookmarks";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { isLabBookmarked, toggleLabBookmark } from "@/lib/fixtures/store/lab-bookmarks";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 
 /* ------------------------------------------------------------------ */
 /*  Lab catalog — the F3 landing surface.                              */

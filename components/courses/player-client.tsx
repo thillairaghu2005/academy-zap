@@ -38,7 +38,7 @@ import type { Course, CourseLesson } from "@/lib/contracts/content";
 import {
   getCourseProgress,
   recordProgress,
-} from "@/lib/data/demo/content";
+} from "@/lib/fixtures/services/content";
 import { useSession } from "@/components/providers/session-provider";
 import { useAnnounce } from "@/components/providers/live-region-provider";
 import { Button } from "@/components/ui/button";

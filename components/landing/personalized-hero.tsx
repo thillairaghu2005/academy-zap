@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { m as motion, useReducedMotion } from "framer-motion";
 
-import { listMyLearning } from "@/lib/data/demo/content";
+import { listMyLearning } from "@/lib/fixtures/services/content";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";

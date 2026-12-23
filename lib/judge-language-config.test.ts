@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MOCK_PROBLEMS_BY_ID } from "@/lib/mocks/judge";
+import { MOCK_PROBLEMS_BY_ID } from "@/lib/fixtures/seed/judge";
 import {
   JUDGE_LANGUAGE_CONFIG,
   getJudgeLanguageConfig,

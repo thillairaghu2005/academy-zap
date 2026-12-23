@@ -7,8 +7,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { LoaderCircle, Zap } from "lucide-react";
 
-import { buyNow, getCatalogProduct } from "@/lib/data/demo/commerce";
-import { MockDataError } from "@/lib/data/demo/errors";
+import { buyNow, getCatalogProduct } from "@/lib/fixtures/services/commerce";
+import { MockDataError } from "@/lib/fixtures/services/errors";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

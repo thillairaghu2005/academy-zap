@@ -5,8 +5,8 @@ import { formatLocalDate } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, Download, FlaskConical, ReceiptText } from "lucide-react";
 
-import { getOrderHistory } from "@/lib/data/demo/commerce";
-import { downloadReceipt } from "@/lib/demo/receipts";
+import { getOrderHistory } from "@/lib/fixtures/services/commerce";
+import { downloadReceipt } from "@/lib/fixtures/store/receipts";
 import { formatMoney } from "@/lib/format";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";

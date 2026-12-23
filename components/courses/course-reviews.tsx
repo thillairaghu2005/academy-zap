@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatReviewDate } from "@/lib/format";
-import { getCourseReviews } from "@/lib/data/demo/reviews";
+import { getCourseReviews } from "@/lib/fixtures/services/reviews";
 
 export interface CourseReviewsProps {
   courseId: string;

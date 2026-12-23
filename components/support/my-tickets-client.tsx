@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import type { TicketStatus } from "@/lib/contracts/support";
-import { listMyTickets } from "@/lib/data/demo/support";
+import { listMyTickets } from "@/lib/fixtures/services/support";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

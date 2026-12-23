@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import type { Assessment, QuestionType } from "@/lib/contracts/assessment";
-import { listAssessments } from "@/lib/data/demo/assessment";
+import { listAssessments } from "@/lib/fixtures/services/assessment";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageContainer } from "@/components/shared/page-container";

@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock, PlayCircle } from "lucide-react";
 
-import type { MarketplaceCourse } from "@/lib/mocks/marketplace";
+import type { MarketplaceCourse } from "@/lib/fixtures/seed/marketplace";
 import { useMarketplaceState } from "@/components/courses/marketplace/hover-preview";
 import { CourseThumbnail } from "@/components/courses/marketplace/course-thumbnail";
 import { Button } from "@/components/ui/button";

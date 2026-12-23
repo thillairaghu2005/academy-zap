@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 
 import type { LedgerAuditView } from "@/lib/contracts/gamification";
-import { getLedgerAudit } from "@/lib/data/demo/gamification";
+import { getLedgerAudit } from "@/lib/fixtures/services/gamification";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

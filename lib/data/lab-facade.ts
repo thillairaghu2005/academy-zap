@@ -1,5 +1,5 @@
 import { DEMO_MODE } from "@/lib/config";
-import * as demoLab from "./demo/lab";
+import * as demoLab from "@/lib/fixtures/services/lab";
 import * as realLab from "./lab";
 import type { LabDetail } from "@/lib/contracts/lab-notebook";
 

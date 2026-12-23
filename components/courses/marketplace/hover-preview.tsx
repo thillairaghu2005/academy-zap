@@ -17,9 +17,9 @@ import {
   Zap,
 } from "lucide-react";
 
-import type { MarketplaceCourse } from "@/lib/mocks/marketplace";
-import { addToCart, buyNow } from "@/lib/data/demo/commerce";
-import { enroll } from "@/lib/data/demo/content";
+import type { MarketplaceCourse } from "@/lib/fixtures/seed/marketplace";
+import { addToCart, buyNow } from "@/lib/fixtures/services/commerce";
+import { enroll } from "@/lib/fixtures/services/content";
 import { useSession } from "@/components/providers/session-provider";
 import { cartQueryKey } from "@/components/commerce/cart-query";
 import { AuthPromptDialog } from "@/components/auth/auth-prompt-dialog";

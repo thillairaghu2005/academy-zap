@@ -19,18 +19,18 @@ import {
   Trophy,
 } from "lucide-react";
 
-import { listMyLearning, searchCatalog, type MyLearningItem } from "@/lib/data/demo/content";
-import { listAssessments } from "@/lib/data/demo/assessment";
+import { listMyLearning, searchCatalog, type MyLearningItem } from "@/lib/fixtures/services/content";
+import { listAssessments } from "@/lib/fixtures/services/assessment";
 import {
   computePathProgress,
   listEarnedCertificates,
   listLearningPaths,
 } from "@/lib/data/learning-paths";
-import { listBookmarkedCourseIds } from "@/lib/demo/course-notes";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
-import { mockLabSessions } from "@/lib/mocks/labs";
-import { mockAttempts } from "@/lib/mocks/assessment";
-import { mockSubmissions } from "@/lib/mocks/judge";
+import { listBookmarkedCourseIds } from "@/lib/fixtures/store/course-notes";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
+import { mockLabSessions } from "@/lib/fixtures/seed/labs";
+import { mockAttempts } from "@/lib/fixtures/seed/assessment";
+import { mockSubmissions } from "@/lib/fixtures/seed/judge";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

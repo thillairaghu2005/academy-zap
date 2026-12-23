@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import * as d3 from "d3";
 import { GitFork } from "lucide-react";
 
-import { getSkillTree } from "@/lib/data/demo/gamification";
+import { getSkillTree } from "@/lib/fixtures/services/gamification";
 import { useSession } from "@/components/providers/session-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";

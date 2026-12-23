@@ -9,10 +9,10 @@ import {
   listLearningPaths,
   recordEarnedCertificate,
 } from "@/lib/data/learning-paths";
-import { MOCK_COURSES_BY_ID } from "@/lib/mocks/courses";
-import { MOCK_LABS_BY_ID } from "@/lib/mocks/labs";
-import { MOCK_ASSESSMENTS_BY_ID } from "@/lib/mocks/assessment";
-import { MOCK_PROBLEMS_BY_ID } from "@/lib/mocks/judge";
+import { MOCK_COURSES_BY_ID } from "@/lib/fixtures/seed/courses";
+import { MOCK_LABS_BY_ID } from "@/lib/fixtures/seed/labs";
+import { MOCK_ASSESSMENTS_BY_ID } from "@/lib/fixtures/seed/assessment";
+import { MOCK_PROBLEMS_BY_ID } from "@/lib/fixtures/seed/judge";
 
 afterEach(() => {
   vi.unstubAllGlobals();

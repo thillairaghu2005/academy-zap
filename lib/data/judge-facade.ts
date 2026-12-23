@@ -1,5 +1,5 @@
 import { DEMO_MODE } from "@/lib/config";
-import * as demoJudge from "./demo/judge";
+import * as demoJudge from "@/lib/fixtures/services/judge";
 import * as realJudge from "./judge";
 
 export const listProblems = DEMO_MODE ? demoJudge.listProblems : realJudge.listProblems;

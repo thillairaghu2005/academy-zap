@@ -1,5 +1,5 @@
 import type { Course } from "@/lib/contracts/content";
-import { idbCacheCourse, idbListCachedCourses, idbReadCourse, idbRemoveCourse } from "@/lib/demo/idb";
+import { idbCacheCourse, idbListCachedCourses, idbReadCourse, idbRemoveCourse } from "@/lib/fixtures/store/idb";
 
 const COURSE_CACHE = "zapsters-course-content-v1";
 
@@ -12,7 +12,7 @@ function courseRequest(courseId: string): Request {
  *
  * Writes to BOTH storage layers so the offline read is resilient:
  *  - Cache Storage (sw.js network fallback) for the service-worker path.
- *  - IndexedDB mirror (lib/demo/idb.ts) for the client-side read path, which
+ *  - IndexedDB mirror (lib/fixtures/store/idb.ts) for the client-side read path, which
  *    survives even when the cache API is unavailable (private browsing).
  */
 export async function cacheCourseForOffline(course: Course): Promise<void> {

@@ -1,4 +1,4 @@
-import { trackDemoEvent } from "@/lib/demo/analytics";
+import { trackDemoEvent } from "@/lib/fixtures/store/analytics";
 
 /**
  * Optional Google Analytics 4 wiring.

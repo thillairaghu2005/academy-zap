@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiRequest } from "@/lib/api/client";
 import type { UnifiedSearchResponse } from "@/lib/contracts/search";
 import { DEMO_MODE } from "@/lib/config";
-import { searchAll as searchDemo } from "@/lib/data/demo/search";
+import { searchAll as searchDemo } from "@/lib/fixtures/services/search";
 
 const unifiedSearchResponseSchema: z.ZodType<UnifiedSearchResponse> = z.object({
   hits: z.array(z.object({

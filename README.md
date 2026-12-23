@@ -4,7 +4,7 @@ n# Zapsters Academy
 [![React 19](https://img.shields.io/badge/React-19.2.4-blue?style=flat&logo=react)](https://react.dev/)
 [![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
-[![Vitest](https://img.shields.io/badge/Tests-107%2F107%20Passed-brightgreen?style=flat&logo=vitest)](https://vitest.dev/)
+[![Vitest](https://img.shields.io/badge/Tests-112%2F112%20Passed-brightgreen?style=flat&logo=vitest)](https://vitest.dev/)
 [![Accessibility](https://img.shields.io/badge/WCAG-2.1_AA-success?style=flat)](https://www.w3.org/WAI/WCAG21/quickref/)
 [![License](https://img.shields.io/badge/License-MIT-gray?style=flat)](LICENSE)
 
@@ -176,8 +176,8 @@ academy-zap/
 │   └── ui/                     # Accessible design system primitives (Base UI)
 ├── lib/                        # Core utilities and business logic
 │   ├── contracts/              # Shared TypeScript domain contracts
-│   ├── data/demo/              # Async client services for standalone execution
-│   ├── mocks/                  # Realistic fixture data and immutable seed sets
+│   ├── data/                   # Demo/backend switches and backend clients
+│   ├── fixtures/               # All sample data: seeds, browser stores, async services
 │   └── format.ts               # Localized currency, runtime, and date formatters
 ├── backend/                    # FastAPI backend microservices and migrations
 │   ├── platform_core/          # Auth, RBAC, event bus, and audit logging
@@ -233,7 +233,7 @@ academy-zap/
 All code must pass strict quality and compilation checks prior to deployment:
 
 ```bash
-# Execute unit and integration tests (107 tests across 16 suites)
+# Execute unit and integration tests (112 tests across 18 suites)
 pnpm test
 
 # Run TypeScript typecheck across all files

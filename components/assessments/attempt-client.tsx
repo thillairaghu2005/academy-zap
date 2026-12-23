@@ -40,7 +40,7 @@ import {
   reportTelemetry,
   submitAnswer,
   submitAssessment,
-} from "@/lib/data/demo/assessment";
+} from "@/lib/fixtures/services/assessment";
 import { useSession } from "@/components/providers/session-provider";
 import { EditorShell } from "@/components/judge/editor-shell";
 import { ComboMeter } from "@/components/assessments/combo-meter";

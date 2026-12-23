@@ -19,12 +19,12 @@ import {
   X,
 } from "lucide-react";
 
-import type { MarketplaceCourse } from "@/lib/mocks/marketplace";
+import type { MarketplaceCourse } from "@/lib/fixtures/seed/marketplace";
 import {
   MARKETPLACE_COURSES,
-} from "@/lib/mocks/marketplace";
+} from "@/lib/fixtures/seed/marketplace";
 import { listLearningPaths } from "@/lib/data/learning-paths";
-import { listMyLearning } from "@/lib/data/demo/content";
+import { listMyLearning } from "@/lib/fixtures/services/content";
 import { useSession } from "@/components/providers/session-provider";
 import { useCartQuery } from "@/components/commerce/cart-query";
 import { CourseCard } from "@/components/courses/marketplace/course-card";

@@ -15,12 +15,12 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { getCourse, listMyLearning } from "@/lib/data/demo/content";
-import { getProblem } from "@/lib/data/demo/judge";
-import { getProfile } from "@/lib/data/demo/profile";
-import type { MyLearningItem } from "@/lib/data/demo/content";
-import { getDemoActivity, type DemoActivity } from "@/lib/demo/activity";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { getCourse, listMyLearning } from "@/lib/fixtures/services/content";
+import { getProblem } from "@/lib/fixtures/services/judge";
+import { getProfile } from "@/lib/fixtures/services/profile";
+import type { MyLearningItem } from "@/lib/fixtures/services/content";
+import { getDemoActivity, type DemoActivity } from "@/lib/fixtures/store/activity";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

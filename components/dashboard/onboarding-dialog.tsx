@@ -6,9 +6,9 @@ import { toast } from "sonner";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, Clock3, Compass, GraduationCap, Sparkles, Users } from "lucide-react";
 
-import { getProfile } from "@/lib/data/demo/profile";
-import { saveProfileOverrides } from "@/lib/demo/profile";
-import { DEMO_STORAGE_KEYS, readDemoStorage, writeDemoStorage } from "@/lib/demo/storage";
+import { getProfile } from "@/lib/fixtures/services/profile";
+import { saveProfileOverrides } from "@/lib/fixtures/store/profile";
+import { DEMO_STORAGE_KEYS, readDemoStorage, writeDemoStorage } from "@/lib/fixtures/store/storage";
 import type { ExperienceLevel } from "@/lib/contracts/profile";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";

@@ -8,12 +8,12 @@ import { Award, BookOpen, Bookmark, FlaskConical, LoaderCircle, UserRound, Spark
 
 import type { ExperienceLevel, Profile, ProfileEditorValues } from "@/lib/contracts/profile";
 import type { CourseSummary } from "@/lib/contracts/content";
-import { getProfile } from "@/lib/data/demo/profile";
-import { searchCatalog } from "@/lib/data/demo/content";
-import { normalizeProfileEditorValues, saveProfileOverrides } from "@/lib/demo/profile";
-import { listBookmarkedCourseIds } from "@/lib/demo/course-notes";
-import { listBookmarkedLabIds } from "@/lib/demo/lab-bookmarks";
-import { subscribeDemoStorage } from "@/lib/demo/storage";
+import { getProfile } from "@/lib/fixtures/services/profile";
+import { searchCatalog } from "@/lib/fixtures/services/content";
+import { normalizeProfileEditorValues, saveProfileOverrides } from "@/lib/fixtures/store/profile";
+import { listBookmarkedCourseIds } from "@/lib/fixtures/store/course-notes";
+import { listBookmarkedLabIds } from "@/lib/fixtures/store/lab-bookmarks";
+import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { useSession } from "@/components/providers/session-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
