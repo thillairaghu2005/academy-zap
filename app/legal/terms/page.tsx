@@ -71,7 +71,7 @@ export default function TermsPage() {
 
         <Section title="Content and license">
           <p>
-            Courses, problems, labs, and other materials are owned by Zapsters or their instructors and are protected
+            Courses, problems, labs, and other materials are owned by Zapsters and are protected
             by law. While your subscription is active, you receive a personal, non-exclusive, non-transferable license
             to access them for your own learning. Certificates and verified credentials record demonstrated progress
             and may be publicly verifiable through their verification links.

@@ -51,7 +51,7 @@ export const surfaces: SurfaceMeta[] = [
     status: "shipped",
     icon: BookOpen,
     accent: "bg-primary/10 text-primary",
-    tagline: "Udemy-shaped course catalog & video player",
+    tagline: "Course catalog & video player",
     description:
       "Browse the catalog, open a course, and play video lessons with captions, playback speed and resume position.",
     planned: [
