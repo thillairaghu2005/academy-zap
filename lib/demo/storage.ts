@@ -3,7 +3,6 @@ export const DEMO_STORAGE_KEYS = {
   activity: "zapsters.demo.activity.v1",
   preferences: "zapsters.demo.preferences.v1",
   scenario: "zapsters.demo.scenario.v1",
-  tour: "zapsters.demo.tour.v1",
   courseNotes: "zapsters.demo.course-notes.v1",
   labBookmarks: "zapsters.demo.lab-bookmarks.v1",
   profile: "zapsters.demo.profile.v1",

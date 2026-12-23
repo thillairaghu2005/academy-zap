@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { TopNav } from "@/components/layout/top-nav";
 import { SideNav } from "@/components/layout/side-nav";
 import { BottomNavigation } from "@/components/layout/bottom-navigation";
-import { NavigationTour } from "@/components/demo/navigation-tour";
 import { AuthGuard } from "@/components/providers/auth-guard";
 import { DemoModeBadge } from "@/components/layout/demo-mode-badge";
 import { XpFlyout } from "@/components/gamification/xp-flyout";
@@ -63,9 +62,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
         {!isLearningCourse && <BottomNavigation />}
-        <React.Suspense fallback={null}>
-          <NavigationTour />
-        </React.Suspense>
         <XpFlyout />
         <LevelUpCelebration />
         <RealtimeUpdates />

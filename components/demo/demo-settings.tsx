@@ -15,7 +15,6 @@ import {
   LoaderCircle,
   RotateCcw,
   Settings2,
-  Sparkles,
   Trophy,
   Wifi,
   WifiOff,
@@ -201,7 +200,7 @@ export function DemoSettings({ onOpenChange }: { onOpenChange?: (open: boolean) 
         </DialogHeader>
 
         <div className="flex flex-col gap-5">
-          {/* Connection + tour */}
+          {/* Connection */}
           <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-1 px-4 py-3">
             <span className="flex items-center gap-2.5 text-sm">
               {online ? (
@@ -216,12 +215,6 @@ export function DemoSettings({ onOpenChange }: { onOpenChange?: (open: boolean) 
                 </span>
               )}
             </span>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/dashboard?tour=1">
-                <Sparkles className="size-3.5" />
-                Take the tour
-              </Link>
-            </Button>
           </div>
 
           {/* Display preferences */}
