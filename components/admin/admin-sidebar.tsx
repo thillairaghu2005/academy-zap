@@ -7,7 +7,6 @@ import {
   BarChart3,
   BadgeCheck,
   CodeXml,
-  Compass,
   FlaskConical,
   GitBranch,
   LayoutDashboard,
@@ -64,9 +63,8 @@ function AdminNavLink({
 /**
  * Admin section navigation — vertical rail on desktop, horizontal scrollable
  * tab strip on mobile (the global shell already owns the top + side nav).
- * A "Replay walkthrough" entry sits at the bottom of the desktop rail.
  */
-export function AdminSidebar({ onReplay }: { onReplay?: () => void }) {
+export function AdminSidebar() {
   const pathname = usePathname();
   return (
     <nav
@@ -91,16 +89,6 @@ export function AdminSidebar({ onReplay }: { onReplay?: () => void }) {
           />
         );
       })}
-
-      {onReplay ? (
-        <button
-          onClick={onReplay}
-          className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:mt-auto"
-        >
-          <Compass className="size-4 shrink-0" />
-          Replay walkthrough
-        </button>
-      ) : null}
     </nav>
   );
 }

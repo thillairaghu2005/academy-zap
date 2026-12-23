@@ -90,9 +90,7 @@
  *     balance_before/balance_after is a read projection (the §5.3 schema
  *     has no balance fields — the hash chain is the integrity anchor). The
  *     reconciliation fixture for Ravi Kapoor uses a cached-balance
- *     constant standing in for his ProgressContext. The admin walkthrough
- *     "seen" flag is persisted in localStorage (stand-in for the future
- *     user_prefs table; no real auth exists per build.md §3).
+ *     constant standing in for his ProgressContext.
  *   - admin (F7) : build.md F7 scopes the admin surface to COURSE authoring
  *     + the two-person review flow + audit. Orders / Users / Labs / Problems
  *     are manage-style read lists here, not authoring CRUD. The role gate is

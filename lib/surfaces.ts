@@ -249,7 +249,6 @@ export const surfaces: SurfaceMeta[] = [
       "Generic DataTable (search, filters, sort, pagination, loading/empty/error states, expandable rows)",
       "Manage-style lists: orders, users (role toggles), labs, problems",
       "Append-only audit log with actor/event/date/ledger-linked filters, expandable linked ledger entries, and a balance-reconciliation panel",
-      "Guided admin walkthrough overlay (first-visit, replayable from the sidebar)",
     ],
     notBuiltYet: [
       "Real role-gated admin APIs — the client gate is frontend-only by design (build.md §4.2 RBAC)",
