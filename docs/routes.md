@@ -18,13 +18,12 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 | Course detail | `/courses/[id]` | extend | MVP | Syllabus with a format icon and length per lesson, one free preview lesson, outcomes, who it's for, instructor, reviews, FAQ, price with EMI, and a GST-inclusive total. |
 | Learning paths | `/learning-paths` | built | MVP | Role-based paths (SOC analyst, backend engineer) with total hours and the credential earned. |
 | Learning path detail | `/learning-paths/[id]` | built | MVP | Ordered courses, a skills map, estimated weeks at your pace, and one button to start the path. |
-| Pricing | `/pricing` | built | MVP | Monthly/annual toggle, INR or USD by region, GST shown, a team plan, and a plain refund promise. |
+| Pricing | `/pricing` | built | MVP | Monthly/annual toggle, INR or USD by region, GST shown and a plain refund promise. |
 | FAQ | `/faq` | built | MVP | Editable from the CMS. |
 | Credential verify (public) | `/rank/verify/[id]` | built | MVP | Anyone can check a signed credential. Add a share-to-LinkedIn link. |
 | About & contact | `/about`, `/contact` | new | MVP | Who runs this, a business address, and a support email shown as text. Payment gateway onboarding usually checks for these pages. |
 | Refund & cancellation policy | `/legal/refunds` | new | MVP | Refund window, pro-rating and how to request one. Sits next to the existing privacy and terms pages. |
 | Privacy & terms | `/legal/*` | built | MVP | Existing pages. |
-| For teams | `/teams` | new | Next | Seat pricing, bulk enrolment, invoices with GSTIN, and a request-a-quote form. |
 | Blog | `/blog`, `/blog/[slug]` | new | Next | SEO articles managed in the CMS, each linking to a related course. |
 | Help center | `/help` | new | Next | Searchable how-to articles that answer billing and access questions before a ticket is raised. |
 | Internships | `/internships` | new | Next | Open programs with role, duration, stipend or unpaid, skills needed, the courses that prepare you, and an apply button. |
@@ -106,7 +105,7 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 | Orders & invoices | `/account/orders` | new | MVP | Every payment with a downloadable GST invoice PDF. |
 | Manage subscription | `/account/subscription` | new | MVP | Renewal date, change plan, pause, cancel, update payment method. No support email needed. |
 | Request refund | `/account/orders/[id]/refund` | new | MVP | Self-serve within the window, with a reason picker and status tracking. |
-| Redeem / gift | `/redeem` | new | Later | Gift codes and team-issued access codes. |
+| Redeem / gift | `/redeem` | new | Later | Gift codes. |
 
 ## Account & support (batch 5)
 
@@ -165,7 +164,6 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 | Customer record | `/admin/users/[id]` | new | MVP | Profile, enrolments and progress, orders, payments, refunds, tickets, XP ledger and staff notes. Grant access manually and log in as the user, with every action audited. |
 | Support queue | `/admin/support`, `/admin/support/[ticketId]` | built | MVP | Tickets with internal notes. Link each one to the customer record. |
 | Segments & tags | `/admin/segments` | new | Next | Saved filters, such as "paid, inactive 14 days", for emails and offers. |
-| Organizations & seats | `/admin/organizations` | new | Next | Team accounts, seat counts, managers, invoices. |
 | Bulk import | `/admin/users/import` | new | Next | CSV import with enrolment and group assignment. |
 
 ## Admin: payments (batch 8)

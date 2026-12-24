@@ -46,54 +46,10 @@ Step 0 baseline
 
 ### How it is built
 
-**Workflows.** One workflow per step (F1-F6, B0-B8), so each result is checked before the next starts. Each stays under 10 agents.
-
-| Stage | Who | Does |
-|---|---|---|
-| Scout | main session | Lists the files and splits them into groups that share none |
-| Build | one subagent per group | Test first for logic; edits only its own files; no commits |
-| Verify | a separate subagent that did not write the code | Runs the checks and tries to break the acceptance criteria |
-| Mutate | one subagent | One mutation-testing loop on the step's logic |
-| Fix | one subagent | Fixes confirmed findings, then verify runs again |
-| Commit | main session | One commit per step, only when checks pass |
-
-- Parallel agents run in the same tree on separate files. A git worktree is used only if two must touch the same file.
-- F1-F5 run one after another, because they share backend files. Agents run in parallel inside a step, and alongside the design track.
-- Auth and payment-access steps (F2-F5) also get a security review (`/security-review`).
-
-**Skills and tools**
-
-| Work | Use |
-|---|---|
-| Design batches | `frontend-design`, `impeccable`, `better-interface`, `break-ui`; `docs/design-system.md` overrides them |
-| Motion | `animate`, `emil-design-eng` |
-| Screenshots and flow checks | Claude in Chrome, Playwright |
-| Logic | `tdd` for F1-F6; `diagnosing-bugs` for failures |
-| Mutation testing | `mutmut` (backend), StrykerJS (frontend) |
-| Over-building check | `ponytail-review` on each diff |
-| References | Web search, with no project or personal details in queries |
-
-### Test-driven development (F1-F6)
-
-1. Write the tests from the step's acceptance criteria.
-2. Run them and confirm they fail for the expected reason.
-3. Write the smallest code that makes them pass.
-4. Clean up with the tests still passing.
-
-- For removals (Supabase, organizations), the existing tests plus a search are the check.
-- Visual restyling (B0-B8) is not test-driven; screenshots and your approval check it. Any new behaviour there, such as the navbar menu closing on Escape, gets a test first.
-
-### Mutation testing (one loop per step)
-
-Mutation testing makes small deliberate breaks in the code. A test suite that still passes has missed that break.
-
-1. After a step's tests pass, run the mutation tool on the logic that step changed (backend: roles, tokens, OAuth, access checks, user management; frontend: token refresh and route guarding).
-2. Review the surviving mutants and strengthen or add tests for them.
-3. Run it once more to record the new score, then stop. Survivors left over are listed with a reason, not chased.
-
-- A surviving mutant in an auth, role or payment-access check must be fixed or explicitly accepted by you.
-- Updated tests must pass on the real, unmutated code. A bug found this way is fixed test-first.
-- Existing tests for untouched code are out of scope.
+Changed 2026-12-25: build directly. No test-driven development, no mutation testing, no per-step workflows.
+Existing code may be thrown away and rebuilt when that is cleaner than repairing it.
+Keep only a few checks on auth and payment access, and keep lint, typecheck and the existing tests passing.
+One commit per step.
 
 ## 3. Phase 2: roles and auth
 
