@@ -112,12 +112,14 @@ Zapsters Academy implements a decoupled architectural boundary governed by the `
 
 ## Design System & Aesthetic Standards
 
-The interface is engineered to adhere to strict institutional design principles:
+The approved visual direction is in [docs/design-system.md](docs/design-system.md); it is the standard for all new and redesigned pages. Where the current code differs, that document wins.
+
+Principles the interface follows:
 
 | Principle                  | Specification                                                                                                                                                                                                                                 |
 | :------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Typography System**      | Strict two-font system. Primary: **Geist** (`--font-heading`) for titles, display, and CTAs with consistent scale and weights. Secondary: **Inter** (`--font-body`) for body copy, data tables, and UI labels with consistent body thickness. |
-| **Color System**           | Built on perceptual OKLCH color spaces. High-contrast neutral surfaces (`surface-1`, `surface-2`, `surface-3`) with a single crimson brand accent (`#D92640`).                                                                                |
+| **Color System**           | Built on perceptual OKLCH color spaces. High-contrast neutral surfaces (`surface-1`, `surface-2`, `surface-3`) crimson (`#a80f33`) reserved for the Z and logo.                                                                                |
 | **Monochrome Iconography** | Strictly unified Lucide icons. Eliminates arbitrary multi-color icons in favor of monochrome foreground, muted foreground, or primary brand tokens.                                                                                           |
 | **Clean Surfaces**         | Removed artificial icon background boxes, divided border lines (`divide-y`), and blinking status dots. Icons and data points render cleanly and directly.                                                                                     |
 | **Accessibility**          | Minimum 4.5:1 text contrast on all surfaces (WCAG AA), accessible focus rings with double offsets, keyboard-navigable modals, and ARIA live regions for dynamic announcements.                                                                |
