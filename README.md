@@ -193,6 +193,16 @@ academy-zap/
 
 ## Getting Started
 
+### Run everything with Docker
+
+Needs only Docker. Starts the frontend, FastAPI, event worker, Postgres and Redis, with live reload:
+
+```bash
+docker compose up
+```
+
+Open [http://localhost:3000](http://localhost:3000); API docs are at [http://localhost:8000/docs](http://localhost:8000/docs). The frontend uses demo auth by default; run `AUTH_MODE=backend docker compose up` to use the real API (its database starts empty). Ports taken? Set `WEB_PORT` / `API_PORT`. Reset all data with `docker compose down -v`.
+
 ### Prerequisites
 
 - **Node.js:** `>= 20.18.0` (LTS recommended)

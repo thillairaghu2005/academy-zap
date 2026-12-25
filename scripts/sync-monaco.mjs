@@ -11,7 +11,7 @@
  * Wired as `postinstall` (and `predev`/`prebuild`) in package.json — re-runs
  * automatically when the dependency version changes.
  */
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,7 +24,8 @@ if (!existsSync(src)) {
   process.exit(0);
 }
 
-rmSync(dest, { recursive: true, force: true });
+// Empty the folder rather than removing it: in docker compose it is a volume mount.
 mkdirSync(dest, { recursive: true });
+for (const entry of readdirSync(dest)) rmSync(join(dest, entry), { recursive: true, force: true });
 cpSync(src, dest, { recursive: true });
 console.log(`[sync-monaco] copied monaco AMD build -> public/vs`);
