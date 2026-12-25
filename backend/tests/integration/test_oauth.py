@@ -21,8 +21,8 @@ def fake_google(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(oauth, "fetch_identity", identity)
 
 
-async def _sign_in(client: AsyncClient, state: str | None = None) -> str:
-    start = await client.get("/api/v1/auth/oauth/google/start")
+async def _sign_in(client: AsyncClient, state: str | None = None, next_path: str = "") -> str:
+    start = await client.get("/api/v1/auth/oauth/google/start", params={"next": next_path})
     real_state = parse_qs(urlsplit(start.headers["location"]).query)["state"][0]
     done = await client.get(
         "/api/v1/auth/oauth/google/callback", params={"code": "c", "state": state or real_state}
@@ -50,3 +50,14 @@ async def test_pre_registered_account_is_taken_back_by_the_owner(client: AsyncCl
         "/api/v1/auth/login", json={"email": body["email"], "password": body["password"]}
     )
     assert login.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_next_survives_sign_in_without_changing_the_host(client: AsyncClient) -> None:
+    hostile = "https://evil.example/x?a=1&b=;"
+    target = urlsplit(await _sign_in(client, next_path=hostile))
+
+    assert target.netloc == urlsplit(settings.FRONTEND_URL).netloc
+    assert target.path == "/login"
+    assert parse_qs(target.query) == {"next": [hostile]}
+    assert "zapsters_oauth_next" not in client.cookies

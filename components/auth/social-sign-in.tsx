@@ -13,7 +13,7 @@ const PROVIDERS = [
 ];
 
 /** A button works only when the backend has that provider's secrets. */
-export function SocialSignIn() {
+export function SocialSignIn({ next }: { next?: string }) {
   const { data: configured = [] } = useQuery({
     queryKey: ["oauth-providers"],
     queryFn: listOAuthProviders,
@@ -22,15 +22,20 @@ export function SocialSignIn() {
 
   return (
     <>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-2">
         {PROVIDERS.map(({ id, label, icon: Icon }) => (
           <Button
             key={id}
             type="button"
             variant="outline"
+            className="bg-card hover:bg-surface-3 disabled:border-border disabled:text-muted-foreground disabled:opacity-100"
             disabled={!configured.includes(id)}
             // A full page load: the backend answers with a redirect to the provider.
-            onClick={() => window.location.assign(`/api/backend/auth/oauth/${id}/start`)}
+            onClick={() =>
+              window.location.assign(
+                `/api/backend/auth/oauth/${id}/start${next ? `?next=${encodeURIComponent(next)}` : ""}`,
+              )
+            }
           >
             <Icon /> Continue with {label}
           </Button>

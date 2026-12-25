@@ -1,5 +1,5 @@
-import { AuthPageLoading } from "@/components/shared/route-loading";
+import { PublicPageLoading } from "@/components/shared/route-loading";
 
 export default function Loading() {
-  return <AuthPageLoading />;
+  return <PublicPageLoading />;
 }

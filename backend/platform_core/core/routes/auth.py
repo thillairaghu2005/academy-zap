@@ -4,8 +4,9 @@
 
 import secrets
 from typing import Annotated
+from urllib.parse import quote, unquote
 
-from fastapi import APIRouter, Cookie, Depends, Response
+from fastapi import APIRouter, Cookie, Depends, Query, Response
 from fastapi.responses import RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
@@ -29,6 +30,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 _bearer_scheme = HTTPBearer(auto_error=False)
 REFRESH_COOKIE_PATH = "/api/v1/auth"
 OAUTH_COOKIE_NAME = "zapsters_oauth"
+OAUTH_NEXT_COOKIE_NAME = "zapsters_oauth_next"
 
 _auth_rate_limit = CompatibleRateLimiter(
     times=AUTH_RATE_LIMIT.times,
@@ -107,7 +109,7 @@ async def oauth_providers() -> list[str]:
 
 
 @router.get("/oauth/{provider}/start", dependencies=[Depends(_refresh_rate_limit)])
-async def oauth_start(provider: str) -> RedirectResponse:
+async def oauth_start(provider: str, next_path: str = Query("", alias="next")) -> RedirectResponse:
     if not oauth.is_configured(provider):
         raise ResourceNotFound()
     state, verifier = oauth.new_state()
@@ -122,6 +124,20 @@ async def oauth_start(provider: str) -> RedirectResponse:
         httponly=True,
         samesite="lax",
     )
+    encoded_next = quote(next_path, safe="")
+    # Capped after encoding: browsers silently drop oversized cookies.
+    if encoded_next and len(encoded_next) <= 2048:
+        response.set_cookie(
+            OAUTH_NEXT_COOKIE_NAME,
+            encoded_next,
+            max_age=600,
+            path=REFRESH_COOKIE_PATH,
+            secure=settings.is_production,
+            httponly=True,
+            samesite="lax",
+        )
+    else:
+        response.delete_cookie(OAUTH_NEXT_COOKIE_NAME, path=REFRESH_COOKIE_PATH)
     return response
 
 
@@ -133,9 +149,16 @@ async def oauth_callback(
     code: str = "",
     state: str = "",
     oauth_cookie: str | None = Cookie(default=None, alias=OAUTH_COOKIE_NAME),
+    next_cookie: str | None = Cookie(default=None, alias=OAUTH_NEXT_COOKIE_NAME),
 ) -> RedirectResponse:
     failed = RedirectResponse(f"{settings.FRONTEND_URL}/login?error=oauth", status_code=302)
     failed.delete_cookie(OAUTH_COOKIE_NAME, path=REFRESH_COOKIE_PATH)
+    failed.delete_cookie(OAUTH_NEXT_COOKIE_NAME, path=REFRESH_COOKIE_PATH)
+
+    # The login page validates `next`; here it only ever travels as an encoded query value.
+    next_query = f"next={quote(unquote(next_cookie), safe='')}" if next_cookie else ""
+    if next_query:
+        failed.headers["location"] += f"&{next_query}"
 
     expected_provider, _, rest = (oauth_cookie or "").partition(".")
     expected_state, _, verifier = rest.partition(".")
@@ -155,8 +178,10 @@ async def oauth_callback(
 
     # The page that loads next trades this cookie for an access token.
     _, refresh_token = AuthService(session, redis).issue_tokens(user)
-    response = RedirectResponse(f"{settings.FRONTEND_URL}/dashboard", status_code=302)
+    target = f"/login?{next_query}" if next_query else "/dashboard"
+    response = RedirectResponse(f"{settings.FRONTEND_URL}{target}", status_code=302)
     response.delete_cookie(OAUTH_COOKIE_NAME, path=REFRESH_COOKIE_PATH)
+    response.delete_cookie(OAUTH_NEXT_COOKIE_NAME, path=REFRESH_COOKIE_PATH)
     _set_refresh_cookie(response, refresh_token)
     return response
 

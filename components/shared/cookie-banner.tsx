@@ -50,29 +50,29 @@ export function CookieBanner() {
           <div
             role="region"
             aria-label="Cookie consent"
-            className="pointer-events-auto mx-auto max-w-4xl rounded-2xl border border-border bg-card p-4 shadow-2xl sm:flex sm:items-center sm:justify-between sm:p-5"
+            className="pointer-events-auto relative mx-auto max-w-4xl rounded-2xl border border-border bg-card p-4 sm:flex sm:items-center sm:justify-between sm:p-5"
           >
             <div className="pr-8">
               <h2 className="text-sm font-semibold">We value your privacy</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 We use essential storage to keep you signed in, and optional analytics only with your consent. Read our{" "}
-                <Link href="/legal/privacy" className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
+                <Link href="/legal/privacy" className="font-medium text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
                   Privacy Policy
                 </Link>
                 .
               </p>
             </div>
-            <div className="mt-4 flex flex-col gap-2 sm:mt-0 sm:flex-row sm:items-center sm:shrink-0">
-              <Button variant="outline" size="sm" onClick={handleDecline}>
+            <div className="mt-4 flex flex-col gap-2 sm:mt-0 sm:flex-row sm:items-center sm:shrink-0 sm:mr-8">
+              <Button variant="outline" onClick={handleDecline}>
                 Essential only
               </Button>
-              <Button variant="default" size="sm" onClick={handleAccept}>
+              <Button variant="default" onClick={handleAccept}>
                 Accept
               </Button>
             </div>
             <button
               onClick={handleDecline}
-              className="absolute right-4 top-4 text-muted-foreground hover:text-foreground"
+              className="absolute right-1 top-1 flex size-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
               aria-label="Decline optional cookies and close"
             >
               <X className="size-4" />

@@ -28,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Logo } from "@/components/layout/logo";
 import { useSession } from "@/components/providers/session-provider";
+import { authLinkClass } from "@/components/auth/auth-backdrop";
 import { safeNext } from "@/components/auth/safe-redirect";
 import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { trackConversion } from "@/lib/analytics";
@@ -98,16 +99,16 @@ export function RegisterForm({ next }: { next?: string }) {
   const strengthLabel = strength <= 1 ? "Weak" : strength === 2 ? "Fair" : strength === 3 ? "Good" : "Strong";
 
   return (
-    <Card className="w-full max-w-md border-border bg-card">
-      <CardHeader className="items-center gap-2 pb-6 pt-8 text-center">
-        <Logo size="lg" linkTo={null} />
-        <CardTitle as="h1" className="mt-2 text-xl">Join the climb</CardTitle>
-          <CardDescription>Start with a guided path, then make your progress visible through practice.</CardDescription>
+    <Card className="w-full">
+      <CardHeader className="items-center gap-2 pt-8 text-center sm:px-8">
+        <Logo size="lg" />
+        <CardTitle as="h1" className="mt-2 text-2xl">Join the climb</CardTitle>
+        <CardDescription>Create your free account.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="sm:px-8 sm:pb-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
-            <SocialSignIn />
+            <SocialSignIn next={next} />
             <FormField
               control={form.control}
               name="display_name"
@@ -118,7 +119,6 @@ export function RegisterForm({ next }: { next?: string }) {
                     <Input
                       placeholder="Ada Zap"
                       autoComplete="name"
-                      className="h-10"
                       {...field}
                     />
                   </FormControl>
@@ -137,7 +137,6 @@ export function RegisterForm({ next }: { next?: string }) {
                       type="email"
                       placeholder="you@zapsters.dev"
                       autoComplete="email"
-                      className="h-10"
                       {...field}
                     />
                   </FormControl>
@@ -153,9 +152,8 @@ export function RegisterForm({ next }: { next?: string }) {
                   <FormLabel>Password</FormLabel>
                   <FormControl>
                     <PasswordInput
-                      placeholder="8+ characters with a number and symbol"
+                      placeholder="8+ characters"
                       autoComplete="new-password"
-                      className="h-10"
                       {...field}
                     />
                   </FormControl>
@@ -198,16 +196,19 @@ export function RegisterForm({ next }: { next?: string }) {
                 </FormItem>
               )}
             />
-            <Button type="submit" variant="gradient" className="mt-1 h-10 w-full" disabled={pending}>
+            <Button type="submit" className="mt-1 w-full" disabled={pending}>
               {pending && <LoaderCircle className="animate-spin" />}
               {pending ? "Creating account…" : "Create account"}
             </Button>
           </form>
         </Form>
 
-        <p className="mt-5 text-center text-xs text-muted-foreground">
+        <p className="mt-4 text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-primary hover:underline">
+          <Link
+            href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
+            className={authLinkClass}
+          >
             Sign in
           </Link>
         </p>

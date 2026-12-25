@@ -12,6 +12,7 @@
  */
 export function safeNext(next: string | undefined): string {
   if (
+    typeof next !== "string" || // a repeated ?next= arrives as an array
     !next ||
     next.length > 2048 ||
     !next.startsWith("/") ||

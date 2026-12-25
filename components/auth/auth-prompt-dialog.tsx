@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { LogIn, UserPlus } from "lucide-react";
+import { X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -30,43 +31,45 @@ interface AuthPromptDialogProps {
 
 /**
  * In-context sign-in prompt shown when a guest triggers a protected action.
- * Uses the existing `Dialog` component and `?next=<path>` return-to mechanism —
- * no new design tokens or component variants.
+ * Returns the user via `?next=<path>`.
  */
 export function AuthPromptDialog({
   open,
   onOpenChange,
   next,
-  message = "Create a free account to access this and track your progress.",
+  message = "A free account saves your progress.",
 }: AuthPromptDialogProps) {
   const nextParam = next ? `?next=${encodeURIComponent(next)}` : "";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm text-center" showCloseButton>
-        <DialogHeader className="items-center">
+      <DialogContent className="max-w-sm text-center" showCloseButton={false}>
+        <DialogHeader className="px-10 text-center">
           <DialogTitle>Sign in to continue</DialogTitle>
-          <DialogDescription className="mt-1">{message}</DialogDescription>
+          <DialogDescription className="break-words text-sm">
+            {message}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="mt-2 flex flex-col gap-3">
-          <Button variant="gradient" asChild className="w-full">
-            <Link href={`/register${nextParam}`}>
-              <UserPlus className="size-4" />
-              Create a free account
-            </Link>
+          <Button asChild className="w-full">
+            <Link href={`/register${nextParam}`}>Create a free account</Link>
           </Button>
           <Button variant="outline" asChild className="w-full">
-            <Link href={`/login${nextParam}`}>
-              <LogIn className="size-4" />
-              Sign in
-            </Link>
+            <Link href={`/login${nextParam}`}>Sign in</Link>
           </Button>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          No credit card required.
-        </p>
+        <DialogClose asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute right-2 top-2"
+            aria-label="Close"
+          >
+            <X />
+          </Button>
+        </DialogClose>
       </DialogContent>
     </Dialog>
   );

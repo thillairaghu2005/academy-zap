@@ -1,3 +1,4 @@
+import { AuthBackdrop } from "@/components/auth/auth-backdrop";
 import { Card } from "@/components/ui/card";
 import { PageContainer } from "@/components/shared/page-container";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,8 +36,8 @@ export function PublicPageLoading() {
 
 export function AuthPageLoading() {
   return (
-    <PageContainer role="status" aria-busy="true" aria-label="Loading">
-      <div className="mx-auto max-w-sm space-y-6 py-16 text-center">
+    <AuthBackdrop>
+      <div role="status" aria-busy="true" aria-label="Loading" className="space-y-6 rounded-xl border border-border bg-card p-6 text-center">
         <Skeleton className="mx-auto size-12 rounded-2xl" />
         <Skeleton className="mx-auto h-6 w-2/3" />
         <Skeleton className="mx-auto h-4 w-1/2" />
@@ -46,7 +47,7 @@ export function AuthPageLoading() {
           <Skeleton className="h-11 w-full" />
         </div>
       </div>
-    </PageContainer>
+    </AuthBackdrop>
   );
 }
 

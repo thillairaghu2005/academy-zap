@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoaderCircle, Sparkles } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Logo } from "@/components/layout/logo";
 import { useSession } from "@/components/providers/session-provider";
+import { authLinkClass } from "./auth-backdrop";
 import { safeNext } from "./safe-redirect";
 import { SocialSignIn } from "./social-sign-in";
 
@@ -86,15 +87,15 @@ export function LoginForm({ next, oauthFailed }: { next?: string; oauthFailed?: 
   };
 
   return (
-    <Card className="w-full max-w-md border-border bg-card">
-      <CardHeader className="items-center gap-2 pb-6 pt-8 text-center">
-        <Logo size="lg" linkTo={null} />
-         <CardTitle as="h1" className="mt-2 text-xl">Welcome back</CardTitle>
+    <Card className="w-full">
+      <CardHeader className="items-center gap-2 pt-8 text-center sm:px-8">
+        <Logo size="lg" />
+         <CardTitle as="h1" className="mt-2 text-2xl">Welcome back</CardTitle>
         <CardDescription>
-          Sign in to continue climbing the ladder.
+          Sign in to keep learning.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="sm:px-8 sm:pb-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
             {oauthFailed ? (
@@ -102,7 +103,7 @@ export function LoginForm({ next, oauthFailed }: { next?: string; oauthFailed?: 
                 Sign-in with that provider failed. Try again, or use your email and password.
               </p>
             ) : null}
-            <SocialSignIn />
+            <SocialSignIn next={next} />
             <FormField
               control={form.control}
               name="email"
@@ -114,7 +115,6 @@ export function LoginForm({ next, oauthFailed }: { next?: string; oauthFailed?: 
                       type="email"
                       placeholder="you@zapsters.dev"
                       autoComplete="email"
-                      className="h-10"
                       {...field}
                       onChange={(event) => {
                         field.onChange(event);
@@ -136,7 +136,6 @@ export function LoginForm({ next, oauthFailed }: { next?: string; oauthFailed?: 
                     <PasswordInput
                       placeholder="••••••••"
                       autoComplete="current-password"
-                      className="h-10"
                       {...field}
                       onChange={(event) => {
                         field.onChange(event);
@@ -148,26 +147,19 @@ export function LoginForm({ next, oauthFailed }: { next?: string; oauthFailed?: 
                 </FormItem>
               )}
             />
-            <div className="rounded-lg border border-border bg-surface-2 p-3.5">
-              <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-                <Sparkles className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                <span>
-                  <span className="font-medium text-foreground">Secure session</span>
-                  <br />
-                   Your demo session is stored securely in this browser.
-                </span>
-              </p>
-            </div>
-            <Button type="submit" variant="gradient" className="mt-1 h-10 w-full" disabled={pending}>
+            <Button type="submit" className="mt-1 w-full" disabled={pending}>
               {pending && <LoaderCircle className="animate-spin" />}
               {pending ? "Signing in…" : "Sign in"}
             </Button>
           </form>
         </Form>
 
-        <p className="mt-5 text-center text-xs text-muted-foreground">
+        <p className="mt-4 text-center text-sm text-muted-foreground">
           New here?{" "}
-          <Link href="/register" className="font-medium text-primary hover:underline">
+          <Link
+            href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"}
+            className={authLinkClass}
+          >
             Create an account
           </Link>
         </p>
