@@ -4,20 +4,12 @@ import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { m as motion } from "framer-motion";
 import {
   AlertTriangle,
-  CheckCircle2,
-  Clock,
-  FlaskConical,
-  Hourglass,
   LoaderCircle,
   Lock,
-  Monitor,
   Play,
-  ShieldCheck,
   ShieldQuestion,
-  Sparkles,
   Terminal,
 } from "lucide-react";
 
@@ -33,7 +25,6 @@ import { getCatalogProduct, hasEntitlement } from "@/lib/fixtures/services/comme
 import { AddToCartButton } from "@/components/commerce/add-to-cart-button";
 import { BuyNowButton } from "@/components/commerce/buy-now-button";
 import { useSession } from "@/components/providers/session-provider";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageContainer } from "@/components/shared/page-container";
@@ -41,8 +32,6 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { SkeletonLines } from "@/components/shared/skeletons";
 import { LabTerminalShell } from "@/components/lab/terminal-shell";
-import { cn } from "@/lib/utils";
-import { TrustBadge } from "@/components/shared/trust-badge";
 
 /* ------------------------------------------------------------------ */
 /*  Lab detail — objectives, meta, and the Start-Lab flow.             */
@@ -51,22 +40,10 @@ import { TrustBadge } from "@/components/shared/trust-badge";
 /*  the session view. States: loading, 404, error, provision spinner.  */
 /* ------------------------------------------------------------------ */
 
-const DIFFICULTY_STYLES: Record<
-  Lab["difficulty"],
-  { label: string; className: string }
-> = {
-  beginner: {
-    label: "Beginner",
-    className: "border-border bg-secondary text-foreground",
-  },
-  intermediate: {
-    label: "Intermediate",
-    className: "border-border bg-secondary text-foreground",
-  },
-  advanced: {
-    label: "Advanced",
-    className: "border-border bg-secondary text-foreground font-semibold",
-  },
+const DIFFICULTY_LABEL: Record<Lab["difficulty"], string> = {
+  beginner: "Beginner",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
 };
 
 export function LabDetailClient({
@@ -154,7 +131,7 @@ export function LabDetailClient({
             title="Lab not found"
             description={`No lab exists with the id "${labId}". It may have been unpublished or the URL is wrong.`}
             action={
-              <Button variant="outline" size="sm" asChild>
+              <Button variant="outline" asChild>
                 <Link href="/labs">Browse labs</Link>
               </Button>
             }
@@ -176,7 +153,6 @@ export function LabDetailClient({
   }
 
   const lab = labQuery.data;
-  const diff = DIFFICULTY_STYLES[lab.difficulty];
   const hasNotebook = Boolean(
     (labQuery.data as LabDetail).notebook,
   );
@@ -187,67 +163,19 @@ export function LabDetailClient({
         {/* Left — description + objectives */}
         <div className="flex flex-col gap-6">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {lab.category}
-              </span>
-              <span
-                className={cn(
-                  "rounded-full border px-2 py-0.5 text-caption font-semibold uppercase tracking-wide",
-                  diff.className,
-                )}
-              >
-                {diff.label}
-              </span>
-              {lab.requires_gui ? (
-                <Badge variant="outline" className="gap-1 text-caption">
-                  <Monitor className="size-3" /> GUI session
-                </Badge>
-              ) : null}
-            </div>
-            <h1 className="mt-1.5 font-display text-h1">
-              {lab.title}
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {lab.description}
+            <h1 className="font-display text-h1">{lab.title}</h1>
+            <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">{lab.description}</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {DIFFICULTY_LABEL[lab.difficulty]} · {lab.category} · about {lab.estimated_minutes} min ·{" "}
+              {lab.requires_gui ? "Browser desktop" : "Browser terminal"}
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <TrustBadge kind="security" label="Isolated sandbox" detail="Every session runs on a session-private network with no public egress." />
-              <TrustBadge kind="verified" label="Server-verified objectives" detail="Objective checks read the sandbox state, never a browser claim." />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-4 py-3 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <Hourglass className="size-3.5" />
-              Estimated:{" "}
-              <span className="font-medium text-foreground">
-                ~{lab.estimated_minutes} min
-              </span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Clock className="size-3.5" />
-              Hard timeout:{" "}
-              <span className="font-medium text-foreground">
-                {lab.hard_timeout_minutes} min
-              </span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Terminal className="size-3.5" />
-              {lab.requires_gui ? "Guacamole GUI viewer" : "ttyd shell over WebSocket"}
-            </span>
           </div>
 
           {!user && !hasNotebook ? (
             <div>
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-h2">Try the shell</h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Explore the isolated terminal with guest access. Nothing from this session is saved.
-                  </p>
-                </div>
-                <Badge variant="info" className="shrink-0">Read-only preview</Badge>
+              <div className="mb-3">
+                <h2 className="font-display text-h2">Try the shell</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Guest preview. Nothing is saved.</p>
               </div>
               <Card className="h-[320px] overflow-hidden border-foreground/20 bg-zinc-950 p-0">
                 {previewSessionQuery.isLoading ? (
@@ -255,93 +183,52 @@ export function LabDetailClient({
                 ) : previewSessionQuery.data ? (
                   <LabTerminalShell sessionId={previewSessionQuery.data.session_id} />
                 ) : (
-                  <p className="p-5 text-sm text-muted-foreground">
+                  <p className="p-5 text-sm text-zinc-300">
                     The guest terminal is unavailable right now. Sign in to start a full session.
                   </p>
                 )}
               </Card>
             </div>
           ) : !user ? (
-            <div className="rounded-xl border border-border/70 bg-muted/30 p-4">
-              <h2 className="flex items-center gap-2 font-display text-h2">
-                <Terminal className="size-4 text-muted-foreground" />
-                Browser notebook
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                This lab runs as a notebook in your browser — cells execute in an
-                isolated sandbox. Sign in to autosave your code and track progress.
-              </p>
+            <div className="rounded-xl border border-border bg-card p-5">
+              <h2 className="font-display text-h3">Browser notebook</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Sign in to run code, save it and track progress.</p>
             </div>
           ) : null}
 
           <div>
-            <h2 className="font-display text-h2">
-              Objectives
-            </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Completion is verified against the live session — never from the
-              browser.
-            </p>
-            <div className="mt-3 flex flex-col gap-2">
-              {lab.objectives.map((objective, i) => (
-                <Card
-                  key={objective.id}
-                  className="flex items-start gap-3 border-border/70 px-4 py-3 shadow-none"
-                >
-                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border border-border bg-secondary font-mono text-xs text-muted-foreground">
-                    {i + 1}
-                  </span>
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <p className="text-sm font-medium">{objective.title}</p>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      {objective.description}
-                    </p>
-                    {objective.hints.length > 0 ? (
-                      <p className="mt-1 flex items-center gap-1 text-caption text-muted-foreground/70">
-                        <Sparkles className="size-3" />
-                        {objective.hints.length}{" "}
-                        {objective.hints.length === 1 ? "hint" : "hints"} available
-                        on demand
-                      </p>
-                    ) : null}
-                  </div>
-                  {objective.requires_terminal ? (
-                    <Terminal className="ml-auto mt-1 size-3.5 shrink-0 text-muted-foreground/60" />
-                  ) : null}
-                </Card>
-              ))}
-            </div>
+            <h2 className="font-display text-h2">Objectives</h2>
+            <Card className="mt-3">
+              <ol className="divide-y divide-border">
+                {lab.objectives.map((objective, i) => (
+                  <li key={objective.id} className="flex items-start gap-3 px-5 py-4">
+                    <span className="text-sm tabular-nums text-muted-foreground">{i + 1}.</span>
+                    <div className="min-w-0">
+                      <p className="font-medium">{objective.title}</p>
+                      <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{objective.description}</p>
+                      {objective.hints.length > 0 ? (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {objective.hints.length} {objective.hints.length === 1 ? "hint" : "hints"} available
+                        </p>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </Card>
           </div>
         </div>
 
         {/* Right — start card */}
         <div className="lg:sticky lg:top-20">
           <Card className="flex flex-col gap-4 p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">Start the lab</span>
-              <ShieldCheck className="size-4 text-foreground" />
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              A dedicated sandbox is provisioned on a session-private network.
-              Everything is torn down at the hard timeout.
+            <h2 className="font-display text-h3">Start the lab</h2>
+            <p className="text-sm text-muted-foreground">
+              The sandbox shuts down after {lab.hard_timeout_minutes} minutes.
             </p>
-            <ul className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-3.5 text-foreground" />
-                Isolated microVM — no internet egress
-              </li>
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-3.5 text-foreground" />
-                Objectives verified by the demo service
-              </li>
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-3.5 text-foreground" />
-                Hints tracked ({lab.hard_timeout_minutes} min hard stop)
-              </li>
-            </ul>
 
             {!user && isPaidLab ? (
-              <Button variant="gradient" className="w-full gap-2" asChild>
+              <Button className="w-full gap-2" asChild>
                 <Link href={`/login?next=/labs/${labId}`}>
                   <Lock className="size-4" />
                   Sign in to buy this lab
@@ -358,7 +245,7 @@ export function LabDetailClient({
                 <AddToCartButton productId={labId} className="w-full" />
               </div>
             ) : !user ? (
-              <Button variant="gradient" className="w-full gap-2" asChild>
+              <Button className="w-full gap-2" asChild>
                 <Link href={`/login?next=/labs/${labId}`}>
                   <Lock className="size-4" />
                   Sign in to save progress
@@ -392,52 +279,14 @@ export function LabDetailClient({
             )}
 
             {isLocked ? (
-              <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
+              <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
                 <Lock className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-                This lab requires a lab pass. Payment happens on the
-                provider&apos;s hosted page — no card data touches Zapsters.
-              </p>
-            ) : null}
-
-            {provision.isPending ? (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="flex flex-col gap-2 rounded-lg border border-border bg-muted/40 p-3"
-              >
-                <div className="flex items-center gap-2 text-xs">
-                  <LoaderCircle className="size-3.5 animate-spin text-foreground" />
-                  <span className="font-medium">Spinning up sandbox…</span>
-                </div>
-                <div className="flex h-1 w-full gap-0.5 overflow-hidden">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <motion.span
-                      key={i}
-                      className="h-full flex-1 rounded-full bg-primary/70"
-                      animate={{ opacity: [0.2, 1, 0.2] }}
-                      transition={{
-                        duration: 1,
-                        repeat: Infinity,
-                        delay: i * 0.15,
-                      }}
-                    />
-                  ))}
-                </div>
-                <p className="text-caption text-muted-foreground">
-                  microVM boot · private network · shell bridge
-                </p>
-              </motion.div>
-            ) : null}
-
-            {!user && !isPaidLab ? (
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Lock className="size-3.5 shrink-0" />
-                Guest terminal input is temporary. Sign in to start a saved lab session.
+                This lab needs a lab pass.
               </p>
             ) : null}
 
             {provision.isError ? (
-              <div className="flex items-start gap-2 rounded-lg border border-destructive/25 bg-destructive/5 p-3 text-xs text-destructive">
+              <div role="alert" className="flex items-start gap-2 rounded-lg border border-border-strong bg-muted p-3 text-sm">
                 <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
                 <span>
                   {provision.error instanceof Error
@@ -449,12 +298,7 @@ export function LabDetailClient({
           </Card>
 
           {DEMO_MODE ? (
-            <p className="mt-3 flex items-start gap-1.5 text-caption leading-relaxed text-muted-foreground">
-              <FlaskConical className="mt-0.5 size-3 shrink-0" />
-              Mock note: provisioning is simulated — a session object is
-              created against the mock orchestrator and the terminal connects
-              to the scripted bridge.
-            </p>
+            <p className="mt-3 text-xs text-muted-foreground">Demo: the sandbox is simulated.</p>
           ) : null}
         </div>
       </div>

@@ -4,20 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowRight,
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Compass,
-  Filter,
-  GraduationCap,
-  PlayCircle,
-  RotateCcw,
-  Search,
-  SearchX,
-  X,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Filter, Search, X } from "lucide-react";
 
 import type { MarketplaceCourse } from "@/lib/fixtures/seed/marketplace";
 import {
@@ -28,6 +15,7 @@ import { listMyLearning } from "@/lib/fixtures/services/content";
 import { useSession } from "@/components/providers/session-provider";
 import { useCartQuery } from "@/components/commerce/cart-query";
 import { CourseCard } from "@/components/courses/marketplace/course-card";
+import { FilterChip } from "@/components/courses/filter-chip";
 import {
   EnterpriseFilterRail,
   type EnterpriseFilterState,
@@ -53,20 +41,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { cn } from "@/lib/utils";
-
-/**
- * Zapsters Academy Course Discovery & Catalog.
- *
- * Modeled after AWS Skill Builder and IBM SkillsBuild:
- * - Enterprise header with search and domain shortcuts
- * - Active "Continue Learning" strip for enrolled learners
- * - Faceted filter rail with domain, skill level, format, duration, credential, and price
- * - Active filter chips with individual dismiss and clear-all
- * - 10-point information hierarchy course cards in responsive grid
- * - Pagination controls supporting full catalog exploration
- * - Restrained, monochromatic design system (Geist & Inter)
- */
 
 const SORT_OPTIONS = [
   { value: "popular", label: "Most popular" },
@@ -81,17 +55,6 @@ const SORT_OPTIONS = [
 type SortKey = (typeof SORT_OPTIONS)[number]["value"];
 type LevelFilter = "all" | "beginner" | "intermediate" | "advanced";
 type PriceFilter = "all" | "free" | "paid";
-
-const DOMAIN_SHORTCUTS = [
-  { value: "all", label: "All Domains" },
-  { value: "Cybersecurity", label: "Cybersecurity" },
-  { value: "Cloud Computing", label: "Cloud Computing" },
-  { value: "AI & ML", label: "AI & ML" },
-  { value: "Web Development", label: "Web Development" },
-  { value: "Software Development", label: "Software Development" },
-  { value: "DevOps & Infrastructure", label: "DevOps & Infrastructure" },
-  { value: "Data Science & Analytics", label: "Data Science" },
-];
 
 const COURSES_PER_PAGE = 12;
 
@@ -333,431 +296,210 @@ export function MarketplaceClient() {
     else setParam(key, String(val), "all");
   };
 
+  const chips = [
+    rawQ && {
+      label: `Keyword: “${rawQ}”`,
+      onRemove: () => {
+        setSearchInput("");
+        setParam("q", "", "");
+      },
+    },
+    category !== "all" && { label: `Domain: ${category}`, onRemove: () => setParam("category", "all", "all") },
+    learningPath !== "all" && {
+      label: `Path: ${learningPaths.find((p) => p.id === learningPath)?.title ?? learningPath}`,
+      onRemove: () => setParam("path", "all", "all"),
+    },
+    level !== "all" && { label: `Level: ${level}`, onRemove: () => setParam("level", "all", "all") },
+    format !== "all" && { label: `Format: ${format}`, onRemove: () => setParam("format", "all", "all") },
+    duration !== "all" && { label: `Duration: ${duration}`, onRemove: () => setParam("duration", "all", "all") },
+    hasBadge && { label: "Awards a badge", onRemove: () => setParam("badge", "", "") },
+    price !== "all" && { label: `Price: ${price}`, onRemove: () => setParam("price", "all", "all") },
+  ].filter((chip): chip is { label: string; onRemove: () => void } => Boolean(chip));
+
   return (
     <MarketplaceStateProvider value={marketplaceState}>
-      <div className="mx-auto w-full max-w-7xl flex flex-col gap-8 px-4 pb-20 pt-6 sm:px-6 lg:px-8">
-        {/* A. Page Header (Enterprise restrained layout) */}
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-20 pt-10 sm:px-6 lg:px-8">
         <section aria-labelledby="catalog-heading" className="flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h1
-                  id="catalog-heading"
-                  className="font-display text-h1 text-foreground"
-                >
-                  Explore Courses
-                </h1>
-                <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground leading-relaxed sm:text-base">
-                  Explore accredited engineering courses, interactive labs, and verified skill credentials across cloud, cyber defense, systems, and AI.
-                </p>
-              </div>
-
-              {/* Secondary Navigation shortcuts */}
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" asChild>
-                  <Link href="/learning-paths" className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                    <Compass className="size-3.5" aria-hidden="true" />
-                    Role Pathways
-                  </Link>
-                </Button>
-                {userId && (
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                      <GraduationCap className="size-3.5" aria-hidden="true" />
-                      My Learning
-                    </Link>
-                  </Button>
-                )}
-              </div>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 id="catalog-heading" className="font-display text-h1 text-foreground">
+                Explore Courses
+              </h1>
+              <p className="mt-2 text-muted-foreground">Cloud, security, systems and AI.</p>
             </div>
-
-            {/* Prominent Search Bar */}
-            <div className="relative mt-4 w-full">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search courses by title, topic, skill, or instructor…"
-                aria-label="Search courses"
-                className="h-11 w-full pl-10 pr-10 text-sm bg-card border-border shadow-xs"
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchInput("");
-                    setParam("q", "", "");
-                  }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label="Clear search input"
-                >
-                  <X className="size-4" />
-                </button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" asChild>
+                <Link href="/learning-paths">Learning paths</Link>
+              </Button>
+              {userId && (
+                <Button variant="outline" asChild>
+                  <Link href="/dashboard">My learning</Link>
+                </Button>
               )}
             </div>
+          </div>
 
-            {/* Category Shortcuts / Quick Domain Tabs */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 -mx-1 px-1 text-xs">
-              {DOMAIN_SHORTCUTS.map((item) => {
-                const isSelected = category.toLowerCase() === item.value.toLowerCase();
-                return (
-                  <button
-                    key={item.value}
-                    type="button"
-                    onClick={() => setParam("category", item.value, "all")}
-                    className={cn(
-                      "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors border",
-                      isSelected
-                        ? "border-foreground bg-foreground text-background font-semibold"
-                        : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground",
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="relative w-full">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search courses"
+              aria-label="Search courses"
+              className="pl-10 pr-12"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchInput("");
+                  setParam("q", "", "");
+                }}
+                className="absolute right-0 top-0 grid size-11 place-items-center rounded-md text-muted-foreground hover:text-foreground"
+                aria-label="Clear search input"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </section>
 
-        {/* Continue Learning Strip (if enrolled courses exist) */}
         {continueLearning.length > 0 && !hasActiveFilters && (
-          <section
-            aria-label="Continue your in-progress courses"
-            className="rounded-xl border border-border bg-card p-5"
-          >
-            <div className="mb-3.5 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <BookOpen className="size-4 text-foreground" aria-hidden="true" />
-                <h2 className="font-display text-sm font-bold tracking-tight text-foreground">
-                  In Progress ({continueLearning.length})
-                </h2>
-              </div>
-              <Link
-                href="/dashboard"
-                className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
-              >
-                All enrolled courses <ArrowRight className="size-3" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <section aria-label="Continue your in-progress courses">
+            <h2 className="mb-3 font-display text-base font-semibold text-foreground">In progress</h2>
+            <ul className="divide-y divide-border rounded-lg border border-border bg-card">
               {continueLearning.map(({ course, progressPct }) => (
-                <div
-                  key={course.id}
-                  className="group flex flex-col justify-between rounded-lg border border-border/80 bg-surface-1 p-3.5 transition-colors hover:border-border-strong"
-                >
-                  <div className="space-y-1">
-                    <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                      {course.category}
-                    </span>
-                    <h3 className="line-clamp-1 font-display text-xs font-bold text-foreground group-hover:text-primary transition-colors">
-                      {course.title}
-                    </h3>
+                <li key={course.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-medium text-foreground">{course.title}</h3>
+                    <p className="text-xs text-muted-foreground">{progressPct}% completed</p>
                   </div>
-
-                  <div className="mt-3 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>{progressPct}% completed</span>
-                      <span className="font-medium text-foreground">{course.durationHours}h total</span>
-                    </div>
-                    <Button size="sm" variant="default" className="w-full text-xs h-7 font-semibold" asChild>
-                      <Link href={`/courses/${course.id}/learn`}>
-                        <PlayCircle className="size-3.5 mr-1" />
-                        Resume
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
+                  <Button variant="outline" asChild>
+                    <Link href={`/courses/${course.id}/learn`} aria-label={`Resume ${course.title}`}>
+                      Resume
+                    </Link>
+                  </Button>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
 
-        {/* B. Course Discovery Controls & Catalog Grid */}
-        <div className="flex flex-col gap-5 min-w-0">
-          {/* Discovery Control Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
-            {/* Filter Sheet Trigger */}
-            <div>
-              <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
-                <SheetTrigger asChild>
-                  <Button variant="outline" size="sm" className="gap-2 text-xs font-medium">
-                    <Filter className="size-3.5" />
-                    Filter Courses
-                    {hasActiveFilters && (
-                      <span className="text-xs font-bold font-mono text-muted-foreground">(active)</span>
-                    )}
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="w-full max-w-xs p-5 overflow-y-auto">
-                  <SheetHeader className="mb-4 text-left">
-                    <SheetTitle className="font-display text-base">Filter Courses</SheetTitle>
-                    <SheetDescription className="text-xs">
-                      Refine results by domain, level, format, and duration.
-                    </SheetDescription>
-                  </SheetHeader>
-                  <EnterpriseFilterRail
-                    filters={filterState}
-                    onFilterChange={(k, v) => {
-                      handleFilterChange(k, v);
-                      setMobileFilterOpen(false);
-                    }}
-                    onClearFilters={() => {
-                      clearFilters();
-                      setMobileFilterOpen(false);
-                    }}
-                    totalResults={courses.length}
-                    categoryCounts={categoryCounts}
-                    className="border-0 p-0 shadow-none bg-transparent"
-                  />
-                </SheetContent>
-              </Sheet>
-            </div>
-
-              {/* Course match count */}
-              <div className="text-xs text-muted-foreground" aria-live="polite">
-                {totalCourses === 0 ? (
-                  <span>No courses found</span>
-                ) : (
-                  <span>
-                    Showing{" "}
-                    <strong className="font-semibold text-foreground">
-                      {(safePage - 1) * COURSES_PER_PAGE + 1}–
-                      {Math.min(safePage * COURSES_PER_PAGE, totalCourses)}
-                    </strong>{" "}
-                    of <strong className="font-semibold text-foreground">{totalCourses}</strong> courses
-                    {rawQ && (
-                      <>
-                        {" "}
-                        matching &ldquo;<span className="text-foreground">{rawQ}</span>&rdquo;
-                      </>
-                    )}
-                  </span>
-                )}
-              </div>
-
-              {/* Sort selector */}
-              <div className="flex items-center gap-2 ml-auto">
-                <span className="text-xs text-muted-foreground hidden sm:inline">Sort:</span>
-                <Select value={sort} onValueChange={(val) => setParam("sort", val, "popular")}>
-                  <SelectTrigger className="h-8 w-[170px] text-xs bg-card" aria-label="Sort courses">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent align="end">
-                    {SORT_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value} className="text-xs">
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {/* Active Filter Chips */}
-            {hasActiveFilters && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-muted-foreground">Active:</span>
-
-                {rawQ && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2.5 py-1 text-xs text-foreground">
-                    Keyword: &ldquo;{rawQ}&rdquo;
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchInput("");
-                        setParam("q", "", "");
-                      }}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </span>
-                )}
-
-                {category !== "all" && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2.5 py-1 text-xs text-foreground">
-                    Domain: {category}
-                    <button
-                      type="button"
-                      onClick={() => setParam("category", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </span>
-                )}
-
-                {learningPath !== "all" && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2.5 py-1 text-xs text-foreground">
-                    Path: {learningPaths.find((p) => p.id === learningPath)?.title ?? learningPath}
-                    <button
-                      type="button"
-                      onClick={() => setParam("path", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </span>
-                )}
-
-                {level !== "all" && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2.5 py-1 text-xs text-foreground capitalize">
-                    Level: {level}
-                    <button
-                      type="button"
-                      onClick={() => setParam("level", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </span>
-                )}
-
-                {format !== "all" && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2.5 py-1 text-xs text-foreground capitalize">
-                    Format: {format}
-                    <button
-                      type="button"
-                      onClick={() => setParam("format", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </span>
-                )}
-
-                {duration !== "all" && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2.5 py-1 text-xs text-foreground">
-                    Duration: {duration}
-                    <button
-                      type="button"
-                      onClick={() => setParam("duration", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </span>
-                )}
-
-                {hasBadge && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2.5 py-1 text-xs text-foreground">
-                    Verifiable Badge
-                    <button
-                      type="button"
-                      onClick={() => setParam("badge", "", "")}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </span>
-                )}
-
-                {price !== "all" && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2.5 py-1 text-xs text-foreground capitalize">
-                    {price}
-                    <button
-                      type="button"
-                      onClick={() => setParam("price", "all", "all")}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </span>
-                )}
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={clearFilters}
-                  className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  Clear all
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline">
+                  <Filter aria-hidden="true" />
+                  Filters{chips.length > 0 && ` (${chips.length})`}
                 </Button>
-              </div>
-            )}
+              </SheetTrigger>
+              <SheetContent side="left" className="w-full max-w-xs overflow-y-auto">
+                <SheetHeader>
+                  <SheetTitle>Filter courses</SheetTitle>
+                  <SheetDescription className="sr-only">Narrow the course list.</SheetDescription>
+                </SheetHeader>
+                <EnterpriseFilterRail
+                  filters={filterState}
+                  onFilterChange={(k, v) => {
+                    handleFilterChange(k, v);
+                    setMobileFilterOpen(false);
+                  }}
+                  onClearFilters={() => {
+                    clearFilters();
+                    setMobileFilterOpen(false);
+                  }}
+                  totalResults={courses.length}
+                  categoryCounts={categoryCounts}
+                />
+              </SheetContent>
+            </Sheet>
 
-            {/* C & D. Course Cards Grid / Empty State */}
-            {results.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card/60 py-16 text-center">
-                <SearchX className="size-10 text-muted-foreground/60" aria-hidden="true" />
-                <h2 className="font-display text-base font-bold text-foreground">
-                  No courses match your criteria
-                </h2>
-                <p className="max-w-md text-xs text-muted-foreground leading-relaxed">
-                  Try broadening your search keywords or resetting some filters to explore our full curriculum of engineering and cloud courses.
-                </p>
-                <Button variant="outline" size="sm" onClick={clearFilters} className="mt-2 text-xs">
-                  <RotateCcw className="mr-1.5 size-3" />
-                  Clear all filters
-                </Button>
-              </div>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {pagedCourses.map((course) => (
-                    <CourseCard key={course.id} course={course} />
-                  ))}
-                </div>
-
-                {/* Pagination Controls */}
-                {totalPages > 1 && (
-                  <nav
-                    aria-label="Catalog pagination"
-                    className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-6"
-                  >
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={safePage <= 1}
-                      onClick={() => setParam("page", String(safePage - 1), "1")}
-                      className="text-xs gap-1"
-                    >
-                      <ChevronLeft className="size-3.5" />
-                      Previous
-                    </Button>
-
-                    <div className="flex items-center gap-1 text-xs">
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
-                        const isCurrent = p === safePage;
-                        return (
-                          <button
-                            key={p}
-                            type="button"
-                            onClick={() => setParam("page", String(p), "1")}
-                            className={cn(
-                              "size-8 rounded-md text-xs font-medium transition-colors",
-                              isCurrent
-                                ? "bg-foreground text-background font-bold"
-                                : "text-muted-foreground hover:bg-secondary hover:text-foreground",
-                            )}
-                            aria-current={isCurrent ? "page" : undefined}
-                          >
-                            {p}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={safePage >= totalPages}
-                      onClick={() => setParam("page", String(safePage + 1), "1")}
-                      className="text-xs gap-1"
-                    >
-                      Next
-                      <ChevronRight className="size-3.5" />
-                    </Button>
-                  </nav>
-                )}
-              </>
-            )}
+            <Select value={sort} onValueChange={(val) => setParam("sort", val, "popular")}>
+              <SelectTrigger className="w-[210px] max-w-full" aria-label="Sort courses">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {SORT_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value} className="min-h-11">
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+
+          {chips.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {chips.map((chip) => (
+                <FilterChip key={chip.label} label={chip.label} onRemove={chip.onRemove} />
+              ))}
+              <Button variant="ghost" onClick={clearFilters}>
+                Clear all
+              </Button>
+            </div>
+          )}
+
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {totalCourses === 0
+              ? "No courses found"
+              : `${(safePage - 1) * COURSES_PER_PAGE + 1}–${Math.min(safePage * COURSES_PER_PAGE, totalCourses)} of ${totalCourses} courses`}
+          </p>
+
+          {results.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-card px-4 py-16 text-center">
+              <h2 className="font-display text-h3 text-foreground">No courses match</h2>
+              <p className="text-sm text-muted-foreground">Try a different search or fewer filters.</p>
+              <Button variant="outline" onClick={clearFilters}>
+                Clear all filters
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {pagedCourses.map((course) => (
+                  <CourseCard key={course.id} course={course} />
+                ))}
+              </div>
+
+              {totalPages > 1 && (
+                <nav aria-label="Catalog pagination" className="flex flex-wrap items-center justify-center gap-2 pt-6">
+                  <Button
+                    variant="outline"
+                    disabled={safePage <= 1}
+                    onClick={() => setParam("page", String(safePage - 1), "1")}
+                  >
+                    <ChevronLeft aria-hidden="true" />
+                    Previous
+                  </Button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                    <Button
+                      key={p}
+                      variant={p === safePage ? "default" : "outline"}
+                      size="icon"
+                      onClick={() => setParam("page", String(p), "1")}
+                      aria-label={`Page ${p}`}
+                      aria-current={p === safePage ? "page" : undefined}
+                    >
+                      {p}
+                    </Button>
+                  ))}
+                  <Button
+                    variant="outline"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setParam("page", String(safePage + 1), "1")}
+                  >
+                    Next
+                    <ChevronRight aria-hidden="true" />
+                  </Button>
+                </nav>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </MarketplaceStateProvider>
   );

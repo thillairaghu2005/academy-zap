@@ -7,8 +7,6 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize from "rehype-sanitize";
 import {
-  BookOpen,
-  Check,
   ChevronDown,
   FileText,
   LoaderCircle,
@@ -73,7 +71,7 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
     return (
       <PageContainer className="flex min-h-[60dvh] items-center justify-center">
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <LoaderCircle className="size-4 animate-spin" />
+          <LoaderCircle className="size-4 motion-safe:animate-spin" />
           Loading offline copy…
         </p>
       </PageContainer>
@@ -107,7 +105,7 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <WifiOff className="size-3.5 text-foreground" />
+            <WifiOff aria-hidden="true" className="size-3.5" />
             Offline copy · cached {formatLocalDateTime(cachedAt)}
           </p>
           <h1 className="mt-2 font-display text-h1">{course.title}</h1>
@@ -116,7 +114,7 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
             read from this device
           </p>
         </div>
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="outline" asChild>
           <Link href="/offline">All saved courses</Link>
         </Button>
       </div>
@@ -125,7 +123,7 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
         {/* Article body */}
         <div className="min-w-0">
           {activeLesson ? (
-            <ArticleCard lesson={activeLesson} course={course} />
+            <ArticleCard lesson={activeLesson} />
           ) : (
             <p className="text-sm text-muted-foreground">
               This course has no lessons saved.
@@ -134,7 +132,7 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
         </div>
 
         {/* Syllabus */}
-        <aside className="rounded-2xl border border-border bg-card p-4">
+        <aside className="min-w-0 rounded-lg border border-border bg-card p-4">
           <h2 className="text-sm font-semibold">Course content</h2>
           <div className="mt-3 flex flex-col gap-1">
             {course.syllabus.map((section) => {
@@ -150,7 +148,7 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
                         [section.id]: !isCollapsed,
                       }))
                     }
-                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs font-medium hover:bg-accent/60"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm font-medium hover:bg-muted"
                   >
                     <ChevronDown
                       className={cn(
@@ -169,32 +167,23 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
                             key={lesson.id}
                             type="button"
                             onClick={() => setActiveLessonId(lesson.id)}
+                            aria-current={active ? "true" : undefined}
                             className={cn(
-                              "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs transition-colors",
+                              "flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm",
                               active
-                                ? "bg-secondary text-foreground font-semibold"
-                                : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                                ? "bg-muted font-semibold text-foreground"
+                                : "text-muted-foreground hover:bg-muted hover:text-foreground",
                             )}
                           >
-                            <span
-                              className={cn(
-                                "grid size-5 shrink-0 place-items-center rounded-full border",
-                                active
-                                  ? "border-border text-foreground"
-                                  : "border-border text-muted-foreground",
-                              )}
-                            >
-                              {lesson.kind === "article" ? (
-                                <FileText className="size-3" />
-                              ) : (
-                                <span className="text-caption">
-                                  {formatClock(lesson.duration_seconds)}
-                                </span>
-                              )}
-                            </span>
+                            {lesson.kind === "article" ? (
+                              <FileText aria-hidden="true" className="size-4 shrink-0" />
+                            ) : null}
                             <span className="min-w-0 flex-1 truncate">
                               {lesson.title}
                             </span>
+                            {lesson.kind === "article" ? null : (
+                              <span className="text-caption">{formatClock(lesson.duration_seconds)}</span>
+                            )}
                           </button>
                         );
                       })}
@@ -210,32 +199,13 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
   );
 }
 
-function ArticleCard({ lesson, course }: { lesson: CourseLesson; course: Course }) {
-  const body = lesson.preview_body?.trim() || `## ${lesson.title}
-
-This lesson is available offline as part of your saved course. Review the idea, write down one practical takeaway, and return online when you are ready to continue with video content.
-
-### Offline study checklist
-
-- Read the lesson summary.
-- Capture one useful example in your notes.
-- Mark the next online session you want to complete.`;
+function ArticleCard({ lesson }: { lesson: CourseLesson }) {
+  const body = lesson.preview_body?.trim() || "This lesson has no text saved on this device. Go online to open it.";
   return (
-    <article className="rounded-3xl border border-border bg-card p-6 sm:p-10">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <BookOpen className="size-4" />
-        <span>{course.title}</span>
-        <span className="text-border">/</span>
-        <span>{lesson.title}</span>
-      </div>
-      <h2 className="mt-4 font-display text-h2">{lesson.title}</h2>
-      <div className="prose prose-slate mt-5 max-w-none text-sm leading-7 text-muted-foreground [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground [&_li]:my-1 [&_strong]:text-foreground">
+    <article className="rounded-lg border border-border bg-card p-6 sm:p-10">
+      <h2 className="font-display text-h2">{lesson.title}</h2>
+      <div className="prose prose-slate mt-5 max-w-none break-words leading-7 text-muted-foreground [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground [&_li]:my-1 [&_strong]:text-foreground">
         <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>{body}</ReactMarkdown>
-      </div>
-      <div className="mt-6 flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-4 py-3 text-xs text-foreground">
-        <Check className="size-4 text-foreground" />
-        Readable without a connection — no network was used to render this
-        page.
       </div>
     </article>
   );

@@ -60,8 +60,11 @@ function TopNavBreadcrumbs({ pathname }: { pathname: string }) {
         return (
           <span key={href} className="flex min-w-0 shrink-0 items-center gap-1.5">
             {index > 0 ? <ChevronRight className="size-3.5" aria-hidden="true" /> : null}
-            {current ? (
-              <span className="max-w-36 truncate font-medium text-foreground" aria-current="page">
+            {current || href === "/rank/verify" /* no index page */ ? (
+              <span
+                className={current ? "max-w-36 truncate font-medium text-foreground" : "max-w-36 truncate"}
+                aria-current={current ? "page" : undefined}
+              >
                 {label}
               </span>
             ) : (
@@ -108,7 +111,7 @@ export function TopNav() {
             >
               Continue <ArrowRight className="size-3.5" />
             </Link>
-            <GlobalSearch className="w-full justify-start rounded-xl bg-surface-1" />
+            <GlobalSearch className="min-w-0 flex-1 shrink justify-start rounded-xl bg-surface-1" />
          </div>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-3">

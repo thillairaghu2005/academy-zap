@@ -1,127 +1,21 @@
-"use client";
+import { ColorBlocks } from "@/components/shared/color-blocks";
 
-import * as React from "react";
-import {
-  Binary,
-  Bot,
-  BrainCircuit,
-  Braces,
-  Bug,
-  Cloud,
-  Code2,
-  Container,
-  Cpu,
-  Eye,
-  FileSearch,
-  FlaskConical,
-  GitBranch,
-  Globe,
-  HardDrive,
-  Layers,
-  Lock,
-  MonitorSmartphone,
-  Network,
-  Radar,
-  Search,
-  Server,
-  ShieldCheck,
-  Terminal,
-  Workflow,
-  Zap,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+const layouts = [
+  [["stepped", "left-6 top-0"], ["ell", "bottom-0 right-8"]],
+  [["bar", "left-8 top-0"], ["stepped", "bottom-0 right-6"]],
+  [["zigzag", "right-10 top-0"], ["ell", "bottom-0 left-0"]],
+  [["ell", "right-0 top-6"], ["bar", "bottom-0 left-10"]],
+] as const;
 
-import { cn } from "@/lib/utils";
-
-/**
- * Enterprise course thumbnail / category visual.
- *
- * Designed to provide a clean, restrained, monochromatic visual identity
- * inspired by AWS Skill Builder and IBM SkillsBuild course catalogs.
- * Uses subtle neutral surfaces, engineering gridlines, and monochrome iconography
- * instead of colorful rainbow gradients.
- */
-
-const CATEGORY_DEFAULT_ICONS: Record<string, LucideIcon> = {
-  Cybersecurity: ShieldCheck,
-  "Web Development": Code2,
-  Programming: Braces,
-  "Cloud & DevOps": Cloud,
-  "AI & ML": BrainCircuit,
-  Networking: Network,
-  Systems: Cpu,
-  "Software Engineering": GitBranch,
-};
-
-const COURSE_ICONS: Record<string, LucideIcon> = {
-  "d4e5f6a7-b8c9-4d0e-1f2a-3b4c5d6e7f8a": Terminal,
-  "linux-administration": Terminal,
-  "bash-scripting-for-engineers": Terminal,
-  "docker-and-kubernetes": Container,
-  "network-traffic-analysis": Radar,
-  "wireshark-packet-mastery": Radar,
-  "tcp-ip-deep-dive": Network,
-  "network-automation-python": Workflow,
-  "digital-forensics-fundamentals": FileSearch,
-  "practical-osint-recon": Search,
-  "malware-analysis-basics": Bug,
-  "soc-analyst-fundamentals": Eye,
-  "machine-learning-foundations": BrainCircuit,
-  "deep-learning-pytorch": Layers,
-  "ai-agents-automation": Bot,
-  "generative-ai-engineering": Zap,
-  "operating-systems-internals": HardDrive,
-  "system-design-interview-prep": Layers,
-  "full-stack-nextjs": Globe,
-  "modern-javascript": MonitorSmartphone,
-  "accessibility-first-frontend": Eye,
-  "aws-cloud-foundations": Server,
-  "cicd-engineering": Workflow,
-  "terraform-infrastructure-as-code": Layers,
-  "git-version-control-workflows": GitBranch,
-  "go-concurrency-in-practice": Binary,
-  "clean-code-software-architecture": FlaskConical,
-  "web-performance-engineering": Zap,
-  "nodejs-backend-engineering": Server,
-  "java-programming-foundations": Braces,
-  "advanced-java-oop": Braces,
-  "python-programming-masterclass": Terminal,
-  "computer-vision": Eye,
-  "lock-icon-demo": Lock,
-};
-
-export function CourseThumbnail({
-  courseId,
-  category,
-  className,
-}: {
-  courseId: string;
-  category: string;
-  className?: string;
-}) {
-  const Icon = COURSE_ICONS[courseId] ?? CATEGORY_DEFAULT_ICONS[category] ?? ShieldCheck;
-  const catCode = category ? category.toUpperCase().slice(0, 3) : "ZAP";
-
+/** Flat colour-block artwork, picked from the course id so a course always looks the same. */
+export function CourseThumbnail({ courseId }: { courseId: string }) {
+  const hash = [...courseId].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "relative h-full w-full overflow-hidden bg-neutral-900 border-b border-border/40 select-none",
-        className,
-      )}
-    >
-      {/* Monogram / watermark in background */}
-      <div className="absolute right-3 top-2 text-xs font-mono tracking-widest text-neutral-600 font-semibold uppercase">
-        {catCode}
-      </div>
-
-      {/* Center monochrome icon */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <Icon className="size-8 text-neutral-300 transition-transform duration-200 group-hover:scale-105" strokeWidth={1.6} />
-      </div>
-
-      {/* Bottom indicator */}
-      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-neutral-800" />
+    <div aria-hidden="true" className="relative aspect-[2/1] w-full overflow-hidden border-b border-border bg-surface-3">
+      {layouts[hash % layouts.length]!.map(([shape, position]) => (
+        // `block` overrides the component's hide-on-phones default: here the blocks are the image.
+        <ColorBlocks key={shape} shape={shape} className={`block ${position}`} />
+      ))}
     </div>
   );
 }

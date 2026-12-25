@@ -16,7 +16,7 @@ export const metadata: Metadata = buildMetadata({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="font-display text-xl font-semibold tracking-[-0.02em]">{title}</h2>
+      <h2 className="font-display text-h3">{title}</h2>
       <div className="mt-3 flex flex-col gap-3 text-sm leading-6 text-muted-foreground">{children}</div>
     </section>
   );
@@ -25,9 +25,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function PrivacyPage() {
   return (
     <PageContainer as="main" id="main-content">
-      <div className="mx-auto max-w-3xl py-12">
-        <h1 className="font-display text-h1 font-bold">Privacy Policy</h1>
-        <LastUpdated date="2026-08-24" className="mt-4" />
+      <div className="mx-auto max-w-3xl rounded-lg border border-border bg-card p-6 sm:p-10">
+        <h1 className="font-display text-h1">Privacy Policy</h1>
+        <LastUpdated date="2026-12-25" className="mt-4" />
         <p className="mt-8 text-sm leading-6 text-muted-foreground">
           This policy explains what Zapsters stores, why, and what never leaves your device. It applies to this
           website and the learning platform it hosts.
@@ -35,9 +35,9 @@ export default function PrivacyPage() {
 
         <Section title="The short version">
           <p>
-            Zapsters runs as a frontend-first demo deployment. Your account details, learning progress, cart, and
-            activity events are stored locally in your own browser. They are not transmitted to a Zapsters server,
-            sold, or shared with advertisers.
+            In the demo, your account details, learning progress, cart, and activity events stay in your own
+            browser. When the site is connected to the Zapsters server, your account, progress, and submissions are
+            stored there. We do not sell them or share them with advertisers.
           </p>
         </Section>
 
@@ -65,11 +65,7 @@ export default function PrivacyPage() {
         </Section>
 
         <Section title="Payments">
-          <p>
-            Paid plans are processed by a third-party payment provider on its hosted checkout page. Card numbers and
-            payment credentials are entered on the provider&rsquo;s infrastructure and are never sent to or stored by
-            Zapsters. In the current sandbox deployment no real charges are made.
-          </p>
+          <p>Payments are not open yet. No real charges are made and no card details are collected.</p>
         </Section>
 
         <Section title="Data we do not collect">
@@ -94,7 +90,7 @@ export default function PrivacyPage() {
         <Section title="Contact">
           <p>
             For privacy questions, open a ticket via{" "}
-            <Link href="/support" className="font-medium text-primary hover:underline">
+            <Link href="/support" className="font-medium text-foreground underline">
               Support
             </Link>
             , or email our team at <span className="font-mono text-xs">[support email — to be configured]</span>.

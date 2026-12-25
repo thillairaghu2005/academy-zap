@@ -24,10 +24,10 @@ export const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-5 py-2 has-[>svg]:px-3",
-         sm: "h-10 gap-1.5 px-4 text-caption has-[>svg]:px-2.5",
+         sm: "h-11 gap-1.5 px-4 text-caption has-[>svg]:px-2.5",
         lg: "h-11 px-6 has-[>svg]:px-4",
         icon: "size-11",
-        "icon-sm": "size-10",
+        "icon-sm": "size-11",
       },
       sheen: {
         false: "",

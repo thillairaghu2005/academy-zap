@@ -1,5 +1,4 @@
 import * as React from "react";
-import { Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LastUpdatedProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -11,11 +10,11 @@ export function LastUpdated({ date, className, ...props }: LastUpdatedProps) {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 
   return (
-    <div className={cn("flex items-center gap-1.5 text-sm text-muted-foreground", className)} {...props}>
-      <Clock className="size-4" />
+    <div className={cn("text-sm text-muted-foreground", className)} {...props}>
       <span>Last updated: <time dateTime={new Date(date).toISOString()}>{formattedDate}</time></span>
     </div>
   );

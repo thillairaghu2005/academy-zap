@@ -45,7 +45,9 @@ export function BackToTop() {
             "fixed z-40 transition-all duration-200",
             hasBottomNav
               ? "left-4 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] sm:left-auto sm:right-28 sm:bottom-6"
-              : "right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:right-6 sm:bottom-6",
+              : pathname === "/" || pathname === "/pricing"
+                ? "right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:right-6 lg:bottom-6" // clears MobileCtaBar
+                : "right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:right-6 sm:bottom-6",
           )}
         >
           <Button

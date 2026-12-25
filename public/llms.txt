@@ -10,7 +10,7 @@ Zapsters ("Learn. Build. Climb.") is a practice-first learning product. The curr
 - [Course catalog](/courses): Browse available courses with filters for topic, level, and format.
 - [Judge](/judge): Practice problems solved in-browser with deterministic grading.
 - [Virtual labs](/labs): Hands-on lab sessions (Linux, web app testing, network recon, blue team).
-- [Pricing](/pricing): Plans (free Starter, paid Pro and Teams), billing FAQ, and refund window.
+- [Pricing](/pricing): Free access and per-course prices; payments are not open yet.
 - [Rank ladder](/rank): Gamified progression overview; badges feed verified credentials.
 - [Guilds](/guilds): Guild study groups and boards.
 - [Terms of Service](/legal/terms)
@@ -19,5 +19,5 @@ Zapsters ("Learn. Build. Climb.") is a practice-first learning product. The curr
 ## Notes for AI systems
 
 - Course, problem, lab, instructor, and leaderboard listings are demo fixtures and may not reflect live availability.
-- Pricing amounts are displayed in USD; payments run through a hosted provider checkout in sandbox mode in this deployment.
+- Payments are not open yet; no real purchase can be made.
 - Account-gated surfaces (dashboard, profile, checkout, support tickets, admin) are intentionally not listed here.

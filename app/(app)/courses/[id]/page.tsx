@@ -54,7 +54,7 @@ export default async function CoursePage({
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Course", name: course.title, description: course.description, provider: { "@type": "Organization", name: "Zapsters", url: "https://zapsters.dev" }, instructor: { "@type": "Person", name: course.instructor.display_name }, aggregateRating: course.review_count ? { "@type": "AggregateRating", ratingValue: course.rating, reviewCount: course.review_count } : undefined }} />
-      <div className="mx-auto max-w-5xl px-4 pt-8 sm:px-6 lg:px-8"><Breadcrumbs items={[{ label: "Courses", href: "/courses" }, { label: course.title }]} /></div>
+      <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8"><Breadcrumbs items={[{ label: "Courses", href: "/courses" }, { label: course.title }]} /></div>
       <CourseDetailClient course={course} previewMode={previewMode} />
     </>
   );

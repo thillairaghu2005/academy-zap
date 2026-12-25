@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PageContainer } from "@/components/shared/page-container";
-import { Sparkles } from "lucide-react";
 
 import { trackEvent } from "@/lib/analytics";
 
@@ -20,10 +19,7 @@ export function ThankYouClient() {
   return (
     <PageContainer className="flex items-center justify-center min-h-[70vh]" as="main" id="main-content">
       <div className="text-center">
-        <div className="mx-auto flex items-center justify-center mb-6 text-foreground">
-          <Sparkles className="size-10" />
-        </div>
-        <h1 className="font-display text-h1 font-bold">You&apos;re all set!</h1>
+        <h1 className="font-display text-h1">You&apos;re all set!</h1>
         <p className="mt-4 text-muted-foreground max-w-sm mx-auto">
           Your Zapsters account is ready. A good first move: pick a course and finish lesson one today.
         </p>

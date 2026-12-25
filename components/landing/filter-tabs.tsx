@@ -15,7 +15,7 @@ export interface FilterTabsProps {
 export function FilterTabs({ tabs, value, onChange, label }: FilterTabsProps) {
   return (
     <div
-      className="flex max-w-full gap-6 overflow-x-auto border-b border-border pb-px"
+      className="flex max-w-full gap-6 overflow-x-auto border-b border-border"
       aria-label={label}
       role="group"
     >
@@ -28,10 +28,10 @@ export function FilterTabs({ tabs, value, onChange, label }: FilterTabsProps) {
             aria-pressed={active}
             onClick={() => onChange(tab.value)}
             className={cn(
-              "whitespace-nowrap pb-2 text-sm font-bold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring",
+              "min-h-11 min-w-11 shrink-0 whitespace-nowrap border-b-2 text-[0.9375rem] font-medium transition-colors focus-visible:-outline-offset-2 motion-reduce:transition-none",
               active
-                ? "border-b-2 border-foreground text-foreground"
-                : "text-muted-foreground hover:text-foreground",
+                ? "border-foreground text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {tab.label}

@@ -2,13 +2,13 @@
   "name": "Zapsters Academy — Learn. Build. Prove.",
   "short_name": "Zapsters Academy",
   "id": "/",
-  "description": "Learn the technology. Build the capability. Prove the skill. Structured technical learning paths, hands-on sandboxes, deterministic code judge, and verifiable credentials.",
+  "description": "Technical courses, labs, a code judge and verifiable credentials.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],
   "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "background_color": "#edf0f2",
   "icons": [
     {
       "src": "/icons/favicon-16x16.png",

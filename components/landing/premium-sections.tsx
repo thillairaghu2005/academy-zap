@@ -1,64 +1,49 @@
-"use client";
-
-import * as React from "react";
 import Link from "next/link";
-import { m as motion } from "framer-motion";
-import { Check, ChevronDown, Play, ShieldCheck, Star, ArrowRight, BadgeCheck, CreditCard, Info, Lock } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
-import { MARKETING_FAQ, MARKETING_TESTIMONIALS, MARKETING_PLANS } from "@/lib/fixtures/seed/marketing";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { JsonLd } from "@/components/seo/json-ld";
-import { motionSprings } from "@/components/motion/motion-tokens";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-import { cn } from "@/lib/utils";
+const faq = [
+  {
+    question: "Is Zapsters free to try?",
+    answer: "Yes. You can create a free account and take the courses marked free.",
+  },
+  {
+    question: "Can I buy paid courses?",
+    answer: "Not yet. Payments are not built, so paid courses stay locked.",
+  },
+  {
+    question: "Who makes the courses?",
+    answer: "Zapsters writes and publishes its own courses. It is not a marketplace.",
+  },
+  {
+    question: "Can I learn on a phone?",
+    answer: "Yes. The site is designed to work on narrow screens and touch.",
+  },
+  {
+    question: "How does progression work?",
+    answer: "Completed lessons, Code Judge submissions and lab objectives earn XP, which builds your rank and streak.",
+  },
+];
 
-
-
-export function PricingSection({ standalone = false, headingAs = "h2" }: { standalone?: boolean; headingAs?: "h1" | "h2" }) {
-  return <DetailedPricingSection standalone={standalone} headingAs={headingAs} />;
-}
-
-export function TestimonialWall() {
-  const [active, setActive] = React.useState<(typeof MARKETING_TESTIMONIALS)[number] | null>(null);
+export function FaqSection({ headingAs: Heading = "h2" }: { headingAs?: "h1" | "h2" }) {
+  const jsonLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) };
   return (
-    <section className="bg-background">
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Learner signal</p><h2 className="mt-3 font-display font-semibold text-3xl tracking-[-0.045em]">Progress is measured in shipped code and active defense.</h2></div><p className="max-w-md text-sm leading-6 text-muted-foreground">A rigorous environment for engineers who demand hands-on practice, verified skills, and absolute clarity on what to learn next.</p></div>
-        <div className="mt-9 grid gap-4 lg:grid-cols-3">
-          {MARKETING_TESTIMONIALS.map((testimonial) => (
-            <Card key={testimonial.name} className={cn("p-6", testimonial.featured && "border-border bg-surface-2")}>
-              <div role="img" className="flex items-center gap-1 text-foreground" aria-label={`${testimonial.rating} out of 5 stars`}>{Array.from({ length: testimonial.rating }).map((_, index) => <Star key={index} className="size-3.5 fill-current" />)}</div>
-              <p className="mt-5 font-display text-xl font-medium leading-8 tracking-[-0.025em]">&ldquo;{testimonial.quote}&rdquo;</p>
-              <div className="mt-7 flex items-center gap-3"><span className="grid size-9 place-items-center rounded-full bg-secondary border border-border text-xs font-semibold text-foreground">{testimonial.initials}</span><div><p className="text-sm font-semibold">{testimonial.name}</p><p className="text-xs text-muted-foreground">{testimonial.role}</p></div><button type="button" onClick={() => setActive(testimonial)} className="ml-auto inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground" aria-label={`Play video testimonial from ${testimonial.name}`}><Play className="size-3.5 fill-current" /></button></div>
-            </Card>
-          ))}
-        </div>
-      </div>
-      <Dialog open={Boolean(active)} onOpenChange={(open) => !open && setActive(null)}>
-        <DialogContent><DialogHeader><DialogTitle>{active?.name}&apos;s Zapsters story</DialogTitle><DialogDescription>{active?.role}</DialogDescription></DialogHeader><div className="grid aspect-video place-items-center rounded-xl bg-primary-deep text-primary-foreground"><Play className="size-12 fill-current" /><p className="sr-only">Demo testimonial video preview</p></div><p className="text-sm leading-6 text-muted-foreground">This video-style testimonial is a frontend demo preview. The real experience remains the same: focused lessons, practical work, and a record of progress.</p></DialogContent>
-      </Dialog>
-    </section>
-  );
-}
-
-export function FaqSection() {
-  const [open, setOpen] = React.useState(0);
-  const jsonLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: MARKETING_FAQ.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) };
-  return (
-    <section className="bg-surface-1">
+    <section>
       <JsonLd data={jsonLd} />
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-16 items-start">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Questions, answered</p>
-            <h2 className="mt-3 font-display text-h2 font-semibold">A clear start, without the fine print.</h2>
-          </div>
-          <div className="space-y-2 rounded-xl border border-border bg-card p-2">
-            {MARKETING_FAQ.map((item, index) => { const expanded = open === index; return <div key={item.question} className="rounded-lg overflow-hidden"><button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? -1 : index)} className="flex min-h-14 w-full items-center justify-between gap-4 rounded-lg px-5 py-4 text-left text-sm font-semibold outline-none transition-colors hover:bg-surface-1 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6"><span className="leading-snug">{item.question}</span><ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", expanded && "rotate-180 text-foreground")} /></button>{expanded ? <div className="px-5 pb-5 text-sm leading-6 text-muted-foreground sm:px-6 sm:pb-6">{item.answer}</div> : null}</div>; })}
-          </div>
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-8 sm:py-20">
+        <Heading className="text-center font-display text-h2">Questions</Heading>
+        <div className="mt-8 divide-y divide-border rounded-lg border border-border bg-card">
+          {faq.map((item, index) => (
+            <details key={item.question} name="faq" open={index === 0} className="group">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 font-medium focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
+                {item.question}
+                <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" />
+              </summary>
+              <p className="px-5 pb-5 text-muted-foreground">{item.answer}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>
@@ -67,24 +52,14 @@ export function FaqSection() {
 
 export function FinalCta() {
   return (
-    <section className="bg-primary-deep text-primary-foreground">
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1fr_auto] lg:items-center lg:px-10">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/65">Your next session is waiting</p>
-          <h2 className="mt-3 max-w-2xl font-display text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">Deploy your first lab.</h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-white/70">Create a free account, spin up an isolated environment, and start building verified engineering skills today.</p>
-        </div>
-        <div className="flex w-full max-w-md flex-col gap-3 sm:flex-row lg:w-auto lg:flex-row">
-          <Button variant="secondary" size="lg" asChild className="w-full sm:w-auto" data-analytics-label="final-cta-start-free">
+    <section className="border-t border-border bg-card">
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-8 sm:py-20">
+        <h2 className="font-display text-h2">Start with a free course.</h2>
+        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+          <Button size="lg" asChild data-analytics-label="final-cta-start-free">
             <Link href="/register">Start free</Link>
           </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            asChild
-            className="w-full border-white/30 bg-transparent text-primary-foreground hover:bg-white/10 hover:text-primary-foreground sm:w-auto"
-            data-analytics-label="final-cta-browse-catalog"
-          >
+          <Button variant="outline" size="lg" asChild data-analytics-label="final-cta-browse-catalog">
             <Link href="/courses">Browse the catalog</Link>
           </Button>
         </div>
@@ -93,112 +68,39 @@ export function FinalCta() {
   );
 }
 
-export function MarketingProofBar() {
-  return <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground"><span className="flex items-center gap-2"><ShieldCheck className="size-4 text-foreground" /> Demo-safe by design</span><span className="flex items-center gap-2"><Check className="size-4 text-foreground" /> No credit card required</span></div>;
-}
+const plans = [
+  {
+    name: "Free",
+    description: "A free account and every course marked free.",
+    cta: "Start free",
+    href: "/register",
+    variant: "default",
+  },
+  {
+    name: "Paid courses",
+    description: "Each course shows its own price. Payments are not open yet, so they cannot be bought for now.",
+    cta: "Browse courses",
+    href: "/courses",
+    variant: "outline",
+  },
+] as const;
 
-export function DetailedPricingSection({ standalone = false, headingAs: Heading = "h2" }: { standalone?: boolean; headingAs?: "h1" | "h2" }) {
-  const [yearly, setYearly] = React.useState(false);
-
+export function DetailedPricingSection({ headingAs: Heading = "h2" }: { headingAs?: "h1" | "h2" }) {
   return (
-    <section id="pricing" className={cn("bg-surface-1", standalone ? "min-h-[calc(100dvh-5rem)]" : "")}>
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Simple plans, serious practice</p>
-            <Heading
-              className="mt-3 max-w-2xl font-display text-h2"
-            >Choose the amount of structure you need.</Heading>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">Start free, build a rhythm, and upgrade when the next level of feedback is worth it.</p>
-          </div>
-          <div className="relative inline-flex w-fit items-center rounded-lg border border-border bg-card p-1 text-sm shadow-sm" role="group" aria-label="Billing interval">
-            {(["Monthly", "Yearly"] as const).map((option) => {
-              const active = yearly === (option === "Yearly");
-              const button = (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setYearly(option === "Yearly")}
-                  aria-pressed={active}
-                  className={cn(
-                    "relative z-10 rounded-md px-3 py-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                    active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId="billing-pill"
-                      className="absolute inset-0 -z-10 rounded-md bg-primary"
-                      transition={motionSprings.default}
-                    />
-                  ) : null}
-                  {option}
-                  {option === "Yearly" ? <span className="ml-1 text-xs font-semibold">-20%</span> : null}
-                </button>
-              );
-              return option === "Yearly" ? (
-                <Tooltip key={option}>
-                  <TooltipTrigger asChild>{button}</TooltipTrigger>
-                  <TooltipContent side="bottom">Billed once per year — roughly two months free versus monthly.</TooltipContent>
-                </Tooltip>
-              ) : (
-                button
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
-          {MARKETING_PLANS.map((plan) => {
-            const href =
-              plan.name === "Starter"
-                ? "/register"
-                : `/register?plan=${plan.name.toLowerCase()}`;
-            return (
-              <Card key={plan.name} className={cn("relative flex h-full flex-col p-6 sm:p-7", plan.highlighted && "border-border shadow-md")}>
-                {plan.highlighted ? <span className="absolute right-5 top-5 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-foreground">Most popular</span> : null}
-                <p className="text-sm font-semibold">{plan.name}</p>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{plan.description}</p>
-                <div className="mt-7 flex items-end gap-1">
-                  <span className="font-display text-4xl font-semibold tracking-[-0.06em]">{plan.monthly === 0 ? "Free" : `$${yearly ? plan.yearly : plan.monthly}`}</span>
-                  {plan.monthly > 0 ? <span className="mb-1 text-xs text-muted-foreground">/ month{yearly ? ", billed yearly" : ""}</span> : null}
-                </div>
-                <ul className="mt-7 grid flex-1 content-start gap-3 pt-4 text-sm text-muted-foreground">
-                  {plan.features.map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-foreground" />{feature}</li>)}
-                </ul>
-                <Button className="mt-8 w-full" variant={plan.highlighted ? "default" : "outline"} asChild>
-                  <Link href={href}>
-                    {plan.cta}
-                    <ArrowRight />
-                  </Link>
-                </Button>
-              </Card>
-            );
-          })}
-        </div>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5"><ShieldCheck className="size-4 text-foreground" /> 30-day money-back guarantee</span>
-          <span className="flex items-center gap-1.5"><Check className="size-4 text-foreground" /> Cancel anytime</span>
-          <span className="flex items-center gap-1.5"><CreditCard className="size-4 text-muted-foreground" /> USD · taxes added at checkout</span>
-          <span className="flex items-center gap-1.5"><BadgeCheck className="size-4 text-muted-foreground" /> Group plans for teams</span>
-        </div>
-        <div className="mx-auto mt-8 flex max-w-md items-center justify-center gap-3">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                tabIndex={0}
-                role="note"
-                aria-label="Payments are PCI-DSS compliant via our payment provider. Zapsters never stores card numbers."
-                className="flex cursor-help items-center gap-1.5 rounded text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Lock className="size-3.5" /> PCI-DSS via our payment provider
-                <Info className="size-3" aria-hidden="true" />
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="max-w-56 text-center normal-case tracking-normal">
-              Card details are handled by our PCI-DSS compliant payment provider. Zapsters never sees or stores them.
-            </TooltipContent>
-          </Tooltip>
+    <section id="pricing">
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-8 sm:py-20">
+        <Heading className="font-display text-h1">Pricing</Heading>
+        <p className="mt-3 text-muted-foreground">Start free. All courses are made by Zapsters.</p>
+        <div className="mt-10 grid gap-4 text-left sm:grid-cols-2">
+          {plans.map((plan) => (
+            <div key={plan.name} className="flex flex-col rounded-lg border border-border bg-card p-6">
+              <h2 className="font-display text-h3">{plan.name}</h2>
+              <p className="mt-2 flex-1 text-muted-foreground">{plan.description}</p>
+              <Button className="mt-6 w-full" variant={plan.variant} asChild>
+                <Link href={plan.href}>{plan.cta}</Link>
+              </Button>
+            </div>
+          ))}
         </div>
       </div>
     </section>

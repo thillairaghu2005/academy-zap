@@ -52,10 +52,6 @@ export function BuyNowButton({
   });
   const product = catalogQuery.data;
   const outOfStock = product ? product.stock < quantity : false;
-  const lowStock =
-    product && !outOfStock && product.stock > 0 && product.stock <= 3
-      ? product.stock
-      : 0;
 
   const mutation = useMutation({
     mutationFn: () => buyNow(userId, productId, quantity),
@@ -120,10 +116,6 @@ export function BuyNowButton({
       {outOfStock ? (
         <p className="text-caption font-medium text-muted-foreground">
           Out of stock — check back later.
-        </p>
-      ) : lowStock > 0 ? (
-        <p className="text-caption font-medium text-muted-foreground">
-          Only {lowStock} left in stock.
         </p>
       ) : null}
     </div>

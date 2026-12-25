@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 export async function generateMetadata({ params }: { params: Promise<{ credentialId: string }> }): Promise<Metadata> {
   const { credentialId } = await params;
   try { const credential = await verifyBadge(credentialId); return buildMetadata({ title: `${credential.badge_name} · Credential`, description: `Verify ${credential.badge_name} awarded to ${credential.subject.display_name}.`, path: `/rank/verify/${credentialId}`, keywords: ["certificate", "credential", credential.claim.category], index: true }); }
-  catch { return buildMetadata({ title: "Credential Verify", description: "Independent credential re-verification.", path: `/rank/verify/${credentialId}` }); }
+  catch { return buildMetadata({ title: "Credential Verify", description: "Check a Zapsters credential.", path: `/rank/verify/${credentialId}` }); }
 }
 
 export default async function VerifyPage({

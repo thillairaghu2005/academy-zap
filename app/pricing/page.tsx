@@ -7,8 +7,7 @@ import { MobileCtaBar } from "@/components/shared/mobile-cta-bar";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description:
-    "Start free, then upgrade to Pro for all courses, labs, and assessments, or Teams for group practice. 30-day money-back guarantee on paid plans.",
+  description: "Start free with Zapsters courses. Paid courses are priced individually; payments are not open yet.",
   alternates: { canonical: "/pricing" },
   robots: { index: true, follow: true },
 };
@@ -17,8 +16,8 @@ export default function PricingPage() {
   return (
     <div className="min-h-dvh overflow-x-hidden bg-background">
       <MarketingNav />
-      <main>
-        <DetailedPricingSection standalone headingAs="h1" />
+      <main id="main-content">
+        <DetailedPricingSection headingAs="h1" />
         <FaqSection />
         <FinalCta />
       </main>

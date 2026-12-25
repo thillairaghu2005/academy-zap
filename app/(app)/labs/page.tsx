@@ -5,8 +5,7 @@ import { LabCatalogClient } from "@/components/lab/catalog-client";
 
 export const metadata: Metadata = {
   title: "Virtual Labs",
-  description:
-    "Lab Engine — TryHackMe-shaped virtual labs. Provision isolated sandboxes, drive a real terminal, and capture flags.",
+  description: "Hands-on virtual labs you run in your browser.",
 };
 
 export default function LabsPage() {

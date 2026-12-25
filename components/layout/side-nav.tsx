@@ -80,7 +80,7 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="flex flex-col gap-1">
       {sideNavGroups.map((group) => (
         <div key={group.label}>
-            <p className="px-3 pb-1.5 pt-5 text-caption font-semibold uppercase tracking-widest text-muted-foreground/60">
+            <p className="px-3 pb-1.5 pt-5 text-caption font-semibold uppercase tracking-widest text-muted-foreground">
             {group.label}
           </p>
           {group.items.map((item) => {

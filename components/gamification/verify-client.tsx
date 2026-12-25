@@ -3,123 +3,36 @@
 import * as React from "react";
 import { formatLongEnglishDate } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
-import {
-  BadgeCheck,
-  BadgeX,
-  CalendarDays,
-  Fingerprint,
-  Hash,
-  ShieldCheck,
-  ShieldQuestion,
-  Sparkles,
-  Stamp,
-  Trophy,
-} from "lucide-react";
+import { BadgeCheck, BadgeX, ShieldQuestion } from "lucide-react";
 
 import { verifyBadge } from "@/lib/fixtures/services/gamification";
 import { Logo } from "@/components/layout/logo";
-import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { TrustBadge } from "@/components/shared/trust-badge";
 
 const STATUS_META = {
   verified: {
     label: "Verified credential",
     icon: BadgeCheck,
-    text: "text-foreground",
-    ink: "text-foreground",
-    ring: "border-primary/40 bg-primary/10",
-    art: "bg-primary",
-    description: "This credential is valid and backed by an intact Zapsters ledger.",
+    text: "text-success-strong",
+    description: "This credential is valid.",
   },
   flagged: {
-    label: "Pending integrity review",
+    label: "Under review",
     icon: ShieldQuestion,
-    text: "text-foreground",
-    ink: "text-foreground",
-    ring: "border-border bg-secondary",
-    art: "bg-muted",
-    description: "Public trust is paused while the underlying activity is reviewed.",
+    text: "text-warning-strong",
+    description: "Don't rely on this credential until the review ends.",
   },
   revoked: {
     label: "Credential revoked",
     icon: BadgeX,
-    text: "text-muted-foreground",
-    ink: "text-muted-foreground",
-    ring: "border-border bg-secondary",
-    art: "bg-muted",
-    description: "This credential no longer certifies the underlying achievement.",
+    text: "text-foreground",
+    description: "This credential is no longer valid.",
   },
 } as const;
-
-function VerificationLoading() {
-  return (
-    <PageContainer className="max-w-5xl">
-      <div className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-xl">
-        <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:p-14">
-          <Skeleton className="aspect-square w-full rounded-[1.5rem]" />
-          <div className="flex flex-col justify-center gap-4">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-12 w-4/5" />
-            <Skeleton className="h-5 w-3/5" />
-            <Skeleton className="mt-5 h-24 w-full" />
-            <Skeleton className="h-20 w-full" />
-          </div>
-        </div>
-      </div>
-    </PageContainer>
-  );
-}
-
-function CredentialArt({
-  badgeName,
-  category,
-  status,
-}: {
-  badgeName: string;
-  category: string;
-  status: keyof typeof STATUS_META;
-}) {
-  const meta = STATUS_META[status];
-  const Icon = meta.icon;
-  return (
-    <div
-      className="relative aspect-square overflow-hidden rounded-[1.5rem] border border-border bg-neutral-950 p-5 shadow-lg"
-      aria-label={`${badgeName} credential artwork`}
-    >
-      <div className="relative flex h-full flex-col justify-between text-white">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.22em] text-white/60">
-            <Trophy className="size-3.5 text-white/80" />
-            Zapsters credential
-          </div>
-          <span className="rounded-full border border-white/15 px-2 py-1 font-mono text-xs uppercase tracking-wider text-white/60">
-            {category}
-          </span>
-        </div>
-
-        <div className="mx-auto grid size-44 place-items-center rounded-full border border-white/15 bg-white/5 sm:size-52">
-          <div className="grid size-32 place-items-center rounded-full border border-white/25 bg-neutral-900 sm:size-40">
-            <Icon className="size-16 text-white" strokeWidth={1.25} />
-          </div>
-        </div>
-
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <p className="font-display text-xl font-semibold">{badgeName}</p>
-            <p className="mt-1 font-mono text-xs uppercase tracking-widest text-white/50">
-              Skill signal / {status}
-            </p>
-          </div>
-          <Sparkles className="size-5 text-white/80" />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function VerifyClient({ credentialId }: { credentialId: string }) {
   const { data, isLoading, isError, refetch } = useQuery({
@@ -128,13 +41,23 @@ export function VerifyClient({ credentialId }: { credentialId: string }) {
     retry: false,
   });
 
-  if (isLoading) return <VerificationLoading />;
+  if (isLoading) {
+    return (
+      <PageContainer narrow>
+        <Card className="space-y-4 p-5 sm:p-8" aria-busy="true" aria-label="Checking credential">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-10 w-4/5" />
+          <Skeleton className="h-32 w-full" />
+        </Card>
+      </PageContainer>
+    );
+  }
   if (isError || !data) {
     return (
       <PageContainer narrow>
         <ErrorState
           title="Credential not found"
-          message="No credential with this id exists. It may be a forged or edited screenshot."
+          message="We couldn't verify this credential ID. Check the link and try again."
           code="credential_not_found"
           onRetry={() => refetch()}
         />
@@ -144,112 +67,45 @@ export function VerifyClient({ credentialId }: { credentialId: string }) {
 
   const meta = STATUS_META[data.status];
   const StatusIcon = meta.icon;
-  const earnedDate = formatLongEnglishDate(data.claim.earned_at);
+  const details = [
+    ["Awarded to", data.subject.display_name],
+    ["Skill area", data.claim.category],
+    ["Rank at issue", `${data.claim.rank_name}, level ${data.claim.level}`],
+    ["Date earned", formatLongEnglishDate(data.claim.earned_at)],
+    ["Credential ID", credentialId],
+  ];
 
   return (
-    <PageContainer className="max-w-5xl">
-      <div className="motion-safe:animate-fade-up overflow-hidden rounded-[2rem] border border-border bg-card shadow-xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 bg-secondary/30 px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-3">
-            <Logo size={30} linkTo={null} />
-            <div>
-              <p className="font-display text-sm font-semibold">Zapsters</p>
-              <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                Credential verification
-              </p>
+    <PageContainer narrow>
+      <Card className="p-5 sm:p-8">
+        <Logo size={30} linkTo={null} />
+        <p className={cn("mt-6 flex items-center gap-2 font-semibold", meta.text)}>
+          <StatusIcon className="size-5" aria-hidden="true" />
+          {meta.label}
+        </p>
+        <h1 className="mt-2 break-words font-display text-h1 text-foreground">{data.badge_name}</h1>
+        <p className="mt-2 text-muted-foreground">
+          {meta.description} {data.note}
+        </p>
+
+        <dl className="mt-6 divide-y divide-border border-y border-border">
+          {details.map(([label, value]) => (
+            <div key={label} className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="min-w-0 break-words font-medium text-foreground">{value}</dd>
             </div>
-          </div>
-          <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
-            <Fingerprint className="size-3.5" />
-            /verify/{credentialId}
-          </p>
-        </header>
+          ))}
+        </dl>
 
-        <div className="grid gap-8 p-5 sm:p-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12 lg:p-12">
-          <CredentialArt
-            badgeName={data.badge_name}
-            category={data.claim.category}
-            status={data.status}
-          />
-
-          <div className="flex flex-col justify-center">
-            <div className={cn("inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold", meta.ring, meta.text)}>
-              <StatusIcon className="size-4" />
-              {meta.label}
-            </div>
-            <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              Verified achievement
-            </p>
-            <h1 className="mt-3 max-w-xl font-display text-hero leading-[0.95]">
-              {data.badge_name}
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">
-              Awarded to <span className="font-semibold text-foreground">{data.subject.display_name}</span> for demonstrated skill in {data.claim.category}.
-            </p>
-
-            <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              <DetailRow icon={Trophy} label="Rank at issuance" value={`${data.claim.rank_name} · level ${data.claim.level}`} />
-              <DetailRow icon={CalendarDays} label="Date earned" value={earnedDate} />
-            </div>
-
-            <div className={cn("mt-5 rounded-xl border px-4 py-3 text-sm leading-relaxed", meta.ring, meta.text)}>
-              <p className="font-medium">{meta.description}</p>
-              <p className="mt-1 opacity-80">{data.note}</p>
-            </div>
-          </div>
-        </div>
-
-        <footer className="grid gap-5 bg-secondary/20 px-5 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:px-8">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="size-6 text-foreground shrink-0" />
-            <div>
-              <p className="text-sm font-semibold">Issued and verified by Zapsters</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">Independent re-verification against current ledger truth</p>
-            </div>
-            <TrustBadge kind="verified" label="Certificate verification" detail="The credential status is checked against the current server-owned record." />
-          </div>
-          <Button variant="outline" size="sm" asChild>
-            <a href="https://linkedin.com" target="_blank" rel="noreferrer">
-              Share on LinkedIn
-            </a>
-          </Button>
-        </footer>
-
-        <details className="px-5 py-4 sm:px-8">
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-            <Hash className="size-3.5" />
-            View credential proof
+        <details className="mt-3">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-muted-foreground">
+            Signature
           </summary>
-          <div className="mt-4 grid gap-3 sm:grid-cols-[auto_1fr] sm:items-start">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Stamp className="size-3.5" /> Ed25519 signature
-            </div>
-            <code className="break-all rounded-lg border border-border bg-secondary/40 p-3 font-mono text-xs leading-relaxed text-muted-foreground">
-              {data.signature}
-            </code>
-          </div>
+          <code className="block break-all rounded-lg border border-border bg-secondary p-3 text-xs leading-relaxed text-muted-foreground">
+            {data.signature}
+          </code>
         </details>
-      </div>
+      </Card>
     </PageContainer>
-  );
-}
-
-function DetailRow({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: typeof Trophy;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-secondary/20 px-4 py-3">
-      <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        <Icon className="size-3.5" />
-        {label}
-      </p>
-      <p className="mt-2 text-sm font-semibold">{value}</p>
-    </div>
   );
 }

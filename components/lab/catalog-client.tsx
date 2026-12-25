@@ -4,15 +4,12 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { m as motion, useReducedMotion } from "framer-motion";
 import {
   FlaskConical,
   Bookmark,
   BookmarkCheck,
   LoaderCircle,
-  Monitor,
   Search,
-  ShieldCheck,
   X,
 } from "lucide-react";
 
@@ -20,13 +17,11 @@ import type { Lab, LabDifficulty } from "@/lib/contracts/lab";
 import type { CatalogProduct } from "@/lib/contracts/commerce";
 import { searchLabs } from "@/lib/data/lab-facade";
 import { listCatalogProducts } from "@/lib/fixtures/services/commerce";
-import { DEMO_MODE } from "@/lib/config";
 import { AddToCartButton } from "@/components/commerce/add-to-cart-button";
 import { BuyNowButton } from "@/components/commerce/buy-now-button";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -39,7 +34,6 @@ import { PageContainer } from "@/components/shared/page-container";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { SkeletonLabGrid } from "@/components/shared/skeletons";
-import { cn } from "@/lib/utils";
 import { isLabBookmarked, toggleLabBookmark } from "@/lib/fixtures/store/lab-bookmarks";
 import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 
@@ -58,129 +52,43 @@ const DIFFICULTIES: { value: LabDifficulty | "all"; label: string }[] = [
   { value: "advanced", label: "Advanced" },
 ];
 
-const DIFFICULTY_STYLES: Record<
-  LabDifficulty,
-  { label: string; className: string }
-> = {
-  beginner: {
-    label: "Beginner",
-    className: "border-border bg-secondary text-muted-foreground",
-  },
-  intermediate: {
-    label: "Intermediate",
-    className: "border-border bg-secondary text-foreground",
-  },
-  advanced: {
-    label: "Advanced",
-    className: "border-border bg-secondary text-foreground font-semibold",
-  },
-};
-
-function LabCard({
-  lab,
-  index,
-  product,
-}: {
-  lab: Lab;
-  index: number;
-  product?: CatalogProduct;
-}) {
-  const reducedMotion = useReducedMotion() ?? false;
+function LabCard({ lab, product }: { lab: Lab; product?: CatalogProduct }) {
   const [bookmarked, setBookmarked] = React.useState(() => isLabBookmarked(lab.id));
-  const diff = DIFFICULTY_STYLES[lab.difficulty];
   React.useEffect(() => {
     const sync = () => setBookmarked(isLabBookmarked(lab.id));
     return subscribeDemoStorage(sync);
   }, [lab.id]);
+  const difficulty = DIFFICULTIES.find((d) => d.value === lab.difficulty)?.label;
+
   return (
-    <motion.div
-      initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-      animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-      transition={reducedMotion ? undefined : { delay: 0.04 * index, duration: 0.35, ease: "easeOut" }}
-      className="group h-full"
-    >
-      <Card className="relative flex h-full flex-col overflow-hidden border border-border bg-card transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-border-strong group-hover:shadow-md">
-        {/* Accreditation header */}
-        <div className="bg-surface-1/60 px-4 py-2 flex items-center justify-between">
-          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-            Interactive Cloud Sandbox
-          </span>
-          <span className="text-xs text-muted-foreground font-mono">
-            TTL: ~{lab.estimated_minutes}m
-          </span>
+    <Card className="relative flex h-full flex-col hover:border-border-strong">
+      <Link href={`/labs/${lab.id}`} className="flex flex-1 flex-col gap-3 rounded-xl p-5">
+        <h2 className="pr-12 font-display text-h3 text-foreground">{lab.title}</h2>
+        <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{lab.description}</p>
+        <p className="mt-auto text-xs text-muted-foreground">
+          {difficulty} · {lab.estimated_minutes} min · {lab.objectives.length} objectives · {lab.category}
+          {lab.requires_gui ? " · Desktop" : ""}
+        </p>
+      </Link>
+
+      <button
+        type="button"
+        onClick={() => setBookmarked(toggleLabBookmark(lab.id))}
+        className="absolute right-2 top-2 grid size-11 place-items-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
+        aria-label={bookmarked ? `Remove ${lab.title} from bookmarks` : `Bookmark ${lab.title}`}
+        aria-pressed={bookmarked}
+      >
+        {bookmarked ? <BookmarkCheck className="size-4 text-foreground" /> : <Bookmark className="size-4" />}
+      </button>
+
+      {/* Purchasable lab pass → Buy now + Add to cart (Task 3) */}
+      {product ? (
+        <div className="flex flex-wrap gap-2 px-5 pb-5">
+          <AddToCartButton productId={lab.id} className="flex-1" />
+          <BuyNowButton productId={lab.id} className="flex-1" />
         </div>
-
-        <Link
-          href={`/labs/${lab.id}`}
-          className="flex-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <div className="relative h-28 w-full overflow-hidden bg-surface-1">
-            <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
-              <h3 className="font-display font-bold text-base text-foreground group-hover:text-primary transition-colors">
-                {lab.title}
-              </h3>
-              <span
-                className={cn(
-                  "shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold uppercase font-mono tracking-wide",
-                  diff.className,
-                )}
-              >
-                {diff.label}
-              </span>
-            </div>
-            {lab.requires_gui ? (
-              <Badge
-                variant="secondary"
-                className="absolute right-3 top-3 bg-surface-1/90 text-foreground text-xs border border-border/50"
-              >
-                <Monitor className="size-3 mr-1" /> GUI Desktop
-              </Badge>
-            ) : null}
-          </div>
-
-          <CardContent className="flex flex-col gap-3 p-4">
-            <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-              {lab.description}
-            </p>
-
-            <div className="grid grid-cols-3 gap-2 py-2.5 text-center text-xs text-muted-foreground">
-              <div className="flex flex-col items-center">
-                <span className="text-xs font-mono uppercase text-muted-foreground/80">Checkpoints</span>
-                <span className="font-semibold text-foreground">{lab.objectives.length} Objectives</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-xs font-mono uppercase text-muted-foreground/80">Success Rate</span>
-                <span className="font-semibold text-foreground">{lab.success_rate_pct}%</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-xs font-mono uppercase text-muted-foreground/80">Environment</span>
-                <span className="font-semibold text-foreground truncate max-w-[70px]">{lab.category}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
-              <span className="flex items-center gap-1 text-xs text-foreground font-medium">
-                <ShieldCheck className="size-3.5" />
-                Live Verification Check
-              </span>
-              <span className="text-xs font-mono text-muted-foreground/70">Terminal &amp; Cloud CLI</span>
-            </div>
-          </CardContent>
-        </Link>
-
-        <button type="button" onClick={() => setBookmarked(toggleLabBookmark(lab.id))} className="absolute left-3 top-3 z-10 grid size-8 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={bookmarked ? `Remove ${lab.title} from bookmarks` : `Bookmark ${lab.title}`} aria-pressed={bookmarked}>
-          {bookmarked ? <BookmarkCheck className="size-3.5 text-foreground" /> : <Bookmark className="size-3.5" />}
-        </button>
-
-        {/* Purchasable lab pass → Buy now + Add to cart (Task 3) */}
-        {product ? (
-          <div className="flex gap-2 p-3">
-            <AddToCartButton productId={lab.id} size="sm" className="flex-1" />
-            <BuyNowButton productId={lab.id} size="sm" className="flex-1" />
-          </div>
-        ) : null}
-      </Card>
-    </motion.div>
+      ) : null}
+    </Card>
   );
 }
 
@@ -237,18 +145,9 @@ export function LabCatalogClient({ initialData }: { initialData?: Lab[] }) {
   );
 
   return (
-    <PageContainer className="pt-6 sm:pt-8 pb-16">
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card p-6 sm:p-8 mb-8 shadow-xs">
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <h1 className="font-display text-h1 text-foreground">
-            Virtual Hands-on Sandboxes
-          </h1>
-
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Practice real infrastructure scenarios in isolated cloud environments. Provision containerized microservices, execute diagnostic CLI operations, and earn automated objective verification.
-          </p>
-        </div>
-      </div>
+    <PageContainer className="pb-16">
+      <h1 className="font-display text-h1 text-foreground">Virtual labs</h1>
+      <p className="mt-2 text-muted-foreground">Practise in a sandbox, right in your browser.</p>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
@@ -256,20 +155,16 @@ export function LabCatalogClient({ initialData }: { initialData?: Lab[] }) {
           <Input
             name="q"
             aria-label="Search labs"
-            placeholder={
-              DEMO_MODE
-                ? 'Search labs… (try "web", "zzzz" for empty, "boom" for error)'
-                : "Search labs…"
-            }
+            placeholder="Search labs…"
             value={query}
             onChange={(e) => applyQuery(e.target.value)}
-            className="pl-9 pr-9"
+            className="pl-9 pr-11"
           />
           {query ? (
               <button
                 type="button"
                 onClick={() => applyQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="absolute right-0 top-0 grid size-11 place-items-center rounded-md text-muted-foreground hover:text-foreground"
                 aria-label="Clear search"
             >
               <X className="size-4" />
@@ -325,7 +220,7 @@ export function LabCatalogClient({ initialData }: { initialData?: Lab[] }) {
             }
             action={
               debouncedQuery || difficulty !== "all" ? (
-                <Button variant="outline" size="sm" onClick={clearFilters}>
+                <Button variant="outline" onClick={clearFilters}>
                   Clear all filters
                 </Button>
               ) : undefined
@@ -333,22 +228,12 @@ export function LabCatalogClient({ initialData }: { initialData?: Lab[] }) {
           />
         ) : visible ? (
           <>
-            <div className="mb-4 flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
-                {visible.length} {visible.length === 1 ? "lab" : "labs"} available
-              </p>
-              <span className="text-xs text-muted-foreground/60">
-                sessions isolated per learner
-              </span>
-            </div>
+            <p className="mb-4 text-sm text-muted-foreground">
+              {visible.length} {visible.length === 1 ? "lab" : "labs"} available
+            </p>
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {visible.map((lab, i) => (
-                <LabCard
-                  key={lab.id}
-                  lab={lab}
-                  index={i}
-                  product={products.get(lab.id)}
-                />
+              {visible.map((lab) => (
+                <LabCard key={lab.id} lab={lab} product={products.get(lab.id)} />
               ))}
             </div>
           </>

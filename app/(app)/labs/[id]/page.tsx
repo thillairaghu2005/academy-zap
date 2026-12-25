@@ -32,5 +32,5 @@ export default async function LabDetailPage({ params }: LabDetailPageProps) {
     throw error;
   });
 
-  return <><JsonLd data={{ "@context": "https://schema.org", "@type": "LearningResource", name: lab.title, description: lab.description, learningResourceType: "Virtual lab", provider: { "@type": "Organization", name: "Zapsters" } }} /><div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8"><Breadcrumbs items={[{ label: "Labs", href: "/labs" }, { label: lab.title }]} /></div><LabDetailClient labId={id} initialLab={lab} /></>;
+  return <><JsonLd data={{ "@context": "https://schema.org", "@type": "LearningResource", name: lab.title, description: lab.description, learningResourceType: "Virtual lab", provider: { "@type": "Organization", name: "Zapsters" } }} /><div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-10"><Breadcrumbs items={[{ label: "Labs", href: "/labs" }, { label: lab.title }]} /></div><LabDetailClient labId={id} initialLab={lab} /></>;
 }

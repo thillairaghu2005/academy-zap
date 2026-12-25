@@ -1,5 +1,5 @@
 const SHELL_CACHE = "zapsters-shell-v1";
-const STATIC_CACHE = "zapsters-static-v1";
+const STATIC_CACHE = "zapsters-static-v2";
 const OFFLINE_URL = "/offline";
 
 self.addEventListener("install", (event) => {

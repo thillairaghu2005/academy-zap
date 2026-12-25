@@ -14,7 +14,6 @@ export default function AppleIcon() {
           alignItems: "center",
           justifyContent: "center",
           background: "#ffffff",
-          borderRadius: 40,
         }}
       >
         <svg

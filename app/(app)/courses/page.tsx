@@ -7,7 +7,7 @@ import { CourseCatalogLoading } from "@/components/shared/route-loading";
 export const metadata: Metadata = {
   title: "Explore Courses",
   description:
-    "Explore enterprise technical courses, hands-on virtual labs, role learning pathways, and verified skill credentials across cloud, cyber defense, systems, and AI.",
+    "Courses and hands-on labs in cloud, security, systems and AI.",
   alternates: { canonical: "/courses" },
   robots: { index: true, follow: true },
 };

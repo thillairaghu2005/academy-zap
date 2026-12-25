@@ -15,7 +15,7 @@ export type LogoProps = {
 const sizeClasses = {
   sm: "h-8 w-auto",
   md: "h-10 w-auto",
-  lg: "h-12 w-auto",
+  lg: "h-14 w-auto",
 } as const;
 
 /** Branded logo primitive. The PNG is currently the only supplied variant. */
@@ -26,24 +26,30 @@ export function Logo({
   className,
   eager = false,
 }: LogoProps) {
-  const imageClassName =
+  const heightClassName =
     typeof size === "number" ? "w-auto" : sizeClasses[size];
   const imageStyle = typeof size === "number" ? { height: size } : undefined;
 
+  // The PNG has wide transparent padding: the mark sits at x178 y50, 266x267
+  // of 613x407. Crop to it so the height classes size the mark, not the margin.
   const image = (
-    <Image
-      src={logoSource}
-      width={logoSource.width}
-      height={logoSource.height}
-      alt="Zapsters Logo"
-      sizes="(max-width: 768px) 120px, 160px"
-      loading={eager ? "eager" : "lazy"}
-      priority={eager}
-      decoding="async"
-      data-variant={variant}
-      className={cn("block object-contain", imageClassName)}
+    <span
+      className={cn("relative block aspect-[266/267] overflow-hidden", heightClassName)}
       style={imageStyle}
-    />
+    >
+      <Image
+        src={logoSource}
+        width={logoSource.width}
+        height={logoSource.height}
+        alt="Zapsters Logo"
+        sizes="160px"
+        loading={eager ? "eager" : "lazy"}
+        priority={eager}
+        decoding="async"
+        data-variant={variant}
+        className="absolute left-[-66.9%] top-[-18.7%] h-auto w-[230.5%] max-w-none"
+      />
+    </span>
   );
 
   if (linkTo === null) {

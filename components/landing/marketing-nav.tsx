@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Menu } from "lucide-react";
 
 import { ZArtwork } from "@/components/shared/color-blocks";
@@ -21,7 +22,7 @@ import {
 import { useSession } from "@/components/providers/session-provider";
 import { cn } from "@/lib/utils";
 import { DEFAULT_LEARNING_PATHS } from "@/lib/data/learning-paths";
-import { MARKETPLACE_COURSES } from "@/lib/fixtures/seed/marketplace";
+import { searchCatalog } from "@/lib/fixtures/services/content";
 
 const links = [
   { href: "/learning-paths", label: "Learning Paths" },
@@ -31,38 +32,20 @@ const links = [
   { href: "/assessments", label: "Assessments" },
 ] as const;
 
-// ponytail: menu entries come from the seed catalog; switch to the API when the real catalog exists.
-const menus: Record<
-  string,
-  {
-    heading: string;
-    viewAll: string;
-    filterParam?: string;
-    items: { href: string; title: string; detail: string; category: string }[];
-  }
-> = {
-  "/learning-paths": {
-    heading: "Career paths",
-    viewAll: "View all learning paths",
-    items: DEFAULT_LEARNING_PATHS.filter((path) => path.status === "published").map((path) => ({
-      href: `/learning-paths/${path.slug}`,
-      title: path.title.replace(/ Path$/, ""),
-      detail: path.role,
-      category: path.category,
-    })),
-  },
-  "/courses": {
-    heading: "Courses",
-    viewAll: "Browse course catalog",
-    filterParam: "category",
-    items: MARKETPLACE_COURSES.map((course) => ({
-      href: `/courses/${course.id}`,
-      title: course.title,
-      detail: `${course.category} · ${course.level.charAt(0).toUpperCase()}${course.level.slice(1)}`,
-      category: course.category,
-    })),
-  },
+type MenuItem = { href: string; title: string; detail: string; category: string };
+
+const menus: Record<string, { heading: string; viewAll: string; filterParam?: string }> = {
+  "/learning-paths": { heading: "Career paths", viewAll: "View all learning paths" },
+  "/courses": { heading: "Courses", viewAll: "Browse course catalog", filterParam: "category" },
 };
+
+// Learning paths have no backend yet; courses come from the catalog facade.
+const pathItems: MenuItem[] = DEFAULT_LEARNING_PATHS.filter((path) => path.status === "published").map((path) => ({
+  href: `/learning-paths/${path.slug}`,
+  title: path.title.replace(/ Path$/, ""),
+  detail: path.role,
+  category: path.category,
+}));
 
 const linkClass =
   "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md text-[0.9375rem] font-medium text-foreground hover:text-black";
@@ -70,8 +53,22 @@ const linkClass =
 function MegaMenu({ href, onNavigate }: { href: string; onNavigate: () => void }) {
   const menu = menus[href]!;
   const [category, setCategory] = React.useState<string | null>(null);
-  const categories = [...new Set(menu.items.map((item) => item.category))];
-  const items = menu.items.filter((item) => !category || item.category === category).slice(0, 10);
+  const isCourses = href === "/courses";
+  const catalog = useQuery({
+    queryKey: ["catalog", "nav-menu"],
+    queryFn: () => searchCatalog({ page: 1, pageSize: 50, sort: "popular" }),
+    enabled: isCourses,
+  });
+  const all: MenuItem[] = isCourses
+    ? (catalog.data?.hits ?? []).map((course) => ({
+        href: `/courses/${course.id}`,
+        title: course.title,
+        detail: `${course.category} · ${course.level.charAt(0).toUpperCase()}${course.level.slice(1)}`,
+        category: course.category,
+      }))
+    : pathItems;
+  const categories = [...new Set(all.map((item) => item.category))];
+  const items = all.filter((item) => !category || item.category === category).slice(0, 10);
   const viewAll =
     category && menu.filterParam
       ? `${href}?${menu.filterParam}=${encodeURIComponent(category)}`
@@ -80,7 +77,7 @@ function MegaMenu({ href, onNavigate }: { href: string; onNavigate: () => void }
   return (
     <div
       id="mega-menu"
-      className="absolute inset-x-0 top-full grid grid-cols-[220px_minmax(0,1fr)_240px] gap-6 border-y border-border bg-card px-8 py-6"
+      className="absolute inset-x-0 top-full grid max-h-[calc(100dvh-72px)] overflow-y-auto grid-cols-[220px_minmax(0,1fr)_240px] gap-6 border-y border-border bg-card px-8 py-6"
     >
       <div className="flex flex-col border-r border-border pr-4">
         {categories.map((name) => (
@@ -100,6 +97,17 @@ function MegaMenu({ href, onNavigate }: { href: string; onNavigate: () => void }
       </div>
       <div>
         <p className="px-3 pb-2 pt-1 text-xs font-medium text-muted-foreground">{menu.heading}</p>
+        {isCourses && catalog.isPending ? (
+          <div role="status" aria-label="Loading courses" className="grid grid-cols-2 gap-4 px-3">
+            {[0, 1, 2, 3].map((key) => (
+              <Skeleton key={key} className="h-12" />
+            ))}
+          </div>
+        ) : items.length === 0 ? (
+          <p role="status" className="px-3 text-[0.9375rem] text-muted-foreground">
+            {catalog.isError ? "Courses could not be loaded." : "No courses yet."}
+          </p>
+        ) : null}
         <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
           {items.map((item) => (
             <li key={item.href}>
@@ -149,15 +157,22 @@ export function MarketingNav() {
   }, [openPanel]);
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-card">
+    <header
+      ref={headerRef}
+      // Tabbing out of the header closes the panel. A null target (a plain click) does not.
+      onBlur={(event) => {
+        const next = event.relatedTarget;
+        if (next && !event.currentTarget.contains(next)) setOpenPanel(null);
+      }}
+      className="sticky top-0 z-40 border-b border-border bg-card">
       <div className="grid h-[72px] grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-8 min-[1100px]:grid-cols-[1fr_auto_1fr]">
         <div className="flex items-center gap-2">
-        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              className="min-[1100px]:hidden shrink-0"
+              className="shrink-0 min-[1100px]:hidden"
               aria-label="Open site navigation"
             >
               <Menu />
@@ -165,9 +180,9 @@ export function MarketingNav() {
           </SheetTrigger>
           <SheetContent side="left" className="w-[calc(100vw-3rem)] max-w-sm p-0">
             <SheetHeader className="px-6 pb-5 pt-6">
-              <SheetTitle className="font-display text-h3 text-left">Navigation</SheetTitle>
-              <SheetDescription className="text-left">
-                Explore courses, practice environments, and learning tools.
+              <SheetTitle className="text-left">Menu</SheetTitle>
+              <SheetDescription className="sr-only">
+                Site navigation
               </SheetDescription>
             </SheetHeader>
             <nav className="flex flex-col gap-1 p-4" aria-label="Mobile navigation">
@@ -176,14 +191,14 @@ export function MarketingNav() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                   className="flex min-h-11 items-center rounded-lg px-3 text-base font-medium outline-none transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex min-h-11 items-center rounded-md px-3 font-medium hover:bg-muted"
                 >
                   {link.label}
                 </Link>
               ))}
               <div className="mt-3 grid gap-2">
                 {isLoading ? (
-                  <Skeleton className="h-9 w-full" />
+                  <Skeleton className="h-11 w-full" />
                 ) : user ? (
                   <UserMenu />
                 ) : (

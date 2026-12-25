@@ -3,7 +3,7 @@
 import * as React from "react";
 import { formatLocalDateTime } from "@/lib/format";
 import Link from "next/link";
-import { BookOpen, Download, HardDrive, LoaderCircle, Trash2, WifiOff } from "lucide-react";
+import { BookOpen, LoaderCircle, Trash2 } from "lucide-react";
 
 import { getCachedCourseOffline, listCachedCoursesOffline, removeCachedCourseOffline } from "@/lib/offline/course-cache";
 import { useAnnounce } from "@/components/providers/live-region-provider";
@@ -55,20 +55,8 @@ export function OfflineIndex() {
 
   return (
     <PageContainer className="flex min-h-[60dvh] flex-col items-center justify-center py-20 text-center">
-      <p className="flex items-center gap-2 font-display text-h1">
-        {online ? (
-          <>
-            <WifiOff className="size-8 text-foreground" />
-            Offline reading
-          </>
-        ) : (
-          <>
-            <WifiOff className="size-8 text-foreground" />
-            You are offline
-          </>
-        )}
-      </p>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+      <h1 className="font-display text-h1">{online ? "Offline reading" : "You are offline"}</h1>
+      <p className="mt-3 max-w-md text-muted-foreground">
         Courses saved on this device remain readable without a connection.
         {online
           ? " Go online and tap “Save offline” in any course to add more."
@@ -87,7 +75,7 @@ export function OfflineIndex() {
             title="No saved courses"
             description="Open a course while online and tap “Save offline” to keep its syllabus and articles on this device."
             primaryAction={
-              <Button variant="gradient" size="sm" asChild>
+              <Button asChild>
                 <Link href="/courses">
                   <BookOpen className="size-4" />
                   Browse courses
@@ -97,18 +85,18 @@ export function OfflineIndex() {
           />
         ) : (
           <>
-            <div className="mb-4 grid grid-cols-2 gap-3 text-left">
-              <div className="rounded-2xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Saved courses</p><p className="mt-1 font-display text-2xl font-semibold">{courses.length}</p></div>
-              <div className="rounded-2xl border border-border bg-card p-4"><p className="flex items-center gap-1 text-xs text-muted-foreground"><HardDrive className="size-3" /> Storage used</p><p className="mt-1 font-display text-2xl font-semibold">{storage.usage ? `${(storage.usage / 1024 / 1024).toFixed(1)} MB` : "Local"}</p>{storage.quota ? <p className="mt-1 text-xs text-muted-foreground">of {(storage.quota / 1024 / 1024).toFixed(0)} MB available</p> : null}</div>
-            </div>
+            <p className="mb-3 text-sm text-muted-foreground">
+              {courses.length} saved
+              {storage.usage ? ` · ${(storage.usage / 1024 / 1024).toFixed(1)} MB used` : ""}
+              {storage.quota ? ` of ${(storage.quota / 1024 / 1024).toFixed(0)} MB` : ""}
+            </p>
             <ul className="flex flex-col gap-2 text-left">
             {courses.map((course) => (
               <li
                 key={course.course_id}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3"
+                className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-3"
               >
-                <Download className="size-5 shrink-0 text-foreground" />
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-0 flex-1 basis-40">
                    <span className="block truncate text-sm font-medium">
                      {course.title}
                    </span>
@@ -116,19 +104,18 @@ export function OfflineIndex() {
                       {course.lessons} lessons · Saved {formatLocalDateTime(course.cached_at)}
                    </span>
                 </span>
-                <Button variant="outline" size="sm" asChild>
+                <Button variant="outline" asChild>
                   <Link href={`/offline/course/${encodeURIComponent(course.course_id)}`}>
                     Read offline
                   </Link>
                 </Button>
                    <Button
                     variant="ghost"
-                    size="sm"
+                    size="icon"
                     onClick={() => remove(course.course_id)}
-                    aria-label={`Remove offline copy of ${course.course_id}`}
+                    aria-label={`Remove offline copy of ${course.title}`}
                   >
-                   <Trash2 className="size-3.5" />
-                   <span className="sr-only">Remove</span>
+                   <Trash2 aria-hidden="true" />
                   </Button>
               </li>
             ))}
@@ -137,7 +124,7 @@ export function OfflineIndex() {
         )}
       </div>
 
-      <Button variant="ghost" size="sm" asChild className="mt-8">
+      <Button variant="ghost" asChild className="mt-8">
         <Link href="/courses">Back to courses</Link>
       </Button>
     </PageContainer>

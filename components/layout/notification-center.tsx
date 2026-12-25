@@ -303,7 +303,7 @@ export function NotificationCenter() {
         variant="ghost"
         size="icon"
         className={cn(
-          "relative h-9 w-9 rounded-xl border border-border bg-white text-muted-foreground shadow-none transition-none hover:border-border-strong hover:bg-secondary hover:text-foreground active:bg-secondary",
+          "relative size-11 rounded-xl border border-border bg-white text-muted-foreground shadow-none transition-none hover:border-border-strong hover:bg-secondary hover:text-foreground active:bg-secondary",
           open && "border-border bg-secondary text-foreground",
         )}
         aria-expanded={open}

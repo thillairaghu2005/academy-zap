@@ -83,7 +83,7 @@ export function MobileCtaBar({ label = "Start learning free", href = "/register"
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-9 shrink-0"
+                className="shrink-0"
                 onClick={dismiss}
                 aria-label="Dismiss sign-up bar"
               >

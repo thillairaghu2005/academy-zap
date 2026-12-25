@@ -16,7 +16,6 @@ export function CourseTrustPanel({ courseId }: { courseId: string }) {
       <div className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
         {query.data.metrics.map((metric) => <div key={metric.label}><p className="text-muted-foreground">{metric.label}</p><p className="mt-1 font-semibold text-foreground">{metric.value}</p></div>)}
       </div>
-      <p className="mt-4 text-caption text-muted-foreground">Learners at {query.data.partner_labels.join(", ")} practice with similar workflows.</p>
     </Card>
   );
 }
