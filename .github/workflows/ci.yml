@@ -8,6 +8,10 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    env:
+      # Production builds refuse to guess; CI has no backend, so it builds the demo.
+      NEXT_PUBLIC_AUTH_MODE: demo
+      NEXT_PUBLIC_ALLOW_DEMO: "true"
     steps:
       - uses: actions/checkout@v4
 

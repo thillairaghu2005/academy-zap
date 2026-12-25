@@ -15,7 +15,7 @@ export const API_PREFIX =
     : `${process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"}/api/v1`;
 
 export async function listProblems(): Promise<Problem[]> {
-  return await apiRequest<Problem[]>("/judge/problems", z.any(), { method: "GET" });
+  return await apiRequest<Problem[]>("/problems", z.any(), { method: "GET" });
 }
 
 export async function listSolvedProblemIds(_userId: string): Promise<string[]> {
@@ -23,7 +23,7 @@ export async function listSolvedProblemIds(_userId: string): Promise<string[]> {
 }
 
 export async function getProblem(problemId: string): Promise<Problem> {
-  return await apiRequest<Problem>(`/judge/problems/${problemId}`, z.any(), { method: "GET" });
+  return await apiRequest<Problem>(`/problems/${problemId}`, z.any(), { method: "GET" });
 }
 
 export async function submit(

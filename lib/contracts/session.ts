@@ -5,16 +5,10 @@
  * frontend demo shell needs today: identity and role for navigation.
  */
 
-export type SessionRole =
-  | "super_admin"
-  | "admin"
-  | "instructor"
-  | "learner"
-  | "user"
-  | "org_admin"
-  | "platform_ops"
-  // Legacy fixture roles remain type-compatible for deferred demo surfaces only.
-  | "student";
+export type SessionRole = "super_admin" | "admin" | "author" | "intern" | "student";
+
+export const isAdminRole = (role: SessionRole | undefined): boolean =>
+  role === "admin" || role === "super_admin";
 
 export interface SessionUser {
   /** Stable identity issued by Platform Core. */
@@ -23,8 +17,6 @@ export interface SessionUser {
   email: string;
   avatar_url: string | null;
   role: SessionRole;
-  /** B2B org scoping (null for consumer accounts) */
-  org_id: string | null;
 }
 
 export type SessionStatus = "loading" | "authenticated" | "anonymous";

@@ -11,11 +11,12 @@ import {
   register as backendRegister,
 } from "@/lib/api/client";
 import type { ApiUser } from "@/lib/api/contracts";
-import type {
-  LoginInput,
-  RegisterInput,
-  SessionState,
-  SessionUser,
+import {
+  isAdminRole,
+  type LoginInput,
+  type RegisterInput,
+  type SessionState,
+  type SessionUser,
 } from "@/lib/contracts/session";
 import {
   DEMO_STORAGE_KEYS,
@@ -28,6 +29,7 @@ import { AUTH_MODE } from "@/lib/config";
 import {
   MOCK_ADMIN,
   MOCK_INSTRUCTOR,
+  MOCK_INTERN,
   MOCK_LEARNER,
   MOCK_SUPER_ADMIN,
 } from "@/lib/fixtures/seed/users";
@@ -58,6 +60,7 @@ const DEFAULT_ACCOUNTS: MockAccount[] = [
   { user: MOCK_ADMIN, password: "admin123" },
   { user: MOCK_INSTRUCTOR, password: "instructor123" },
   { user: MOCK_SUPER_ADMIN, password: "superadmin123" },
+  { user: MOCK_INTERN, password: "intern123" },
 ];
 
 function toSessionUser(user: ApiUser): SessionUser {
@@ -67,7 +70,6 @@ function toSessionUser(user: ApiUser): SessionUser {
     email: user.email,
     avatar_url: null,
     role: user.role,
-    org_id: user.org_id,
   };
 }
 
@@ -93,8 +95,7 @@ function createUser(input: RegisterInput): SessionUser {
     display_name: input.display_name.trim(),
     email: input.email.trim().toLowerCase(),
     avatar_url: null,
-    role: "user",
-    org_id: null,
+    role: "student",
   };
 }
 
@@ -198,18 +199,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       session: session ?? { status: "loading", user: null },
       isLoading: session.status === "loading",
       user: session?.user ?? null,
-      isAdmin:
-        session?.user?.role === "super_admin" ||
-        session?.user?.role === "org_admin" ||
-        session?.user?.role === "platform_ops" ||
-        session?.user?.role === "admin",
+      isAdmin: isAdminRole(session?.user?.role),
       isSuperAdmin: session?.user?.role === "super_admin",
-      isInstructor:
-        session?.user?.role === "instructor" ||
-        session?.user?.role === "super_admin" ||
-        session?.user?.role === "admin" ||
-        session?.user?.role === "org_admin" ||
-        session?.user?.role === "platform_ops",
+      isInstructor: session?.user?.role === "author" || isAdminRole(session?.user?.role),
       login,
       register,
       logout,

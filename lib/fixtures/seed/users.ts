@@ -14,7 +14,6 @@ export const MOCK_LEARNER: SessionUser = {
   email: "demo@zapsters.dev",
   avatar_url: null,
   role: "student",
-  org_id: null,
 };
 
 export const MOCK_ADMIN: SessionUser = {
@@ -23,7 +22,6 @@ export const MOCK_ADMIN: SessionUser = {
   email: "admin@zapsters.dev",
   avatar_url: null,
   role: "admin",
-  org_id: null,
 };
 
 export const MOCK_SUPER_ADMIN: SessionUser = {
@@ -32,7 +30,6 @@ export const MOCK_SUPER_ADMIN: SessionUser = {
   email: "superadmin@zapsters.dev",
   avatar_url: null,
   role: "super_admin",
-  org_id: null,
 };
 
 export const MOCK_INSTRUCTOR: SessionUser = {
@@ -40,8 +37,15 @@ export const MOCK_INSTRUCTOR: SessionUser = {
   display_name: "Sana Iyer",
   email: "instructor@zapsters.dev",
   avatar_url: null,
-  role: "instructor",
-  org_id: null,
+  role: "author",
+};
+
+export const MOCK_INTERN: SessionUser = {
+  id: "4c6e8a0b-2d3f-4a5b-8c7d-1e9f3a5b7c9d",
+  display_name: "Kiran Rao",
+  email: "intern@zapsters.dev",
+  avatar_url: null,
+  role: "intern",
 };
 
 /**
@@ -59,7 +63,6 @@ export const MOCK_REVIEWERS: SessionUser[] = [
     email: "meera@zapsters.dev",
     avatar_url: null,
     role: "admin",
-    org_id: null,
   },
   {
     id: "3b5d7f9a-1c2e-4d4f-9a6b-0c8d2e4f6a8b",
@@ -67,6 +70,5 @@ export const MOCK_REVIEWERS: SessionUser[] = [
     email: "diego@zapsters.dev",
     avatar_url: null,
     role: "admin",
-    org_id: null,
   },
 ];

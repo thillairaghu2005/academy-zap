@@ -5,6 +5,8 @@ import { ApiError } from "@/lib/api/client";
 import { getCourse } from "@/lib/fixtures/services/content";
 import { MockDataError } from "@/lib/fixtures/services/errors";
 import { CourseDetailClient } from "@/components/courses/course-detail-client";
+import { RemoteCourse } from "@/components/shared/remote-pages";
+import { AUTH_MODE } from "@/lib/config";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -32,6 +34,8 @@ export default async function CoursePage({
   const { id } = await params;
   // F7 draft preview — ?preview=1 renders unpublished content read-only.
   const previewMode = (await searchParams).preview === "1";
+  // The API needs the signed-in user's token, which only the browser holds.
+  if (AUTH_MODE === "backend") return <RemoteCourse id={id} previewMode={previewMode} />;
 
   let course;
   try {

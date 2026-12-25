@@ -2,7 +2,7 @@ export interface Author {
   id: string;
   name: string;
   avatar_url?: string;
-  role: "user" | "instructor" | "mentor" | "org_admin" | "platform_ops";
+  role: "super_admin" | "admin" | "author" | "intern" | "student" | "mentor";
 }
 
 export interface Reply {

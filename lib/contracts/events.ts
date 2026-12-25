@@ -11,7 +11,6 @@ export interface BaseEvent {
   event_type: string;
   schema_version: number;
   user_id: string;
-  org_id: string | null;
   occurred_at: string;
   idempotency_key: string;
   session_fingerprint: string;

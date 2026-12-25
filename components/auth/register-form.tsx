@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, GitBranch, Globe2, LoaderCircle } from "lucide-react";
+import { Check, LoaderCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +29,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Logo } from "@/components/layout/logo";
 import { useSession } from "@/components/providers/session-provider";
 import { safeNext } from "@/components/auth/safe-redirect";
+import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { trackConversion } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -106,15 +107,7 @@ export function RegisterForm({ next }: { next?: string }) {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
-            <div className="grid gap-2 sm:grid-cols-2">
-              <Button type="button" variant="outline" disabled>
-                <Globe2 /> Google sign-in (coming soon)
-              </Button>
-              <Button type="button" variant="outline" disabled>
-                <GitBranch /> GitHub sign-in (coming soon)
-              </Button>
-            </div>
-            <div className="relative py-1 text-center text-xs text-muted-foreground before:absolute before:left-0 before:right-0 before:top-1/2 before:border-t before:border-border"><span className="relative bg-card px-3">or use your email</span></div>
+            <SocialSignIn />
             <FormField
               control={form.control}
               name="display_name"

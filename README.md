@@ -108,6 +108,8 @@ Zapsters Academy implements a decoupled architectural boundary governed by the `
 - **Demo Mode (`NEXT_PUBLIC_AUTH_MODE=demo`):** The application runs entirely client-side. Realistic mock services simulate API latency, mutations, grading, checkout sequences, and error conditions without external infrastructure.
 - **Backend Mode (`NEXT_PUBLIC_AUTH_MODE=backend`):** The application transparently proxies requests to the real FastAPI backend. Authentication tokens are securely handled via `HttpOnly`, `SameSite=Lax` cookies with strict RBAC enforcement.
 
+Production builds fail unless `NEXT_PUBLIC_AUTH_MODE` is set to `demo` or `backend`, so set it on existing deployments. A backend run also needs `NEXT_PUBLIC_DEMO_MODE` to be anything but `true`.
+
 ---
 
 ## Design System & Aesthetic Standards
@@ -261,7 +263,8 @@ When running in demo mode (`NEXT_PUBLIC_AUTH_MODE=demo`), the following pre-seed
 | :------------- | :------------------------ | :-------------- | :-------------------------------------------------------- |
 | **Learner**    | `demo@zapsters.dev`       | `demo123`       | Full student profile, active streak, enrolled courses     |
 | **Admin**      | `admin@zapsters.dev`      | `admin123`      | Course review workflow, ledger reconciliation, audit logs |
-| **Instructor** | `instructor@zapsters.dev` | `instructor123` | Course authoring console, student metrics                 |
+| **Author**     | `instructor@zapsters.dev` | `instructor123` | Course authoring console, student metrics                 |
+| **Intern**     | `intern@zapsters.dev`     | `intern123`     | Same as a student for now                                 |
 
 ---
 

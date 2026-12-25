@@ -163,6 +163,10 @@ async function refreshAccessToken(): Promise<string | null> {
   return refreshPromise;
 }
 
+export function listOAuthProviders(): Promise<string[]> {
+  return apiRequest("/auth/oauth/providers", z.array(z.string()));
+}
+
 export function getCurrentUser(): Promise<ApiUser> {
   return apiRequest("/auth/me", apiUserSchema);
 }

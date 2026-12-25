@@ -35,7 +35,7 @@ export function AdminUsersClient() {
       setUserRole(userId, role, actor!),
     onSuccess: (updated) => {
       toast.success(
-        `${updated.display_name} is now ${updated.role === "admin" ? "an admin" : "a learner"}.`,
+        `${updated.display_name} is now ${updated.role === "admin" ? "an admin" : updated.role === "author" ? "an author" : "a student"}.`,
       );
       setToggleTarget(null);
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
@@ -114,8 +114,9 @@ export function AdminUsersClient() {
               options: [
                 { value: "super_admin", label: "Super Admin" },
                 { value: "admin", label: "Administrator" },
-                { value: "instructor", label: "Instructor" },
-                { value: "learner", label: "Learner" },
+                { value: "author", label: "Author" },
+                { value: "intern", label: "Intern" },
+                { value: "student", label: "Student" },
               ],
               match: (u, value) => u.role === value,
             },
@@ -131,18 +132,18 @@ export function AdminUsersClient() {
                 title={
                   u.id === actorId
                     ? "You can't change your own role"
-                    : u.role === "instructor"
-                      ? "Set as learner"
-                      : "Assign instructor"
+                    : u.role === "author"
+                      ? "Set as student"
+                      : "Assign author"
                 }
                 onClick={() =>
                   setToggleTarget({
                     user: u,
-                    to: u.role === "instructor" ? "learner" : "instructor",
+                    to: u.role === "author" ? "student" : "author",
                   })
                 }
               >
-                {u.role === "instructor" ? "Demote" : "Make instructor"}
+                {u.role === "author" ? "Demote" : "Make author"}
               </Button>
               <Button
                 variant="ghost"
@@ -158,7 +159,7 @@ export function AdminUsersClient() {
                 onClick={() =>
                   setToggleTarget({
                     user: u,
-                    to: u.role === "admin" ? "learner" : "admin",
+                    to: u.role === "admin" ? "student" : "admin",
                   })
                 }
               >
@@ -180,26 +181,26 @@ export function AdminUsersClient() {
         title={
           toggleTarget?.to === "admin"
             ? "Grant admin role?"
-            : toggleTarget?.to === "instructor"
-              ? "Assign instructor role?"
-              : "Set role to learner?"
+            : toggleTarget?.to === "author"
+              ? "Assign author role?"
+              : "Set role to student?"
         }
         description={
           toggleTarget
             ? `${toggleTarget.user.display_name} will become ${
                 toggleTarget.to === "admin"
                   ? "an administrator"
-                  : toggleTarget.to === "instructor"
-                    ? "an instructor"
-                    : "a learner"
+                  : toggleTarget.to === "author"
+                    ? "an author"
+                    : "a student"
               }. The change is logged to the audit trail.`
             : undefined
         }
         confirmLabel={
           toggleTarget?.to === "admin"
             ? "Grant admin"
-            : toggleTarget?.to === "instructor"
-              ? "Make instructor"
+            : toggleTarget?.to === "author"
+              ? "Make author"
               : "Confirm"
         }
         pending={roleMutation.isPending}

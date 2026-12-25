@@ -1,9 +1,5 @@
 import type { MetadataRoute } from "next";
 
-import { MOCK_PROBLEMS } from "@/lib/fixtures/seed/judge";
-import { MOCK_LABS } from "@/lib/fixtures/seed/labs";
-import { MOCK_COURSES } from "@/lib/fixtures/seed/courses";
-import { listLearningPaths } from "@/lib/data/learning-paths";
 import { getSiteUrl } from "@/lib/seo";
 
 const SITE_URL = getSiteUrl().origin;
@@ -23,29 +19,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/legal/terms`, lastModified, changeFrequency: "yearly", priority: 0.2 },
   ];
 
-  const courseRoutes = MOCK_COURSES.reduce<MetadataRoute.Sitemap>((routes, course) => {
-    if (course.status === "published") routes.push({ url: `${SITE_URL}/courses/${course.id}`, lastModified: course.updated_at, changeFrequency: "weekly", priority: 0.8 });
-    return routes;
-  }, []);
-  const judgeRoutes = MOCK_PROBLEMS.map((problem) => ({
-    url: `${SITE_URL}/judge/${problem.id}`,
-    lastModified,
-    changeFrequency: "monthly" as const,
-    priority: 0.5,
-  }));
-  const labRoutes = MOCK_LABS.map((lab) => ({
-    url: `${SITE_URL}/labs/${lab.id}`,
-    lastModified,
-    changeFrequency: "monthly" as const,
-    priority: 0.5,
-  }));
-
-  const pathRoutes = listLearningPaths(false).map((p) => ({
-    url: `${SITE_URL}/learning-paths/${p.id}`,
-    lastModified,
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
-
-  return [...staticRoutes, ...pathRoutes, ...courseRoutes, ...judgeRoutes, ...labRoutes];
+  return staticRoutes;
 }

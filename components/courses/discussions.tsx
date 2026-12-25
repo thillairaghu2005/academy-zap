@@ -109,7 +109,7 @@ export function DiscussionsPanel({ lessonId }: { lessonId: string }) {
                           <AvatarFallback>{thread.author.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <span className="text-xs text-muted-foreground font-medium">{thread.author.name}</span>
-                        {thread.author.role === "instructor" && <Badge variant="secondary" className="text-xs px-1 py-0 h-4">Instructor</Badge>}
+                        {thread.author.role === "author" && <Badge variant="secondary" className="text-xs px-1 py-0 h-4">Instructor</Badge>}
                         <span className="text-xs text-muted-foreground flex items-center gap-1"><Clock className="size-3" /> {formatDistanceToNow(new Date(thread.created_at))} ago</span>
                       </div>
                     </div>
@@ -137,7 +137,7 @@ export function DiscussionsPanel({ lessonId }: { lessonId: string }) {
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
                                 <span className="text-xs font-semibold">{reply.author.name}</span>
-                                {reply.author.role === "instructor" && <Badge variant="secondary" className="text-xs px-1 py-0 h-4 border-border bg-secondary text-foreground">Instructor</Badge>}
+                                {reply.author.role === "author" && <Badge variant="secondary" className="text-xs px-1 py-0 h-4 border-border bg-secondary text-foreground">Instructor</Badge>}
                                 <span className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(reply.created_at))} ago</span>
                               </div>
                               <div className="flex items-center gap-2">

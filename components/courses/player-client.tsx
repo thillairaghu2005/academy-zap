@@ -45,6 +45,8 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/shared/error-state";
+import { isUnpaid, LockedState } from "@/components/shared/locked-state";
+import { PageContainer } from "@/components/shared/page-container";
 import { cn } from "@/lib/utils";
 import { PlayerNotes } from "@/components/courses/player-notes";
 import { CertificateDialog } from "@/components/courses/certificate-dialog";
@@ -747,7 +749,7 @@ export function PlayerClient({ course }: { course: Course }) {
   const {
     data: progress,
     isLoading: progressLoading,
-    isError: progressError,
+    error: progressError,
   } = useQuery({
     queryKey: ["course-progress", course.id, userId],
     queryFn: () => getCourseProgress(course.id, userId),
@@ -989,6 +991,10 @@ export function PlayerClient({ course }: { course: Course }) {
         <PlayerSkeleton />
       </div>
     );
+  }
+
+  if (isUnpaid(progressError)) {
+    return <PageContainer narrow><LockedState /></PageContainer>;
   }
 
   if (progressError) {

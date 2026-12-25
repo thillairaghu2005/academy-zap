@@ -300,7 +300,6 @@ export interface CredentialStatusHistory {
   previous_status: BadgeStatus;
   new_status: BadgeStatus;
   reviewer_id: string;
-  org_id: string | null;
   reason: string | null;
   created_at: string;
 }

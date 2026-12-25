@@ -29,6 +29,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Logo } from "@/components/layout/logo";
 import { useSession } from "@/components/providers/session-provider";
 import { safeNext } from "./safe-redirect";
+import { SocialSignIn } from "./social-sign-in";
 
 // safeNext lives in ./safe-redirect.ts so this file is a pure component
 // module for Vite/react-refresh Fast Refresh. Import safeNext from there
@@ -49,7 +50,7 @@ const loginSchema = z.object({
 
 type LoginValues = z.infer<typeof loginSchema>;
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, oauthFailed }: { next?: string; oauthFailed?: boolean }) {
   const router = useRouter();
   const { login, session, isLoading } = useSession();
   const [pending, setPending] = React.useState(false);
@@ -96,6 +97,12 @@ export function LoginForm({ next }: { next?: string }) {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+            {oauthFailed ? (
+              <p role="alert" className="text-sm text-destructive">
+                Sign-in with that provider failed. Try again, or use your email and password.
+              </p>
+            ) : null}
+            <SocialSignIn />
             <FormField
               control={form.control}
               name="email"

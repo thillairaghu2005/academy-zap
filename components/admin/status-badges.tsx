@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 import type { ContentStatus } from "@/lib/contracts/content";
 import type { Order } from "@/lib/contracts/commerce";
-import type { SessionUser } from "@/lib/contracts/session";
+import { isAdminRole, type SessionUser } from "@/lib/contracts/session";
 import type { LabDifficulty } from "@/lib/contracts/lab";
 import type { ProblemDifficulty } from "@/lib/contracts/judge";
 
@@ -54,20 +54,13 @@ export function OrderStatusBadge({ status }: { status: Order["status"] }) {
 const ROLE_LABELS: Record<SessionUser["role"], string> = {
   super_admin: "Super Admin",
   admin: "Administrator",
-  instructor: "Instructor",
-  learner: "Learner",
-  student: "Learner",
-  user: "Learner",
-  org_admin: "Org Admin",
-  platform_ops: "Platform Ops",
+  author: "Author",
+  intern: "Intern",
+  student: "Student",
 };
 
 export function RoleBadge({ role }: { role: SessionUser["role"] }) {
-  const elevated =
-    role === "super_admin" ||
-    role === "admin" ||
-    role === "org_admin" ||
-    role === "platform_ops";
+  const elevated = isAdminRole(role);
   return (
     <span
       className={cn(

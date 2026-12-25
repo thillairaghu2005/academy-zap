@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProblemDetailClient } from "@/components/judge/problem-detail-client";
-import { getProblem } from "@/lib/fixtures/services/judge";
+import { getProblem } from "@/lib/data/judge-facade";
+import { RemoteProblem } from "@/components/shared/remote-pages";
+import { DEMO_MODE } from "@/lib/config";
 import { MockDataError } from "@/lib/fixtures/services/errors";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
@@ -26,6 +28,7 @@ export default async function JudgeProblemPage({
   params,
 }: JudgeProblemPageProps) {
   const { id } = await params;
+  if (!DEMO_MODE) return <RemoteProblem id={id} />;
   const problem = await getProblem(id).catch((error: unknown) => {
     if (error instanceof MockDataError && error.status === 404) notFound();
     throw error;

@@ -30,7 +30,7 @@ import type {
   TicketStatus,
 } from "@/lib/contracts/support";
 import { TICKET_TRANSITIONS } from "@/lib/contracts/support";
-import type { SessionUser } from "@/lib/contracts/session";
+import { isAdminRole, type SessionUser } from "@/lib/contracts/session";
 import {
   addMessageToTicket,
   mockTickets,
@@ -71,7 +71,7 @@ function byId(ticketId: string): SupportTicket {
 }
 
 function assertAdmin(actor: SessionUser): void {
-  if (actor.role !== "admin") {
+  if (!isAdminRole(actor.role)) {
     throw new MockDataError(
       "forbidden",
       "Only support agents can perform this action.",
@@ -145,7 +145,7 @@ export async function listSupportAgents(
 ): Promise<{ id: string; display_name: string }[]> {
   await delay(jitter(160));
   assertAdmin(actor);
-  return MOCK_ADMIN_USERS.filter((u) => u.role === "admin").map((u) => ({
+  return MOCK_ADMIN_USERS.filter((u) => isAdminRole(u.role)).map((u) => ({
     id: u.id,
     display_name: u.display_name,
   }));
@@ -161,7 +161,7 @@ export async function getTicket(
 ): Promise<SupportTicket> {
   await delay(jitter(200));
   const ticket = byId(ticketId);
-  const isAgent = viewer.role === "admin";
+  const isAgent = isAdminRole(viewer.role);
   if (!isAgent && ticket.created_by !== viewer.id) {
     throw new MockDataError(
       "ticket_not_found",
@@ -239,7 +239,7 @@ export async function replyToTicket(
 ): Promise<SupportTicket> {
   await delay(jitter(360));
   const ticket = byId(ticketId);
-  const isAgent = actor.role === "admin";
+  const isAgent = isAdminRole(actor.role);
 
   // Learner isolation — mirrors getTicket: a learner can only reply to
   // their own tickets (404 otherwise, so existence isn't leaked).
@@ -334,7 +334,7 @@ export async function assignTicket(
   const ticket = byId(ticketId);
   if (agentId !== null) {
     const agent = MOCK_ADMIN_USERS.find(
-      (u) => u.id === agentId && u.role === "admin",
+      (u) => u.id === agentId && isAdminRole(u.role),
     );
     if (!agent) {
       throw new MockDataError(

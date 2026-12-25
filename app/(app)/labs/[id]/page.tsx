@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 
 import { LabDetailClient } from "@/components/lab/lab-detail-client";
 import { getLab } from "@/lib/data/lab-facade";
+import { RemoteLab } from "@/components/shared/remote-pages";
+import { DEMO_MODE } from "@/lib/config";
 import { MockDataError } from "@/lib/fixtures/services/errors";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
@@ -24,6 +26,7 @@ export async function generateMetadata({ params }: LabDetailPageProps): Promise<
 
 export default async function LabDetailPage({ params }: LabDetailPageProps) {
   const { id } = await params;
+  if (!DEMO_MODE) return <RemoteLab id={id} />;
   const lab = await getLab(id).catch((error: unknown) => {
     if (error instanceof MockDataError && error.status === 404) notFound();
     throw error;

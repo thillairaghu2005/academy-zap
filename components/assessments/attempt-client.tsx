@@ -50,6 +50,7 @@ import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { PageContainer } from "@/components/shared/page-container";
 import { ErrorState } from "@/components/shared/error-state";
+import { isUnpaid, LockedState } from "@/components/shared/locked-state";
 import { SkeletonLines } from "@/components/shared/skeletons";
 import { cn } from "@/lib/utils";
 
@@ -332,6 +333,10 @@ export function AssessmentAttemptClient({
   }
 
   /* ---------- Error / 404 ---------- */
+  if (isUnpaid(attemptQuery.error) || isUnpaid(assessmentQuery.error)) {
+    return <PageContainer narrow><LockedState /></PageContainer>;
+  }
+
   if (attemptQuery.isError || !attempt) {
     const err = attemptQuery.error;
     const is404 =

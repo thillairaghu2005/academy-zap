@@ -8,7 +8,7 @@ const MOCK_THREADS: Thread[] = [
     author: {
       id: "u-1",
       name: "Alex Coder",
-      role: "user",
+      role: "student",
       avatar_url: "https://i.pravatar.cc/150?u=1",
     },
     title: "Why use pointers here instead of references?",
@@ -24,7 +24,7 @@ const MOCK_THREADS: Thread[] = [
         author: {
           id: "inst-1",
           name: "Sarah Mentor",
-          role: "instructor",
+          role: "author",
           avatar_url: "https://i.pravatar.cc/150?u=2",
         },
         content: "Great question! Both approaches work. Using a double pointer allows the function to mutate the caller's variable directly without relying on the caller to remember to reassign the return value. It's common in C-style APIs, but in modern C++ or Java, returning the new head is often preferred for readability.",
@@ -40,7 +40,7 @@ const MOCK_THREADS: Thread[] = [
     author: {
       id: "u-2",
       name: "Jamie Learner",
-      role: "user",
+      role: "student",
       avatar_url: "https://i.pravatar.cc/150?u=3",
     },
     title: "Time complexity question",
@@ -56,7 +56,7 @@ const MOCK_THREADS: Thread[] = [
         author: {
           id: "u-4",
           name: "Sam Developer",
-          role: "user",
+          role: "student",
           avatar_url: "https://i.pravatar.cc/150?u=4",
         },
         content: "It's O(N). Even though there's an inner loop, notice that it only advances the pointer forward, and across all iterations of the outer loop, the inner loop body executes at most N times total.",
@@ -78,7 +78,7 @@ export async function createThread(lessonId: string, title: string, content: str
   const newThread: Thread = {
     id: `thread-${Date.now()}`,
     lesson_id: lessonId,
-    author: { id: "me", name: "Current User", role: "user" },
+    author: { id: "me", name: "Current User", role: "student" },
     title,
     content,
     upvotes: 0,
@@ -99,7 +99,7 @@ export async function replyToThread(threadId: string, content: string): Promise<
   const newReply: Reply = {
     id: `reply-${Date.now()}`,
     thread_id: threadId,
-    author: { id: "me", name: "Current User", role: "user" },
+    author: { id: "me", name: "Current User", role: "student" },
     content,
     upvotes: 0,
     created_at: new Date().toISOString(),

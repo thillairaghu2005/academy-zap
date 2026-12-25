@@ -12,8 +12,7 @@ const user = {
   id: "11111111-1111-4111-8111-111111111111",
   email: "learner@example.com",
   display_name: "Ada Learner",
-  role: "user",
-  org_id: null,
+  role: "student",
   is_active: true,
   created_at: "2026-08-14T00:00:00Z",
 };

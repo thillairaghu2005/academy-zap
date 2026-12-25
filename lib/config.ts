@@ -15,6 +15,14 @@ export const AUTH_MODE = requestedAuthMode === "backend" ? "backend" : "demo";
 
 if (
   process.env.NODE_ENV === "production" &&
+  requestedAuthMode !== "demo" &&
+  requestedAuthMode !== "backend"
+) {
+  throw new Error("Production needs NEXT_PUBLIC_AUTH_MODE set to demo or backend");
+}
+
+if (
+  process.env.NODE_ENV === "production" &&
   requestedAuthMode === "demo" &&
   process.env.NEXT_PUBLIC_ALLOW_DEMO !== "true"
 ) {

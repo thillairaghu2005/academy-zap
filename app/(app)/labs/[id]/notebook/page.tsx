@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 
 import { NotebookClient } from "@/components/lab/notebook-client";
 import { getLab } from "@/lib/data/lab-facade";
+import { RemoteNotebook } from "@/components/shared/remote-pages";
+import { DEMO_MODE } from "@/lib/config";
 import { buildMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -33,6 +35,8 @@ export async function generateMetadata({ params }: NotebookPageProps): Promise<M
 
 export default async function NotebookPage({ params }: NotebookPageProps) {
   const { id } = await params;
+  if (!DEMO_MODE) return <RemoteNotebook id={id} />;
+  // Demo labs have no notebook.
   const lab = await getLab(id).catch((error: unknown) => {
     if (
       typeof error === "object" &&

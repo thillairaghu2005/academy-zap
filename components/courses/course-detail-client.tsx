@@ -48,6 +48,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { PageContainer } from "@/components/shared/page-container";
 import { ErrorState } from "@/components/shared/error-state";
+import { isUnpaid, LockedState } from "@/components/shared/locked-state";
 import { cn } from "@/lib/utils";
 import { formatMarketPrice } from "@/components/courses/marketplace/price-format";
 import { getCourseSkillBuildMeta } from "@/lib/courses/skillbuild-helpers";
@@ -199,7 +200,7 @@ export function CourseDetailClient({
   const {
     data: progress,
     isLoading: progressLoading,
-    isError: progressError,
+    error: progressError,
   } = useQuery({
     queryKey: ["course-progress", course.id, userId],
     queryFn: () => getCourseProgress(course.id, userId),
@@ -778,6 +779,8 @@ export function CourseDetailClient({
                   <LoaderCircle className="animate-spin mr-2 size-4" />
                   Checking Enrollment Status…
                 </Button>
+              ) : isUnpaid(progressError) ? (
+                <LockedState />
               ) : progressError || (ownedQuery.isError && !isFree) ? (
                 <ErrorState
                   title="Access status unavailable"
@@ -797,11 +800,13 @@ export function CourseDetailClient({
                 <Button disabled className="w-full h-12 text-sm font-semibold">
                   {isDraft ? "Draft — Not Enrollable" : "In Review — Not Enrollable"}
                 </Button>
-              ) : !isFree && !owned ? (
+              ) : AUTH_MODE === "demo" && !isFree && !owned ? (
                 <div className="space-y-2.5">
                   <BuyNowButton productId={course.id} className="w-full h-12 text-sm font-bold" />
                   <AddToCartButton productId={course.id} className="w-full h-11" />
                 </div>
+              ) : isUnpaid(enrollMutation.error) ? (
+                <LockedState />
               ) : (
                 <Button
                   className="w-full h-12 text-sm font-bold bg-primary hover:bg-primary/90 text-primary-foreground"
@@ -815,7 +820,7 @@ export function CourseDetailClient({
                     </>
                   ) : (
                     <>
-                      Enroll for Free
+                      {isFree ? "Enroll for Free" : "Enroll"}
                       <ArrowRight className="size-4 ml-2" />
                     </>
                   )}

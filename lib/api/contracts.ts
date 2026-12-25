@@ -4,8 +4,7 @@ export const apiUserSchema = z.object({
   id: z.string().uuid(),
   email: z.string().email(),
   display_name: z.string().min(1),
-  role: z.enum(["user", "instructor", "org_admin", "platform_ops"]),
-  org_id: z.string().uuid().nullable(),
+  role: z.enum(["super_admin", "admin", "author", "intern", "student"]),
   is_active: z.boolean(),
   created_at: z.string(),
 });
@@ -376,7 +375,6 @@ export const apiCredentialStatusHistorySchema = z.object({
   previous_status: apiCredentialStatusSchema,
   new_status: apiCredentialStatusSchema,
   reviewer_id: z.string().uuid(),
-  org_id: z.string().uuid().nullable(),
   reason: z.string().nullable(),
   created_at: z.string(),
 });

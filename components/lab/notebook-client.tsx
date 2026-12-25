@@ -39,6 +39,7 @@ import { Card } from "@/components/ui/card";
 import { PageContainer } from "@/components/shared/page-container";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { isUnpaid, LockedState } from "@/components/shared/locked-state";
 import { SkeletonLines } from "@/components/shared/skeletons";
 import { feedback } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
@@ -338,6 +339,10 @@ export function NotebookClient({
   }
 
   /* ---------- Progress error ---------- */
+  if (isUnpaid(progressQuery.error)) {
+    return <PageContainer narrow><LockedState /></PageContainer>;
+  }
+
   if (progressQuery.isError && !progress) {
     const err = progressQuery.error;
     const is401 = err instanceof Error && "status" in err && (err as { status: number }).status === 401;

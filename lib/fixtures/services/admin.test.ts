@@ -210,7 +210,6 @@ describe("B3 credential review data boundary", () => {
               previous_status: "flagged",
               new_status: "verified",
               reviewer_id: "55555555-5555-4555-8555-000000000001",
-              org_id: null,
               reason: "Cleared after review",
               created_at: "2026-07-03T10:00:00Z",
             },

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const viewports = [
   [320, 568], [360, 800], [375, 812], [390, 844], [412, 915], [430, 932],
@@ -12,10 +12,20 @@ const courses = [
   ["Cloud Security Essentials", "/courses/e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8a9b"],
 ] as const;
 
+async function signIn(page: Page) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("demo@zapsters.dev");
+  await page.getByRole("textbox", { name: "Password" }).fill("demo123");
+  // Enter, not a click: the cookie banner covers the button on short viewports.
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/dashboard/);
+}
+
 for (const [width, height] of viewports) {
   for (const [courseName, path] of courses) {
     test(`${courseName} has no horizontal overflow at ${width}×${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
+      await signIn(page);
       await page.goto(path);
       await expect(page.getByRole("heading", { name: courseName })).toBeVisible();
       const dimensions = await page.evaluate(() => ({
@@ -51,11 +61,7 @@ test("mobile search stays in the viewport and exposes quick actions", async ({ p
 });
 
 test("demo Labs catalog searches with explicit local fixtures", async ({ page }) => {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill("demo@zapsters.dev");
-  await page.getByRole("textbox", { name: "Password" }).fill("demo123");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/dashboard/);
+  await signIn(page);
   await page.goto("/labs");
   await expect(page.getByText("5 labs available")).toBeVisible();
   await page.getByLabel("Search labs").fill("Linux Fundamentals");

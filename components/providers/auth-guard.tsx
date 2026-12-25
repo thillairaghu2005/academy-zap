@@ -8,18 +8,8 @@ import { useSession } from "@/components/providers/session-provider";
 
 function isPublicRoute(pathname: string): boolean {
   if (pathname === "/" || pathname === "/offline") return true;
-  // Course listing and detail pages are public — guests can browse and read
-  // course details without an account. The learn/player sub-route (/courses/:id/learn)
-  // is intentionally excluded: the regex matches exactly one path segment.
-  if (pathname === "/courses") return true;
-  if (/^\/courses\/[^/]+$/.test(pathname)) return true;
-  // Labs listing and detail are public — guests can read lab descriptions and
-  // see the "Sign in to save progress / buy" CTA. The notebook sub-route stays guarded.
-  if (pathname === "/labs") return true;
-  if (/^\/labs\/[^/]+$/.test(pathname)) return true;
-  // Learning paths catalog and detail pages are public for discovery.
-  if (pathname === "/learning-paths") return true;
-  if (/^\/learning-paths\/[^/]+$/.test(pathname)) return true;
+  // Catalog lists are public; course, lab and learning-path detail need an account.
+  if (pathname === "/courses" || pathname === "/labs" || pathname === "/learning-paths") return true;
   // Mentor directory and individual mentor profiles are fully public.
   if (pathname === "/mentors") return true;
   if (/^\/mentors\/[^/]+$/.test(pathname)) return true;

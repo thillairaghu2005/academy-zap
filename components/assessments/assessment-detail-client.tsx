@@ -35,6 +35,7 @@ import { Card } from "@/components/ui/card";
 import { PageContainer } from "@/components/shared/page-container";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { isUnpaid, LockedState } from "@/components/shared/locked-state";
 import { SkeletonLines } from "@/components/shared/skeletons";
 import { cn } from "@/lib/utils";
 
@@ -90,6 +91,10 @@ export function AssessmentDetailClient({
   }
 
   /* ---------- Error / 404 ---------- */
+  if (isUnpaid(assessmentQuery.error) || isUnpaid(start.error)) {
+    return <PageContainer narrow><LockedState /></PageContainer>;
+  }
+
   if (assessmentQuery.isError || !assessmentQuery.data) {
     const err = assessmentQuery.error;
     const is404 =

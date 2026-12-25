@@ -21,7 +21,7 @@ import type {
   Course,
   CourseLevel,
 } from "@/lib/contracts/content";
-import type { SessionUser } from "@/lib/contracts/session";
+import { isAdminRole, type SessionUser } from "@/lib/contracts/session";
 import type { Order } from "@/lib/contracts/commerce";
 import {
   deleteCourseById,
@@ -455,11 +455,7 @@ export async function setUserRole(
   actor: SessionUser,
 ): Promise<SessionUser> {
   await delay(jitter(260));
-  const actorIsAdmin =
-    actor.role === "super_admin" ||
-    actor.role === "admin" ||
-    actor.role === "org_admin" ||
-    actor.role === "platform_ops";
+  const actorIsAdmin = isAdminRole(actor.role);
   if (!actorIsAdmin) {
     throw new MockDataError("forbidden", "Only administrators can modify user roles.", 403);
   }
