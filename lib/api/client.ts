@@ -130,7 +130,13 @@ export async function apiRequest<T>(
 async function refreshAccessToken(): Promise<string | null> {
   if (refreshPromise) return refreshPromise;
 
-  refreshPromise = (async () => {
+  // Refresh tokens are single use and reuse ends the session, so tabs must take turns.
+  const locked = (run: () => Promise<string | null>): Promise<string | null> =>
+    typeof navigator !== "undefined" && navigator.locks
+      ? navigator.locks.request("zapsters-refresh", run).then((token) => token)
+      : run();
+
+  refreshPromise = locked(async () => {
     try {
       const response = await fetch(`${API_PREFIX}/auth/refresh`, {
         method: "POST",
@@ -152,7 +158,7 @@ async function refreshAccessToken(): Promise<string | null> {
     } finally {
       refreshPromise = null;
     }
-  })();
+  });
 
   return refreshPromise;
 }

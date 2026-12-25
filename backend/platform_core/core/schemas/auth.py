@@ -12,7 +12,7 @@ from platform_core.core.schemas.user import UserRead
 
 class LoginInput(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=1)
+    password: str = Field(min_length=1, max_length=256)
 
 
 class RegisterInput(BaseModel):

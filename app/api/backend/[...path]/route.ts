@@ -15,6 +15,13 @@ async function proxy(request: Request, context: RouteContext): Promise<Response>
 
   const headers = new Headers(request.headers);
   headers.delete("host");
+  // The backend rate-limits by X-Forwarded-For, so never pass the browser's own list through.
+  // ponytail: trusts x-real-ip or the last hop; with no reverse proxy a client can still spoof
+  // it, which is why login is also limited per email.
+  const clientIp =
+    request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  if (clientIp) headers.set("x-forwarded-for", clientIp);
+  else headers.delete("x-forwarded-for");
   const body = request.method === "GET" ? undefined : await request.arrayBuffer();
 
   let response: Response;

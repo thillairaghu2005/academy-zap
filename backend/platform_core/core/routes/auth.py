@@ -12,7 +12,7 @@ from platform_core.core.constants import REFRESH_COOKIE_NAME
 from platform_core.core.deps import CurrentUser, DbSession, RedisClient
 from platform_core.core.exceptions import NotAuthenticated
 from platform_core.core.rate_limiting import CompatibleRateLimiter
-from platform_core.core.rate_limits import AUTH_RATE_LIMIT
+from platform_core.core.rate_limits import AUTH_RATE_LIMIT, REFRESH_RATE_LIMIT
 from platform_core.core.schemas.auth import (
     LoginInput,
     RegisterInput,
@@ -29,6 +29,10 @@ REFRESH_COOKIE_PATH = "/api/v1/auth"
 _auth_rate_limit = CompatibleRateLimiter(
     times=AUTH_RATE_LIMIT.times,
     seconds=AUTH_RATE_LIMIT.seconds,
+)
+_refresh_rate_limit = CompatibleRateLimiter(
+    times=REFRESH_RATE_LIMIT.times,
+    seconds=REFRESH_RATE_LIMIT.seconds,
 )
 
 
@@ -54,7 +58,7 @@ async def login(
     return SessionState(user=UserRead.model_validate(user), tokens=tokens)
 
 
-@router.post("/refresh", response_model=TokenPair, dependencies=[Depends(_auth_rate_limit)])
+@router.post("/refresh", response_model=TokenPair, dependencies=[Depends(_refresh_rate_limit)])
 async def refresh(
     session: DbSession,
     redis: RedisClient,
@@ -73,13 +77,12 @@ async def refresh(
 async def logout(
     session: DbSession,
     redis: RedisClient,
-    _current_user: CurrentUser,
-    credentials: Annotated[HTTPAuthorizationCredentials, Depends(_bearer_scheme)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
     response: Response,
     refresh_token: str | None = Cookie(default=None, alias=REFRESH_COOKIE_NAME),
 ) -> None:
     service = AuthService(session, redis)
-    await service.logout(credentials.credentials, refresh_token)
+    await service.logout(credentials.credentials if credentials else None, refresh_token)
     response.delete_cookie(
         REFRESH_COOKIE_NAME,
         path=REFRESH_COOKIE_PATH,

@@ -101,3 +101,23 @@ async def test_login_with_wrong_password_is_rejected(client: AsyncClient) -> Non
         "/api/v1/auth/login", json={"email": "alan@example.com", "password": "wrong-password"}
     )
     assert response.status_code == 401
+
+
+async def test_reusing_a_refresh_token_ends_the_session(client: AsyncClient) -> None:
+    origin = {"Origin": "http://localhost:3000"}
+    body = {"display_name": "R", "email": "Reuse@Example.com", "password": "correct-horse-4"}
+    registered = await client.post("/api/v1/auth/register", json=body)
+    stolen = client.cookies.get("zapsters_refresh")
+    rotated = await client.post("/api/v1/auth/refresh", headers=origin)
+    assert rotated.status_code == 200
+
+    client.cookies.clear()
+    replay = await client.post(
+        "/api/v1/auth/refresh", cookies={"zapsters_refresh": str(stolen)}, headers=origin
+    )
+    assert replay.status_code == 401
+    for access in (registered.json()["tokens"], rotated.json()):
+        me = await client.get(
+            "/api/v1/auth/me", headers={"authorization": f"Bearer {access['access_token']}"}
+        )
+        assert me.status_code == 401

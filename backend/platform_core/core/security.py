@@ -30,8 +30,16 @@ def hash_password(plain_password: str) -> str:
     return password_hasher.hash(plain_password)
 
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return password_hasher.verify(plain_password, hashed_password)
+def verify_and_update_password(plain_password: str, hashed: str) -> tuple[bool, str | None]:
+    """(valid, new_hash): new_hash is set when the stored hash uses outdated parameters."""
+    return password_hasher.verify_and_update(plain_password, hashed)
+
+
+# Verified when the email is unknown, so response time does not reveal which accounts exist.
+DUMMY_PASSWORD_HASH = password_hasher.hash(uuid.uuid4().hex)
+
+_SESSION_DENY_PREFIX = f"{DENYLIST_KEY_PREFIX}sid:"
+_REFRESH_LIFETIME_SECONDS = settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
 
 
 def _encode(
@@ -53,21 +61,21 @@ def _encode(
     return token, jti
 
 
-def create_access_token(*, user_id: uuid.UUID, role: Role) -> tuple[str, str]:
+def create_access_token(*, user_id: uuid.UUID, role: Role, sid: str) -> tuple[str, str]:
     return _encode(
         subject=str(user_id),
         token_type=TOKEN_TYPE_ACCESS,
         expires_delta=timedelta(seconds=settings.JWT_ACCESS_TOKEN_EXPIRE_SECONDS),
-        extra_claims={"role": role.value},
+        extra_claims={"role": role.value, "sid": sid},
     )
 
 
-def create_refresh_token(*, user_id: uuid.UUID) -> tuple[str, str]:
+def create_refresh_token(*, user_id: uuid.UUID, sid: str) -> tuple[str, str]:
     return _encode(
         subject=str(user_id),
         token_type=TOKEN_TYPE_REFRESH,
         expires_delta=timedelta(days=settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS),
-        extra_claims={},
+        extra_claims={"sid": sid},
     )
 
 
@@ -89,13 +97,15 @@ def decode_token_unverified_denylist(token: str, expected_type: str) -> dict[str
 
 async def decode_token(token: str, expected_type: str, redis: AsyncRedis) -> dict[str, Any]:
     payload = decode_token_unverified_denylist(token, expected_type)
-    jti = payload.get("jti")
-    if not jti:
+    jti, sid = payload.get("jti"), payload.get("sid")
+    if not jti or not sid:
         raise TokenInvalidError()
 
     # Fail closed: if Redis is unreachable, reject the token rather than trust it (SOP §7.2).
     try:
-        is_denied = await redis.exists(f"{DENYLIST_KEY_PREFIX}{jti}")
+        is_denied = await redis.exists(
+            f"{DENYLIST_KEY_PREFIX}{jti}", f"{_SESSION_DENY_PREFIX}{sid}"
+        )
     except Exception as exc:  # noqa: BLE001 - fail closed on any cache error, see above
         raise TokenRevokedError() from exc
 
@@ -104,8 +114,29 @@ async def decode_token(token: str, expected_type: str, redis: AsyncRedis) -> dic
     return payload
 
 
-async def revoke_token(token: str, redis: AsyncRedis) -> None:
-    """Write `denylist:{jti}` with a TTL equal to the token's remaining lifetime."""
+async def revoke_session(sid: str, redis: AsyncRedis) -> None:
+    """Deny every access and refresh token of one session, for as long as any could live."""
+    await redis.set(f"{_SESSION_DENY_PREFIX}{sid}", "1", ex=_REFRESH_LIFETIME_SECONDS)
+
+
+async def consume_refresh_token(token: str, redis: AsyncRedis) -> dict[str, Any]:
+    """Spend a refresh token exactly once. A second use means it leaked: end the session."""
+    payload = decode_token_unverified_denylist(token, TOKEN_TYPE_REFRESH)
+    jti, sid, exp = payload.get("jti"), payload.get("sid"), payload.get("exp")
+    if not jti or not sid or not exp:
+        raise TokenInvalidError()
+    if await redis.exists(f"{_SESSION_DENY_PREFIX}{sid}"):
+        raise TokenRevokedError()
+
+    ttl = max(int(exp - datetime.now(UTC).timestamp()), 1)
+    if not await redis.set(f"{DENYLIST_KEY_PREFIX}{jti}", "1", nx=True, ex=ttl):
+        await revoke_session(str(sid), redis)
+        raise TokenRevokedError()
+    return payload
+
+
+def session_id_of(token: str) -> str | None:
+    """The session of a genuinely signed token, expired or not; None for anything else."""
     try:
         payload = jwt.decode(
             token,
@@ -113,13 +144,7 @@ async def revoke_token(token: str, redis: AsyncRedis) -> None:
             algorithms=[settings.JWT_ALGORITHM],
             options={"verify_exp": False},
         )
-    except jwt.InvalidTokenError as exc:
-        raise TokenInvalidError() from exc
-
-    jti = payload.get("jti")
-    exp = payload.get("exp")
-    if not jti or not exp:
-        raise TokenInvalidError()
-
-    ttl_seconds = max(int(exp - datetime.now(UTC).timestamp()), 1)
-    await redis.set(f"{DENYLIST_KEY_PREFIX}{jti}", "1", ex=ttl_seconds)
+    except jwt.InvalidTokenError:
+        return None
+    sid = payload.get("sid")
+    return str(sid) if sid else None

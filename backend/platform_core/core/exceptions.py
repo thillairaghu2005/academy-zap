@@ -51,6 +51,11 @@ class EmailAlreadyRegistered(AppError):
     detail = "An account with this email already exists."
 
 
+class TooManyAttempts(AppError):
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    detail = "Too many attempts. Try again later."
+
+
 # --- Authorization (fastapi-backend-sop.md §8) ------------------------------------------------
 
 

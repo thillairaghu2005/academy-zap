@@ -12,6 +12,12 @@ class RateLimit:
 # Login, register, refresh, password reset — the credential-stuffing / brute-force targets.
 AUTH_RATE_LIMIT = RateLimit(times=5, seconds=60)
 
+# Every page reload refreshes the access token, so this is far looser than login.
+REFRESH_RATE_LIMIT = RateLimit(times=60, seconds=60)
+
+# Login attempts against one email address, whatever the source IP.
+LOGIN_PER_EMAIL_LIMIT = RateLimit(times=10, seconds=900)
+
 # General authenticated traffic.
 PUBLIC_RATE_LIMIT = RateLimit(times=60, seconds=60)
 

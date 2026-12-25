@@ -113,9 +113,9 @@ class Settings(BaseSettings):
     def _min_secret_length(cls, v: SecretStr) -> SecretStr:
         if len(v.get_secret_value()) < 32:
             raise ValueError("SECRET_KEY must be at least 32 characters")
+        if v.get_secret_value().startswith("change-me"):
+            raise ValueError("SECRET_KEY is still the placeholder; generate a real one")
         return v
-
-
 
 
 @lru_cache
