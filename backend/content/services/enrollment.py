@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from commerce.access import require_access
 from content.models import Enrollment, LessonProgress
 from content.repositories.course import CourseRepository
 from content.repositories.enrollment import EnrollmentRepository
@@ -11,7 +12,7 @@ from content.repositories.progress import ProgressRepository
 from content.schemas.progress import CourseProgress, LessonProgressInput, MyLearningItem
 from platform_core.contracts.content import CourseSummary
 from platform_core.contracts.content import Enrollment as EnrollmentContract
-from platform_core.core.exceptions import ConflictError, ResourceNotFound, UnprocessableEntity
+from platform_core.core.exceptions import ResourceNotFound, UnprocessableEntity
 from platform_core.core.redis import AsyncRedis
 from platform_core.core.services.identity import IdentityService
 from platform_core.events.schema import CourseCompletedEvent
@@ -85,8 +86,9 @@ class EnrollmentService:
         course = await self._courses.get_published_by_id(course_id)
         if course is None:
             raise ResourceNotFound("Course not found.")
-        if course.price_cents > 0:
-            raise ConflictError("Purchase entitlement is required before enrollment.")
+        await require_access(
+            self._session, user_id, free=course.price_cents == 0, product_id=course.id
+        )
         existing = await self._enrollments.get(course_id, user_id)
         if existing is not None:
             return _enrollment_contract(existing)
@@ -126,6 +128,9 @@ class ProgressService:
         enrollment = await self._enrollments.get(course_id, user_id)
         if enrollment is None:
             return CourseProgress(enrollment=None, completed_lesson_ids=[])
+        await require_access(
+            self._session, user_id, free=course.price_cents == 0, product_id=course.id
+        )
         return CourseProgress(
             enrollment=_enrollment_contract(enrollment),
             completed_lesson_ids=await self._progress.completed_lesson_ids(course_id, user_id),
@@ -146,6 +151,9 @@ class ProgressService:
         enrollment = await self._enrollments.get(course.id, user_id, for_update=True)
         if enrollment is None:
             raise ResourceNotFound("Enrollment not found.")
+        await require_access(
+            self._session, user_id, free=course.price_cents == 0, product_id=course.id
+        )
         duration = max(1, lesson.duration_seconds)
         # Slice 02 §5/§6: the server rejects progress beyond the lesson's duration instead of
         # clamping, so a client can never jump past the end to force a completion.

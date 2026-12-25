@@ -58,6 +58,7 @@ async def _seed_problem_and_submission(
     try:
         async with AsyncSession(engine, expire_on_commit=False) as session:
             problem = Problem(
+                is_free=True,
                 id=uuid.uuid4(),
                 slug=f"pipeline-{uuid.uuid4().hex[:8]}",
                 title="Pipeline problem",

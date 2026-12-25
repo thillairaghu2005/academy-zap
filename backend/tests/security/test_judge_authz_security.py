@@ -32,6 +32,7 @@ STREAM_URL = "/api/v1/judge/submissions/{submission_id}/stream"
 
 async def _make_problem(db_session: AsyncSession) -> uuid.UUID:
     problem = Problem(
+        is_free=True,
         id=uuid.uuid4(),
         slug=f"sec-p-{uuid.uuid4().hex[:8]}",
         title="Security problem",

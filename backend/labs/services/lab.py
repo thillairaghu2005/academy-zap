@@ -1,6 +1,8 @@
+import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from commerce.access import require_access
 from labs.models import Lab as LabModel
 from labs.models import LabVersion
 from labs.repositories.lab import LabRepository
@@ -18,6 +20,7 @@ from platform_core.core.exceptions import ResourceNotFound
 
 class LabService:
     def __init__(self, session: AsyncSession) -> None:
+        self._session = session
         self._repo = LabRepository(session)
         self._versions = LabVersionRepository(session)
 
@@ -25,7 +28,7 @@ class LabService:
         rows = await self._repo.list_all(limit=limit, offset=offset)
         return [self._to_contract(row) for row in rows]
 
-    async def get_lab(self, identifier: str) -> LabDetail:
+    async def get_lab(self, identifier: str, *, user_id: uuid.UUID) -> LabDetail:
         """Resolve a lab slug-first, with UUID fallback (B6 + foundation compatibility).
 
         The response includes the lab's published notebook manifest when one exists
@@ -33,6 +36,7 @@ class LabService:
         row = await self._repo.get_by_slug_or_id(identifier)
         if row is None:
             raise ResourceNotFound("Lab not found.")
+        await require_access(self._session, user_id, free=row.is_free)
         version = await self._versions.get_published_with_content(row.id)
         return self._to_detail(row, version)
 

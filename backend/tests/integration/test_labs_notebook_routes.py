@@ -48,6 +48,7 @@ async def _seed_notebook_lab(
 ) -> tuple[uuid.UUID, uuid.UUID, list[uuid.UUID]]:
     """One lab with one published version (intro markdown + `code_cells` code cells)."""
     lab = Lab(
+        is_free=True,
         id=uuid.uuid4(),
         slug=slug or f"notebook-{uuid.uuid4().hex[:8]}",
         title="Notebook lab",
@@ -124,7 +125,10 @@ async def test_get_lab_by_slug_includes_published_notebook(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     _, version_id, code_ids = await _seed_notebook_lab(db_session, slug="slug-notebook-route")
-    response = await client.get(f"{BASE}/slug-notebook-route")
+    token = await register_and_login(client, "nb0@example.com")
+    response = await client.get(
+        f"{BASE}/slug-notebook-route", headers={"Authorization": f"Bearer {token}"}
+    )
     assert response.status_code == 200
     body = response.json()
     assert body["slug"] == "slug-notebook-route"
@@ -139,7 +143,10 @@ async def test_get_lab_by_uuid_includes_published_notebook(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     lab_id, version_id, _ = await _seed_notebook_lab(db_session)
-    response = await client.get(f"{BASE}/{lab_id}")
+    token = await register_and_login(client, "nb0@example.com")
+    response = await client.get(
+        f"{BASE}/{lab_id}", headers={"Authorization": f"Bearer {token}"}
+    )
     assert response.status_code == 200
     assert response.json()["notebook"]["version"] == 1
 
@@ -160,7 +167,10 @@ async def test_highest_published_version_is_served_and_drafts_hidden(
     db_session.add_all([v2, draft])
     await db_session.commit()
 
-    response = await client.get(f"{BASE}/versioned-lab")
+    token = await register_and_login(client, "nb0@example.com")
+    response = await client.get(
+        f"{BASE}/versioned-lab", headers={"Authorization": f"Bearer {token}"}
+    )
     assert response.status_code == 200
     assert response.json()["notebook"]["version"] == 2
 
@@ -169,6 +179,7 @@ async def test_lab_without_published_version_returns_null_notebook(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     lab = Lab(
+        is_free=True,
         id=uuid.uuid4(),
         slug="terminal-only-lab",
         title="Terminal only",
@@ -178,7 +189,10 @@ async def test_lab_without_published_version_returns_null_notebook(
     db_session.add(lab)
     await db_session.commit()
 
-    response = await client.get(f"{BASE}/terminal-only-lab")
+    token = await register_and_login(client, "nb0@example.com")
+    response = await client.get(
+        f"{BASE}/terminal-only-lab", headers={"Authorization": f"Bearer {token}"}
+    )
     assert response.status_code == 200
     assert response.json()["notebook"] is None
 

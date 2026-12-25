@@ -208,7 +208,7 @@ async def _course_with_lessons(
 async def test_lesson_content_requires_enrollment(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
-    _, locked_lesson, _ = await _course_with_lessons(db_session)
+    _, _, locked_lesson = await _course_with_lessons(db_session)
     access_token = await register_and_login(client, "lesson-guest@example.com")
 
     response = await client.get(

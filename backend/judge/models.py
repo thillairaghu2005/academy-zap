@@ -5,7 +5,16 @@ Ephemeral pod state stays in Kubernetes, never in Postgres (platform §4.2).
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    false,
+    func,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -21,6 +30,9 @@ class Problem(Base):
     difficulty: Mapped[str] = mapped_column(String(10), nullable=False)
     estimated_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
     topics: Mapped[list[str]] = mapped_column(ARRAY(String(60)), nullable=False, default=list)
+    is_free: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
     statement: Mapped[str] = mapped_column(Text, nullable=False)
     constraints: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
     starter_code: Mapped[str] = mapped_column(Text, nullable=False, default="")

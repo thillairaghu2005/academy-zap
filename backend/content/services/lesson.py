@@ -9,6 +9,7 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from commerce.access import is_staff, require_access
 from content.repositories.enrollment import EnrollmentRepository
 from content.repositories.progress import ProgressRepository
 from content.schemas.lesson import LessonContent
@@ -32,9 +33,13 @@ class LessonService:
             # Same 404 shape as the catalog: existence of an unpublished lesson is not
             # disclosed.
             raise ResourceNotFound("Lesson not found.")
-        enrollment = await self._enrollments.get(course.id, user_id)
-        if enrollment is None:
-            raise PermissionDenied("Enroll in this course to access its lessons.")
+        # Preview lessons are open to any signed-in user; staff review without enrolling.
+        if not lesson.is_preview and not await is_staff(self._session, user_id):
+            if await self._enrollments.get(course.id, user_id) is None:
+                raise PermissionDenied("Enroll in this course to access its lessons.")
+            await require_access(
+                self._session, user_id, free=course.price_cents == 0, product_id=course.id
+            )
         return LessonContent(
             id=lesson.id,
             title=lesson.title,

@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from commerce.access import require_access
 from labs.models import LabCell, LabVersion, UserLabProgress
 from labs.repositories.checkpoint import CheckpointRepository
 from labs.repositories.execution import ExecutionRepository
@@ -61,6 +62,7 @@ class NotebookService:
         lab = await self._labs.get_by_slug_or_id(identifier)
         if lab is None:
             raise ResourceNotFound("Lab not found.")
+        await require_access(self._session, user.id, free=lab.is_free)
         return lab.id
 
     async def _published_version_or_raise(self, lab_id: uuid.UUID) -> LabVersion:

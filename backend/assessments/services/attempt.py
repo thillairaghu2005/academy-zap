@@ -151,6 +151,7 @@ class AttemptService:
         if row is None or row.user_id != user_id:
             raise ResourceNotFound("Assessment attempt not found.")
         await self._ensure_open(row)
+        await get_accessible_assessment(self._session, row.assessment_id, user_id)
         if any(
             answer["question_id"] == str(data.question_id) for answer in row.question_level_answers
         ):
@@ -202,6 +203,7 @@ class AttemptService:
         if row is None or row.user_id != user_id:
             raise ResourceNotFound("Assessment attempt not found.")
         await self._ensure_open(row)
+        await get_accessible_assessment(self._session, row.assessment_id, user_id)
         assessment = await self._assessments.get_by_id(row.assessment_id)
         if assessment is None:
             raise ResourceNotFound("Assessment not found.")

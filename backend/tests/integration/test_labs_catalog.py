@@ -13,6 +13,7 @@ from tests.conftest import register_and_login
 @pytest.mark.asyncio
 async def test_list_labs(client: AsyncClient, db_session: AsyncSession) -> None:
     lab = Lab(
+        is_free=True,
         id=uuid.uuid4(),
         slug="linux-fundamentals",
         title="Linux Fundamentals",
@@ -33,6 +34,7 @@ async def test_list_labs(client: AsyncClient, db_session: AsyncSession) -> None:
 async def test_get_lab_includes_objectives(client: AsyncClient, db_session: AsyncSession) -> None:
     lab_id = uuid.uuid4()
     lab = Lab(
+        is_free=True,
         id=lab_id,
         slug="find-the-flag",
         title="Find the Flag",
@@ -49,7 +51,10 @@ async def test_get_lab_includes_objectives(client: AsyncClient, db_session: Asyn
     db_session.add_all([lab, objective])
     await db_session.commit()
 
-    response = await client.get(f"/api/v1/labs/{lab_id}")
+    token = await register_and_login(client, "lab-reader@example.com")
+    response = await client.get(
+        f"/api/v1/labs/{lab_id}", headers={"Authorization": f"Bearer {token}"}
+    )
 
     assert response.status_code == 200
     assert response.json()["objectives"][0]["id"] == "find-flag"
@@ -60,7 +65,12 @@ async def test_lab_session_provisioning_is_a_foundation_stub(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     lab = Lab(
-        id=uuid.uuid4(), slug="stub-lab", title="Stub Lab", category="ctf", difficulty="beginner"
+        is_free=True,
+        id=uuid.uuid4(),
+        slug="stub-lab",
+        title="Stub Lab",
+        category="ctf",
+        difficulty="beginner",
     )
     db_session.add(lab)
     await db_session.commit()

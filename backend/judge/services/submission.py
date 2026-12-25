@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from commerce.access import require_access
 from judge.models import Submission
 from judge.repositories.problem import ProblemRepository
 from judge.repositories.submission import SubmissionRepository
@@ -36,6 +37,7 @@ SUPPORTED_LANGUAGES = ("python",)
 
 class SubmissionService:
     def __init__(self, session: AsyncSession, redis: AsyncRedis | None = None) -> None:
+        self._session = session
         self._repo = SubmissionRepository(session)
         self._problems = ProblemRepository(session)
         # Redis is injected so tests can pass fakeredis (SOP §12); the worker/queue layer
@@ -61,6 +63,7 @@ class SubmissionService:
         problem = await self._problems.get_by_id(submission.problem_id)
         if problem is None:
             raise ResourceNotFound("Problem not found")
+        await require_access(self._session, user.id, free=problem.is_free)
 
         row = await self._repo.create(
             problem_id=submission.problem_id,

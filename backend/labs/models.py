@@ -26,6 +26,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -44,6 +45,9 @@ class Lab(Base):
     difficulty: Mapped[str] = mapped_column(String(20), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     estimated_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
+    is_free: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
     requires_gui: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     hard_timeout_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=90)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

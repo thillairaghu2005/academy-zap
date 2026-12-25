@@ -4,7 +4,7 @@ from fastapi import APIRouter, Query
 
 from judge.services.problem import ProblemService
 from platform_core.contracts.judge import Problem
-from platform_core.core.deps import DbSession
+from platform_core.core.deps import CurrentUser, DbSession
 
 router = APIRouter(prefix="/problems", tags=["judge"])
 
@@ -17,5 +17,7 @@ async def list_problems(
 
 
 @router.get("/{problem_id}", response_model=Problem)
-async def get_problem(problem_id: uuid.UUID, session: DbSession) -> Problem:
-    return await ProblemService(session).get_problem(problem_id)
+async def get_problem(
+    problem_id: uuid.UUID, session: DbSession, current_user: CurrentUser
+) -> Problem:
+    return await ProblemService(session).get_problem(problem_id, user_id=current_user.id)

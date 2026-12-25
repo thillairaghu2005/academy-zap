@@ -8,15 +8,23 @@ import uuid
 
 from fastapi import APIRouter
 
+from commerce.access import require_access
+from labs.models import Lab
 from platform_core.contracts.labs import LabSession, ObjectiveResult
-from platform_core.core.deps import CurrentUser
-from platform_core.core.exceptions import NotImplementedFoundationError
+from platform_core.core.deps import CurrentUser, DbSession
+from platform_core.core.exceptions import NotImplementedFoundationError, ResourceNotFound
 
 router = APIRouter(prefix="/labs", tags=["labs"])
 
 
 @router.post("/{lab_id}/sessions", response_model=LabSession, status_code=202)
-async def provision_session(lab_id: uuid.UUID, _current_user: CurrentUser) -> LabSession:
+async def provision_session(
+    lab_id: uuid.UUID, session: DbSession, current_user: CurrentUser
+) -> LabSession:
+    lab = await session.get(Lab, lab_id)
+    if lab is None:
+        raise ResourceNotFound("Lab not found.")
+    await require_access(session, current_user.id, free=lab.is_free)
     raise NotImplementedFoundationError("labs", see="ZAPSTERS_PLATFORM_FULL_ARCHITECTURE.md §6")
 
 
