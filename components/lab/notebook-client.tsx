@@ -105,11 +105,11 @@ function CellOutput({ state }: { state: CellExecutionState | undefined }) {
         {state.stdout ? (
           <pre className="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed text-zinc-200">{state.stdout}</pre>
         ) : (
-          <p className="px-4 py-3 text-xs text-muted-foreground">No output.</p>
+          <p className="px-4 py-3 text-xs text-zinc-400">No output.</p>
         )}
-        <div className="flex items-center gap-3 border-t border-white/5 px-4 py-1.5 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1 text-foreground">
-            <CheckCircle2 className="size-3 text-foreground" /> exit 0
+        <div className="flex items-center gap-3 border-t border-white/5 px-4 py-1.5 text-xs text-zinc-400">
+          <span className="flex items-center gap-1 text-zinc-200">
+            <CheckCircle2 className="size-3 text-zinc-200" /> exit 0
           </span>
           {typeof state.runtime_ms === "number" ? <span>{formatRuntime(state.runtime_ms)}</span> : null}
           {typeof state.memory_kb === "number" ? <span>{formatBytes(state.memory_kb)}</span> : null}
@@ -127,9 +127,9 @@ function CellOutput({ state }: { state: CellExecutionState | undefined }) {
         {state.stderr ? (
           <pre className="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed text-zinc-300">{state.stderr}</pre>
         ) : (
-          <p className="px-4 py-3 text-xs text-muted-foreground">The program exited with a non-zero code.</p>
+          <p className="px-4 py-3 text-xs text-zinc-400">The program exited with a non-zero code.</p>
         )}
-        <div className="flex items-center gap-3 border-t border-white/5 px-4 py-1.5 text-xs text-muted-foreground">
+        <div className="flex items-center gap-3 border-t border-white/5 px-4 py-1.5 text-xs text-zinc-400">
           <span className="text-zinc-200">exit {state.exit_code ?? "?"}</span>
           {typeof state.runtime_ms === "number" ? <span>{formatRuntime(state.runtime_ms)}</span> : null}
         </div>
@@ -162,7 +162,7 @@ function CodeCell({
   onRun: () => void;
 }) {
   return (
-    <Card className="overflow-hidden border-border/80 shadow-none">
+    <Card className="overflow-hidden">
       <div className="flex items-center justify-between gap-2 bg-muted/40 px-3 py-2">
         <div className="flex items-center gap-2">
           <span className="font-mono text-xs text-muted-foreground">cell · code</span>
@@ -170,7 +170,7 @@ function CodeCell({
         <Button
           variant="outline"
           size="sm"
-          className="h-7 gap-1.5 px-2.5 text-caption"
+          className="gap-1.5"
           onClick={onRun}
           disabled={running}
         >
@@ -313,7 +313,7 @@ export function NotebookClient({
     return (
       <PageContainer>
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2" asChild>
+          <Button variant="ghost" size="sm" className="gap-1.5 px-2" asChild>
             <Link href="/labs">
               <ArrowLeft className="size-4" /> Labs
             </Link>
@@ -326,7 +326,7 @@ export function NotebookClient({
             title="Sign in to run the notebook"
             description="Cell execution and progress are scoped to your account. Your autosaved code is restored when you come back."
             action={
-              <Button variant="gradient" className="gap-2" asChild>
+              <Button className="gap-2" asChild>
                 <Link href={`/login?next=/labs/${labId}/notebook`}>
                   <Lock className="size-4" /> Sign in to continue
                 </Link>
@@ -349,7 +349,7 @@ export function NotebookClient({
     return (
       <PageContainer>
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2" asChild>
+          <Button variant="ghost" size="sm" className="gap-1.5 px-2" asChild>
             <Link href="/labs">
               <ArrowLeft className="size-4" /> Labs
             </Link>
@@ -363,7 +363,7 @@ export function NotebookClient({
               title="Session expired"
               description="Your sign-in expired. Re-authenticate to restore your notebook."
               action={
-                <Button variant="gradient" className="gap-2" asChild>
+                <Button className="gap-2" asChild>
                   <Link href={`/login?next=/labs/${labId}/notebook`}>
                     <Lock className="size-4" /> Sign in again
                   </Link>
@@ -414,7 +414,7 @@ export function NotebookClient({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2" asChild>
+          <Button variant="ghost" size="sm" className="gap-1.5 px-2" asChild>
             <Link href="/labs">
               <ArrowLeft className="size-4" /> Labs
             </Link>
@@ -461,7 +461,7 @@ export function NotebookClient({
                 <h2 className="font-display text-h2">{section.title}</h2>
                 {section.cells.map((cell) =>
                   cell.cell_type === "markdown" ? (
-                    <div key={cell.id} className="rounded-xl border border-border/70 bg-card px-4 py-3 shadow-none">
+                    <div key={cell.id} className="rounded-xl border border-border bg-card px-4 py-3">
                       <MarkdownRenderer content={cell.content} />
                     </div>
                   ) : (
@@ -496,7 +496,7 @@ export function NotebookClient({
                 style={{ width: codeCells.length > 0 ? `${(succeededCount / codeCells.length) * 100}%` : "0%" }}
               />
             </div>
-            <p className="text-caption leading-relaxed text-muted-foreground/80">
+            <p className="text-caption leading-relaxed text-muted-foreground">
               A cell counts as done only when the sandbox worker reports a zero exit code.
             </p>
 

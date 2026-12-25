@@ -470,7 +470,7 @@ export function LabSessionClient({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2" asChild>
+          <Button variant="ghost" size="sm" className="gap-1.5 px-2" asChild>
             <Link href="/labs">
               <ArrowLeft className="size-4" />
               Labs
@@ -513,7 +513,7 @@ export function LabSessionClient({
               className={cn(
                 "flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-sm font-semibold tabular-nums",
                 low
-                  ? "border-border bg-secondary text-foreground font-bold"
+                  ? "border-border bg-secondary text-foreground"
                   : "border-border bg-secondary text-muted-foreground",
               )}
               title="Hard timeout countdown"
@@ -553,23 +553,23 @@ export function LabSessionClient({
         <div className="mt-6 grid items-start gap-4 lg:grid-cols-[1fr_320px]">
           {/* Terminal / GUI area */}
           <div className="flex flex-col gap-3">
-            <div className="overflow-hidden rounded-xl border border-border bg-zinc-950 shadow-sm">
-              <div className="flex items-center justify-between bg-zinc-900 px-3.5 py-2">
-                <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <div className="overflow-hidden rounded-xl border border-border bg-zinc-950">
+              <div className="flex items-center justify-between bg-zinc-900 px-3.5 py-2 text-zinc-400">
+                <span className="flex items-center gap-2 text-xs font-medium">
                   {lab?.requires_gui ? (
-                    <Monitor className="size-3.5 text-foreground" />
+                    <Monitor className="size-3.5" />
                   ) : (
-                    <Terminal className="size-3.5 text-foreground" />
+                    <Terminal className="size-3.5" />
                   )}
                   {lab?.requires_gui ? "Guacamole GUI viewer" : "shell — ttyd over WebSocket"}
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="flex items-center gap-1 text-caption text-muted-foreground">
+                  <span className="flex items-center gap-1 text-caption">
                     <Lock className="size-3" />
                     encrypted
                   </span>
                   {!lab?.requires_gui ? (
-                    <span className="hidden rounded bg-white/5 px-1.5 py-0.5 font-mono text-xs text-muted-foreground sm:inline">
+                    <span className="hidden rounded bg-white/5 px-1.5 py-0.5 font-mono text-xs sm:inline">
                       {session.terminal_url}
                     </span>
                   ) : null}

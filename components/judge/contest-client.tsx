@@ -162,15 +162,15 @@ export function ContestClient({
             <div className="flex flex-col items-end">
               <div className="flex items-center gap-1.5 text-xl font-mono font-bold">
                 <Clock className="h-4 w-4 text-muted-foreground" />
-                <span className={timeLeft < 60 ? "text-destructive" : ""}>{formatTime(timeLeft)}</span>
+                <span className={timeLeft < 60 ? "text-danger-strong" : ""}>{formatTime(timeLeft)}</span>
               </div>
               <span className="text-xs uppercase tracking-wider text-muted-foreground">Remaining</span>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6">
-          <div className="flex flex-col gap-6">
+        <div className="grid grid-cols-1 min-[1700px]:grid-cols-[minmax(0,1fr)_300px] gap-6">
+          <div className="flex min-w-0 flex-col gap-6">
             <IDE 
               initialFiles={ideFiles} 
               storageKey={`ide:contest:${problemId}`} 

@@ -59,7 +59,7 @@ export function EditorPane({
         minimap: { enabled: false },
         fontSize: 13,
         lineHeight: 20,
-        fontFamily: "var(--font-mono)",
+        fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
         scrollBeyondLastLine: false,
         automaticLayout: true,
         tabSize: 4,

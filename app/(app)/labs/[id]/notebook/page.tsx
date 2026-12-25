@@ -59,7 +59,7 @@ export default async function NotebookPage({ params }: NotebookPageProps) {
             title="This lab has no notebook"
             description="This lab runs in a terminal session instead. Start it from the lab page."
             action={
-              <Link href={`/labs/${lab.id}`} className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">
+              <Link href={`/labs/${lab.id}`} className="inline-flex h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">
                 Open lab
               </Link>
             }

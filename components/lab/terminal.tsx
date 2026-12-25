@@ -56,26 +56,26 @@ export function LabTerminal({
       cursorBlink: true,
       fontSize: 13,
       lineHeight: 1.25,
-      fontFamily: "var(--font-body), sans-serif",
+      fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
       theme: {
         background: "#18181B",
         foreground: "#d4dbe6",
-        cursor: "#B4233C",
-        selectionBackground: "rgba(180, 35, 60, 0.28)",
+        cursor: "#d4dbe6",
+        selectionBackground: "rgba(212, 219, 230, 0.28)",
         black: "#18181B",
-        brightBlack: "#5b6a7d",
-        red: "#B4233C",
-        brightRed: "#B4233C",
+        brightBlack: "#8593a6",
+        red: "#f87171",
+        brightRed: "#f87171",
         green: "#3ddc97",
         brightGreen: "#3ddc97",
         yellow: "#e5c07b",
         brightYellow: "#e5c07b",
-        blue: "#B4233C",
-        brightBlue: "#B4233C",
-        magenta: "#F3C7CE",
-        brightMagenta: "#F3C7CE",
-        cyan: "#FDF0F2",
-        brightCyan: "#FDF0F2",
+        blue: "#7cb7ff",
+        brightBlue: "#7cb7ff",
+        magenta: "#d3a8f5",
+        brightMagenta: "#d3a8f5",
+        cyan: "#6ee7d8",
+        brightCyan: "#6ee7d8",
         white: "#d4dbe6",
         brightWhite: "#ffffff",
       },
@@ -211,7 +211,7 @@ export function LabTerminal({
       {!connected ? (
         <div
           role="status"
-          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2 bg-zinc-950 text-sm text-muted-foreground"
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2 bg-zinc-950 text-sm text-zinc-400"
         >
           Establishing encrypted session…
         </div>

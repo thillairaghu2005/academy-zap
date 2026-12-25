@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { m as motion } from "framer-motion";
 import {
   Cpu,
   Lock,
@@ -32,9 +31,9 @@ export function GuacamoleStub({ sessionId }: { sessionId: string }) {
   return (
     <div className="relative h-full w-full bg-zinc-950">
       {/* Connection bar */}
-      <div className="flex items-center justify-between border-b border-white/5 bg-zinc-900 px-3 py-1.5 text-caption text-muted-foreground">
+      <div className="flex items-center justify-between border-b border-white/5 bg-zinc-900 px-3 py-1.5 text-caption text-zinc-400">
         <span className="flex items-center gap-1.5">
-          <Signal className="size-3 text-primary" />
+          <Signal className="size-3" />
           guacamole · rdp-over-ws
         </span>
         <span className="flex items-center gap-1.5 font-mono">
@@ -45,16 +44,11 @@ export function GuacamoleStub({ sessionId }: { sessionId: string }) {
 
       {phase === "connecting" ? (
         <div className="flex h-[calc(100%-29px)] flex-col items-center justify-center gap-3">
-          <motion.div
-            animate={{ scale: [1, 1.08, 1] }}
-            transition={{ duration: 1.4, repeat: Infinity }}
-          >
-            <Monitor className="size-10 text-primary" />
-          </motion.div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Monitor className="size-10 text-zinc-300 motion-safe:animate-pulse" />
+          <div className="flex items-center gap-2 text-sm text-zinc-400">
             Connecting via Guacamole…
           </div>
-          <p className="font-mono text-xs text-muted-foreground/60">
+          <p className="font-mono text-xs text-zinc-400">
             rdp://10.0.0.2:3389 · websocket handshake
           </p>
         </div>
@@ -64,12 +58,12 @@ export function GuacamoleStub({ sessionId }: { sessionId: string }) {
           <div className="flex h-full flex-col overflow-hidden rounded-md border border-white/10 bg-zinc-900">
             {/* Taskbar */}
             <div className="flex items-center gap-2 border-b border-white/5 bg-zinc-900 px-3 py-1.5">
-              <span className="flex items-center gap-1.5 text-caption text-foreground/80">
-                <Cpu className="size-3.5 text-muted-foreground" />
+              <span className="flex items-center gap-1.5 text-caption text-zinc-200">
+                <Cpu className="size-3.5 text-zinc-400" />
                 Blue Team Console
               </span>
-              <span className="ml-auto flex items-center gap-1 text-caption text-muted-foreground">
-                <Wifi className="size-3 text-muted-foreground" />
+              <span className="ml-auto flex items-center gap-1 text-caption text-zinc-400">
+                <Wifi className="size-3 text-zinc-400" />
                 session-private net
               </span>
             </div>
@@ -77,25 +71,25 @@ export function GuacamoleStub({ sessionId }: { sessionId: string }) {
             {/* Mock console surface */}
             <div className="flex flex-1 flex-col gap-2.5 p-3">
               <div className="flex items-center justify-between rounded-lg border border-white/5 bg-zinc-800 px-3 py-2">
-                <span className="text-xs text-foreground/80">
+                <span className="text-xs text-zinc-200">
                   SIEM · alert queue
                 </span>
-                <span className="rounded-full border border-primary-border bg-primary-light px-2 py-0.5 text-caption font-semibold text-primary">
+                <span className="rounded-full border border-red-400/40 bg-red-400/10 px-2 py-0.5 text-caption font-semibold text-red-300">
                   3 CRITICAL
                 </span>
               </div>
               <div className="grid flex-1 grid-cols-2 gap-2">
                 {[
-                  { label: "Auth failures", value: "1,204", tone: "text-primary" },
-                  { label: "Egress attempts", value: "37", tone: "text-foreground" },
-                  { label: "Active sessions", value: "12", tone: "text-foreground" },
-                  { label: "Flagged hosts", value: "2", tone: "text-primary" },
+                  { label: "Auth failures", value: "1,204", tone: "text-red-300" },
+                  { label: "Egress attempts", value: "37", tone: "text-zinc-100" },
+                  { label: "Active sessions", value: "12", tone: "text-zinc-100" },
+                  { label: "Flagged hosts", value: "2", tone: "text-red-300" },
                 ].map((s) => (
                   <div
                     key={s.label}
                     className="flex flex-col justify-center gap-1 rounded-lg border border-white/5 bg-zinc-800 px-3 py-2"
                   >
-                    <span className="text-caption text-muted-foreground">
+                    <span className="text-caption text-zinc-400">
                       {s.label}
                     </span>
                     <span className={`font-mono text-lg font-semibold ${s.tone}`}>
@@ -104,7 +98,7 @@ export function GuacamoleStub({ sessionId }: { sessionId: string }) {
                   </div>
                 ))}
               </div>
-              <p className="text-center text-caption text-muted-foreground/50">
+              <p className="text-center text-caption text-zinc-400">
                 GUI stream is a mock; no remote desktop is provisioned.
               </p>
             </div>

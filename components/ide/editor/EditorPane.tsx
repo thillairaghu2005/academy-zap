@@ -101,7 +101,7 @@ export function EditorPane({ file, theme, settings, saved, execution, onChange, 
           loading={<div className={styles.editorLoading}>Loading code canvas...</div>}
           options={{
             automaticLayout: true,
-            fontFamily: "var(--font-mono)",
+            fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
             fontSize: settings.fontSize,
             lineHeight: Math.round(settings.fontSize * 1.55),
             fontLigatures: false,

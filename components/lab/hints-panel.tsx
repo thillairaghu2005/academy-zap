@@ -31,10 +31,10 @@ export function HintsPanel({ sessionId, hintsUsed }: { sessionId: string; hintsU
         <span className="text-xs text-muted-foreground">{hintsUsed} used</span>
       </div>
 
-      <div className="rounded-lg border border-border bg-card p-4 flex flex-col gap-3">
+      <div className="flex flex-col gap-3">
         {hint ? (
           <div className="text-sm">
-            <span className="font-semibold text-primary">Hint {hintsUsed}: </span>
+            <span className="font-semibold text-foreground">Hint {hintsUsed}: </span>
             <span className="text-muted-foreground">{hint}</span>
           </div>
         ) : (
