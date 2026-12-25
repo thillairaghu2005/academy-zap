@@ -12,6 +12,7 @@ import { BookOpenText, SearchX } from "lucide-react";
 
 import { CourseDetailClient } from "@/components/courses/course-detail-client";
 import { PlayerClient } from "@/components/courses/player-client";
+import { useSession } from "@/components/providers/session-provider";
 import { ContestClient } from "@/components/judge/contest-client";
 import { ProblemDetailClient } from "@/components/judge/problem-detail-client";
 import { LabDetailClient } from "@/components/lab/lab-detail-client";
@@ -26,7 +27,7 @@ import { Button } from "@/components/ui/button";
 import { ApiError, apiErrorMessage } from "@/lib/api/client";
 import { getProblem } from "@/lib/data/judge-facade";
 import { getLab } from "@/lib/data/lab-facade";
-import { getCourse } from "@/lib/fixtures/services/content";
+import { getCourse, getCourseProgress } from "@/lib/fixtures/services/content";
 
 function Loaded<T>({
   queryKey,
@@ -77,9 +78,20 @@ export function RemoteCourse({ id, previewMode }: { id: string; previewMode: boo
 }
 
 export function RemoteCoursePlayer({ id }: { id: string }) {
+  const { user, isInstructor } = useSession();
   return (
-    <Loaded queryKey={["course-detail", id]} load={() => getCourse(id)}>
-      {(course) => <PlayerClient course={course} />}
+    <Loaded
+      queryKey={["course-player", id, user?.id ?? ""]}
+      load={async () => ({ course: await getCourse(id), progress: await getCourseProgress(id, user?.id) })}
+    >
+      {({ course, progress }) =>
+        // A paid course with no enrollment has nothing this learner may play; staff review freely.
+        course.price_cents > 0 && !progress.enrollment && !isInstructor ? (
+          <PageContainer narrow><LockedState /></PageContainer>
+        ) : (
+          <PlayerClient course={course} />
+        )
+      }
     </Loaded>
   );
 }
