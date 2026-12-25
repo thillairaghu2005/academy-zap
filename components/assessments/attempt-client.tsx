@@ -418,7 +418,7 @@ export function AssessmentAttemptClient({
               answers captured so far (server-enforced).
             </p>
           </div>
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline">
             <Link href={`/assessments/${assessment.id}`}>Review assessment</Link>
           </Button>
         </motion.div>
@@ -469,8 +469,8 @@ export function AssessmentAttemptClient({
     <PageContainer>
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2" asChild>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="ghost" size="sm" className="gap-1.5" asChild>
             <Link href="/assessments">
               <ArrowLeft className="size-4" />
               Assessments
@@ -538,7 +538,7 @@ export function AssessmentAttemptClient({
                  type="button"
                  variant={flaggedQuestionIds.has(question.id) ? "secondary" : "ghost"}
                  size="sm"
-                 className="h-7 gap-1.5 px-2 text-caption"
+                 className="gap-1.5"
                  aria-pressed={flaggedQuestionIds.has(question.id)}
                  onClick={() =>
                    setFlaggedQuestionIds((current) => {
@@ -572,7 +572,7 @@ export function AssessmentAttemptClient({
                    aria-pressed={confidence[question.id] === level}
                    onClick={() => setConfidence((current) => ({ ...current, [question.id]: level }))}
                    className={cn(
-                     "rounded-full border px-2.5 py-1 text-caption capitalize outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                     "min-h-11 min-w-11 rounded-md border px-3 text-caption capitalize outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                      confidence[question.id] === level
                        ? "border-foreground bg-secondary font-semibold text-foreground"
                        : "border-border text-muted-foreground hover:bg-muted/50",
@@ -603,7 +603,7 @@ export function AssessmentAttemptClient({
                           setDraft({ type: "mcq", option_index: i })
                         }
                         className={cn(
-                          "flex items-start gap-3 rounded-lg border px-4 py-3 text-left text-sm transition-all",
+                          "flex items-start gap-3 rounded-md border px-4 py-3 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                           selected
                             ? "border-foreground bg-secondary/60"
                             : "border-border hover:bg-muted/30",
@@ -689,7 +689,7 @@ export function AssessmentAttemptClient({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   className={cn(
-                    "mt-4 flex items-start gap-3 rounded-lg border p-4",
+                    "mt-4 flex flex-wrap items-start gap-3 rounded-lg border p-4",
                     lastResult.correct
                       ? "border-border bg-secondary/40"
                        : "border-border bg-secondary/30",
@@ -700,7 +700,7 @@ export function AssessmentAttemptClient({
                   ) : (
                     <XCircle className="mt-0.5 size-5 shrink-0 text-foreground" />
                   )}
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex min-w-48 flex-1 flex-col gap-1">
                     <p className="text-sm font-semibold text-foreground">
                       {lastResult.correct
                         ? `Correct! +${lastResult.score} pts`
@@ -728,7 +728,7 @@ export function AssessmentAttemptClient({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="mt-4 flex items-center justify-between"
+                  className="mt-4 flex flex-wrap items-center justify-between gap-3"
                 >
                   <p className="text-caption text-muted-foreground">
                      {lastResult ? "" : "Your answer is graded deterministically by the server."}
@@ -772,7 +772,7 @@ export function AssessmentAttemptClient({
                     }}
                     aria-label={`Go to question ${i + 1}`}
                     className={cn(
-                      "size-9 sm:size-7 md:size-6 rounded-md border font-mono text-xs sm:text-xs md:text-xs font-medium transition-colors",
+                      "size-11 rounded-md border text-caption font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                        isAnswered
                          ? "border-border bg-secondary text-foreground font-semibold"
                          : "border-border bg-card text-muted-foreground",

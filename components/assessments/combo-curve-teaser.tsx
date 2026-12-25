@@ -58,7 +58,7 @@ export function ComboCurveTeaser() {
           return (
             <div
               key={step.count}
-              className="group relative flex flex-1 flex-col items-center justify-end"
+              className="flex h-full flex-1 flex-col justify-end"
             >
               <motion.div
                 initial={{ scaleY: 0 }}

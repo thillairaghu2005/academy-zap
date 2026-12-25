@@ -56,32 +56,25 @@ export function Challenges() {
   const reducedMotion = useReducedMotion() ?? false;
 
   return (
-    <PageContainer className="pt-6 sm:pt-8 pb-16">
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card p-6 sm:p-8 mb-8 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="max-w-2xl space-y-3">
-            <h1 className="font-display text-h1 text-foreground">
-              Hands-on Coding &amp; Architecture Arena
-            </h1>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Solve real-world system bottlenecks, algorithm constraints, and distributed race conditions. Clues carry XP penalties — test your architectural mettle and climb the season rankings.
-            </p>
-          </div>
-          
-          <div className="flex items-center gap-3 shrink-0">
-            <Button size="sm" className="gap-2 text-xs font-semibold h-9 bg-primary text-primary-foreground hover:bg-primary/90" asChild>
-              <Link href="/judge/p-two-sum">
-                <Play className="size-4" />
-                Launch Arena Challenge
-              </Link>
-            </Button>
-          </div>
-        </div>
+    <PageContainer>
+      <div className="mx-auto mb-10 flex max-w-2xl flex-col items-center gap-4 text-center">
+        <h1 className="font-display text-h1 text-foreground">
+          Hands-on Coding &amp; Architecture Arena
+        </h1>
+        <p className="text-muted-foreground">
+          Solve real problems. Earn XP and climb the season rankings.
+        </p>
+        <Button asChild>
+          <Link href="/judge/p-two-sum">
+            <Play className="size-4" />
+            Launch Arena Challenge
+          </Link>
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 flex flex-col gap-4">
-          <h2 className="text-lg font-semibold flex items-center gap-2">
+          <h2 className="flex items-center gap-2 font-display text-h3">
             <CodeXml className="size-5 text-foreground" />
             Problem Set
           </h2>
@@ -92,7 +85,7 @@ export function Challenges() {
               animate={reducedMotion ? undefined : { opacity: 1, x: 0 }}
               transition={reducedMotion ? undefined : { duration: 0.3, delay: idx * 0.05 }}
             >
-              <Card className="group transition-colors hover:border-primary/40 hover:bg-muted/50 cursor-pointer">
+              <Card className="transition-colors hover:border-border-strong">
                 <CardContent className="p-5 flex flex-col sm:flex-row gap-5 items-start sm:items-center justify-between">
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -100,16 +93,16 @@ export function Challenges() {
                         {chal.difficulty}
                       </Badge>
                       {chal.tags.map(tag => (
-                        <span key={tag} className="text-xs uppercase tracking-wider font-semibold text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+                        <span key={tag} className="text-caption text-muted-foreground">
                           {tag}
                         </span>
                       ))}
                     </div>
-                    <h3 className="font-semibold text-base mb-1 truncate flex items-center gap-2">
+                    <h3 className="mb-1 flex text-base font-semibold items-center gap-2">
                       {chal.title}
                       {chal.status === "completed" && <CheckCircle2 className="size-4 text-foreground" />}
                     </h3>
-                    <p className="text-sm text-muted-foreground line-clamp-1">{chal.description}</p>
+                    <p className="line-clamp-2 text-sm text-muted-foreground">{chal.description}</p>
                   </div>
                   <div className="flex items-center gap-4 shrink-0 w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0">
                     <div className="text-right">
@@ -118,7 +111,7 @@ export function Challenges() {
                         +{chal.xpReward} XP
                       </p>
                     </div>
-                    <Button variant={chal.status === "completed" ? "outline" : "default"} size="sm" className="gap-2 shrink-0" asChild>
+                    <Button variant={chal.status === "completed" ? "outline" : "default"} size="sm" className="shrink-0 gap-2" asChild>
                       <Link href={`/judge/${chal.id}`}>
                         {chal.status === "completed" ? "Review" : chal.status === "attempted" ? "Resume" : "Solve"}
                         <ArrowRight className="size-3.5" />
@@ -133,7 +126,7 @@ export function Challenges() {
 
         {/* Sidebar / Leaderboard Preview */}
         <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold flex items-center gap-2">
+          <h2 className="flex items-center gap-2 font-display text-h3">
             <Trophy className="size-5 text-foreground" />
             Top Hackers (This Week)
           </h2>

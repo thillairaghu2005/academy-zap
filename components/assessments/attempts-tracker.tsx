@@ -88,7 +88,7 @@ export function AttemptsTracker({
           Could not load attempt history.
           <button
             onClick={() => refetch()}
-            className="underline underline-offset-2 hover:text-foreground"
+            className="min-h-11 min-w-11 rounded-md underline underline-offset-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             Retry
           </button>
@@ -105,7 +105,7 @@ export function AttemptsTracker({
                 key={attempt.attempt_id}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-border bg-card px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span className="font-mono text-xs text-muted-foreground">
@@ -115,7 +115,7 @@ export function AttemptsTracker({
                     {STATUS_LABEL[attempt.status] ?? attempt.status}
                   </Badge>
                 </div>
-                <div className="flex shrink-0 items-center gap-2.5 font-mono text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-muted-foreground">
                   {attempt.status === "submitted" ? (
                     <>
                       <span className="text-foreground">
@@ -127,7 +127,7 @@ export function AttemptsTracker({
                           </span>
                         ) : null}
                       </span>
-                      <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => setReviewAttemptId(attempt.attempt_id)}>Review</Button>
+                      <Button variant="ghost" size="sm" onClick={() => setReviewAttemptId(attempt.attempt_id)}>Review</Button>
                     </>
                   ) : attempt.status === "expired" ? (
                     <span className="flex items-center gap-1 text-muted-foreground">

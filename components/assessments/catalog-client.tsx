@@ -6,20 +6,15 @@ import Link from "next/link";
 import { m as motion, useReducedMotion } from "framer-motion";
 import {
   Award,
-  BarChart3,
   ClipboardList,
-  Clock,
   Code2,
-  FileCheck,
   ListChecks,
   PenLine,
-  Sparkles,
   ArrowRight,
 } from "lucide-react";
 
 import type { Assessment, QuestionType } from "@/lib/contracts/assessment";
 import { listAssessments } from "@/lib/fixtures/services/assessment";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageContainer } from "@/components/shared/page-container";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -59,36 +54,28 @@ function AssessmentCard({
           ? undefined
           : { delay: 0.05 * index, duration: 0.35, ease: "easeOut" }
       }
-      className="group h-full"
+      className="h-full"
     >
       <Link
         href={`/assessments/${assessment.id}`}
-        className="block h-full outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-2xl"
+        className="block h-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xl"
       >
-        <Card className="relative h-full overflow-hidden border border-border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md flex flex-col justify-between">
+        <Card className="flex h-full flex-col justify-between transition-colors hover:border-border-strong">
           <div>
-            {/* Header Track Ribbon (Certification Practice Exam vs Diagnostic Check) */}
-            <div className="bg-surface-1/50 px-5 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground">
-                <span>
-                  {isTrackPracticeExam
-                    ? "Official Practice Exam"
-                    : "Diagnostic Skill Check"}
-                </span>
-              </div>
-              <Badge
-                variant="outline"
-                className="text-xs font-mono uppercase border-border text-muted-foreground bg-surface-1"
-              >
-                v{assessment.version}
-              </Badge>
+            <div className="flex items-center justify-between gap-3 px-5 pt-5 text-caption text-muted-foreground">
+              <span>
+                {isTrackPracticeExam
+                  ? "Official Practice Exam"
+                  : "Diagnostic Skill Check"}
+              </span>
+              <span>v{assessment.version}</span>
             </div>
 
-            <div className="p-5 pb-3 space-y-2">
-              <h3 className="font-display font-bold text-lg text-foreground group-hover:text-primary transition-colors">
+            <div className="space-y-2 p-5 pt-3">
+              <h3 className="font-display text-h3 text-foreground">
                 {assessment.title}
               </h3>
-              <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+              <p className="line-clamp-2 text-small text-muted-foreground">
                 {assessment.description}
               </p>
             </div>
@@ -96,58 +83,38 @@ function AssessmentCard({
 
           <div className="p-5 pt-0 space-y-4">
             {/* Stats Row */}
-            <div className="grid grid-cols-3 gap-2 p-2.5 bg-surface-1/50 rounded-lg text-center text-xs">
-              <div className="space-y-0.5">
-                <span className="text-xs font-mono uppercase text-muted-foreground">Passing</span>
-                <p className="font-semibold text-foreground font-mono">{assessment.passing_percent}%</p>
-              </div>
-              <div className="space-y-0.5">
-                <span className="text-xs font-mono uppercase text-muted-foreground">Time Limit</span>
-                <p className="font-semibold text-foreground font-mono">{assessment.estimated_minutes}m</p>
-              </div>
-              <div className="space-y-0.5">
-                <span className="text-xs font-mono uppercase text-muted-foreground">Attempts</span>
-                <p className="font-semibold text-foreground font-mono">{assessment.attempts_allowed}</p>
-              </div>
-            </div>
+            <dl className="grid grid-cols-3 gap-2 border-y border-border py-3 text-center text-caption">
+              {[
+                ["Passing", `${assessment.passing_percent}%`],
+                ["Time limit", `${assessment.estimated_minutes}m`],
+                ["Attempts", assessment.attempts_allowed],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="font-semibold tabular-nums text-foreground">{value}</dd>
+                </div>
+              ))}
+            </dl>
 
             {/* Questions + Types */}
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5 font-medium text-foreground">
-                <Sparkles className="size-3.5 text-foreground" />
-                {totalPoints} Points • {assessment.questions.length} Questions
-              </span>
-
-              <div className="flex gap-1">
-                {types.map((t) => {
-                  const meta = TYPE_META[t];
-                  return (
-                    <span
-                      key={t}
-                      className="rounded bg-surface-1 px-1.5 py-0.5 text-xs font-mono border border-border/40 text-muted-foreground"
-                    >
-                      {meta.label}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
+            <p className="text-caption text-muted-foreground">
+              {totalPoints} points · {assessment.questions.length} questions ·{" "}
+              {types.map((t) => TYPE_META[t].label).join(", ")}
+            </p>
 
             {/* Credential Note */}
             {isTrackPracticeExam && (
-              <div className="rounded-lg bg-surface-1 border border-border px-2.5 py-1.5 flex items-center gap-2 text-xs text-foreground">
-                <Award className="size-3.5 shrink-0 text-foreground" />
-                <span className="truncate">Unlocks Verifiable Credly Badge</span>
-              </div>
+              <p className="flex items-center gap-2 text-caption text-foreground">
+                <Award className="size-3.5 shrink-0" />
+                Unlocks Verifiable Credly Badge
+              </p>
             )}
 
-            <Button
-              variant="outline"
-              className="w-full justify-between h-9 text-xs font-semibold group/btn hover:border-primary/50 hover:bg-primary/5"
-            >
-              <span>View Exam Blueprint</span>
-              <ArrowRight className="size-3.5 transition-transform group-hover/btn:translate-x-1" />
-            </Button>
+            {/* The whole card is the link, so this is only a visual cue. */}
+            <span className="flex h-11 items-center justify-between rounded-md border border-border-strong px-4 text-[0.9375rem] font-medium">
+              View Exam Blueprint
+              <ArrowRight className="size-4" />
+            </span>
           </div>
         </Card>
       </Link>
@@ -174,64 +141,34 @@ export function AssessmentCatalogClient() {
   }, [activeTab, data]);
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      {/* Enterprise Header Banner */}
-      <div className="bg-surface-1/30 py-10 sm:py-14">
-        <PageContainer>
-          <div className="max-w-3xl space-y-4">
-            <h1 className="font-display text-h1 text-foreground">
-              Skill Assessments &amp; Practice Exams
-            </h1>
+    <PageContainer>
+        <div className="mx-auto mb-10 max-w-2xl text-center">
+          <h1 className="font-display text-h1 text-foreground">
+            Skill Assessments &amp; Practice Exams
+          </h1>
+          <p className="mt-3 text-muted-foreground">
+            Timed exams that show where you stand.
+          </p>
+        </div>
 
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              Validate your architecture, systems, and coding capabilities through domain-weighted diagnostic exams and official certification readiness simulations. Receive deep competency reports and targeted remedial course pathways.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-6 pt-3 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1.5">
-                <FileCheck className="size-4 text-foreground" />
-                <span>Domain Blueprint Weightings</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Clock className="size-4 text-foreground" />
-                <span>Timed Exam Simulation Mode</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <BarChart3 className="size-4 text-foreground" />
-                <span>Remedial Gap Analysis</span>
-              </div>
-            </div>
-          </div>
-        </PageContainer>
-      </div>
-
-      <PageContainer className="py-8 sm:py-10">
-        {/* Track Filter Pills */}
-        <div className="flex items-center gap-2 mb-8 pb-4">
-          <Button
-            variant={activeTab === "all" ? "default" : "secondary"}
-            size="sm"
-            onClick={() => setActiveTab("all")}
-            className="rounded-full text-xs"
-          >
-            All Assessments ({data?.length ?? 0})
-          </Button>
-          <Button
-            variant={activeTab === "practice" ? "default" : "secondary"}
-            size="sm"
-            onClick={() => setActiveTab("practice")}
-            className="rounded-full text-xs"
-          >
-            Official Practice Exams
-          </Button>
-          <Button
-            variant={activeTab === "diagnostic" ? "default" : "secondary"}
-            size="sm"
-            onClick={() => setActiveTab("diagnostic")}
-            className="rounded-full text-xs"
-          >
-            Diagnostic Skill Checks
-          </Button>
+        {/* Track filter */}
+        <div className="mb-8 flex flex-wrap justify-center gap-2">
+          {(
+            [
+              ["all", `All Assessments (${data?.length ?? 0})`],
+              ["practice", "Official Practice Exams"],
+              ["diagnostic", "Diagnostic Skill Checks"],
+            ] as const
+          ).map(([tab, label]) => (
+            <Button
+              key={tab}
+              variant={activeTab === tab ? "default" : "outline"}
+              aria-pressed={activeTab === tab}
+              onClick={() => setActiveTab(tab)}
+            >
+              {label}
+            </Button>
+          ))}
         </div>
 
         {isLoading ? (
@@ -266,7 +203,6 @@ export function AssessmentCatalogClient() {
             ))}
           </div>
         )}
-      </PageContainer>
-    </div>
+    </PageContainer>
   );
 }

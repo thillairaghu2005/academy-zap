@@ -1,7 +1,7 @@
 "use client";
 
 import { m as motion, useReducedMotion } from "framer-motion";
-import { CalendarClock, Users, Database, Code, MessageSquare, Video, ArrowRight, Clock } from "lucide-react";
+import { CalendarClock, Database, Code, MessageSquare, Video, ArrowRight, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageContainer } from "@/components/shared/page-container";
@@ -40,32 +40,26 @@ export function Interviews() {
   const reducedMotion = useReducedMotion() ?? false;
 
   return (
-    <PageContainer className="pt-8 sm:pt-10">
-      <div className="mb-10 max-w-2xl">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground uppercase tracking-wider">
-            <Users className="size-3.5" />
-            1-on-1 Sessions
-          </span>
-        </div>
+    <PageContainer>
+      <div className="mx-auto mb-10 max-w-2xl text-center">
         <h1 className="font-display text-h1">
           Mock Interviews
         </h1>
-        <p className="mt-3 text-base text-muted-foreground">
-          Prepare for the real thing with peer-to-peer and mentor-led mock interviews. Get actionable feedback on your technical and communication skills.
+        <p className="mt-3 text-muted-foreground">
+          Practise with peers and mentors. Get clear feedback.
         </p>
       </div>
 
-      <div className="mb-12 rounded-2xl border border-border bg-surface-1 p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
-        <div className="relative z-10 max-w-xl">
-          <h2 className="text-xl font-semibold mb-2">Upcoming Scheduled Interview</h2>
+      <div className="mb-12 flex flex-col items-center justify-between gap-6 rounded-xl border border-border bg-card p-6 md:flex-row md:p-8">
+        <div className="max-w-xl">
+          <h2 className="mb-2 font-display text-h3">Upcoming Scheduled Interview</h2>
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5 text-foreground font-medium"><CalendarClock className="size-4" /> Tomorrow, 2:00 PM EST</span>
-            <span className="hidden sm:inline text-border">•</span>
+            <span className="hidden text-border-strong sm:inline" aria-hidden="true">•</span>
             <span>System Design with Senior Engineer</span>
           </div>
         </div>
-        <div className="relative z-10 shrink-0 w-full md:w-auto flex gap-3">
+        <div className="shrink-0 w-full md:w-auto flex gap-3">
           <Button variant="outline" className="flex-1 md:flex-none">Reschedule</Button>
           <Button className="flex-1 md:flex-none gap-2">
             <Video className="size-4" />
@@ -74,7 +68,7 @@ export function Interviews() {
         </div>
       </div>
 
-      <h2 className="text-xl font-semibold mb-6">Schedule a New Session</h2>
+      <h2 className="mb-6 font-display text-h3">Schedule a New Session</h2>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {MOCK_INTERVIEWS.map((interview, idx) => {
           const Icon = interview.icon;
@@ -86,7 +80,7 @@ export function Interviews() {
               transition={reducedMotion ? undefined : { duration: 0.4, delay: idx * 0.1 }}
               className="h-full"
             >
-              <Card className="h-full flex flex-col transition-[border-color,box-shadow,transform] hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
+              <Card className="flex h-full flex-col">
                 <CardHeader>
                   <Icon className="size-6 text-foreground mb-3" />
                   <CardTitle className="text-lg">{interview.type}</CardTitle>
@@ -108,9 +102,9 @@ export function Interviews() {
                   <p className="text-xs text-muted-foreground text-center font-medium">
                     {interview.availability}
                   </p>
-                  <Button variant="default" className="w-full gap-2 group/btn">
+                  <Button variant="default" className="w-full gap-2">
                     Find a Partner
-                    <ArrowRight className="size-4 transition-transform group-hover/btn:translate-x-1" />
+                    <ArrowRight className="size-4" />
                   </Button>
                 </CardFooter>
               </Card>
