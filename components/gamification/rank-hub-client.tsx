@@ -100,7 +100,7 @@ export function RankHubClient() {
           demo scaffolding and never renders in a production-shaped build. */}
       {DEMO_MODE ? (
         <div className="mb-6 flex flex-wrap items-center gap-2">
-          <span className="text-caption font-medium uppercase tracking-wider text-muted-foreground">
+          <span className="text-caption font-medium text-muted-foreground">
             Demo state
           </span>
           <div className="flex overflow-hidden rounded-lg border border-border">
@@ -109,7 +109,7 @@ export function RankHubClient() {
                 key={d.id}
                 onClick={() => setDemoUser(d.id)}
                 className={cn(
-                  "px-3 py-1.5 text-xs font-medium transition-colors",
+                  "min-h-11 px-4 text-xs font-medium transition-colors",
                   demoUser === d.id
                     ? "bg-primary text-primary-foreground"
                     : "bg-card text-muted-foreground hover:text-foreground",
@@ -184,7 +184,7 @@ export function RankHubClient() {
                 <div>
                   <div className="flex items-center gap-2">
                     <Trophy className="size-5 text-foreground" />
-                    <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    <span className="text-xs font-medium text-muted-foreground">
                       Current rank
                     </span>
                   </div>
@@ -370,8 +370,7 @@ function DualXpTracks({
         />
       </div>
       <p className="text-caption text-muted-foreground">
-        Two independent tracks, never blended — rank is a weighted function of
-        both, with the weights owned by the server.
+        Your rank weighs both tracks.
       </p>
     </div>
   );
@@ -380,7 +379,7 @@ function DualXpTracks({
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-border bg-card/60 px-3 py-2.5">
-      <p className="text-caption font-medium uppercase tracking-wider text-muted-foreground">
+      <p className="text-caption font-medium text-muted-foreground">
         {label}
       </p>
       <p className="mt-0.5 font-mono text-lg font-semibold tracking-tight">
@@ -434,7 +433,7 @@ function StreakWidget({
       ) : isError || !streak ? (
         <p className="mt-3 text-xs text-muted-foreground">
           Streak unavailable.
-          <button onClick={onRetry} className="ml-1 underline underline-offset-2">
+          <button onClick={onRetry} className="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-2">
             Retry
           </button>
         </p>
@@ -497,7 +496,7 @@ function LeagueWidget({
       ) : isError ? (
         <p className="mt-3 text-xs text-muted-foreground">
           League standing unavailable.
-          <button onClick={onRetry} className="ml-1 underline underline-offset-2">
+          <button onClick={onRetry} className="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-2">
             Retry
           </button>
         </p>
@@ -604,12 +603,8 @@ function RankLadderSection({
           {ladder.map((r, i) => {
             const isCurrent = r.level === currentLevel;
             return (
-              <motion.div
+              <div
                 key={r.level}
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.04 }}
                 className={cn(
                   "flex items-center gap-4 rounded-xl border px-4 py-3 transition-colors",
                   isCurrent
@@ -646,16 +641,12 @@ function RankLadderSection({
                   {r.min_xp.toLocaleString()}
                   {r.max_xp !== null ? ` – ${r.max_xp.toLocaleString()}` : "+"}
                 </span>
-              </motion.div>
+              </div>
             );
           })}
 
           {/* Prestige tiers */}
-          <motion.div
-            initial={{ opacity: 0, x: -10 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
+          <div
             className={cn(
               "mt-1 flex items-center gap-4 rounded-xl border border-dashed border-border bg-secondary px-4 py-3",
               currentPrestige > 0 && "border-border-strong",
@@ -682,7 +673,7 @@ function RankLadderSection({
                 Opt-in at Deus
               </span>
             )}
-          </motion.div>
+          </div>
         </div>
       )}
     </section>

@@ -67,7 +67,7 @@ function WeeklyGoal({ activity }: { activity: DemoActivity[] }) {
     <Card className="h-full rounded-2xl">
       <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Weekly goal</p>
+          <p className="text-xs font-semibold text-muted-foreground">Weekly goal</p>
           <CardTitle className="mt-1 text-lg">Build the habit</CardTitle>
         </div>
         <Target className="size-5 text-muted-foreground" />
@@ -85,7 +85,7 @@ function WeeklyGoal({ activity }: { activity: DemoActivity[] }) {
           <Badge variant="secondary">{progress}%</Badge>
         </div>
         <div className="mt-5 rounded-xl border border-border bg-surface-1 p-3">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="mb-2 text-xs font-semibold text-muted-foreground">
             This week
           </p>
           <AreaChart data={days.length ? days : [0, 0, 0, 0, 0, 0, 0]} width={280} height={72} className="w-full" />

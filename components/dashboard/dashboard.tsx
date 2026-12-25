@@ -21,7 +21,6 @@ import { surfaces } from "@/lib/surfaces";
 import { getProgressContext } from "@/lib/fixtures/services/gamification";
 import { listAnnouncements } from "@/lib/data/learning-paths";
 import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -44,7 +43,6 @@ function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
   return (
     <Link href={surface.href} className="group block h-full rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
       <Card className="relative h-full overflow-hidden transition-[border-color,box-shadow] duration-200 group-hover:border-border-strong group-hover:shadow-md">
-        <div className={cn("absolute inset-x-0 top-0 h-0.5", surface.status === "shipped" ? "bg-primary" : "bg-border-strong")} />
         <CardHeader className="flex-row items-start gap-3 space-y-0">
           <Icon className="size-5 shrink-0 text-foreground mt-0.5" />
           <div className="min-w-0 flex-1">
@@ -53,9 +51,6 @@ function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
                 <CardTitle className="text-base">{surface.title}</CardTitle>
                 <p className="text-xs text-muted-foreground">{surface.navLabel}</p>
               </div>
-              <span className="shrink-0 rounded-full border border-border bg-surface-1 px-2 py-1 font-mono text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
-                {surface.stage}
-              </span>
             </div>
           </div>
         </CardHeader>
@@ -65,7 +60,7 @@ function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
           </p>
           <div className="mt-4 flex items-center justify-between gap-3 pt-2">
             <span className="text-xs font-medium text-muted-foreground">
-              {statusLabel}
+              {surface.status === "shipped" ? null : statusLabel}
             </span>
             <span className="flex items-center gap-1.5 text-xs font-medium text-foreground sm:opacity-0 sm:transition-opacity sm:duration-200 sm:group-hover:opacity-100">
               Open
@@ -88,7 +83,7 @@ function MomentumPanel({ userId }: { userId: string }) {
   return (
     <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Momentum</p>
+        <p className="text-xs font-semibold text-muted-foreground">Momentum</p>
         <Trophy className="size-4 text-foreground" />
       </div>
       {isLoading ? (
@@ -127,7 +122,7 @@ function MomentumPanel({ userId }: { userId: string }) {
               <span><span className="font-semibold text-foreground">{data.rank.rank_progress_pct}%</span> to next rank</span>
             </div>
           </div>
-          <Link href="/rank" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-foreground outline-none underline hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring">
+          <Link href="/rank" className="mt-2 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-foreground outline-none underline hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring">
             View rank details <ArrowRight className="size-3.5" />
           </Link>
         </>
@@ -183,7 +178,7 @@ export function Dashboard() {
             <p className="text-xs font-semibold text-foreground">{announcements[0]!.title}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{announcements[0]!.body}</p>
           </div>
-          <Link href="/learning-paths" className="shrink-0 text-xs font-semibold text-foreground hover:underline">
+          <Link href="/learning-paths" className="inline-flex min-h-11 items-center shrink-0 text-xs font-semibold text-foreground hover:underline">
             Explore paths
           </Link>
         </div>
@@ -193,22 +188,17 @@ export function Dashboard() {
         initial={reducedMotion ? false : { opacity: 0, y: 16 }}
         animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
         transition={reducedMotion ? undefined : { duration: 0.5, ease: "easeOut" }}
-        className="relative overflow-hidden rounded-xl border border-border/80 bg-card"
+        className="relative overflow-hidden rounded-xl border border-border bg-card"
       >
-        {/* Removed decorative background elements for a cleaner workspace feel */}
-
         <div className="relative z-10 grid gap-8 px-6 py-9 sm:px-10 sm:py-11 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Zapsters Academy Workspace
-            </p>
-            <h1 className="mt-4 max-w-2xl font-display text-h1 font-semibold leading-tight">
+            <h1 className="max-w-2xl font-display text-h1 font-semibold leading-tight">
               Welcome back, {firstName}.
               <br />
               <span className="text-muted-foreground">Learn. Build. Prove.</span>
             </h1>
             <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">
-              Continue your structured learning path, practice inside isolated labs and the code judge, and build verifiable technical credentials.
+              Pick up where you left off.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button variant="default" size="lg" asChild>
@@ -219,13 +209,7 @@ export function Dashboard() {
               </Button>
             </div>
           </div>
-          <div className="grid min-w-[230px] gap-3 sm:grid-cols-2 lg:grid-cols-1">
-            <div className="rounded-xl border border-border bg-card p-4">
-              <div className="text-xs font-medium text-muted-foreground">Methodology</div>
-              <p className="mt-2 font-display text-lg font-semibold tracking-[-0.02em]">
-                Learn the technology. Build the capability. Prove the skill.
-              </p>
-            </div>
+          <div className="min-w-0 lg:w-72">
             <MomentumPanel userId={user?.id ?? ""} />
           </div>
         </div>

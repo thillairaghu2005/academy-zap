@@ -20,7 +20,7 @@ export function RankXpChip({ className }: { className?: string }) {
   });
 
   if (sessionLoading) {
-    return <Skeleton className={cn("h-9 w-10 rounded-full sm:w-32", className)} />;
+    return <Skeleton className={cn("h-11 w-11 rounded-full sm:w-32", className)} />;
   }
   if (!user) return null;
 
@@ -34,7 +34,7 @@ export function RankXpChip({ className }: { className?: string }) {
           : "View rank and XP progress"
       }
       className={cn(
-        "group flex h-9 items-center gap-2 rounded-full border border-border bg-card px-2.5 outline-none transition-colors hover:border-primary/40 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:px-3",
+        "group flex h-11 items-center gap-2 rounded-full border border-border bg-card px-2.5 outline-none transition-colors hover:border-primary/40 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring sm:px-3",
         className,
       )}
     >

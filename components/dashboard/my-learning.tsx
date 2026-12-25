@@ -91,7 +91,7 @@ function StatsRow({
             <p className="font-display text-xl font-semibold tracking-tight tabular-nums">
               {stat.value}
             </p>
-            <p className="truncate text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
+            <p className="truncate text-xs font-medium text-muted-foreground">
               {stat.label}
             </p>
           </div>
@@ -113,7 +113,7 @@ function ContinueLearning({ item }: { item: MyLearningItem }) {
       <div className="relative grid gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(250px,0.72fr)] lg:items-center lg:gap-12 lg:p-9">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className="rounded-md border-border bg-secondary px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-foreground">
+            <Badge className="rounded-md border-border bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground">
               Continue learning
             </Badge>
             <Badge variant="outline" className="rounded-md px-2.5 py-1 text-xs font-medium">
@@ -167,7 +167,7 @@ function ContinueLearning({ item }: { item: MyLearningItem }) {
             {course.level} level
           </div>
           <div className="relative z-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground">
+            <p className="text-xs font-semibold text-foreground">
               Active enrollment
             </p>
             <p className="mt-2 max-w-[17rem] font-display text-lg font-semibold leading-snug text-foreground">
@@ -209,7 +209,7 @@ function EnrolledAndCompletedSection({ items }: { items: MyLearningItem[] }) {
               key={key}
               type="button"
               onClick={() => setFilter(key)}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+              className={`min-h-11 rounded-md border px-4 text-xs font-medium transition-colors ${
                 filter === key
                   ? "border-foreground bg-foreground text-background"
                   : "border-border bg-card text-muted-foreground hover:text-foreground"
@@ -234,7 +234,7 @@ function EnrolledAndCompletedSection({ items }: { items: MyLearningItem[] }) {
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span>{course.category}</span>
-                    <Badge variant="outline" className="text-xs uppercase">
+                    <Badge variant="outline" className="text-xs">
                       {isComplete ? "Completed" : `${Math.round(enrollment.progress_pct)}%`}
                     </Badge>
                   </div>
@@ -253,7 +253,7 @@ function EnrolledAndCompletedSection({ items }: { items: MyLearningItem[] }) {
                   <Button
                     variant={isComplete ? "outline" : "default"}
                     size="sm"
-                    className="w-full text-xs"
+                    className="w-full"
                     asChild
                   >
                     <Link href={`/courses/${course.id}/learn`}>
@@ -309,7 +309,7 @@ function ActiveLearningPathsSection({
             Track multi-course and lab progression across structured career pathways.
           </p>
         </div>
-        <Button variant="outline" size="sm" asChild className="text-xs">
+        <Button variant="outline" size="sm" asChild>
           <Link href="/learning-paths">
             All paths <ArrowRight className="size-3.5" />
           </Link>
@@ -350,7 +350,7 @@ function ActiveLearningPathsSection({
                 className="h-1.5 bg-secondary"
                 indicatorClassName="bg-primary"
               />
-              <Button variant="outline" size="sm" className="w-full text-xs" asChild>
+              <Button variant="outline" size="sm" className="w-full" asChild>
                 <Link href={`/learning-paths/${path.id}`}>
                   {progress.enrolled ? "Continue Path" : "Explore Path"}
                   <ArrowRight className="size-3.5" />
@@ -392,7 +392,7 @@ function SkillOverviewSection({ items }: { items: MyLearningItem[] }) {
             Calculated directly from your enrolled and completed courses per technology domain.
           </p>
         </div>
-        <Button variant="ghost" size="sm" asChild className="text-xs">
+        <Button variant="ghost" size="sm" asChild>
           <Link href="/profile">
             Full competency matrix <ArrowRight className="size-3.5" />
           </Link>
@@ -473,7 +473,7 @@ function UpcomingAssessmentsAndSavedSection({
               <ClipboardCheck className="size-4" />
               Assessments
             </CardTitle>
-            <Link href="/assessments" className="text-xs font-medium text-muted-foreground hover:text-foreground">
+            <Link href="/assessments" className="inline-flex min-h-11 items-center text-xs font-medium text-muted-foreground hover:text-foreground">
               View all
             </Link>
           </CardHeader>
@@ -509,7 +509,7 @@ function UpcomingAssessmentsAndSavedSection({
               <Bookmark className="size-4" />
               Saved courses
             </CardTitle>
-            <Link href="/saved" className="text-xs font-medium text-muted-foreground hover:text-foreground">
+            <Link href="/saved" className="inline-flex min-h-11 items-center text-xs font-medium text-muted-foreground hover:text-foreground">
               Manage
             </Link>
           </CardHeader>
@@ -545,7 +545,7 @@ function UpcomingAssessmentsAndSavedSection({
               <Award className="size-4" />
               Earned certificates
             </CardTitle>
-            <Link href="/profile" className="text-xs font-medium text-muted-foreground hover:text-foreground">
+            <Link href="/profile" className="inline-flex min-h-11 items-center text-xs font-medium text-muted-foreground hover:text-foreground">
               Profile
             </Link>
           </CardHeader>
@@ -585,7 +585,7 @@ function UpcomingAssessmentsAndSavedSection({
                 Next courses to expand your practical skill coverage.
               </p>
             </div>
-            <Button variant="outline" size="sm" asChild className="text-xs">
+            <Button variant="outline" size="sm" asChild>
               <Link href="/courses">
                 Full catalog <ArrowRight className="size-3.5" />
               </Link>
@@ -599,7 +599,7 @@ function UpcomingAssessmentsAndSavedSection({
                 className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:border-border-strong"
               >
                 <div>
-                  <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     {course.category}
                   </span>
                   <h4 className="mt-1.5 font-display text-sm font-semibold text-foreground">
@@ -662,7 +662,7 @@ export function MyLearning() {
     <section className="mt-12 sm:mt-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="mb-2 text-xs font-semibold text-muted-foreground">
             Your workspace
           </p>
           <h2 className="font-display text-h2">My learning</h2>

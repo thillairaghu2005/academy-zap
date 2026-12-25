@@ -50,7 +50,7 @@ export function ShareCardModal({
       const { toPng } = await import("html-to-image");
       const png = await toPng(cardRef.current, {
         pixelRatio: 2,
-        backgroundColor: "#18181B",
+        backgroundColor: "#111315",
       });
       const link = document.createElement("a");
       link.download = `zapsters-rank-${data.rank_name.toLowerCase()}.png`;
@@ -87,7 +87,7 @@ export function ShareCardModal({
             onRetry={() => refetch()}
           />
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4">
             {/* Card preview */}
             <motion.div
               ref={cardRef}
@@ -104,7 +104,7 @@ export function ShareCardModal({
                     {data.league_tier ? data.league_tier.toUpperCase() : "UNRANKED"}
                   </span>
                 </div>
-                <p className="mt-6 font-display text-caption uppercase tracking-widest text-white/50">
+                <p className="mt-6 font-display text-caption text-white/50">
                   Rank {data.level} · {data.rank_name}
                 </p>
                 <h3 className="mt-1 font-display text-h3 text-white">
@@ -117,8 +117,8 @@ export function ShareCardModal({
                   <CardStat label="Prestige" value={data.prestige_tier > 0 ? `${data.prestige_tier}` : "—"} />
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3">
-                  <span className="flex items-center gap-1 font-mono text-xs text-white/50">
-                    <ShieldCheck className="size-3" /> {data.card_hash}
+                  <span className="flex min-w-0 items-center gap-1 font-mono text-xs text-white/60">
+                    <ShieldCheck className="size-3 shrink-0" /> <span className="truncate">{data.card_hash}</span>
                   </span>
                   <span className="font-mono text-xs text-white/50">
                     verify/zapsters
@@ -162,7 +162,7 @@ export function ShareCardModal({
 function CardStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-      <p className="text-caption uppercase tracking-wider text-white/40">{label}</p>
+      <p className="text-caption text-white/60">{label}</p>
       <p className="mt-0.5 font-mono text-sm font-semibold text-white">{value}</p>
     </div>
   );

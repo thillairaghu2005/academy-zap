@@ -65,9 +65,7 @@ export function BadgeWall() {
           Badge wall
         </h1>
         <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
-          Every badge is a W3C-Verifiable-Credential-shaped claim, signed
-           by the demo service and re-verifiable at its public URL — a stale or edited
-          screenshot cannot keep working.
+          Share a badge link. Anyone can check it is real.
         </p>
       </div>
 
@@ -107,25 +105,16 @@ export function BadgeWall() {
                 className={cn(
                   "relative flex flex-col rounded-xl border bg-card p-5 transition-colors",
                   b.status === "revoked"
-                    ? "border-primary-border opacity-75"
+                    ? "border-primary-border"
                     : b.status === "flagged"
                       ? "border-primary/30"
                       : "border-border hover:border-border-strong",
                 )}
               >
                 {isNewest ? (
-                  <>
-                    <motion.span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-primary/30"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: [0, 1, 0.6] }}
-                      transition={{ duration: 2.2, times: [0, 0.4, 1] }}
-                    />
-                    <span className="absolute -top-2 right-3 rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-background shadow-sm">
-                      Newest
-                    </span>
-                  </>
+                  <span className="absolute -top-2 right-3 rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background shadow-sm">
+                    Newest
+                  </span>
                 ) : null}
                 <div className="flex items-start justify-between">
                   {b.status === "revoked" ? (

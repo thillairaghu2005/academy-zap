@@ -50,7 +50,7 @@ export function ActivityHeatmap({
 
   const grid = (
     <div
-      className="grid grid-flow-col grid-rows-7 gap-1.5"
+      className="grid grid-flow-col grid-rows-7 justify-start gap-0.5 sm:gap-1.5"
       role="img"
       aria-label="Recorded learning activity over the last twelve weeks"
     >
@@ -84,7 +84,7 @@ export function ActivityHeatmap({
       <Card>
         <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 pb-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               Daily activity
             </p>
             <CardTitle className="mt-1 text-lg">Twelve-week activity record</CardTitle>
@@ -219,10 +219,10 @@ export function ProgressPulse({ userId }: { userId: string }) {
 
   return (
     <section className="mt-7 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]" aria-label="Learning momentum">
-      <Card className="overflow-hidden">
+      <Card className="min-w-0 overflow-hidden">
         <CardHeader className="flex-row items-start justify-between gap-3 space-y-0 pb-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               Learning record
             </p>
             <CardTitle className="mt-2 text-xl">Recorded practice history</CardTitle>
@@ -253,9 +253,9 @@ export function ProgressPulse({ userId }: { userId: string }) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="min-w-0">
         <CardHeader className="pb-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <p className="text-xs font-semibold text-muted-foreground">
             Next actions
           </p>
           <CardTitle className="mt-2 text-xl">Recommended focus</CardTitle>
@@ -271,10 +271,10 @@ export function ProgressPulse({ userId }: { userId: string }) {
             </div>
             <ul className="grid gap-2.5">
               {nextSteps.map((step, index) => (
-                <li key={step.label}>
+                <li key={step.label} className="min-w-0">
                   <Link
                     href={step.href}
-                    className="flex items-center gap-2.5 rounded-lg p-1.5 text-sm transition-colors hover:bg-surface-2"
+                    className="flex min-h-11 items-center gap-2.5 rounded-lg p-1.5 text-sm transition-colors hover:bg-surface-2"
                   >
                     <span className="grid size-5 shrink-0 place-items-center rounded-full border border-border text-xs font-semibold text-muted-foreground">
                       {index + 1}

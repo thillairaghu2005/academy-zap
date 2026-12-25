@@ -97,18 +97,18 @@ export function LedgerViewer({
                 </p>
                 <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                   {data.chain.valid
-                    ? `${data.entries.length} entries linked via SHA-256 (§7.2). Every rank and XP number on this platform derives from this chain.`
+                    ? `${data.entries.length} entries linked via SHA-256. Every rank and XP number on this platform derives from this chain.`
                     : `Broken link at entry #${data.chain.broken_at} — a bug or tamper attempt (P0).`}
                 </p>
               </div>
             </div>
 
             {/* Tabs */}
-            <div className="mt-4 inline-flex overflow-hidden rounded-lg border border-border">
+            <div className="mt-4 inline-flex w-fit overflow-hidden rounded-lg border border-border">
               <button
                 onClick={() => setTab("entries")}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors",
+                  "flex items-center gap-1.5 min-h-11 px-4 text-xs font-medium transition-colors",
                   tab === "entries"
                     ? "bg-primary text-primary-foreground"
                     : "bg-card text-muted-foreground hover:text-foreground",
@@ -119,7 +119,7 @@ export function LedgerViewer({
               <button
                 onClick={() => setTab("versions")}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors",
+                  "flex items-center gap-1.5 min-h-11 px-4 text-xs font-medium transition-colors",
                   tab === "versions"
                     ? "bg-primary text-primary-foreground"
                     : "bg-card text-muted-foreground hover:text-foreground",
@@ -173,7 +173,7 @@ const INTEGRITY_STYLE: Record<string, string> = {
 function LedgerEntriesTable({ entries }: { entries: LedgerAuditView["entries"] }) {
   return (
     <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-card text-caption uppercase tracking-wider text-muted-foreground">
+              <thead className="sticky top-0 bg-card text-caption text-muted-foreground">
         <tr>
           <th className="px-3 py-2 font-medium">Date</th>
           <th className="px-3 py-2 font-medium">Reason</th>

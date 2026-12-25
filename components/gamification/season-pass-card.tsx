@@ -120,8 +120,7 @@ export function SeasonPassCard() {
                 </span>
                 <span
                   className={cn(
-                    "flex items-center gap-0.5 font-mono text-xs",
-                    reached ? "text-muted-foreground" : "text-muted-foreground/60",
+                    "flex items-center gap-0.5 font-mono text-xs text-muted-foreground",
                   )}
                 >
                   {m.premium ? <Lock className="size-2.5" /> : null}
@@ -133,8 +132,7 @@ export function SeasonPassCard() {
         </div>
 
         <p className="mt-4 text-caption leading-relaxed text-muted-foreground">
-          Milestones unlock by season XP — the engine only reports progress;
-          premium-track billing is a separate platform concern.
+          Milestones unlock with season XP.
         </p>
       </div>
     </div>
