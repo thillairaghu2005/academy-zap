@@ -1,8 +1,8 @@
 """Lesson access service (vertical slice 02).
 
 Gate: a learner may read a lesson's content only when the lesson belongs to a published
-course the learner is enrolled in, within their tenant scope. Everything is derived from
-the authenticated user — `user_id` and `org_id` never come from the client (slice 02 §2).
+course the learner is enrolled in. Everything is derived from
+the authenticated user — `user_id` never comes from the client (slice 02 §2).
 """
 
 import uuid
@@ -22,15 +22,15 @@ class LessonService:
         self._enrollments = EnrollmentRepository(session)
 
     async def get_lesson_content(
-        self, lesson_id: uuid.UUID, user_id: uuid.UUID, org_id: uuid.UUID | None
+        self, lesson_id: uuid.UUID, user_id: uuid.UUID
     ) -> LessonContent:
         lesson_course = await self._lessons.get_lesson_course(lesson_id)
         if lesson_course is None:
             raise ResourceNotFound("Lesson not found.")
         lesson, course = lesson_course
-        if course.status != "published" or (course.org_id is not None and course.org_id != org_id):
-            # Same 404 shape as the catalog: existence of a foreign/restricted lesson is not
-            # disclosed to a caller outside its tenant or publication state.
+        if course.status != "published":
+            # Same 404 shape as the catalog: existence of an unpublished lesson is not
+            # disclosed.
             raise ResourceNotFound("Lesson not found.")
         enrollment = await self._enrollments.get(course.id, user_id)
         if enrollment is None:

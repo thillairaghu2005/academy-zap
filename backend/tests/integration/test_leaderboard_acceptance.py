@@ -248,7 +248,6 @@ async def test_leaderboard_consistency_acceptance(
     await publish(
         AssessmentSubmittedEvent(
             user_id=user_a,
-            org_id=None,
             idempotency_key=f"assessment.submitted:{attempt_a}",
             session_fingerprint=f"auth:{user_a}",
             assessment_id=aid_a,

@@ -20,10 +20,9 @@ from gamification.repositories.ledger import LedgerRepository
 @pytest_asyncio.fixture
 async def seeded_flagged_credential(
     db_session: AsyncSession,
-) -> tuple[AsyncSession, uuid.UUID, uuid.UUID, uuid.UUID]:
+) -> tuple[AsyncSession, uuid.UUID, uuid.UUID]:
     """One flagged credential + the award row linking it, committed so other sessions see it."""
     user_id = uuid.uuid4()
-    org_id = uuid.uuid4()
     await LedgerRepository(db_session).append(
         user_id=user_id,
         event_id=uuid.uuid4(),
@@ -66,19 +65,18 @@ async def seeded_flagged_credential(
             badge_id="first_course_completed",
             source_event_id=entry.event_id,
             credential_id=credential_id,
-            org_id=org_id,
         )
     )
     await db_session.commit()
-    return db_session, user_id, credential_id, org_id
+    return db_session, user_id, credential_id
 
 
 @pytest.mark.asyncio
 async def test_guarded_transition_prevents_stale_overwrite(
-    seeded_flagged_credential: tuple[AsyncSession, uuid.UUID, uuid.UUID, uuid.UUID],
+    seeded_flagged_credential: tuple[AsyncSession, uuid.UUID, uuid.UUID],
 ) -> None:
     """A transition from a stale previous_status fails (returns None) instead of overwriting."""
-    session, _user_id, credential_id, org_id = seeded_flagged_credential
+    session, _user_id, credential_id = seeded_flagged_credential
     repo = CredentialRepository(session)
 
     # First transition succeeds.
@@ -87,7 +85,6 @@ async def test_guarded_transition_prevents_stale_overwrite(
         previous_status="flagged",
         new_status="verified",
         reviewer_id=uuid.uuid4(),
-        org_id=org_id,
         reason="clear",
     )
     assert updated is not None and updated.status == "verified"
@@ -99,7 +96,6 @@ async def test_guarded_transition_prevents_stale_overwrite(
         previous_status="flagged",
         new_status="revoked",
         reviewer_id=uuid.uuid4(),
-        org_id=org_id,
         reason="stale",
     )
     assert stale is None
@@ -121,7 +117,6 @@ async def test_concurrent_reviewers_produce_one_transition(
     The credential is seeded through a dedicated engine connection (a REAL commit) so both
     racing connections can see it — the shared `db_session` fixture's SAVEPOINT isolation
     would hide it from other connections."""
-    org_id = uuid.uuid4()
     credential_id = uuid.uuid4()
     user_id = uuid.uuid4()
     seed_engine = create_async_engine(postgres_test_db)
@@ -148,7 +143,6 @@ async def test_concurrent_reviewers_produce_one_transition(
                 badge_id="first_course_completed",
                 source_event_id=uuid.uuid4(),
                 credential_id=credential_id,
-                org_id=org_id,
             )
         )
         await session.commit()
@@ -164,7 +158,6 @@ async def test_concurrent_reviewers_produce_one_transition(
                     previous_status="flagged",
                     new_status=new_status,
                     reviewer_id=uuid.uuid4(),
-                    org_id=org_id,
                     reason=f"concurrent {new_status}",
                 )
                 if updated is None:
@@ -200,12 +193,12 @@ async def test_concurrent_reviewers_produce_one_transition(
 
 @pytest.mark.asyncio
 async def test_history_insert_failure_rolls_back_status(
-    seeded_flagged_credential: tuple[AsyncSession, uuid.UUID, uuid.UUID, uuid.UUID],
+    seeded_flagged_credential: tuple[AsyncSession, uuid.UUID, uuid.UUID],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """B3 atomicity: if the history insert fails, the status UPDATE must roll back too —
     status and audit history are one transaction."""
-    session, _user_id, credential_id, org_id = seeded_flagged_credential
+    session, _user_id, credential_id = seeded_flagged_credential
     repo = CredentialRepository(session)
 
     async def _exploding_flush() -> None:
@@ -220,7 +213,6 @@ async def test_history_insert_failure_rolls_back_status(
             previous_status="flagged",
             new_status="verified",
             reviewer_id=uuid.uuid4(),
-            org_id=org_id,
             reason="will not commit",
         )
     await session.rollback()

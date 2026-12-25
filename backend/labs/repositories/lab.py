@@ -1,18 +1,10 @@
 import uuid
 
-from sqlalchemy import ColumnElement, or_, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from labs.models import Lab
-
-
-def _visible_scope(org_id: uuid.UUID | None) -> ColumnElement[bool]:
-    """A lab is usable by a tenant when it is public (org_id NULL) or belongs to that tenant
-    (mirrors judge's problem visibility)."""
-    if org_id is None:
-        return Lab.org_id.is_(None)
-    return or_(Lab.org_id.is_(None), Lab.org_id == org_id)
 
 
 class LabRepository:
@@ -22,7 +14,6 @@ class LabRepository:
     async def list_all(self, *, limit: int = 50, offset: int = 0) -> list[Lab]:
         result = await self._session.execute(
             select(Lab)
-            .where(Lab.org_id.is_(None))
             .order_by(Lab.title)
             .limit(limit)
             .offset(offset)
@@ -45,7 +36,7 @@ class LabRepository:
         """
         result = await self._session.execute(
             select(Lab)
-            .where(Lab.slug == identifier, Lab.org_id.is_(None))
+            .where(Lab.slug == identifier)
             .options(selectinload(Lab.objectives))
         )
         lab = result.scalar_one_or_none()
@@ -57,29 +48,7 @@ class LabRepository:
             return None
         result = await self._session.execute(
             select(Lab)
-            .where(Lab.id == lab_id, Lab.org_id.is_(None))
+            .where(Lab.id == lab_id)
             .options(selectinload(Lab.objectives))
-        )
-        return result.scalar_one_or_none()
-
-    async def get_visible_by_slug_or_id(
-        self, identifier: str, *, org_id: uuid.UUID | None
-    ) -> Lab | None:
-        """Authenticated-path resolution: slug-first with UUID fallback, scoped so a lab owned
-        by another tenant is indistinguishable from a missing one (404)."""
-        result = await self._session.execute(
-            select(Lab)
-            .where(Lab.slug == identifier, _visible_scope(org_id))
-            .options(selectinload(Lab.objectives))
-        )
-        lab = result.scalar_one_or_none()
-        if lab is not None:
-            return lab
-        try:
-            lab_id = uuid.UUID(identifier)
-        except (ValueError, TypeError):
-            return None
-        result = await self._session.execute(
-            select(Lab).where(Lab.id == lab_id, _visible_scope(org_id))
         )
         return result.scalar_one_or_none()

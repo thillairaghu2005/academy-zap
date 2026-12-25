@@ -15,7 +15,7 @@ from platform_core.core.constants import TOKEN_TYPE_ACCESS
 from platform_core.core.db.session import get_session
 from platform_core.core.exceptions import NotAuthenticated, PermissionDenied, TokenInvalidError
 from platform_core.core.models.user import User
-from platform_core.core.rbac import Role
+from platform_core.core.rbac import ADMIN_ROLES, Role
 from platform_core.core.redis import AsyncRedis, get_redis
 from platform_core.core.repositories.user import UserRepository
 from platform_core.core.security import decode_token
@@ -71,5 +71,4 @@ def require_role(*allowed: Role) -> Any:
     return Depends(_guard)
 
 
-AdminUser = Annotated[User, require_role(Role.ORG_ADMIN, Role.PLATFORM_OPS)]
-PlatformOpsUser = Annotated[User, require_role(Role.PLATFORM_OPS)]
+AdminUser = Annotated[User, require_role(*ADMIN_ROLES)]

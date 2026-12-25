@@ -106,7 +106,6 @@ def _lab_completed_event(
 ) -> LabSessionCompletedEvent:
     return LabSessionCompletedEvent(
         user_id=user_id,
-        org_id=None,
         idempotency_key=idempotency_key,
         session_fingerprint=f"auth:{user_id}",
         lab_id=lab_id,

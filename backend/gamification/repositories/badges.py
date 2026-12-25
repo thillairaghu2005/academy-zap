@@ -73,7 +73,6 @@ class UserBadgeRepository:
         badge_id: str,
         source_event_id: uuid.UUID,
         credential_id: uuid.UUID,
-        org_id: uuid.UUID | None,
     ) -> UserBadge | None:
         """Insert one award. Returns None when the (user_id, badge_id) pair already exists
         (replayed/concurrent evaluation) — the ON CONFLICT clause makes that atomic."""
@@ -86,7 +85,6 @@ class UserBadgeRepository:
                 badge_id=badge_id,
                 source_event_id=source_event_id,
                 credential_id=credential_id,
-                org_id=org_id,
                 awarded_at=awarded_at,
             )
             .on_conflict_do_nothing(index_elements=["user_id", "badge_id"])
@@ -102,7 +100,6 @@ class UserBadgeRepository:
             badge_id=badge_id,
             source_event_id=source_event_id,
             credential_id=credential_id,
-            org_id=org_id,
             awarded_at=awarded_at,
         )
 
@@ -171,25 +168,19 @@ class CredentialRepository:
         self,
         *,
         status: str,
-        org_id: uuid.UUID | None,
         badge_id: str | None = None,
         limit: int = 50,
         offset: int = 0,
     ) -> list[Credential]:
-        """The B3 admin review queue — flagged (and optionally badge/org-filtered)
-        credentials, oldest first so reviewers work through the backlog. Org scope comes from
-        the award's `user_badge.org_id` (the credential table itself has no org column);
-        `org_id=None` means platform-ops (all orgs)."""
+        """The B3 admin review queue — flagged (and optionally badge-filtered) credentials,
+        oldest first so reviewers work through the backlog."""
         statement = (
             select(Credential)
-            .join(UserBadge, UserBadge.credential_id == Credential.id)
             .where(Credential.status == status)
             .order_by(Credential.issued_at, Credential.id)
             .limit(limit)
             .offset(offset)
         )
-        if org_id is not None:
-            statement = statement.where(UserBadge.org_id == org_id)
         if badge_id is not None:
             statement = statement.where(Credential.badge_id == badge_id)
         result = await self._session.execute(statement)
@@ -203,14 +194,6 @@ class CredentialRepository:
         )
         return result.scalar_one_or_none()
 
-    async def get_org_for_credential(self, credential_id: uuid.UUID) -> uuid.UUID | None:
-        """The award org that owns this credential (via `user_badge`), used by the review
-        routes to enforce org-admin scope before a transition."""
-        result = await self._session.execute(
-            select(UserBadge.org_id).where(UserBadge.credential_id == credential_id)
-        )
-        return result.scalar_one_or_none()
-
     async def transition_status(
         self,
         *,
@@ -218,7 +201,6 @@ class CredentialRepository:
         previous_status: str,
         new_status: str,
         reviewer_id: uuid.UUID,
-        org_id: uuid.UUID | None,
         reason: str | None,
     ) -> Credential | None:
         """Atomically move a credential to a new status with an immutable history row.
@@ -252,7 +234,6 @@ class CredentialRepository:
             previous_status=previous_status,
             new_status=new_status,
             reviewer_id=reviewer_id,
-            org_id=org_id,
             reason=reason,
             created_at=datetime.now(UTC),
         )

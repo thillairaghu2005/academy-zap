@@ -1,9 +1,9 @@
 """Judge submit/poll routes — HTTP 202 queue semantics, never inline execution (platform §5).
 
 Slice 10 remediation:
-- F-5: `GET /judge/submissions/{id}` enforces ownership + tenant at the repository layer.
+- F-5: `GET /judge/submissions/{id}` enforces ownership at the repository layer.
 - F-13: domain errors map to proper 4xx (403/422/404), never a bare ValueError → 500.
-- F-14: the submit route is rate-limited per authenticated user AND per tenant (Redis-backed),
+- F-14: the submit route is rate-limited per authenticated user (Redis-backed),
   not per IP.
 - F-7: `POST /judge/submissions/{id}/ticket` exchanges the caller's access token for a
   short-lived single-use SSE ticket bound to the submission owner — the EventSource URL carries
@@ -43,7 +43,7 @@ async def _judge_submit_rate_limited(
     response: Response,
     _current_user: CurrentUser,
 ) -> None:
-    """Per-user + per-tenant Redis-backed limit (F-14). Declaring ``CurrentUser`` here
+    """Per-user Redis-backed limit (F-14). Declaring ``CurrentUser`` here
     guarantees the authenticated identity (not the IP) keys the window."""
     await _judge_submit_rate_limit.check_user(request, response, _current_user)
 
@@ -81,7 +81,7 @@ async def create_submission_sse_ticket(
 ) -> dict[str, object]:
     """Single-use SSE ticket for this submission's stream (F-7).
 
-    Auth + ownership + tenant are verified HERE, at issuance, mirroring the gamification SSE
+    Auth + ownership are verified HERE, at issuance, mirroring the gamification SSE
     pattern (`/events/ticket`): the ticket is a short-lived opaque credential stored in Redis,
     never the access token, and it is bound to the submitting user — so an SSE URL cannot be
     replayed into the API and cannot subscribe to another user's submission.

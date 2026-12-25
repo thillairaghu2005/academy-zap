@@ -57,15 +57,14 @@ class SubmissionService:
         if len(submission.source_code.encode("utf-8")) > MAX_SOURCE_BYTES:
             raise UnprocessableEntity("Source code exceeds maximum size of 64KB")
 
-        # Tenant check: the problem must be public or belong to the caller's org (F-6).
-        problem = await self._problems.get_visible(submission.problem_id, org_id=user.org_id)
+        # The problem must exist.
+        problem = await self._problems.get_by_id(submission.problem_id)
         if problem is None:
             raise ResourceNotFound("Problem not found")
 
         row = await self._repo.create(
             problem_id=submission.problem_id,
             user_id=submission.user_id,
-            org_id=user.org_id,
             language=submission.language,
             source_code=submission.source_code,
             status="queued",
@@ -85,7 +84,7 @@ class SubmissionService:
         )
 
     async def get_result(self, submission_id: uuid.UUID, *, user: User) -> JudgeResult:
-        # Ownership + tenant enforced at the repository query (F-5/F-6): a foreign submission
+        # Ownership enforced at the repository query (F-5): a foreign submission
         # is indistinguishable from a missing one — 404, no existence oracle.
         row = await self.get_owned_row(submission_id, user=user)
         if row is None:
@@ -116,9 +115,9 @@ class SubmissionService:
     async def get_owned_row(
         self, submission_id: uuid.UUID, *, user: User
     ) -> Submission | None:
-        """Ownership+tenant-scoped read (F-5/F-6) — None for foreign/missing rows."""
+        """Ownership-scoped read (F-5) — None for foreign/missing rows."""
         return await self._repo.get_owned(
-            submission_id, user_id=user.id, org_id=user.org_id
+            submission_id, user_id=user.id
         )
 
     async def get_result_for_ownership_check(

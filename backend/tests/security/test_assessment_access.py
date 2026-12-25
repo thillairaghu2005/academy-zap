@@ -1,4 +1,4 @@
-"""Security tier (slice 03 §14): assessment access, tenant isolation, publication state,
+"""Security tier (slice 03 §14): assessment access, publication state,
 attempt integrity, and the two-concurrent-finalization race.
 
 The access gate is exercised over real HTTP; identities are always server-derived from the
@@ -11,17 +11,15 @@ import uuid
 import fakeredis
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from assessments.models import Assessment, Question
 from content.models import Course, Enrollment
-from platform_core.core.models.user import User
 from tests.conftest import register_and_login
 
 
 async def _host_course(
-    db_session: AsyncSession, *, org_id: uuid.UUID | None = None, status: str = "published"
+    db_session: AsyncSession, *, status: str = "published"
 ) -> uuid.UUID:
     course_id = uuid.uuid4()
     db_session.add(
@@ -31,7 +29,6 @@ async def _host_course(
             category="web_development",
             level="beginner",
             status=status,
-            org_id=org_id,
             instructor_user_id=uuid.uuid4(),
         )
     )
@@ -43,7 +40,6 @@ async def _assessment(
     db_session: AsyncSession,
     *,
     course_id: uuid.UUID,
-    org_id: uuid.UUID | None = None,
     status: str = "published",
 ) -> Assessment:
     assessment = Assessment(
@@ -56,7 +52,6 @@ async def _assessment(
         estimated_minutes=30,
         passing_percent=50,
         course_id=course_id,
-        org_id=org_id,
         status=status,
     )
     assessment.questions = [
@@ -123,30 +118,6 @@ async def test_unenrolled_user_cannot_read_or_start_the_assessment(
 
 
 @pytest.mark.asyncio
-async def test_cross_tenant_assessment_access_is_blocked(
-    client: AsyncClient, db_session: AsyncSession
-) -> None:
-    access_token = await register_and_login(client, "foreign-tenant@example.com")
-    user_id = await _user_id(client, access_token)
-    org_a = uuid.uuid4()
-    org_b = uuid.uuid4()
-    await db_session.execute(update(User).where(User.id == user_id).values(org_id=org_a))
-    await db_session.commit()
-    course_id = await _host_course(db_session, org_id=org_b)
-    assessment = await _assessment(db_session, course_id=course_id, org_id=org_b)
-    headers = {"Authorization": f"Bearer {access_token}"}
-
-    detail = await client.get(f"/api/v1/assessments/{assessment.id}", headers=headers)
-    started = await client.post(
-        f"/api/v1/assessments/{assessment.id}/attempts", headers=headers
-    )
-
-    # Same 404 shape as a missing id — existence is not disclosed across tenants.
-    assert detail.status_code == 404
-    assert started.status_code == 404
-
-
-@pytest.mark.asyncio
 async def test_unpublished_assessment_is_blocked_even_for_an_enrolled_user(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
@@ -207,7 +178,6 @@ async def test_client_cannot_spoof_correctness_score_or_user_id(
             "correct": True,
             "score": 100,
             "user_id": str(uuid.uuid4()),
-            "org_id": str(uuid.uuid4()),
             "enrollment_id": str(uuid.uuid4()),
         },
     )
@@ -367,7 +337,7 @@ async def test_two_concurrent_finalizations_produce_one_completion_and_one_event
 
         async def _finalize() -> int:
             async with AsyncSession(engine, expire_on_commit=False) as session:
-                await AttemptService(session, redis).submit(attempt_id, user_id, None)
+                await AttemptService(session, redis).submit(attempt_id, user_id)
             return 200
 
         outcomes = await asyncio.gather(_finalize(), _finalize(), return_exceptions=True)

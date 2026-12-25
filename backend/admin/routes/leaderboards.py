@@ -10,7 +10,7 @@ from platform_core.core.rbac import Role
 router = APIRouter(prefix="/admin", tags=["admin", "gamification"])
 
 
-@router.post("/leaderboards/global/rebuild", dependencies=[require_role(Role.PLATFORM_OPS)])
+@router.post("/leaderboards/global/rebuild", dependencies=[require_role(Role.SUPER_ADMIN)])
 async def rebuild_global_leaderboard(
     session: DbSession,
     redis: RedisClient,

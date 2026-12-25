@@ -4,8 +4,8 @@ Covers the notebook request path: catalog detail with the published manifest (sl
 progress creation/autosave, cell execution enqueue (202 + queued row — execution is NEVER
 inline), checkpoints, and the completion gate (all code cells succeeded → outboxed
 lab.session_completed event; idempotent replay; 409 until the gate passes). Security mirrors
-the judge tier: notebook routes are authenticated, a tenant-owned lab is invisible to other
-tenants (404), and execute is rate-limited per authenticated user.
+the judge tier: notebook routes are authenticated, and execute is
+rate-limited per authenticated user.
 """
 
 import uuid
@@ -45,7 +45,6 @@ async def _seed_notebook_lab(
     *,
     slug: str | None = None,
     code_cells: int = 1,
-    org_id: uuid.UUID | None = None,
 ) -> tuple[uuid.UUID, uuid.UUID, list[uuid.UUID]]:
     """One lab with one published version (intro markdown + `code_cells` code cells)."""
     lab = Lab(
@@ -54,7 +53,6 @@ async def _seed_notebook_lab(
         title="Notebook lab",
         category="python",
         difficulty="beginner",
-        org_id=org_id,
     )
     db_session.add(lab)
     await db_session.flush()
@@ -110,7 +108,6 @@ async def _mark_cells_succeeded(
                 user_id=(await db_session.execute(select(UserLabProgress.user_id).where(
                     UserLabProgress.id == progress_id
                 ))).scalar_one(),
-                org_id=None,
                 source_code="print(1)",
                 status="succeeded",
                 stdout="1\n",
@@ -410,21 +407,6 @@ async def test_notebook_routes_require_auth(
     assert (
         await client.post(f"{BASE}/{lab_id}/complete")
     ).status_code == 401
-
-
-async def test_tenant_owned_lab_is_invisible_to_other_org(
-    client: AsyncClient, db_session: AsyncSession
-) -> None:
-    tenant_a = uuid.uuid4()
-    lab_id, version_id, _ = await _seed_notebook_lab(
-        db_session, slug="tenant-a-lab", org_id=tenant_a
-    )
-    token_b = await register_and_login(client, "labs-tenant-b@example.com")
-
-    response = await client.get(
-        f"{BASE}/tenant-a-lab/progress", headers={"Authorization": f"Bearer {token_b}"}
-    )
-    assert response.status_code == 404
 
 
 async def test_execute_is_rate_limited_per_user(

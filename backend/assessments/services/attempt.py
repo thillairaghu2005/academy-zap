@@ -74,12 +74,12 @@ class AttemptService:
         self._attempts = AttemptRepository(session)
 
     async def start(
-        self, assessment_id: uuid.UUID, user_id: uuid.UUID, org_id: uuid.UUID | None
+        self, assessment_id: uuid.UUID, user_id: uuid.UUID
     ) -> AssessmentAttempt:
-        # Slice 03 §2/§4: attempt creation is gated on publication, tenant scope, course
+        # Slice 03 §2/§4: attempt creation is gated on publication, course
         # publication, and enrollment — never reachable by guessing an id.
         assessment = await get_accessible_assessment(
-            self._session, assessment_id, user_id, org_id
+            self._session, assessment_id, user_id
         )
         await self._session.execute(
             select(
@@ -196,7 +196,7 @@ class AttemptService:
         )
 
     async def submit(
-        self, attempt_id: uuid.UUID, user_id: uuid.UUID, org_id: uuid.UUID | None
+        self, attempt_id: uuid.UUID, user_id: uuid.UUID
     ) -> AssessmentResult:
         row = await self._attempts.get(attempt_id, for_update=True)
         if row is None or row.user_id != user_id:
@@ -226,7 +226,6 @@ class AttemptService:
         )
         event = AssessmentSubmittedEvent(
             user_id=user_id,
-            org_id=org_id,  # slice 03 §9: the event envelope carries org identity
             idempotency_key=f"assessment.submitted:{attempt_id}",
             session_fingerprint=f"auth:{user_id}",
             assessment_id=assessment.id,

@@ -34,10 +34,10 @@ class AuthService:
 
         user = User(
             id=uuid.uuid4(),
-            email=data.email,
+            email=data.email.lower(),
             display_name=data.display_name,
             hashed_password=hash_password(data.password),
-            role=Role.USER,
+            role=Role.STUDENT,
         )
         await self._users.create(user)
         await self._session.commit()

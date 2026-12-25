@@ -256,7 +256,7 @@ async def publish_progress_updated(redis: AsyncRedis, user_id: str) -> None:
 
 async def publish_leaderboard_updated(redis: AsyncRedis) -> None:
     """Broadcast "the board changed" to every connected client. The payload contains NO private
-    data (no XP, no integrity flags, no org metadata) — clients refetch the public board API
+    data (no XP, no integrity flags, no account metadata) — clients refetch the public board API
     (slice 07 §10, §15)."""
     try:
         await redis.publish(

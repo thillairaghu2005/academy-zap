@@ -269,7 +269,6 @@ async def test_real_assessment_event_flows_through_real_pipeline(
     await publish(
         AssessmentSubmittedEvent(
             user_id=user_id,
-            org_id=None,
             idempotency_key=f"assessment.submitted:{attempt_id}",
             session_fingerprint=f"auth:{user_id}",
             assessment_id=assessment_id,
@@ -391,7 +390,6 @@ async def test_worker_failure_does_not_ack_and_retry_is_safe(
     user_id = uuid.uuid4()
     event = AssessmentSubmittedEvent(
         user_id=user_id,
-        org_id=None,
         idempotency_key=f"assessment.submitted:{uuid.uuid4()}",
         session_fingerprint=f"auth:{user_id}",
         assessment_id=uuid.uuid4(),
@@ -477,7 +475,6 @@ async def test_integrity_gate_flags_suspicious_assessment_but_still_ledgers_xp(
     user_id = uuid.uuid4()
     event = AssessmentSubmittedEvent(
         user_id=user_id,
-        org_id=None,
         idempotency_key=f"assessment.submitted:{uuid.uuid4()}",
         session_fingerprint=f"auth:{user_id}",
         assessment_id=uuid.uuid4(),
@@ -580,7 +577,6 @@ async def test_c2_timing_check_with_suspicious_answers(
             )
         return AssessmentSubmittedEvent(
             user_id=user_id,
-            org_id=None,
             idempotency_key=f"assessment.submitted:{uuid.uuid4()}",
             session_fingerprint=f"auth:{user_id}",
             assessment_id=uuid.uuid4(),
@@ -627,7 +623,6 @@ async def test_h1_projection_ordering_and_redelivery(
     
     event = AssessmentSubmittedEvent(
         user_id=user_id,
-        org_id=None,
         idempotency_key=f"assessment.submitted:{uuid.uuid4()}",
         session_fingerprint=f"auth:{user_id}",
         assessment_id=uuid.uuid4(),
@@ -698,7 +693,6 @@ async def test_h6_cap_on_mastery_xp(
     def make_attempt(pct: float, attempt_num: int) -> AssessmentSubmittedEvent:
         return AssessmentSubmittedEvent(
             user_id=user_id,
-            org_id=None,
             idempotency_key=f"assessment.submitted:{uuid.uuid4()}",
             session_fingerprint=f"auth:{user_id}",
             assessment_id=assessment_id,

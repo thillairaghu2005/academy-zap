@@ -1,8 +1,8 @@
 """Judge submission repository — the persistence boundary for submissions.
 
-Tenant/ownership scoping (slice 10 remediation F-5/F-6) is enforced HERE, in the query, not in
-the service layer: every API-facing read carries the caller's `user_id`/`org_id`, so a
-submission is only reachable by its owner within its tenant. The worker path (system process,
+Ownership scoping (slice 10 remediation F-5) is enforced HERE, in the query, not in
+the service layer: every API-facing read carries the caller's `user_id`, so a
+submission is only reachable by its owner. The worker path (system process,
 no caller context) uses the unscoped `get_by_id` / `claim_processing`.
 
 `claim_processing` is the ATOMIC claim (F-10): a single `UPDATE ... WHERE status='queued'
@@ -11,9 +11,8 @@ RETURNING` — two concurrent workers cannot both claim the same submission.
 
 import uuid
 from collections.abc import Sequence
-from typing import Any
 
-from sqlalchemy import ColumnElement, func, select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from judge.models import Submission, TestCase
@@ -41,18 +40,12 @@ class SubmissionRepository:
         submission_id: uuid.UUID,
         *,
         user_id: uuid.UUID,
-        org_id: uuid.UUID | None,
     ) -> Submission | None:
-        """API-facing read: id + owner + tenant must all match, or the row does not exist.
-
-        An owner with no org (org_id NULL) only reaches submissions that are also org-less;
-        an org member only reaches submissions inside their own tenant.
-        """
+        """API-facing read: id + owner must both match, or the row does not exist."""
         result = await self._session.execute(
             select(Submission).where(
                 Submission.id == submission_id,
                 Submission.user_id == user_id,
-                _org_scope(Submission.org_id, org_id),
             )
         )
         return result.scalars().first()
@@ -81,10 +74,3 @@ class SubmissionRepository:
             select(TestCase).where(TestCase.problem_id == problem_id).order_by(TestCase.position)
         )
         return result.scalars().all()
-
-
-def _org_scope(column: Any, org_id: uuid.UUID | None) -> ColumnElement[bool]:
-    """Tenant scoping predicate: NULL orgs match NULL, set orgs match exactly."""
-    if org_id is None:
-        return column.is_(None)  # type: ignore[no-any-return]
-    return column == org_id  # type: ignore[no-any-return]

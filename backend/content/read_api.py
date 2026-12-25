@@ -2,7 +2,7 @@
 
 Cross-subsystem data needs go through the event bus or a published read-API, never a join
 across schema boundaries. The Assessment Engine gates assessment access on course
-publication, tenant scope, and enrollment — all Content-owned state. This module is the
+publication and enrollment — all Content-owned state. This module is the
 sanctioned read surface it calls instead of querying Content tables directly.
 """
 
@@ -16,10 +16,10 @@ from content.repositories.enrollment import EnrollmentRepository
 
 
 async def get_published_course(
-    session: AsyncSession, course_id: uuid.UUID, org_id: uuid.UUID | None
+    session: AsyncSession, course_id: uuid.UUID
 ) -> Course | None:
-    """The published course visible within `org_id`, or None (hidden/foreign/draft)."""
-    return await CourseRepository(session).get_published_by_id(course_id, org_id=org_id)
+    """The published course or None (missing/draft)."""
+    return await CourseRepository(session).get_published_by_id(course_id)
 
 
 async def is_enrolled(

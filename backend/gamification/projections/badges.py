@@ -171,7 +171,6 @@ class BadgeEvaluator:
             badge_id=definition.badge_id,
             source_event_id=event.event_id,
             credential_id=credential.id,
-            org_id=event.org_id,
         )
 
     # -- read model ----------------------------------------------------------------

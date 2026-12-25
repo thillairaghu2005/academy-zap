@@ -24,14 +24,14 @@ from platform_core.core.security import (
 
 def test_access_token_roundtrip() -> None:
     user_id = uuid.uuid4()
-    token, jti = create_access_token(user_id=user_id, role=Role.USER)
+    token, jti = create_access_token(user_id=user_id, role=Role.STUDENT)
 
     payload = decode_token_unverified_denylist(token, TOKEN_TYPE_ACCESS)
 
     assert payload["sub"] == str(user_id)
     assert payload["type"] == TOKEN_TYPE_ACCESS
     assert payload["jti"] == jti
-    assert payload["role"] == Role.USER.value
+    assert payload["role"] == Role.STUDENT.value
 
 
 def test_refresh_token_rejected_as_access_token() -> None:
@@ -42,7 +42,7 @@ def test_refresh_token_rejected_as_access_token() -> None:
 
 
 def test_tampered_token_rejected() -> None:
-    token, _ = create_access_token(user_id=uuid.uuid4(), role=Role.USER)
+    token, _ = create_access_token(user_id=uuid.uuid4(), role=Role.STUDENT)
     # Flip a character in the middle of the signature segment, not the last character — trailing
     # base64url characters can share the same underlying bits (padding), so a last-char flip
     # doesn't reliably change the decoded signature and makes this test flaky.

@@ -2,8 +2,8 @@
 
 `GET /api/v1/me/progress` is the single frontend boundary for progression in backend mode.
 Every test here hits the real endpoint (real throwaway Postgres, fakeredis for auth) and
-asserts the server-derived contract: caller-scoped, tenant-isolated, deterministic, and
-immune to client-provided user_id/org_id/XP/rank/streak.
+asserts the server-derived contract: caller-scoped, deterministic, and
+immune to client-provided user_id/XP/rank/streak.
 """
 
 import uuid
@@ -92,46 +92,10 @@ async def test_me_progress_returns_only_the_callers_context(
 
 
 @pytest.mark.asyncio
-async def test_me_progress_is_tenant_isolated(
-    client: AsyncClient, db_session: AsyncSession
-) -> None:
-    """Users in different organizations see only their own org's accrual. The endpoint derives
-    identity from the token; org_id is never accepted from the client."""
-    token_a = await register_and_login(client, "tenant-a-progress@example.com")
-    token_b = await register_and_login(client, "tenant-b-progress@example.com")
-    user_a = await _user_id(client, token_a)
-    user_b = await _user_id(client, token_b)
-
-    org_a = uuid.uuid4()
-    org_b = uuid.uuid4()
-    from sqlalchemy import update
-
-    from platform_core.core.models.user import User
-
-    await db_session.execute(update(User).where(User.id == user_a).values(org_id=org_a))
-    await db_session.execute(update(User).where(User.id == user_b).values(org_id=org_b))
-    await db_session.commit()
-
-    await _seed_entry(db_session, user_a, xp_delta=400, reason_code="COURSE_COMPLETE")
-    await _seed_entry(
-        db_session, user_b, xp_delta=500, reason_code="MAIN_ASSESSMENT", xp_type="mastery"
-    )
-
-    ctx_a = (await client.get(PROGRESS_URL, headers={"Authorization": f"Bearer {token_a}"})).json()
-    ctx_b = (await client.get(PROGRESS_URL, headers={"Authorization": f"Bearer {token_b}"})).json()
-
-    assert uuid.UUID(ctx_a["user_id"]) == user_a
-    assert uuid.UUID(ctx_b["user_id"]) == user_b
-    assert ctx_a["rank"]["completion_xp"] == 400
-    assert ctx_a["rank"]["mastery_xp"] == 0
-    assert ctx_b["rank"]["mastery_xp"] == 500
-
-
-@pytest.mark.asyncio
 async def test_client_cannot_influence_the_response(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
-    """user_id, org_id, XP, rank, streak, freeze — anything the client appends as query params
+    """user_id, XP, rank, streak, freeze — anything the client appends as query params
     is ignored; the endpoint recomputes everything from the token + ledger."""
     token = await register_and_login(client, "progress-spoof@example.com")
     user_id = await _user_id(client, token)
@@ -143,7 +107,6 @@ async def test_client_cannot_influence_the_response(
         headers={"Authorization": f"Bearer {token}"},
         params={
             "user_id": str(uuid.uuid4()),
-            "org_id": str(uuid.uuid4()),
             "xp": "999999",
             "rank": "Deus",
             "streak": "365",

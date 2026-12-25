@@ -2,7 +2,7 @@
 
 The projection is a Redis sorted-set read model over authoritative `ProgressContext`; the XP
 ledger remains the source of truth. These tests verify: deterministic scoring/ordering,
-tie-breaking, frozen-user exclusion, pagination, my-position, rebuild consistency, tenant
+tie-breaking, frozen-user exclusion, pagination, my-position, rebuild consistency, account
 isolation, and the client-can't-spoof guarantees. HTTP tier uses real throwaway Postgres +
 fakeredis (auth only); the real-pipeline acceptance lives in test_leaderboard_acceptance.py.
 """
@@ -285,7 +285,6 @@ async def test_board_never_leaks_private_fields(
 
     assert "email" not in entry
     assert "hashed_password" not in entry
-    assert "org_id" not in entry
     assert "id" not in entry  # internal uuid exposed as user_id only
 
 
@@ -348,7 +347,7 @@ async def test_client_cannot_spoof_position_via_query_params(
 async def test_guild_scope_is_a_typed_501(client: AsyncClient) -> None:
     response = await client.get("/api/v1/leaderboards/guild")
     assert response.status_code == 501
-    assert response.json()["subsystem"] == "guild/org leaderboards"
+    assert response.json()["subsystem"] == "guild leaderboards"
 
 
 @pytest.mark.asyncio

@@ -7,7 +7,6 @@ re-claims it. `succeeded`/`failed` are terminal; `error` marks an exhausted-retr
 """
 
 import uuid
-from typing import Any
 
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,14 +36,12 @@ class ExecutionRepository:
         execution_id: uuid.UUID,
         *,
         user_id: uuid.UUID,
-        org_id: uuid.UUID | None,
     ) -> LabCellExecution | None:
-        """API-facing read: owner + tenant must match, else None."""
+        """API-facing read: owner must match, else None."""
         result = await self._session.execute(
             select(LabCellExecution).where(
                 LabCellExecution.id == execution_id,
                 LabCellExecution.user_id == user_id,
-                _org_scope(LabCellExecution.org_id, org_id),
             )
         )
         return result.scalar_one_or_none()
@@ -127,9 +124,3 @@ class ExecutionRepository:
         for row in rows:
             latest.setdefault(row.cell_id, row)
         return list(latest.values())
-
-
-def _org_scope(column: Any, org_id: uuid.UUID | None) -> Any:
-    if org_id is None:
-        return column.is_(None)
-    return column == org_id

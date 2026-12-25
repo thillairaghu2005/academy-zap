@@ -29,7 +29,6 @@ class BaseEvent(BaseModel):
     event_type: str
     schema_version: int = 1
     user_id: UUID
-    org_id: UUID | None = None
     occurred_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     idempotency_key: str = Field(min_length=1, max_length=200)
     session_fingerprint: str = Field(min_length=1, max_length=256)

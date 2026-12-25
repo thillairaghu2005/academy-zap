@@ -97,7 +97,6 @@ async def _seed_lab_and_progress(
                 lab_id=lab.id,
                 version_id=version.id,
                 user_id=user_id,
-                org_id=None,
                 status="in_progress",
             )
             session.add(progress)
@@ -124,7 +123,6 @@ async def _seed_execution(
                 progress_id=progress_id,
                 cell_id=cell_id,
                 user_id=user_id,
-                org_id=None,
                 source_code=source_code,
                 status=status,
             )

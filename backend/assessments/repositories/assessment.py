@@ -3,7 +3,6 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
-from sqlalchemy.sql.elements import ColumnElement
 
 from assessments.models import Assessment
 
@@ -17,15 +16,11 @@ class AssessmentRepository:
         *,
         limit: int = 50,
         offset: int = 0,
-        org_id: uuid.UUID | None = None,
     ) -> list[Assessment]:
-        """Published assessments visible within `org_id` (slice 03 §2)."""
-        scope: ColumnElement[bool] = Assessment.org_id.is_(None)
-        if org_id is not None:
-            scope = scope | (Assessment.org_id == org_id)
+        """Published assessments (slice 03 §2)."""
         result = await self._session.execute(
             select(Assessment)
-            .where(Assessment.status == "published", scope)
+            .where(Assessment.status == "published")
             .order_by(Assessment.title)
             .limit(limit)
             .offset(offset)

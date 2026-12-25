@@ -9,7 +9,7 @@ Channels:
 - `zapsters:sse:user:{user_id}`   — private personal progression notifications. Only that
   user's authenticated stream receives them.
 - `zapsters:sse:leaderboard:global` — public broadcast: "the board changed". Contains no
-  private data (no XP, no integrity flags, no org metadata) — the frontend refetches the
+  private data (no XP, no integrity flags, no account metadata) — the frontend refetches the
   public board API.
 """
 

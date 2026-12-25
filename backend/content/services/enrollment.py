@@ -37,12 +37,12 @@ class EnrollmentService:
         self._enrollments = EnrollmentRepository(session)
 
     async def list_my_learning(
-        self, user_id: uuid.UUID, org_id: uuid.UUID | None
+        self, user_id: uuid.UUID
     ) -> list[MyLearningItem]:
         identity = IdentityService(self._session)
         items: list[MyLearningItem] = []
         for enrollment in await self._enrollments.list_for_user(user_id):
-            course = await self._courses.get_published_by_id(enrollment.course_id, org_id=org_id)
+            course = await self._courses.get_published_by_id(enrollment.course_id)
             if course is None:
                 continue
             instructor = await identity.get_public_identity(course.instructor_user_id)
@@ -73,7 +73,7 @@ class EnrollmentService:
         return items
 
     async def enroll(
-        self, course_id: uuid.UUID, user_id: uuid.UUID, org_id: uuid.UUID | None
+        self, course_id: uuid.UUID, user_id: uuid.UUID
     ) -> EnrollmentContract:
         await self._session.execute(
             select(
@@ -82,7 +82,7 @@ class EnrollmentService:
                 )
             )
         )
-        course = await self._courses.get_published_by_id(course_id, org_id=org_id)
+        course = await self._courses.get_published_by_id(course_id)
         if course is None:
             raise ResourceNotFound("Course not found.")
         if course.price_cents > 0:
@@ -118,9 +118,9 @@ class ProgressService:
         self._progress = ProgressRepository(session)
 
     async def get_progress(
-        self, course_id: uuid.UUID, user_id: uuid.UUID, org_id: uuid.UUID | None
+        self, course_id: uuid.UUID, user_id: uuid.UUID
     ) -> CourseProgress:
-        course = await self._courses.get_published_by_id(course_id, org_id=org_id)
+        course = await self._courses.get_published_by_id(course_id)
         if course is None:
             raise ResourceNotFound("Course not found.")
         enrollment = await self._enrollments.get(course_id, user_id)
@@ -135,14 +135,13 @@ class ProgressService:
         self,
         lesson_id: uuid.UUID,
         user_id: uuid.UUID,
-        org_id: uuid.UUID | None,
         data: LessonProgressInput,
     ) -> CourseProgress:
         lesson_course = await self._progress.get_lesson_course(lesson_id)
         if lesson_course is None:
             raise ResourceNotFound("Lesson not found.")
         lesson, course = lesson_course
-        if course.status != "published" or (course.org_id is not None and course.org_id != org_id):
+        if course.status != "published":
             raise ResourceNotFound("Lesson not found.")
         enrollment = await self._enrollments.get(course.id, user_id, for_update=True)
         if enrollment is None:
@@ -156,7 +155,7 @@ class ProgressService:
         # Idempotent no-op: a report that does not advance the stored position can change no
         # completion state, so skip the write entirely (slice 02 §6 — no polling-write churn).
         if progress is not None and data.position_seconds <= progress.last_position_seconds:
-            return await self.get_progress(course.id, user_id, org_id)
+            return await self.get_progress(course.id, user_id)
         now = datetime.now(UTC)
         completed = data.position_seconds >= duration
         progress_pct = min(100, round(data.position_seconds / duration * 100, 2))
@@ -194,7 +193,6 @@ class ProgressService:
         if enrollment.status == "completed" and not was_completed:
             event = CourseCompletedEvent(
                 user_id=user_id,
-                org_id=org_id,
                 idempotency_key=f"course.completed:{course.id}:{user_id}",
                 session_fingerprint=f"auth:{user_id}",
                 course_id=course.id,
@@ -220,4 +218,4 @@ class ProgressService:
 
         await self._session.commit()
 
-        return await self.get_progress(course.id, user_id, org_id)
+        return await self.get_progress(course.id, user_id)

@@ -14,8 +14,7 @@ Semantics (slice 06 decisions, all deterministic):
   matching the locked frontend's "offset+1.." pagination label and the existing demo fixtures).
 - Frozen users: excluded from the ZSET entirely (gamification §7.4 — public leaderboard
   visibility freezes pending review; private XP still accrues).
-- Scope: only `global` is a real board this slice; org-scoped B2B boards (`org:{org_id}` key
-  namespace) and guilds are reserved/deferred.
+- Scope: only `global` is a real board this slice; guilds are reserved/deferred.
 
 Read path: `ZREVRANGE` (O(log N) rank lookups) + a single `HMGET` for the page's meta hash —
 no full-table scan, no per-entry DB joins, no per-request XP recomputation. Update path: called
@@ -31,7 +30,7 @@ from gamification.context.schema import ProgressContext  # frozen §5.3 contract
 from platform_core.core.constants import LEADERBOARD_KEY_PREFIX
 from platform_core.core.redis import AsyncRedis
 
-LeaderboardScope = Literal["global", "org", "guild"]
+LeaderboardScope = Literal["global", "guild"]
 
 DEFAULT_PAGE_SIZE = 10
 MAX_PAGE_SIZE = 100

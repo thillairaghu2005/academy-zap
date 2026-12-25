@@ -55,7 +55,6 @@ config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 # `Base.metadata` at runtime.
 TABLE_SUBSYSTEM: dict[str, str] = {
     "user": "core",
-    "org": "core",
     "audit_log": "core",
     "processed_event": "platform_events",
     "course": "content",

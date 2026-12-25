@@ -91,7 +91,7 @@ async def _all_league_keys(redis: AsyncRedis) -> list[str]:
 
 
 async def _promote_to_admin(
-    db_session: AsyncSession, user_id: str, *, role: Role = Role.PLATFORM_OPS
+    db_session: AsyncSession, user_id: str, *, role: Role = Role.SUPER_ADMIN
 ) -> None:
     await db_session.execute(
         update(User).where(User.id == user_id).values(role=role.value)

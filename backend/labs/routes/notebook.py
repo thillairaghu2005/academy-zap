@@ -4,7 +4,7 @@ Execution is NEVER inline (platform §5): `POST /labs/{slug}/cell/execute` enque
 answers 202 with the execution handle; a separate worker runs it in the sandbox. The route is
 rate-limited per authenticated user (mirrors judge's submit route F-14).
 
-Every mutation route is authenticated; progress/executions are ownership + tenant scoped at the
+Every mutation route is authenticated; progress/executions are ownership scoped at the
 repository layer, so a foreign learner's session is indistinguishable from a missing one (404).
 """
 

@@ -47,7 +47,6 @@ class LedgerRepository:
         reason_code: str,
         multiplier_applied: float = 1.0,
         integrity_status: str = "verified",
-        org_id: uuid.UUID | None = None,
         source_type: str | None = None,
         source_id: uuid.UUID | None = None,
         event_timestamp: datetime | None = None,
@@ -89,7 +88,6 @@ class LedgerRepository:
             entry_hash=entry_hash,
             created_at=created_at,
             integrity_status=integrity_status,
-            org_id=org_id,
             source_type=source_type,
             source_id=source_id,
         )

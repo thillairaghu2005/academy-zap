@@ -1,7 +1,7 @@
 """Security tier — badge/credential isolation + forgery resistance (slice 08, Phase 11-12).
 
 Attackers can never: award themselves a badge, issue themselves a credential, change
-credential status/ownership, spoof user/org identity on reads, read another user's awards,
+credential status/ownership, spoof user identity on reads, read another user's awards,
 or forge a credential id. The frontend is never an authority — there is no award/issue
 endpoint at all.
 """
@@ -134,7 +134,7 @@ async def test_public_verify_exposes_only_public_fields(
     db_session: AsyncSession,
 ) -> None:
     """Phase 10 — the public verify response contains exactly the product's public claim
-    surface: no email, no auth/internal ids, no org metadata, no tokens."""
+    surface: no email, no auth/internal ids, no tokens."""
     client, _redis = real_redis_client
     token = await register_and_login(client, "badgesec-verify@example.com")
     me = await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
@@ -165,7 +165,6 @@ async def test_public_verify_exposes_only_public_fields(
     assert "email" not in serialized
     assert "token" not in serialized
     assert "password" not in serialized
-    assert "org_id" not in serialized
     assert "session" not in serialized
 
 

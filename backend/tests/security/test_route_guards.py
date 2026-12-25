@@ -2,14 +2,11 @@
 — never a boundary check against a route that doesn't, which would pass for the wrong reason.
 """
 
-import uuid
-
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select, update
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from platform_core.core.models.audit_log import AuditLog
 from platform_core.core.models.user import User
 from tests.conftest import register_and_login
 
@@ -39,16 +36,16 @@ async def test_admin_route_rejects_a_regular_user(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_admin_route_allows_platform_ops(
+async def test_admin_route_allows_admin(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
-    access_token = await register_and_login(client, "ops-user@example.com")
+    access_token = await register_and_login(client, "admin-user@example.com")
 
     # `get_current_user` (platform_core/core/deps.py) re-fetches the user row from the DB on
     # every request rather than trusting a role claim baked into the token, so elevating the
     # role here takes effect on the token already issued above — no re-login needed.
     await db_session.execute(
-        update(User).where(User.email == "ops-user@example.com").values(role="platform_ops")
+        update(User).where(User.email == "admin-user@example.com").values(role="admin")
     )
     await db_session.commit()
 
@@ -57,49 +54,12 @@ async def test_admin_route_allows_platform_ops(
     )
     assert response.status_code == 200
 
-
-@pytest.mark.asyncio
-async def test_org_admin_cannot_read_another_org_audit_log(
-    client: AsyncClient, db_session: AsyncSession
-) -> None:
-    access_token = await register_and_login(client, "tenant-admin@example.com")
-    org_id = uuid.uuid4()
-    other_org_id = uuid.uuid4()
-    admin_id = (
-        await db_session.execute(select(User.id).where(User.email == "tenant-admin@example.com"))
-    ).scalar_one()
-    await db_session.execute(
-        update(User).where(User.id == admin_id).values(role="org_admin", org_id=org_id)
+    # Leaderboard rebuild is super_admin only (role matrix).
+    rebuild = await client.post(
+        "/api/v1/admin/leaderboards/global/rebuild",
+        headers={"Authorization": f"Bearer {access_token}"},
     )
-    db_session.add_all(
-        [
-            AuditLog(
-                actor_user_id=admin_id,
-                org_id=org_id,
-                action="own",
-                resource_type="course",
-                resource_id="own-course",
-                context={},
-            ),
-            AuditLog(
-                actor_user_id=admin_id,
-                org_id=other_org_id,
-                action="other",
-                resource_type="course",
-                resource_id="other-course",
-                context={},
-            ),
-        ]
-    )
-    await db_session.commit()
-
-    response = await client.get(
-        "/api/v1/admin/audit", headers={"Authorization": f"Bearer {access_token}"}
-    )
-
-    assert response.status_code == 200
-    resource_ids = [entry["resource_id"] for entry in response.json()]
-    assert resource_ids == ["own-course"]
+    assert rebuild.status_code == 403
 
 
 @pytest.mark.asyncio
@@ -134,5 +94,5 @@ async def test_a_foundation_stub_route_returns_the_documented_501_shape(
 
     assert response.status_code == 501
     body = response.json()
-    assert body["subsystem"] == "guild/org leaderboards"
+    assert body["subsystem"] == "guild leaderboards"
     assert body["see"].startswith("ZAPSTERS_GAMIFICATION_ENGINE.md")

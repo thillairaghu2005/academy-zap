@@ -17,7 +17,7 @@ async def list_assessments(
     offset: int = Query(0, ge=0),
 ) -> list[Assessment]:
     return await AssessmentService(session).list_assessments(
-        user_id=current_user.id, org_id=current_user.org_id, limit=limit, offset=offset
+        user_id=current_user.id, limit=limit, offset=offset
     )
 
 
@@ -26,5 +26,5 @@ async def get_assessment(
     assessment_id: uuid.UUID, session: DbSession, current_user: CurrentUser
 ) -> Assessment:
     return await AssessmentService(session).get_assessment(
-        assessment_id, current_user.id, current_user.org_id
+        assessment_id, current_user.id
     )

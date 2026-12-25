@@ -75,7 +75,7 @@ SESSION_FINGERPRINT_LOOKBACK_HOURS: Final = 24
 RETRY_PATTERN_MAX_ATTEMPTS_NO_GAP: Final = 5
 RETRY_PATTERN_MIN_GAP_SECONDS: Final = 60
 
-# Devices shared across accounts with no other relationship (guild/org) before it's a graph flag.
+# Devices shared across accounts with no other relationship (guild) before it's a graph flag.
 DEVICE_SHARING_MAX_UNRELATED_ACCOUNTS: Final = 2
 
 # Below this aggregate confidence_score, an event is flagged (still ledgered, public-frozen).

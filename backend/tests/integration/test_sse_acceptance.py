@@ -241,7 +241,6 @@ async def test_worker_publishes_sse_notifications_on_real_pipeline(
             "score",
             "integrity",
             "freeze_status",
-            "org_id",
             "display_name",
         ):
             assert private not in board

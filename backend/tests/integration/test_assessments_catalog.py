@@ -1,7 +1,7 @@
 """Integration tier: the assessment catalog routes under the slice 03 access gate.
 
 An assessment is visible only to an authenticated user who is enrolled in the assessment's
-published, tenant-visible course (slice 03 §2). Unauthenticated access is blocked.
+published course (slice 03 §2). Unauthenticated access is blocked.
 """
 
 import uuid
@@ -65,7 +65,7 @@ async def _user_id(client: AsyncClient, access_token: str) -> uuid.UUID:
 async def test_list_assessments_shows_only_enrolled_published_assessments(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
-    access_token = await register_and_login(client, "catalog-tenant@example.com")
+    access_token = await register_and_login(client, "catalog-learner@example.com")
     user_id = await _user_id(client, access_token)
     _, assessment_id = await _course_with_assessment(db_session, user_id=user_id)
     headers = {"Authorization": f"Bearer {access_token}"}

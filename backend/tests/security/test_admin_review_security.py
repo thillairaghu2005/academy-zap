@@ -1,8 +1,8 @@
 """B3 security tier — review queue authorization + immutability (Phase 12).
 
-Attackers can never: view the queue without admin RBAC, review another org's credentials,
-spoof the reviewer/org from the request body, or mutate credential status outside the
-server-owned transition table. History is append-only — there is no delete endpoint.
+Attackers can never: view the queue without admin RBAC, spoof the reviewer
+from the request body, or mutate credential status outside the server-owned
+transition table. History is append-only — there is no delete endpoint.
 """
 
 import uuid
@@ -62,11 +62,10 @@ async def real_redis_client(
 
 
 async def _flagged_credential(
-    db_session: AsyncSession, user_id: uuid.UUID, *, org_id: uuid.UUID | None = None
+    db_session: AsyncSession, user_id: uuid.UUID
 ) -> uuid.UUID:
     event = AssessmentSubmittedEvent(
         user_id=user_id,
-        org_id=org_id,
         idempotency_key=f"b3-sec:{uuid.uuid4()}",
         session_fingerprint=f"auth:{user_id}",
         assessment_id=uuid.uuid4(),
@@ -91,10 +90,10 @@ async def _flagged_credential(
 
 
 async def _set_role(
-    db_session: AsyncSession, user_id: str, *, role: Role, org_id: uuid.UUID | None = None
+    db_session: AsyncSession, user_id: str, *, role: Role
 ) -> None:
     await db_session.execute(
-        update(User).where(User.id == user_id).values(role=role.value, org_id=org_id)
+        update(User).where(User.id == user_id).values(role=role.value)
     )
     await db_session.commit()
 
@@ -131,56 +130,16 @@ async def test_anonymous_and_normal_user_denied(
 
 
 @pytest.mark.asyncio
-async def test_org_admin_cannot_see_or_review_another_org(
+async def test_client_cannot_spoof_reviewer(
     real_redis_client: tuple[AsyncClient, AsyncRedis],
     db_session: AsyncSession,
 ) -> None:
-    client, _redis = real_redis_client
-    org_a = uuid.uuid4()
-    org_b = uuid.uuid4()
-
-    admin_b_token = await register_and_login(client, "b3sec-admin-b@example.com")
-    me_b = await client.get(
-        "/api/v1/auth/me", headers={"Authorization": f"Bearer {admin_b_token}"}
-    )
-    await _set_role(db_session, me_b.json()["id"], role=Role.ORG_ADMIN, org_id=org_b)
-
-    learner_a_token = await register_and_login(client, "b3sec-learner-a@example.com")
-    me_a = await client.get(
-        "/api/v1/auth/me", headers={"Authorization": f"Bearer {learner_a_token}"}
-    )
-    credential_id = await _flagged_credential(
-        db_session, uuid.UUID(me_a.json()["id"]), org_id=org_a
-    )
-
-    admin_b_headers = {"Authorization": f"Bearer {admin_b_token}"}
-    # Org B's admin sees an empty queue and cannot fetch Org A's credential.
-    queue = await client.get("/api/v1/admin/reviews/credentials", headers=admin_b_headers)
-    assert queue.status_code == 200
-    assert queue.json() == []
-    detail = await client.get(
-        f"/api/v1/admin/reviews/credentials/{credential_id}", headers=admin_b_headers
-    )
-    assert detail.status_code == 404
-    transition = await client.post(
-        f"/api/v1/admin/reviews/credentials/{credential_id}/transition",
-        json={"to_status": "revoked"},
-        headers=admin_b_headers,
-    )
-    assert transition.status_code == 404
-
-
-@pytest.mark.asyncio
-async def test_client_cannot_spoof_reviewer_or_org(
-    real_redis_client: tuple[AsyncClient, AsyncRedis],
-    db_session: AsyncSession,
-) -> None:
-    """The reviewer and org scope come from the token — body fields are ignored."""
+    """The reviewer comes from the token — body fields are ignored."""
     client, _redis = real_redis_client
     admin_token = await register_and_login(client, "b3sec-spoof@example.com")
     me = await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {admin_token}"})
     admin_id = me.json()["id"]
-    await _set_role(db_session, admin_id, role=Role.PLATFORM_OPS)
+    await _set_role(db_session, admin_id, role=Role.SUPER_ADMIN)
 
     learner_token = await register_and_login(client, "b3sec-spoof-learner@example.com")
     me_learner = await client.get(
@@ -190,20 +149,18 @@ async def test_client_cannot_spoof_reviewer_or_org(
         db_session, uuid.UUID(me_learner.json()["id"])
     )
 
-    spoofed_org = str(uuid.uuid4())
     transition = await client.post(
         f"/api/v1/admin/reviews/credentials/{credential_id}/transition",
         json={
             "to_status": "verified",
             "reason": "clean",
             "reviewer_id": str(uuid.uuid4()),  # ignored
-            "org_id": spoofed_org,  # ignored
         },
         headers={"Authorization": f"Bearer {admin_token}"},
     )
     assert transition.status_code == 200
 
-    # The recorded reviewer is the authenticated admin, and the org is the credential's own.
+    # The recorded reviewer is the authenticated admin.
     result = await db_session.execute(
         select(CredentialStatusHistory).where(
             CredentialStatusHistory.credential_id == credential_id
@@ -212,7 +169,6 @@ async def test_client_cannot_spoof_reviewer_or_org(
     history = result.scalars().all()
     assert len(history) == 1
     assert str(history[0].reviewer_id) == admin_id
-    assert str(history[0].org_id) != spoofed_org
 
 
 @pytest.mark.asyncio
@@ -225,7 +181,7 @@ async def test_no_direct_status_mutation_and_no_history_deletion(
     client, _redis = real_redis_client
     admin_token = await register_and_login(client, "b3sec-mutate@example.com")
     me = await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {admin_token}"})
-    await _set_role(db_session, me.json()["id"], role=Role.PLATFORM_OPS)
+    await _set_role(db_session, me.json()["id"], role=Role.SUPER_ADMIN)
 
     learner_token = await register_and_login(client, "b3sec-mutate-learner@example.com")
     me_learner = await client.get(

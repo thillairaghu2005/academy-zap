@@ -6,7 +6,7 @@ nested router entries. This wrapper keeps the package's Redis/Lua algorithm and 
 route lookup boundary.
 
 ``AuthenticatedRateLimiter`` (slice 10 remediation F-14) keys the window on the authenticated
-user's id (and tenant when present) instead of the client IP, so shared NATs cannot bypass the
+user's id instead of the client IP, so shared NATs cannot bypass the
 limit and a multi-instance deployment shares one Redis-backed counter. The route passes the
 resolved ``CurrentUser`` explicitly to ``check_user`` — the limiter never needs to read request
 state, which keeps it out of the auth dependency's identity-map lifecycle.
@@ -56,11 +56,10 @@ class CompatibleRateLimiter(BaseRateLimiter):
 
 
 class AuthenticatedRateLimiter(CompatibleRateLimiter):
-    """Redis-backed per-user (and per-tenant) rate limit (F-14).
+    """Redis-backed per-user rate limit (F-14).
 
-    Keys on ``user:{id}`` plus ``tenant:{org_id}`` when the caller belongs to an org, so a
-    shared NAT cannot bypass the limit and one tenant cannot flood a shared resource across
-    many of its users. The window is Redis-backed, so the limit holds across instances. Callers
+    Keys on ``user:{id}``, so a shared NAT cannot bypass the limit.
+    The window is Redis-backed, so the limit holds across instances. Callers
     use ``await limiter.check_user(request, user)`` from a dependency that declares
     ``CurrentUser`` so the authenticated identity is always available (never an IP fallback for
     authenticated routes).
@@ -72,8 +71,6 @@ class AuthenticatedRateLimiter(CompatibleRateLimiter):
             raise RuntimeError("FastAPILimiter must be initialized during application startup")
 
         key = f"{FastAPILimiter.prefix}:judge-authz:user:{user.id}"
-        if user.org_id is not None:
-            key += f":tenant:{user.org_id}"
         key += f":{await self._route_key(request)}"
         try:
             pexpire = await self._check(key)

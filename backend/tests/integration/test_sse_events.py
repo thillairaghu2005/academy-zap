@@ -164,7 +164,6 @@ async def test_public_leaderboard_broadcast_reaches_all_without_private_data(
                 "score",
                 "integrity",
                 "freeze_status",
-                "org_id",
                 "display_name",
             ):
                 assert private not in payload

@@ -7,7 +7,7 @@ The ticket appears in the SSE URL for at most `ttl_seconds`, is consumed atomica
 on first use, and is never the access token itself.
 
 Authorization for a specific submission is enforced separately at issuance
-(`POST /judge/submissions/{id}/ticket`, which verifies ownership + tenant) AND again at stream
+(`POST /judge/submissions/{id}/ticket`, which verifies ownership) AND again at stream
 open (the stream route re-verifies the submission against the ticket's user).
 """
 

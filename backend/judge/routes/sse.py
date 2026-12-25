@@ -2,7 +2,7 @@
 
 Auth flows through a short-lived single-use ticket issued by
 `POST /judge/submissions/{id}/ticket` (EventSource cannot set an Authorization header).
-At issuance the route verifies authentication + submission ownership + tenant scope;
+At issuance the route verifies authentication + submission ownership;
 at stream open the route re-verifies the submission against the ticket's user, so an SSE
 URL can never subscribe to another user's submission and a replayed ticket is rejected.
 
@@ -68,7 +68,7 @@ async def judge_submission_stream(
     """Open the SSE stream for one owned submission, authenticated via single-use ticket.
 
     The ticket (issued by the authenticated ticket endpoint) is consumed atomically and maps
-    to the submitting user; the submission must belong to that user and their tenant, so an
+    to the submitting user; the submission must belong to that user, so an
     arbitrary submission id or another user's ticket yields 401/404.
     """
     user_id = await judge_sse_tickets.consume(redis, ticket)
@@ -79,7 +79,7 @@ async def judge_submission_stream(
     except (ValueError, TypeError) as exc:
         raise TokenInvalidError() from exc
 
-    # Re-verify ownership + tenant at stream open (F-5/F-6/F-7). Foreign submissions are
+    # Re-verify ownership at stream open (F-5/F-6/F-7). Foreign submissions are
     # indistinguishable from missing ones — 404, no existence oracle.
     user = await UserRepository(session).get_by_id(parsed_user_id)
     if user is None or not user.is_active:

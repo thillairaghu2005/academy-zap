@@ -47,9 +47,9 @@ def _problem(**overrides: object) -> Problem:
 
 
 async def _seed_submission(
-    db_session: AsyncSession, *, org_id: uuid.UUID | None = None
+    db_session: AsyncSession
 ) -> tuple[uuid.UUID, Problem, Submission]:
-    problem = _problem(org_id=org_id)
+    problem = _problem()
     db_session.add(problem)
     test_case = TestCase(
         id=uuid.uuid4(), problem_id=problem.id, position=0, input="in", expected_output="out"
@@ -59,7 +59,6 @@ async def _seed_submission(
         id=uuid.uuid4(),
         problem_id=problem.id,
         user_id=uuid.uuid4(),
-        org_id=org_id,
         language="python",
         source_code="print('out')",
         status="queued",
@@ -217,7 +216,6 @@ async def test_judge_xp_exactly_once_per_problem(
     ) -> JudgeSubmissionGradedEvent:
         return JudgeSubmissionGradedEvent(
             user_id=user_id,
-            org_id=None,
             idempotency_key=f"judge:{submission_id}",
             session_fingerprint="system",
             submission_id=submission_id,

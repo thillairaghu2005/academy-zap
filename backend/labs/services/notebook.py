@@ -58,7 +58,7 @@ class NotebookService:
     # -- helpers ---------------------------------------------------------------------------
 
     async def _resolve_lab_id(self, identifier: str, *, user: User) -> uuid.UUID:
-        lab = await self._labs.get_visible_by_slug_or_id(identifier, org_id=user.org_id)
+        lab = await self._labs.get_by_slug_or_id(identifier)
         if lab is None:
             raise ResourceNotFound("Lab not found.")
         return lab.id
@@ -77,7 +77,6 @@ class NotebookService:
             lab_id,
             version_id=version.id,
             user_id=user.id,
-            org_id=user.org_id,
         )
 
     @staticmethod
@@ -106,7 +105,6 @@ class NotebookService:
             lab_id,
             version_id=(await self._published_version_or_raise(lab_id)).id,
             user_id=user.id,
-            org_id=user.org_id,
         )
         version = await self._versions.get_by_id(progress.version_id)
         if version is None:
@@ -189,7 +187,6 @@ class NotebookService:
             progress_id=progress.id,
             cell_id=cell.id,
             user_id=user.id,
-            org_id=user.org_id,
             source_code=source,
             status="queued",
         )
@@ -280,7 +277,6 @@ class NotebookService:
                 raise ConflictError("This lab is already completed.")
             event = LabSessionCompletedEvent(
                 user_id=user.id,
-                org_id=user.org_id,
                 idempotency_key=f"lab:{progress.id}",
                 session_fingerprint=f"auth:{user.id}",
                 lab_id=lab_id,

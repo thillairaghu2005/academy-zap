@@ -64,7 +64,6 @@ async def _flagged_credential(db_session: AsyncSession, user_id: uuid.UUID) -> u
     """Award one credential through the real processor with a flagged (fast-answer) event."""
     event = AssessmentSubmittedEvent(
         user_id=user_id,
-        org_id=None,
         idempotency_key=f"b3-flag:{uuid.uuid4()}",
         session_fingerprint=f"auth:{user_id}",
         assessment_id=uuid.uuid4(),
@@ -91,10 +90,10 @@ async def _flagged_credential(db_session: AsyncSession, user_id: uuid.UUID) -> u
 
 
 async def _promote_to_admin(
-    db_session: AsyncSession, user_id: str, *, role: Role, org_id: uuid.UUID | None = None
+    db_session: AsyncSession, user_id: str, *, role: Role
 ) -> None:
     await db_session.execute(
-        update(User).where(User.id == user_id).values(role=role.value, org_id=org_id)
+        update(User).where(User.id == user_id).values(role=role.value)
     )
     await db_session.commit()
 
@@ -111,7 +110,7 @@ async def test_review_queue_detail_and_clear_transition(
     reviewer = await register_and_login(client, "b3-reviewer@example.com")
     me = await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {reviewer}"})
     reviewer_id = me.json()["id"]
-    await _promote_to_admin(db_session, reviewer_id, role=Role.PLATFORM_OPS)
+    await _promote_to_admin(db_session, reviewer_id, role=Role.SUPER_ADMIN)
 
     learner_token = await register_and_login(client, "b3-learner@example.com")
     me_learner = await client.get(
@@ -166,7 +165,7 @@ async def test_revocation_keeps_stable_public_verify_url(
     client, _redis = real_redis_client
     reviewer = await register_and_login(client, "b3-revoker@example.com")
     me = await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {reviewer}"})
-    await _promote_to_admin(db_session, me.json()["id"], role=Role.PLATFORM_OPS)
+    await _promote_to_admin(db_session, me.json()["id"], role=Role.SUPER_ADMIN)
 
     learner_token = await register_and_login(client, "b3-revoked-learner@example.com")
     me_learner = await client.get(
@@ -208,7 +207,7 @@ async def test_invalid_and_stale_transitions_fail(
     client, _redis = real_redis_client
     reviewer = await register_and_login(client, "b3-guard@example.com")
     me = await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {reviewer}"})
-    await _promote_to_admin(db_session, me.json()["id"], role=Role.PLATFORM_OPS)
+    await _promote_to_admin(db_session, me.json()["id"], role=Role.SUPER_ADMIN)
 
     learner_token = await register_and_login(client, "b3-guard-learner@example.com")
     me_learner = await client.get(
@@ -271,7 +270,7 @@ async def test_verified_can_be_revoked_later_and_history_is_append_only(
     client, _redis = real_redis_client
     reviewer = await register_and_login(client, "b3-late-revoker@example.com")
     me = await client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {reviewer}"})
-    await _promote_to_admin(db_session, me.json()["id"], role=Role.PLATFORM_OPS)
+    await _promote_to_admin(db_session, me.json()["id"], role=Role.SUPER_ADMIN)
 
     learner_token = await register_and_login(client, "b3-late-learner@example.com")
     me_learner = await client.get(

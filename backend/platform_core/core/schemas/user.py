@@ -17,6 +17,5 @@ class UserRead(BaseModel):
     email: str
     display_name: str
     role: Role
-    org_id: uuid.UUID | None
     is_active: bool
     created_at: datetime

@@ -84,7 +84,6 @@ async def _seed_problem_and_submission(
                 id=uuid.uuid4(),
                 problem_id=problem.id,
                 user_id=uuid.uuid4(),
-                org_id=None,
                 language="python",
                 source_code="print(input())",
                 status=status,

@@ -1,14 +1,13 @@
 """User lab progress repository (B6) — one learner's live notebook session per lab.
 
 Ownership scoping mirrors judge's submission repository (F-5/F-6): every API-facing read
-carries the caller's `user_id`/`org_id` so a foreign learner's progress is indistinguishable
+carries the caller's `user_id` so a foreign learner's progress is indistinguishable
 from a missing one (404, no existence oracle). The worker path uses the unscoped reads.
 """
 
 import uuid
-from typing import Any
 
-from sqlalchemy import ColumnElement, func, select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -24,14 +23,12 @@ class ProgressRepository:
         lab_id: uuid.UUID,
         *,
         user_id: uuid.UUID,
-        org_id: uuid.UUID | None,
     ) -> UserLabProgress | None:
         result = await self._session.execute(
             select(UserLabProgress)
             .where(
                 UserLabProgress.lab_id == lab_id,
                 UserLabProgress.user_id == user_id,
-                _org_scope(UserLabProgress.org_id, org_id),
             )
             .options(selectinload(UserLabProgress.checkpoints))
         )
@@ -49,13 +46,11 @@ class ProgressRepository:
         progress_id: uuid.UUID,
         *,
         user_id: uuid.UUID,
-        org_id: uuid.UUID | None,
     ) -> UserLabProgress | None:
         result = await self._session.execute(
             select(UserLabProgress).where(
                 UserLabProgress.id == progress_id,
                 UserLabProgress.user_id == user_id,
-                _org_scope(UserLabProgress.org_id, org_id),
             )
         )
         return result.scalar_one_or_none()
@@ -66,7 +61,6 @@ class ProgressRepository:
         *,
         version_id: uuid.UUID,
         user_id: uuid.UUID,
-        org_id: uuid.UUID | None,
     ) -> UserLabProgress:
         """Get the learner's session for a lab, creating it pinned to `version_id` on first
         touch. A transaction-scoped advisory lock serializes concurrent first-touches so the
@@ -93,7 +87,6 @@ class ProgressRepository:
             lab_id=lab_id,
             version_id=version_id,
             user_id=user_id,
-            org_id=org_id,
             status="in_progress",
             code={},
             hints_used=0,
@@ -135,10 +128,3 @@ class ProgressRepository:
             .returning(UserLabProgress)
         )
         return result.scalar_one_or_none()
-
-
-def _org_scope(column: Any, org_id: uuid.UUID | None) -> ColumnElement[bool]:
-    """Tenant scoping predicate: NULL orgs match NULL, set orgs match exactly."""
-    if org_id is None:
-        return column.is_(None)  # type: ignore[no-any-return]
-    return column == org_id  # type: ignore[no-any-return]

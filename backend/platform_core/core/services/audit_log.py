@@ -16,7 +16,6 @@ class AuditLogService:
         self,
         *,
         actor_user_id: uuid.UUID,
-        org_id: uuid.UUID | None,
         action: str,
         resource_type: str,
         resource_id: str,
@@ -24,7 +23,6 @@ class AuditLogService:
     ) -> AuditLog:
         entry = await self._repo.record(
             actor_user_id=actor_user_id,
-            org_id=org_id,
             action=action,
             resource_type=resource_type,
             resource_id=resource_id,
@@ -34,6 +32,6 @@ class AuditLogService:
         return entry
 
     async def list_recent(
-        self, *, limit: int = 100, org_id: uuid.UUID | None = None
+        self, *, limit: int = 100
     ) -> list[AuditLog]:
-        return await self._repo.list_recent(limit=limit, org_id=org_id)
+        return await self._repo.list_recent(limit=limit)

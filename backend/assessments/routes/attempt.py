@@ -25,7 +25,7 @@ async def start_attempt(
     assessment_id: uuid.UUID, session: DbSession, current_user: CurrentUser
 ) -> AssessmentAttempt:
     return await AttemptService(session).start(
-        assessment_id, current_user.id, current_user.org_id
+        assessment_id, current_user.id
     )
 
 
@@ -61,7 +61,7 @@ async def submit_final(
     current_user: CurrentUser,
 ) -> AssessmentResult:
     return await AttemptService(session, redis).submit(
-        attempt_id, current_user.id, current_user.org_id
+        attempt_id, current_user.id
     )
 
 

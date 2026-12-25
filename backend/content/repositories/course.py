@@ -3,7 +3,6 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
-from sqlalchemy.sql.elements import ColumnElement
 
 from content.models import Course, Module
 
@@ -17,12 +16,8 @@ class CourseRepository:
         *,
         limit: int = 50,
         offset: int = 0,
-        org_id: uuid.UUID | None = None,
     ) -> tuple[list[Course], int]:
-        scope: ColumnElement[bool] = Course.org_id.is_(None)
-        if org_id is not None:
-            scope = scope | (Course.org_id == org_id)
-        base = select(Course).where(Course.status == "published", scope)
+        base = select(Course).where(Course.status == "published")
         total = (
             await self._session.execute(select(func.count()).select_from(base.subquery()))
         ).scalar_one()
@@ -38,24 +33,19 @@ class CourseRepository:
         return await self._get_by_id(course_id, published_only=False)
 
     async def get_published_by_id(
-        self, course_id: uuid.UUID, *, org_id: uuid.UUID | None = None
+        self, course_id: uuid.UUID
     ) -> Course | None:
-        return await self._get_by_id(course_id, published_only=True, org_id=org_id)
+        return await self._get_by_id(course_id, published_only=True)
 
     async def _get_by_id(
         self,
         course_id: uuid.UUID,
         *,
         published_only: bool,
-        org_id: uuid.UUID | None = None,
     ) -> Course | None:
         conditions = [Course.id == course_id]
         if published_only:
             conditions.append(Course.status == "published")
-        if org_id is None:
-            conditions.append(Course.org_id.is_(None))
-        else:
-            conditions.append((Course.org_id.is_(None)) | (Course.org_id == org_id))
         result = await self._session.execute(
             select(Course)
             .where(*conditions)

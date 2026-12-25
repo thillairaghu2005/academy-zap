@@ -18,18 +18,17 @@ class AssessmentService:
         self,
         *,
         user_id: uuid.UUID,
-        org_id: uuid.UUID | None,
         limit: int = 50,
         offset: int = 0,
     ) -> list[Assessment]:
-        rows = await self._repo.list_published(limit=limit, offset=offset, org_id=org_id)
+        rows = await self._repo.list_published(limit=limit, offset=offset)
         accessible: list[Assessment] = []
         for row in rows:
             # The catalog shows only assessments whose course the caller can actually reach:
-            # published + tenant-visible + enrolled (slice 03 §2).
+            # published + enrolled (slice 03 §2).
             if row.course_id is None:
                 continue
-            course = await get_published_course(self._session, row.course_id, org_id)
+            course = await get_published_course(self._session, row.course_id)
             if course is None:
                 continue
             if not await is_enrolled(self._session, row.course_id, user_id):
@@ -38,9 +37,9 @@ class AssessmentService:
         return accessible
 
     async def get_assessment(
-        self, assessment_id: uuid.UUID, user_id: uuid.UUID, org_id: uuid.UUID | None
+        self, assessment_id: uuid.UUID, user_id: uuid.UUID
     ) -> Assessment:
-        row = await get_accessible_assessment(self._session, assessment_id, user_id, org_id)
+        row = await get_accessible_assessment(self._session, assessment_id, user_id)
         return self._to_contract(row)
 
     def _to_contract(self, row: AssessmentModel) -> Assessment:

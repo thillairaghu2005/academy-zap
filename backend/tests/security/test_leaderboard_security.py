@@ -1,7 +1,7 @@
 """Slice 06 §20 — leaderboard security.
 
 The leaderboard is a server-owned projection: the client can never inject entries, spoof a
-score/rank/org, or mutate Redis keys; identity comes from the token; the frozen policy is
+score/rank, or mutate Redis keys; identity comes from the token; the frozen policy is
 enforced server-side; and no private fields are leaked.
 """
 
@@ -59,10 +59,10 @@ def _context(
 
 
 @pytest.mark.asyncio
-async def test_client_cannot_spoof_org_or_score_via_query_params(
+async def test_client_cannot_spoof_user_or_score_via_query_params(
     client: AsyncClient, db_session: AsyncSession, redis: fakeredis.FakeAsyncRedis
 ) -> None:
-    """org_id, user_id, and score query params are ignored — the board is server-derived."""
+    """user_id and score query params are ignored — the board is server-derived."""
     await LeaderboardProjection(redis).update_user(
         _context(uuid.uuid4(), mastery_xp=500), display_name="Alice"
     )
@@ -71,7 +71,6 @@ async def test_client_cannot_spoof_org_or_score_via_query_params(
     spoofed = await client.get(
         "/api/v1/leaderboards/global",
         params={
-            "org_id": str(uuid.uuid4()),
             "user_id": str(uuid.uuid4()),
             "score": "999999",
             "rank": "1",
@@ -138,83 +137,6 @@ async def test_frozen_user_not_visible_to_other_users(
 
     assert board.status_code == 200
     assert board.json()["total"] == 0
-
-
-@pytest.mark.asyncio
-async def test_tenant_isolation_on_the_global_board(
-    client: AsyncClient, db_session: AsyncSession, redis: fakeredis.FakeAsyncRedis
-) -> None:
-    """The global board is a cross-org community board by design; the security property is that
-    there is NO org-scoped read and NO client-supplied org context. Users in different orgs see
-    the same authoritative board, and org_id is never accepted."""
-    token_a = await register_and_login(client, "lb-org-a@example.com")
-    token_b = await register_and_login(client, "lb-org-b@example.com")
-
-    from sqlalchemy import update
-
-    from platform_core.core.models.user import User
-
-    me_a = (await client.get(
-        "/api/v1/auth/me", headers={"Authorization": f"Bearer {token_a}"}
-    )).json()["id"]
-    me_b = (await client.get(
-        "/api/v1/auth/me", headers={"Authorization": f"Bearer {token_b}"}
-    )).json()["id"]
-    await db_session.execute(
-        update(User).where(User.id == me_a).values(org_id=uuid.uuid4())
-    )
-    await db_session.execute(
-        update(User).where(User.id == me_b).values(org_id=uuid.uuid4())
-    )
-    await db_session.commit()
-
-    await LeaderboardProjection(redis).update_user(
-        _context(uuid.UUID(me_a), mastery_xp=500), display_name="A"
-    )
-
-    board_a = (
-        await client.get(
-            "/api/v1/leaderboards/global",
-            headers={"Authorization": f"Bearer {token_a}"},
-        )
-    ).json()
-    board_b = (
-        await client.get(
-            "/api/v1/leaderboards/global",
-            headers={"Authorization": f"Bearer {token_b}"},
-            params={"org_id": str(uuid.uuid4())},
-        )
-    ).json()
-
-    # The board content (entries, scores, ordering) is identical across orgs — only `is_me`
-    # legitimately differs because the viewers are different users.
-    def _strip_viewer(board: dict[str, object]) -> dict[str, object]:
-        raw = board.get("entries", [])
-        raw_entries = raw if isinstance(raw, list) else []
-        entry_dicts = [e for e in raw_entries if isinstance(e, dict)]
-        entries = [
-            {k: v for k, v in e.items() if k != "is_me"} for e in entry_dicts
-        ]
-        return {k: v for k, v in board.items() if k != "entries"} | {"entries": entries}
-
-    assert _strip_viewer(board_a) == _strip_viewer(board_b)
-    assert board_a["total"] == 1
-    a_entries = board_a.get("entries", [])
-    b_entries = board_b.get("entries", [])
-    assert a_entries and isinstance(a_entries[0], dict)
-    assert b_entries and isinstance(b_entries[0], dict)
-    assert a_entries[0]["is_me"] is True
-    assert b_entries[0]["is_me"] is False
-    # No org-scoped endpoint exists — `org/{id}` matches no route (404, no leak), and the
-    # known non-global scope `guild` is a typed 501 stub, never a data leak.
-    org_scope = await client.get(
-        f"/api/v1/leaderboards/org/{uuid.uuid4()}", headers={"Authorization": f"Bearer {token_a}"}
-    )
-    assert org_scope.status_code == 404
-    guild_scope = await client.get(
-        "/api/v1/leaderboards/guild", headers={"Authorization": f"Bearer {token_a}"}
-    )
-    assert guild_scope.status_code == 501
 
 
 @pytest.mark.asyncio

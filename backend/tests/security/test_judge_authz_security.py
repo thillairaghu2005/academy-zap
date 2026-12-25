@@ -1,8 +1,7 @@
 """Judge Engine security tier (slice 10 remediation F-5, F-6, F-7, F-13, F-14, F-11).
 
-Covers the conceptual cross-user / cross-tenant attacks from the audit:
+Covers the conceptual cross-user attacks from the audit:
 - F-5: `GET /judge/submissions/{id}` — User A must never read User B's submission (404).
-- F-6: tenant isolation — Tenant A cannot see/submit/stream against Tenant B resources.
 - F-7: `GET /judge/submissions/{id}/stream` — ticket auth: no ticket → 401; another user's
   submission → 404; own submission → stream opens.
 - F-13: domain errors map to 4xx (403/422/404), never a bare ValueError → 500.
@@ -16,7 +15,7 @@ import uuid
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from judge.models import Problem, Submission
@@ -31,7 +30,7 @@ TICKET_URL = "/api/v1/judge/submissions/{submission_id}/ticket"
 STREAM_URL = "/api/v1/judge/submissions/{submission_id}/stream"
 
 
-async def _make_problem(db_session: AsyncSession, *, org_id: uuid.UUID | None = None) -> uuid.UUID:
+async def _make_problem(db_session: AsyncSession) -> uuid.UUID:
     problem = Problem(
         id=uuid.uuid4(),
         slug=f"sec-p-{uuid.uuid4().hex[:8]}",
@@ -45,8 +44,7 @@ async def _make_problem(db_session: AsyncSession, *, org_id: uuid.UUID | None = 
         time_limit_ms=1000,
         memory_limit_kb=65536,
         expected_solution=None,
-        org_id=org_id,
-    )
+            )
     db_session.add(problem)
     await db_session.commit()
     return problem.id
@@ -57,7 +55,6 @@ async def _make_submission(
     *,
     problem_id: uuid.UUID,
     user_id: uuid.UUID,
-    org_id: uuid.UUID | None,
     status: str = "graded",
     verdict: str = "accepted",
 ) -> uuid.UUID:
@@ -65,8 +62,7 @@ async def _make_submission(
         id=uuid.uuid4(),
         problem_id=problem_id,
         user_id=user_id,
-        org_id=org_id,
-        language="python",
+                language="python",
         source_code="print(input())",
         status=status,
         verdict=verdict,
@@ -101,7 +97,7 @@ async def test_result_read_requires_ownership(
     user_a_id = await _user_id(db_session, "judge-sec-a@example.com")
     problem_id = await _make_problem(db_session)
     submission_id = await _make_submission(
-        db_session, problem_id=problem_id, user_id=user_a_id, org_id=None
+        db_session, problem_id=problem_id, user_id=user_a_id
     )
 
     # Owner can read.
@@ -125,84 +121,15 @@ async def test_result_read_rejects_unauthenticated(client: AsyncClient) -> None:
     assert response.status_code == 401
 
 
-# -- F-6: tenant isolation ---------------------------------------------------------
+# -- submission access ---------------------------------------------------------------
 
 
-async def test_tenant_a_cannot_read_tenant_b_submission(
+async def test_public_problem_submittable_by_any_user(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
-    token_a = await register_and_login(client, "judge-tenant-a@example.com")
-    token_b = await register_and_login(client, "judge-tenant-b@example.com")
-    org_a, org_b = uuid.uuid4(), uuid.uuid4()
-    user_a_id = await _user_id(db_session, "judge-tenant-a@example.com")
-    await db_session.execute(
-        __import__("sqlalchemy").update(User)
-        .where(User.id == user_a_id)
-        .values(org_id=org_a)
-    )
-    user_b_id = await _user_id(db_session, "judge-tenant-b@example.com")
-    await db_session.execute(
-        __import__("sqlalchemy").update(User).where(User.id == user_b_id).values(org_id=org_b)
-    )
-    await db_session.commit()
-
-    problem_id = await _make_problem(db_session, org_id=org_b)
-    submission_id = await _make_submission(
-        db_session, problem_id=problem_id, user_id=user_b_id, org_id=org_b
-    )
-
-    # Owner (tenant B) reads fine.
-    own = await client.get(
-        GET_URL.format(submission_id=submission_id),
-        headers={"Authorization": f"Bearer {token_b}"},
-    )
-    assert own.status_code == 200
-
-    # Tenant A cannot read tenant B's submission.
-    foreign = await client.get(
-        GET_URL.format(submission_id=submission_id),
-        headers={"Authorization": f"Bearer {token_a}"},
-    )
-    assert foreign.status_code == 404
-
-
-async def test_tenant_a_cannot_submit_against_tenant_b_problem(
-    client: AsyncClient, db_session: AsyncSession
-) -> None:
-    token_a = await register_and_login(client, "judge-tenant-sub-a@example.com")
-    await register_and_login(client, "judge-tenant-sub-b@example.com")
-    org_a, org_b = uuid.uuid4(), uuid.uuid4()
-    user_a_id = await _user_id(db_session, "judge-tenant-sub-a@example.com")
-
-    await db_session.execute(update(User).where(User.id == user_a_id).values(org_id=org_a))
-    user_b_id = await _user_id(db_session, "judge-tenant-sub-b@example.com")
-    await db_session.execute(update(User).where(User.id == user_b_id).values(org_id=org_b))
-    await db_session.commit()
-
-    problem_id = await _make_problem(db_session, org_id=org_b)
-
-    # Tenant A submits against tenant B's private problem → 404 (invisible).
-    response = await client.post(
-        SUBMIT_URL,
-        json={
-            "problem_id": str(problem_id),
-            "user_id": str(user_a_id),
-            "language": "python",
-            "source_code": "print(input())",
-        },
-        headers={"Authorization": f"Bearer {token_a}"},
-    )
-    assert response.status_code == 404
-
-
-async def test_public_problem_submittable_by_any_tenant(
-    client: AsyncClient, db_session: AsyncSession
-) -> None:
-    """A public (org_id NULL) problem remains usable by any tenant — only private org
-    problems are tenant-scoped."""
     token = await register_and_login(client, "judge-public-sub@example.com")
     user_id = await _user_id(db_session, "judge-public-sub@example.com")
-    problem_id = await _make_problem(db_session, org_id=None)
+    problem_id = await _make_problem(db_session)
 
     response = await client.post(
         SUBMIT_URL,
@@ -239,7 +166,7 @@ async def test_stream_ticket_rejects_foreign_submission(
     problem_id = await _make_problem(db_session)
     # A queued (not yet graded) submission is still streamable by its owner.
     submission_id = await _make_submission(
-        db_session, problem_id=problem_id, user_id=user_a_id, org_id=None, status="queued"
+        db_session, problem_id=problem_id, user_id=user_a_id, status="queued"
     )
 
     # User B cannot even obtain a ticket for User A's submission.
@@ -274,7 +201,7 @@ async def test_stream_ticket_is_single_use(
     user_id = await _user_id(db_session, "judge-stream-single@example.com")
     problem_id = await _make_problem(db_session)
     submission_id = await _make_submission(
-        db_session, problem_id=problem_id, user_id=user_id, org_id=None
+        db_session, problem_id=problem_id, user_id=user_id
     )
 
     ticket_resp = await client.post(

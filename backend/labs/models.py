@@ -46,9 +46,6 @@ class Lab(Base):
     estimated_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
     requires_gui: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     hard_timeout_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=90)
-    # Tenant anchor (platform §4.2): a plain UUID, never a FK into core.org (cross-subsystem
-    # rule). NULL = public lab usable by any org; a set org_id scopes it to that tenant.
-    org_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     objectives: Mapped[list["LabObjective"]] = relationship(
@@ -181,7 +178,6 @@ class UserLabProgress(Base):
         UUID(as_uuid=True), ForeignKey("lab_version.id", ondelete="CASCADE"), nullable=False
     )
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
-    org_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True, index=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="in_progress")
     # Autosaved source per cell: cell_id (str) -> latest code the learner typed.
     code: Mapped[dict[str, str]] = mapped_column(JSONB, nullable=False, default=dict)
@@ -241,7 +237,6 @@ class LabCellExecution(Base):
     )
     cell_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
-    org_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True, index=True)
     source_code: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="queued")
     stdout: Mapped[str | None] = mapped_column(Text, nullable=True)

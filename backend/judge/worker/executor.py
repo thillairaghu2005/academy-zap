@@ -106,7 +106,6 @@ async def grade_submission(session: AsyncSession, submission_id_str: str) -> str
 
     event = JudgeSubmissionGradedEvent(
         user_id=submission.user_id,
-        org_id=submission.org_id,
         idempotency_key=f"judge:{submission.id}",
         session_fingerprint="system",
         submission_id=submission.id,
