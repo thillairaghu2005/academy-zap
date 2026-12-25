@@ -1,55 +1,57 @@
 # Plan: Phase 1 restyle and Phase 2 foundation (roles and auth)
 
-Nothing has been changed or run. Execution starts after your approval.
+Updated 2026-12-25. B0-B2 and F1-F6 are committed on `phase-1-2`. **B3-B8 remain**, built by parallel subagents (section 2).
 
 ## 1. Current state
 
-- **Design:** the approved style (`docs/design-system.md`) exists only as a prototype. `app/` and `components/` use the old style.
-- **Auth mostly exists:**
-  - argon2id, a 15-minute access token and a 7-day httpOnly refresh cookie with rotation.
-  - A Redis denylist and `require_role` in the backend.
-  - An in-memory access token with refresh on 401 (`lib/api/client.ts`).
-- **Gaps:**
-  - The backend roles are wrong (`user`, `instructor`, `org_admin`, `platform_ops`), and there is no user or role management.
-  - Guests can read course detail, lab detail and problem detail.
-  - The problem **list** already returns statement, constraints and starter code (`judge/services/problem.py`). The lab **list** returns objective hints (`labs/services/lab.py`).
-  - Demo auth is the default (`lib/config.ts`).
-  - In real-data mode, the judge client calls `/judge/problems`, but the backend serves `/problems` (`lib/data/judge.ts:18,26`).
-
-- Paid access is only partly there: an `Entitlement` table exists and paid courses refuse enrollment, but nothing grants entitlements, lessons check enrollment only, and labs and problems need just a login.
-- Google and GitHub buttons exist but are disabled ("coming soon").
-
-No new runtime libraries are needed (`httpx`, already installed, covers OAuth). Mutation testing adds two dev-only tools.
+- **Done:** shared design (B0), auth screens (B2), public pages (B1), and all of Phase 2 (F1-F6, section 3, kept as reference).
+- **Left:** B3-B8 (section 4). Those pages still use the old style in places.
+- **Waiting on you:** Google and GitHub OAuth apps and secrets. Sign-in buttons stay disabled until then.
 
 **Fixed decisions:** Google and GitHub login; nothing paid is reachable without payment; no organizations; no Supabase.
 
-## 2. Order and parallelism
+## 2. How the rest is built
+
+The main session coordinates. Subagents build, several at once.
 
 ```
-Step 0 baseline
-  Track A (design):  B0 shared -> approval -> B2 auth -> B1 -> B3 -> B4 -> B5 -> B6 -> B7 -> B8
-  Track B (backend): F1 cleanup + roles -> F2 tokens -> F3 Google/GitHub -> F4 paid access -> F5 users + guest lockdown
-  Join:              F6 frontend wiring (after B0, B2 and Track B)
+Prep (main) -> Wave 1: B3 | B4a | B4b | B4c -> check -> you approve
+            -> Wave 2: B5 | B6 | B7 | B8    -> check -> you approve
+            -> Cleanup (main)
 ```
 
-- Track B edits only `backend/` and `.github/`. Exceptions: the proxy route (F2, F3), `lib/api/client.ts` (F2) and the Supabase cleanup (F1).
-- F6 runs **between** design batches, never alongside one. It shares forms, `user-menu` and detail pages with them.
-- Only B0 edits `app/globals.css`, `src/styles/typography.css` and `components/ui/*`.
-- Backend mode is not deployable until F6 lands, because the frontend rejects the new role names.
-- `docs/routes.md` puts public pages first. Auth goes first here so F6 is unblocked.
+| Stage | Who | Does |
+|---|---|---|
+| Prep | main session | Makes the screenshot script and skill below, records a lint/typecheck/test/build/e2e baseline, starts one dev server |
+| Build | one subagent per batch, up to 4 at once | Restyles its own folders, screenshots its pages, reports shared changes it needs; no commits |
+| Shared fixes | main session | Applies those requests after the wave's agents finish |
+| Check | main session, then one fresh subagent | lint, typecheck, test, build, e2e; the subagent reviews screenshots and diff against `docs/design-system.md` |
+| Fix | the batch's subagent | Fixes what the check found, then the check runs again |
+| Commit | main session | One commit per batch, then you approve the wave |
 
-**Step 0.**
-- Commit the pending docs (approving this plan approves that commit).
-- Update `docs/routes.md`: remove `/teams`, `/admin/organizations`, the team plan and team-issued codes (billing GSTIN stays).
-- Install the locked backend dependencies (`uv sync --extra dev`).
-- Record a baseline for `pnpm lint`, `typecheck`, `test`, `build`, `test:e2e`, and the check sequence in `backend/README.md` (needs Docker).
+- All agents work in the same tree on separate files (section 4). No worktrees.
+- Only the main session edits `components/{ui,layout,shared,motion,viz,providers,seo,demo}`, `app/globals.css`, `src/styles/`, `lib/`, `backend/` and dependencies.
+- Only the main session runs `build`, `e2e` and the dev server: they share `.next` and the ports.
+- A batch that fails its check does not hold back the others.
+- No test-driven development and no mutation testing. Existing code may be rebuilt when that is cleaner than repairing it.
 
-### How it is built
+### Skills and tools
 
-Changed 2026-12-25: build directly. No test-driven development, no mutation testing, no per-step workflows.
-Existing code may be thrown away and rebuilt when that is cleaner than repairing it.
-Keep only a few checks on auth and payment access, and keep lint, typecheck and the existing tests passing.
-One commit per step.
+**Made during Prep**, because every batch needs them:
+
+- `scripts/screenshots.mjs` (Playwright, already installed): takes routes and a demo role, saves 390, 768 and 1440px shots, and lists text under 13px, gradients and shadows.
+- `.claude/skills/restyle-batch/SKILL.md`: the batch checklist, file rules and report format. Each build agent follows it.
+
+**Used when needed:**
+
+| Need | Use |
+|---|---|
+| Design | `frontend-design`, `impeccable`, `better-interface`, `break-ui`; `docs/design-system.md` overrides them |
+| Motion | `animate`, `emil-design-eng` |
+| Failures | `diagnosing-bugs` |
+| Review | `ponytail-review` on each diff; `/security-review` if a diff touches auth or paid access |
+
+**Making more:** an agent first checks for an existing script or skill. It makes a new one only when the same manual step would be repeated by another batch, and reports it. Scripts go in `scripts/`, skills in `.claude/skills/`; the main session commits them. New dependencies need your approval.
 
 ## 3. Phase 2: roles and auth
 
@@ -162,26 +164,30 @@ One commit per step.
 
 ## 4. Phase 1: restyle batches
 
-Existing pages only.
+Existing pages only. Page folders are under `app/(app)/`, component folders under `components/`.
 
-| Batch | Scope |
-|---|---|
-| B0 Shared | Tokens (colours, radii including compact density, no shadows, weights, 16px body, `text-xs` raised to 13px), font declarations, `components/{ui,layout,shared,motion,viz,providers,seo,demo}`, logo and wordmark, colour blocks, navbar with mega menu (Escape and outside click), footer, error, not-found, loading and icon/OG files |
-| B2 Auth | Login, register, backdrop, prompt dialog |
-| B1 Public | Home and hero, catalogs, detail, pricing, FAQ, legal, verify, thank-you, offline |
-| B3 Learner home | Dashboard, saved, rank, badges, gamification |
-| B4 Learning | 4a courses and player; 4b labs, judge, IDE; 4c assessments, challenges, interviews |
-| B5 Account | Cart, checkout, billing, profile, support (no team plan) |
-| B6 Community | Guilds, mentors |
-| B7 Studio | `/instructor` |
-| B8 Admin | Admin pages, users screen wired to the real endpoints, delete unused decorative `ui` components |
+| Batch | Scope | Owns (nobody else edits) | Status |
+|---|---|---|---|
+| B0 Shared | Tokens, fonts, shared components, navbar, footer | | done |
+| B2 Auth | Login, register, prompt dialog | | done |
+| B1 Public | Home, catalogs, detail, pricing, FAQ, legal | | done |
+| B3 Learner home | Dashboard, saved, rank, badges | pages `dashboard`, `saved`, `rank`; `dashboard`, `gamification` (not B6's files) | wave 1 |
+| B4a Courses | Course player, learning paths | pages `courses`, `learning-paths`; `courses`, `learning` | wave 1 |
+| B4b Labs and judge | Labs, judge, IDE | pages `labs`, `judge`; `lab`, `ide`, `judge` (not B4c's files) | wave 1 |
+| B4c Practice | Assessments, challenges, interviews | pages `assessments`, `challenges`, `interviews`; `assessments`, `judge/challenge*.tsx` | wave 1 |
+| B5 Account | Cart, checkout, billing, profile, support (no team plan) | pages `cart`, `checkout`, `profile`, `support`; `commerce`, `profile`, `support` | wave 2 |
+| B6 Community | Guilds, mentors | pages `guilds`, `mentors`; `gamification/{guild-*,mentorship-flow}.tsx` | wave 2 |
+| B7 Studio | `/instructor` | pages `instructor`; `instructor` | wave 2 |
+| B8 Admin | Admin pages, users screen on the real endpoints | pages `admin`; `admin` | wave 2 |
+
+**Cleanup** (main session, after wave 2): delete unused decorative `ui` components, run `pnpm knip` and the full checks.
 
 **Each batch:**
-- Then fix only what tokens miss: hardcoded gradients, shadows, colours, `text-[10px]`-style sizes and `text-primary` accents.
+- Fix only what tokens miss: hardcoded gradients, shadows, colours, `text-[10px]`-style sizes and `text-primary` accents.
 - lint, typecheck, test, build and e2e pass.
 - No unapproved gradients, glows, large shadows or text under 13px.
 - Screenshots at 390, 768 and 1440px. Check contrast, focus rings, 44px targets and reduced motion.
-- **You approve before the next batch starts.** One commit per batch.
+- One commit per batch. **You approve each wave before the next starts.**
 
 **References** (ideas only, not visually checked; `design-system.md` wins):
 [GOV.UK password input](https://design-system.service.gov.uk/components/password-input), [GOV.UK task list](https://design-system.service.gov.uk/components/task-list/), [Carbon data table](https://carbondesignsystem.com/components/data-table/usage/).
