@@ -100,7 +100,7 @@ export function Challenges() {
                         {chal.difficulty}
                       </Badge>
                       {chal.tags.map(tag => (
-                        <span key={tag} className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+                        <span key={tag} className="text-xs uppercase tracking-wider font-semibold text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
                           {tag}
                         </span>
                       ))}
@@ -152,7 +152,7 @@ export function Challenges() {
                       {user.rank}
                     </span>
                     <Avatar className="size-8 rounded-lg">
-                      <AvatarFallback className="rounded-lg text-[10px]">{user.avatar}</AvatarFallback>
+                      <AvatarFallback className="rounded-lg text-xs">{user.avatar}</AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{user.name}</p>

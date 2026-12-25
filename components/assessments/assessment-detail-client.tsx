@@ -144,7 +144,7 @@ export function AssessmentDetailClient({
               <span className="text-xs font-mono uppercase tracking-wide text-muted-foreground/80">
                 {assessment.category}
               </span>
-              <Badge variant="outline" className="font-mono text-[10px]">
+              <Badge variant="outline" className="font-mono text-xs">
                 v{assessment.version}
               </Badge>
               <Badge
@@ -170,7 +170,7 @@ export function AssessmentDetailClient({
                 <ShieldCheck className="size-3.5" />
                 Enterprise Competency Blueprint
               </h2>
-              <span className="text-[10px] text-muted-foreground font-mono">100% Weight Total</span>
+              <span className="text-xs text-muted-foreground font-mono">100% Weight Total</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-muted-foreground">
               <div className="flex items-center justify-between p-2 rounded-lg bg-surface-1 border border-border/40">
@@ -245,7 +245,7 @@ export function AssessmentDetailClient({
                         {meta.label}
                         <span
                           className={cn(
-                            "rounded-full border px-1.5 py-px font-mono text-[10px]",
+                            "rounded-full border px-1.5 py-px font-mono text-xs",
                             q.difficulty === "hard"
                               ? "border-border bg-secondary text-foreground font-semibold"
                               : "border-border bg-secondary text-foreground",

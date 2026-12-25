@@ -480,7 +480,7 @@ export function LabSessionClient({
             <h1 className="font-display text-h1">
               {lab?.title ?? "Lab session"}
             </h1>
-            <p className="font-mono text-[11px] text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground">
               {session.session_id}
             </p>
           </div>
@@ -569,7 +569,7 @@ export function LabSessionClient({
                     encrypted
                   </span>
                   {!lab?.requires_gui ? (
-                    <span className="hidden rounded bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline">
+                    <span className="hidden rounded bg-white/5 px-1.5 py-0.5 font-mono text-xs text-muted-foreground sm:inline">
                       {session.terminal_url}
                     </span>
                   ) : null}
@@ -708,7 +708,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <span className="font-mono text-[11px] text-foreground/90">{value}</span>
+      <span className="font-mono text-xs text-foreground/90">{value}</span>
     </div>
   );
 }

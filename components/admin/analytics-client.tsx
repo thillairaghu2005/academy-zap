@@ -77,7 +77,7 @@ export function AnalyticsClient() {
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <Icon className="size-4 text-foreground" />
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Demo</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Demo</span>
                 </div>
                 <p className="mt-5 font-display text-2xl font-semibold tabular-nums">{stat.value}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
@@ -121,7 +121,7 @@ export function AnalyticsClient() {
                     <span className="tabular-nums text-muted-foreground">
                       {stage.count.toLocaleString()}
                       {index > 0 ? (
-                        <span className="ml-2 text-[10px] text-muted-foreground/70">
+                        <span className="ml-2 text-xs text-muted-foreground/70">
                           {Math.round((stage.count / Math.max(1, funnel[index - 1]?.count ?? 1)) * 100)}%
                         </span>
                       ) : null}

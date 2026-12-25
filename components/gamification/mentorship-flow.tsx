@@ -106,7 +106,7 @@ export function MentorshipFlow() {
                   <h3 className="font-semibold">{mentor.name}</h3>
                   <p className="text-xs text-muted-foreground">{mentor.rank}</p>
                   <div className="flex gap-1.5 mt-2 flex-wrap">
-                    {mentor.tags.map(t => <Badge key={t} variant="secondary" className="text-[10px] px-1.5 h-4">{t}</Badge>)}
+                    {mentor.tags.map(t => <Badge key={t} variant="secondary" className="text-xs px-1.5 h-4">{t}</Badge>)}
                   </div>
                </div>
             </div>

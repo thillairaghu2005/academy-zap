@@ -203,7 +203,7 @@ function LedgerEntriesTable({ entries }: { entries: LedgerAuditView["entries"] }
                 <Badge className={cn("text-caption", XP_TYPE_STYLE[e.xp_type])}>
                   {e.xp_type}
                 </Badge>
-                <span className="font-mono text-[10px]">{e.reason_code}</span>
+                <span className="font-mono text-xs">{e.reason_code}</span>
                 {e.multiplier_applied !== 1 ? (
                 <span className="text-caption text-muted-foreground">
                     ×{e.multiplier_applied.toFixed(2)}
@@ -238,7 +238,7 @@ function LedgerEntriesTable({ entries }: { entries: LedgerAuditView["entries"] }
               </span>
             </td>
             <td className="px-3 py-2">
-              <div className="font-mono text-[9px] text-muted-foreground">
+              <div className="font-mono text-xs text-muted-foreground">
                 <p className="truncate text-muted-foreground" title={e.prev_hash}>
                   prev {e.prev_hash.slice(0, 8)}…
                 </p>
@@ -270,7 +270,7 @@ function VersionsView({
       {diffs.map((d) => (
         <div key={`${d.from_version}-${d.to_version}`} className="rounded-lg p-2.5 hover:bg-surface-1/40 transition-colors">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10px] text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               v{d.from_version} → v{d.to_version}
             </span>
             {d.rank_changed ? (
@@ -279,7 +279,7 @@ function VersionsView({
               </Badge>
             ) : null}
           </div>
-          <div className="mt-1.5 flex flex-wrap gap-3 font-mono text-[11px]">
+          <div className="mt-1.5 flex flex-wrap gap-3 font-mono text-xs">
             <span className="text-primary">
               completion {d.completion_delta > 0 ? "+" : ""}
               {d.completion_delta.toLocaleString()}
@@ -300,7 +300,7 @@ function VersionsView({
             <p className="truncate text-xs font-medium">
               {s.rank_name} · level {s.level}
             </p>
-            <p className="font-mono text-[10px] text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground">
               {formatLocalDate(s.computed_at)} · C{" "}
               {s.completion_xp.toLocaleString()} · M {s.mastery_xp.toLocaleString()}{" "}
               · {s.current_streak_days}-day streak

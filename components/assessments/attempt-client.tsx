@@ -475,7 +475,7 @@ export function AssessmentAttemptClient({
             <h1 className="font-display text-h1">
               {assessment.title}
             </h1>
-            <p className="font-mono text-[11px] text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground">
               attempt #{attempt.attempt_number} · {attempt.attempt_id}
             </p>
           </div>
@@ -521,7 +521,7 @@ export function AssessmentAttemptClient({
                <QuestionTypeBadge type={question.type} />
               <span
                 className={cn(
-                  "rounded-full border px-2 py-0.5 font-mono text-[10px]",
+                  "rounded-full border px-2 py-0.5 font-mono text-xs",
                   question.difficulty === "hard"
                     ? "border-border bg-secondary text-foreground font-semibold"
                     : "border-border bg-secondary text-foreground",
@@ -606,7 +606,7 @@ export function AssessmentAttemptClient({
                       >
                         <span
                           className={cn(
-                            "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border font-mono text-[11px]",
+                            "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border font-mono text-xs",
                             selected
                               ? "border-foreground bg-foreground text-background"
                               : "border-border text-muted-foreground",
@@ -767,7 +767,7 @@ export function AssessmentAttemptClient({
                     }}
                     aria-label={`Go to question ${i + 1}`}
                     className={cn(
-                      "size-9 sm:size-7 md:size-6 rounded-md border font-mono text-xs sm:text-[11px] md:text-[10px] font-medium transition-colors",
+                      "size-9 sm:size-7 md:size-6 rounded-md border font-mono text-xs sm:text-xs md:text-xs font-medium transition-colors",
                        isAnswered
                          ? "border-border bg-secondary text-foreground font-semibold"
                          : "border-border bg-card text-muted-foreground",

@@ -165,10 +165,10 @@ export function InstructorDashboard() {
               <Card key={course.id} className="flex flex-col justify-between p-5">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                       {course.category}
                     </span>
-                    <Badge variant="outline" className="text-[10px] capitalize">
+                    <Badge variant="outline" className="text-xs capitalize">
                       {course.status.replace("_", " ")}
                     </Badge>
                   </div>

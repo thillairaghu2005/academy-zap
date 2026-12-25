@@ -164,7 +164,7 @@ export function ContestClient({
                 <Clock className="h-4 w-4 text-muted-foreground" />
                 <span className={timeLeft < 60 ? "text-destructive" : ""}>{formatTime(timeLeft)}</span>
               </div>
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Remaining</span>
+              <span className="text-xs uppercase tracking-wider text-muted-foreground">Remaining</span>
             </div>
           </div>
         </div>
@@ -207,7 +207,7 @@ export function ContestClient({
                     </div>
                     <div className="flex flex-col items-end">
                       <span className="text-xs font-semibold">{user.score} pt</span>
-                      <span className="text-[10px] text-muted-foreground">{user.time}</span>
+                      <span className="text-xs text-muted-foreground">{user.time}</span>
                     </div>
                   </div>
                 ))}

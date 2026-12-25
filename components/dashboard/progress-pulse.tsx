@@ -99,7 +99,7 @@ export function ActivityHeatmap({
   return (
     <div>
       {grid}
-      <div className="mt-3 flex items-center justify-between text-[10px] text-muted-foreground">
+      <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
         <span>12 weeks ago</span>
         <span className="flex items-center gap-1">
           Less <span className="size-2.5 rounded-[3px] bg-muted" />
@@ -237,17 +237,17 @@ export function ProgressPulse({ userId }: { userId: string }) {
           <div className="mt-5 grid grid-cols-2 gap-3 pt-4 sm:grid-cols-3">
             <div>
               <p className="font-display text-xl font-semibold">{streak.longest_streak_days}</p>
-              <p className="text-[11px] text-muted-foreground">Longest streak</p>
+              <p className="text-xs text-muted-foreground">Longest streak</p>
             </div>
             <div>
               <p className="font-display text-xl font-semibold">{streak.freeze_tokens_available}</p>
-              <p className="text-[11px] text-muted-foreground">Streak freezes</p>
+              <p className="text-xs text-muted-foreground">Streak freezes</p>
             </div>
             <div className="hidden sm:block">
               <p className="font-display text-xl font-semibold">
                 {streak.momentum_multiplier.toFixed(1)}x
               </p>
-              <p className="text-[11px] text-muted-foreground">Momentum multiplier</p>
+              <p className="text-xs text-muted-foreground">Momentum multiplier</p>
             </div>
           </div>
         </CardContent>
@@ -267,7 +267,7 @@ export function ProgressPulse({ userId }: { userId: string }) {
               <p className="flex items-center gap-2 text-xs font-semibold">
                 <Target className="size-4 text-foreground" /> Action queue
               </p>
-              <span className="text-[11px] text-muted-foreground">{rank.rank_name}</span>
+              <span className="text-xs text-muted-foreground">{rank.rank_name}</span>
             </div>
             <ul className="grid gap-2.5">
               {nextSteps.map((step, index) => (
@@ -276,7 +276,7 @@ export function ProgressPulse({ userId }: { userId: string }) {
                     href={step.href}
                     className="flex items-center gap-2.5 rounded-lg p-1.5 text-sm transition-colors hover:bg-surface-2"
                   >
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full border border-border text-[10px] font-semibold text-muted-foreground">
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full border border-border text-xs font-semibold text-muted-foreground">
                       {index + 1}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">

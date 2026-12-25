@@ -321,7 +321,7 @@ export function NotificationCenter() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.5, opacity: 0 }}
               transition={{ type: "spring", bounce: 0.45, duration: 0.45 }}
-              className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-foreground px-1 text-[10px] font-bold leading-4 text-background ring-2 ring-background"
+              className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-foreground px-1 text-xs font-bold leading-4 text-background ring-2 ring-background"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </motion.span>
@@ -346,7 +346,7 @@ export function NotificationCenter() {
               aria-labelledby="notification-panel-title"
               role="dialog"
               aria-modal="true"
-              className="frosted-heavy flex max-h-[min(640px,calc(100dvh-5rem))] w-[calc(100vw-1.5rem)] max-w-sm sm:w-[360px] flex-col overflow-hidden rounded-2xl border border-border/70 text-foreground shadow-[0_14px_36px_rgb(23_23_23_/_11%)]"
+              className="frosted-heavy flex max-h-[min(640px,calc(100dvh-5rem))] w-[calc(100vw-1.5rem)] max-w-sm sm:w-[360px] flex-col overflow-hidden rounded-2xl border border-border/70 text-foreground"
             >
               <div className="shrink-0 px-4 pb-3 pt-3.5">
                 <div className="flex items-center justify-between gap-3">

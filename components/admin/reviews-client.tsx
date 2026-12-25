@@ -226,10 +226,10 @@ export function AdminReviewsClient() {
                       {review.badge_id}
                       <StatusPill status={review.status} />
                     </span>
-                    <code className="truncate font-mono text-[11px] text-muted-foreground">
+                    <code className="truncate font-mono text-xs text-muted-foreground">
                       {review.public_id}
                     </code>
-                    <span className="font-mono text-[11px] text-muted-foreground">
+                    <span className="font-mono text-xs text-muted-foreground">
                       issued {formatDateTime(review.issued_at)}
                     </span>
                   </button>
@@ -312,7 +312,7 @@ export function AdminReviewsClient() {
                           <StatusPill status={entry.previous_status} />
                           <span aria-hidden>→</span>
                           <StatusPill status={entry.new_status} />
-                          <span className="ml-auto font-mono text-[11px] text-muted-foreground">
+                          <span className="ml-auto font-mono text-xs text-muted-foreground">
                             {formatDateTime(entry.created_at)}
                           </span>
                         </span>

@@ -105,7 +105,7 @@ function LessonRow({
       <div className="flex items-center gap-3.5 min-w-0">
         <span
           className={cn(
-            "grid size-6 shrink-0 place-items-center rounded-full border text-[11px] font-semibold",
+            "grid size-6 shrink-0 place-items-center rounded-full border text-xs font-semibold",
             completed
               ? "border-border bg-secondary text-foreground"
               : "border-border text-muted-foreground",
@@ -127,7 +127,7 @@ function LessonRow({
       </div>
 
       <div className="flex items-center gap-2.5 shrink-0 text-xs text-muted-foreground">
-        <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-medium bg-secondary text-secondary-foreground uppercase tracking-wider">
+        <span className="hidden sm:inline-block px-2 py-0.5 rounded text-xs font-medium bg-secondary text-secondary-foreground uppercase tracking-wider">
           {activityLabel}
         </span>
         <span className="font-mono text-xs">
@@ -136,7 +136,7 @@ function LessonRow({
             : formatDuration(lesson.duration_seconds)}
         </span>
         {lesson.isPreview && (
-          <Badge variant="outline" className="text-[10px] uppercase border-border text-foreground py-0 px-1.5">
+          <Badge variant="outline" className="text-xs uppercase border-border text-foreground py-0 px-1.5">
             Preview
           </Badge>
         )}
@@ -288,7 +288,7 @@ export function CourseDetailClient({
         </Link>
 
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="font-mono text-[11px] text-foreground border-border bg-secondary">
+          <Badge variant="outline" className="font-mono text-xs text-foreground border-border bg-secondary">
             {meta.courseCode}
           </Badge>
           <span className="text-xs text-muted-foreground hidden sm:inline">
@@ -324,17 +324,17 @@ export function CourseDetailClient({
             <div className="relative z-10 flex flex-col gap-4">
               {/* Partner Badges */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex w-fit max-w-full basis-full flex-wrap items-center gap-1.5 rounded-md bg-secondary border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground font-mono break-words sm:basis-auto">
+                <span className="inline-flex w-fit max-w-full basis-full flex-wrap items-center gap-1.5 rounded-md bg-secondary border border-border px-2.5 py-1 text-xs font-semibold text-foreground font-mono break-words sm:basis-auto">
                   <ShieldCheck className="size-3.5 text-foreground" />
                   {meta.courseCode} · Enterprise Standard
                 </span>
-                <Badge variant="outline" className="uppercase tracking-wider text-[11px]">
+                <Badge variant="outline" className="uppercase tracking-wider text-xs">
                   {course.category}
                 </Badge>
-                <Badge variant="outline" className="uppercase tracking-wider text-[11px]">
+                <Badge variant="outline" className="uppercase tracking-wider text-xs">
                   {course.level} Level
                 </Badge>
-                <span className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground sm:ml-auto">
+                <span className="inline-flex min-w-0 items-center gap-1 text-xs text-muted-foreground sm:ml-auto">
                   <Globe className="size-3" />
                   {course.language}
                 </span>
@@ -548,7 +548,7 @@ export function CourseDetailClient({
                         className="group flex flex-col justify-between rounded-xl border border-border bg-card p-4 transition-colors hover:border-border-strong hover:shadow-xs"
                       >
                         <div>
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+                          <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground font-semibold">
                             {rel.level}
                           </span>
                           <h4 className="mt-1 font-display text-sm font-bold text-foreground line-clamp-2 transition-colors">
@@ -711,15 +711,15 @@ export function CourseDetailClient({
 
                 <div className="grid sm:grid-cols-3 gap-3 pt-2">
                   <div className="p-3 rounded-xl bg-surface-1 border border-border text-xs">
-                    <span className="text-muted-foreground block text-[10px] uppercase">Learners Taught</span>
+                    <span className="text-muted-foreground block text-xs uppercase">Learners Taught</span>
                     <span className="text-sm font-bold text-foreground">50,000+ Engineers</span>
                   </div>
                   <div className="p-3 rounded-xl bg-surface-1 border border-border text-xs">
-                    <span className="text-muted-foreground block text-[10px] uppercase">Course Rating</span>
+                    <span className="text-muted-foreground block text-xs uppercase">Course Rating</span>
                     <span className="text-sm font-bold text-foreground">4.9 / 5.0 Average</span>
                   </div>
                   <div className="p-3 rounded-xl bg-surface-1 border border-border text-xs">
-                    <span className="text-muted-foreground block text-[10px] uppercase">Accredited Tracks</span>
+                    <span className="text-muted-foreground block text-xs uppercase">Accredited Tracks</span>
                     <span className="text-sm font-bold text-foreground">Cloud, Security, AI</span>
                   </div>
                 </div>
@@ -747,7 +747,7 @@ export function CourseDetailClient({
                   className="h-2 bg-muted"
                   indicatorClassName="bg-primary"
                 />
-                <p className="text-[11px] text-muted-foreground mt-2">
+                <p className="text-xs text-muted-foreground mt-2">
                   {completedCount} of {allLessons.length} topics finished
                 </p>
               </div>
@@ -756,7 +756,7 @@ export function CourseDetailClient({
             {/* Price Header */}
             <div className="flex items-baseline justify-between pb-2">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
                   Tuition / Access
                 </span>
                 <span className="font-display text-4xl font-bold text-foreground">
@@ -825,7 +825,7 @@ export function CourseDetailClient({
 
             {/* Course Curriculum Summary */}
             <div className="space-y-3 pt-2 text-xs text-muted-foreground">
-              <span className="font-semibold text-foreground block text-[11px] uppercase tracking-wider">
+              <span className="font-semibold text-foreground block text-xs uppercase tracking-wider">
                 Course Details:
               </span>
               <div className="space-y-2">

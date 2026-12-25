@@ -135,7 +135,7 @@ function ProblemCard({ problem, index, solved }: { problem: Problem; index: numb
       className="h-full group relative"
     >
       <Link href={`/judge/${problem.id}`} className="block h-full rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
-        <Card className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border-border bg-card p-5 shadow-[0_8px_30px_rgb(17_24_39_/_4%)] transition-all duration-200 group-hover:-translate-y-1 group-hover:border-primary/30 group-hover:shadow-[0_16px_40px_rgb(17_24_39_/_9%)]">
+        <Card className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border-border bg-card p-5 transition-all duration-200 group-hover:-translate-y-1 group-hover:border-primary/30 group-">
           <div>
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
@@ -368,7 +368,7 @@ export function ProblemListClient() {
           <Card className="relative overflow-hidden group border border-border bg-card shadow-xs hover:border-border-strong transition-colors">
             <div className="p-6 relative z-10 flex flex-col h-full">
               <div className="flex justify-between items-start mb-4">
-                <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-foreground">
+                <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-foreground">
                   Weekly Contest
                 </div>
                 <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground bg-secondary px-2.5 py-1 rounded-md">
@@ -394,7 +394,7 @@ export function ProblemListClient() {
           <Card className="relative overflow-hidden group border border-border bg-card shadow-xs hover:border-border-strong transition-colors">
             <div className="p-6 relative z-10 flex flex-col h-full">
               <div className="flex justify-between items-start mb-4">
-                <div className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-secondary-foreground">
+                <div className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-secondary-foreground">
                   Mock Interview
                 </div>
                 <div className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground bg-surface-3/50 px-2.5 py-1 rounded-md">
@@ -420,7 +420,7 @@ export function ProblemListClient() {
           <Card className="relative overflow-hidden group border border-border bg-card shadow-xs hover:border-border-strong transition-colors hidden lg:flex flex-col">
             <div className="p-6 relative z-10 flex flex-col h-full">
               <div className="flex justify-between items-start mb-4">
-                <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-foreground">
+                <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-foreground">
                   Hackathon
                 </div>
                 <div className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground bg-surface-3/50 px-2.5 py-1 rounded-md">
@@ -484,7 +484,7 @@ export function ProblemListClient() {
               <Settings2 className="size-4.5" /> 
               <span className="hidden sm:inline">Filters</span>
               {activeFilters.length > 0 && (
-                <span className="ml-1 rounded-full bg-foreground text-background px-2 py-0.5 text-[11px] font-bold leading-none">
+                <span className="ml-1 rounded-full bg-foreground text-background px-2 py-0.5 text-xs font-bold leading-none">
                   {activeFilters.length}
                 </span>
               )}

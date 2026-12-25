@@ -137,7 +137,7 @@ export function CertificateDialog({
                 }
               />
             </svg>
-            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground">
+            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.22em] text-foreground">
               Zapsters · Certificate of Completion
             </p>
             <p className="mt-4 text-sm text-muted-foreground">This certifies that</p>
@@ -153,7 +153,7 @@ export function CertificateDialog({
             <p className="mt-6 text-xs text-muted-foreground">
               Completed {completedAt}
             </p>
-            <p className="mt-1 font-mono text-[11px] text-muted-foreground/70">
+            <p className="mt-1 font-mono text-xs text-muted-foreground/70">
               {credentialId}
             </p>
           </div>

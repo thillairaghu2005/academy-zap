@@ -232,7 +232,7 @@ export function CartClient() {
           {cart.items.map((item, index) => (
             <Card
               key={`${item.product_id}-${index}`}
-              className="group overflow-hidden hover:border-primary/25 hover:shadow-[0_6px_18px_rgb(16_24_40_/_6%)]"
+              className="group overflow-hidden hover:border-primary/25"
             >
               <CardContent className="grid gap-5 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-center">
                 <div className="flex min-w-0 items-center gap-3">
@@ -243,7 +243,7 @@ export function CartClient() {
                   )}
 
                   <div className="min-w-0">
-                    <Badge variant="outline" className="border-border bg-secondary/50 px-2 py-0.5 text-[10px] uppercase tracking-[0.13em] text-foreground">
+                    <Badge variant="outline" className="border-border bg-secondary/50 px-2 py-0.5 text-xs uppercase tracking-[0.13em] text-foreground">
                       {item.kind === "lab" ? "Lab pass" : "Course"}
                     </Badge>
                     <p className="mt-2 truncate font-display text-lg font-semibold tracking-[-0.02em]">

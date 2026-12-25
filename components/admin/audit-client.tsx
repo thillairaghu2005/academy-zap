@@ -94,7 +94,7 @@ export function AdminAuditClient() {
       sortable: true,
       sortValue: (e) => e.created_at,
       cell: (e) => (
-        <code className="font-mono text-[11px] text-muted-foreground">
+        <code className="font-mono text-xs text-muted-foreground">
           {formatDateTime(e.created_at)}
         </code>
       ),
@@ -105,7 +105,7 @@ export function AdminAuditClient() {
       sortable: true,
       sortValue: (e) => e.action,
       cell: (e) => (
-        <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-foreground">
+        <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
           {e.action}
         </code>
       ),
@@ -143,7 +143,7 @@ export function AdminAuditClient() {
         <span className="text-xs text-muted-foreground">
           {e.entity}
           {e.entity_id ? (
-            <code className="ml-1 font-mono text-[10px]">
+            <code className="ml-1 font-mono text-xs">
               {e.entity_id.slice(0, 13)}…
             </code>
           ) : null}

@@ -51,7 +51,7 @@ export function GestureSheet({
         aria-modal="true"
         aria-labelledby={labelledBy}
         className={cn(
-          "frosted-heavy absolute inset-x-0 bottom-0 flex max-h-[min(85dvh,48rem)] flex-col overflow-hidden rounded-t-2xl border border-border/70 shadow-[0_-12px_40px_rgb(23_23_23_/_14%)]",
+          "frosted-heavy absolute inset-x-0 bottom-0 flex max-h-[min(85dvh,48rem)] flex-col overflow-hidden rounded-t-2xl border border-border/70",
           className,
         )}
       >

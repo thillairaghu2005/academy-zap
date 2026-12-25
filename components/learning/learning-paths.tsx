@@ -225,12 +225,12 @@ export function LearningPaths() {
               >
                 <Card className="group flex h-full flex-col overflow-hidden border border-border bg-card transition-all duration-200 hover:border-border-strong hover:shadow-md">
                   <div className="flex items-center justify-between bg-surface-2 px-5 py-3">
-                    <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <span className="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       {path.role}
                     </span>
                     <Badge
                       variant="outline"
-                      className="border-border bg-card px-2 py-0 text-[10px] font-medium uppercase text-foreground"
+                      className="border-border bg-card px-2 py-0 text-xs font-medium uppercase text-foreground"
                     >
                       {path.difficulty}
                     </Badge>
@@ -246,7 +246,7 @@ export function LearningPaths() {
                   </CardHeader>
 
                   <CardContent className="flex flex-1 flex-col justify-end p-5 pt-0">
-                    <div className="my-3 grid grid-cols-3 gap-2 py-2 text-[11px] text-muted-foreground">
+                    <div className="my-3 grid grid-cols-3 gap-2 py-2 text-xs text-muted-foreground">
                       <div className="flex items-center gap-1.5">
                         <Clock className="size-3.5 text-foreground" />
                         <span>{path.estimatedHours}h total</span>
@@ -265,7 +265,7 @@ export function LearningPaths() {
                       {path.skills.slice(0, 4).map((skill) => (
                         <span
                           key={skill}
-                          className="rounded border border-border bg-surface-1 px-2 py-0.5 text-[11px] text-muted-foreground"
+                          className="rounded border border-border bg-surface-1 px-2 py-0.5 text-xs text-muted-foreground"
                         >
                           {skill}
                         </span>
@@ -274,7 +274,7 @@ export function LearningPaths() {
 
                     <div className="mb-4 flex items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 py-2 text-xs">
                       <Award className="size-4 shrink-0 text-foreground" />
-                      <span className="truncate text-[11px] font-medium text-foreground">
+                      <span className="truncate text-xs font-medium text-foreground">
                         {path.credentialTitle}
                       </span>
                     </div>

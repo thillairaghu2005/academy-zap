@@ -97,7 +97,7 @@ export function ProfileSkillsMatrix() {
                   <h4 className="font-display text-sm font-semibold text-foreground">
                     {domain.domain}
                   </h4>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {domain.completedCount} of {domain.courseCount} enrolled{" "}
                     {domain.courseCount === 1 ? "course" : "courses"} completed
                   </p>
@@ -106,7 +106,7 @@ export function ProfileSkillsMatrix() {
                 <div className="flex shrink-0 items-center gap-3">
                   <Badge
                     variant="outline"
-                    className="border-border bg-secondary text-[10px] uppercase text-foreground"
+                    className="border-border bg-secondary text-xs uppercase text-foreground"
                   >
                     {domain.level}
                   </Badge>
@@ -126,7 +126,7 @@ export function ProfileSkillsMatrix() {
                 {domain.courses.map((title) => (
                   <span
                     key={title}
-                    className="rounded border border-border bg-surface-1 px-2 py-0.5 text-[11px] text-muted-foreground"
+                    className="rounded border border-border bg-surface-1 px-2 py-0.5 text-xs text-muted-foreground"
                   >
                     {title}
                   </span>

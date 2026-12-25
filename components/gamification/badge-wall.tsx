@@ -122,7 +122,7 @@ export function BadgeWall() {
                       animate={{ opacity: [0, 1, 0.6] }}
                       transition={{ duration: 2.2, times: [0, 0.4, 1] }}
                     />
-                    <span className="absolute -top-2 right-3 rounded-full bg-foreground px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-background shadow-sm">
+                    <span className="absolute -top-2 right-3 rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-background shadow-sm">
                       Newest
                     </span>
                   </>

@@ -97,7 +97,7 @@ export function PlayerNotes({
               <div className="flex items-start justify-between gap-2">
                 <button 
                   onClick={() => onSeek && onSeek(note.timeSeconds)}
-                  className="flex items-center gap-1 rounded border border-border bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-foreground transition-colors hover:bg-muted"
+                  className="flex items-center gap-1 rounded border border-border bg-secondary px-1.5 py-0.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
                 >
                   <Clock className="size-3 text-foreground" />
                   {Math.floor(note.timeSeconds / 60)}:{Math.floor(note.timeSeconds % 60).toString().padStart(2, "0")}

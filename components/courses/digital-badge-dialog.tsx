@@ -148,10 +148,10 @@ export function DigitalBadgeDialog({
               <ShieldCheck className="size-6 text-white" />
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-white bg-neutral-800 px-2 py-0.5 rounded border border-neutral-700">
+                  <span className="text-xs font-bold uppercase tracking-widest text-white bg-neutral-800 px-2 py-0.5 rounded border border-neutral-700">
                     Credly-Compatible Badge
                   </span>
-                  <span className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">
+                  <span className="text-xs text-slate-400 uppercase tracking-wider font-mono">
                     {meta.courseCode}
                   </span>
                 </div>
@@ -213,7 +213,7 @@ export function DigitalBadgeDialog({
                     <Sparkles className="size-3 mr-1" />
                     Issued & Verified
                   </Badge>
-                  <p className="text-[11px] font-mono text-muted-foreground mt-2">
+                  <p className="text-xs font-mono text-muted-foreground mt-2">
                     {badge.id}
                   </p>
                 </div>
@@ -242,15 +242,15 @@ export function DigitalBadgeDialog({
                 {/* Key Metrics */}
                 <div className="grid grid-cols-3 gap-3 p-3.5 rounded-xl border border-border bg-surface-1">
                   <div>
-                    <span className="text-[11px] text-muted-foreground block">Level</span>
+                    <span className="text-xs text-muted-foreground block">Level</span>
                     <span className="text-sm font-semibold text-foreground">{badge.level}</span>
                   </div>
                   <div>
-                    <span className="text-[11px] text-muted-foreground block">Credits</span>
+                    <span className="text-xs text-muted-foreground block">Credits</span>
                     <span className="text-sm font-semibold text-foreground">{badge.ceuCredits} CEU</span>
                   </div>
                   <div>
-                    <span className="text-[11px] text-muted-foreground block">Validity</span>
+                    <span className="text-xs text-muted-foreground block">Validity</span>
                     <span className="text-sm font-semibold text-foreground">Permanent</span>
                   </div>
                 </div>
@@ -343,10 +343,10 @@ export function DigitalBadgeDialog({
               <div className="relative z-10 space-y-6 max-w-xl mx-auto">
                 {/* Institution Heading */}
                 <div className="space-y-1">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-neutral-300">
+                  <p className="text-xs font-bold uppercase tracking-[0.3em] text-neutral-300">
                     Zapsters Enterprise Academy
                   </p>
-                  <p className="text-[10px] text-neutral-400 uppercase tracking-widest">
+                  <p className="text-xs text-neutral-400 uppercase tracking-widest">
                     Accredited by Zapsters Engineering Council &amp; Enterprise Standards
                   </p>
                 </div>
@@ -380,20 +380,20 @@ export function DigitalBadgeDialog({
                 {/* Details Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
                   <div>
-                    <span className="text-slate-400 text-[10px] uppercase block">Course Code</span>
+                    <span className="text-slate-400 text-xs uppercase block">Course Code</span>
                     <span className="font-mono font-medium text-slate-200">{meta.courseCode}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] uppercase block">Issue Date</span>
+                    <span className="text-slate-400 text-xs uppercase block">Issue Date</span>
                     <span className="font-medium text-slate-200">{completedDate}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] uppercase block">CEU Credits</span>
+                    <span className="text-slate-400 text-xs uppercase block">CEU Credits</span>
                     <span className="font-medium text-white">{badge.ceuCredits} Units</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] uppercase block">Credential ID</span>
-                    <span className="font-mono text-[11px] text-slate-300">{badge.id}</span>
+                    <span className="text-slate-400 text-xs uppercase block">Credential ID</span>
+                    <span className="font-mono text-xs text-slate-300">{badge.id}</span>
                   </div>
                 </div>
 
@@ -401,8 +401,8 @@ export function DigitalBadgeDialog({
                 <div className="pt-6 flex items-end justify-between gap-4">
                   <div className="text-left">
                     <p className="font-display italic text-lg text-white">Dr. Aris Thorne</p>
-                    <p className="text-[10px] font-medium text-slate-400 mt-1">Dr. Aris Thorne</p>
-                    <p className="text-[9px] text-slate-500">Director of Academic Affairs</p>
+                    <p className="text-xs font-medium text-slate-400 mt-1">Dr. Aris Thorne</p>
+                    <p className="text-xs text-slate-500">Director of Academic Affairs</p>
                   </div>
 
                   {/* Seal Medallion */}
@@ -415,8 +415,8 @@ export function DigitalBadgeDialog({
 
                   <div className="text-right">
                     <p className="font-display italic text-lg text-white">Priya Nair</p>
-                    <p className="text-[10px] font-medium text-slate-400 mt-1">Priya Nair</p>
-                    <p className="text-[9px] text-slate-500">Lead Curriculum Architect</p>
+                    <p className="text-xs font-medium text-slate-400 mt-1">Priya Nair</p>
+                    <p className="text-xs text-slate-500">Lead Curriculum Architect</p>
                   </div>
                 </div>
               </div>

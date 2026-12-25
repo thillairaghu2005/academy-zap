@@ -99,7 +99,7 @@ export function OfflineIndex() {
           <>
             <div className="mb-4 grid grid-cols-2 gap-3 text-left">
               <div className="rounded-2xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Saved courses</p><p className="mt-1 font-display text-2xl font-semibold">{courses.length}</p></div>
-              <div className="rounded-2xl border border-border bg-card p-4"><p className="flex items-center gap-1 text-xs text-muted-foreground"><HardDrive className="size-3" /> Storage used</p><p className="mt-1 font-display text-2xl font-semibold">{storage.usage ? `${(storage.usage / 1024 / 1024).toFixed(1)} MB` : "Local"}</p>{storage.quota ? <p className="mt-1 text-[10px] text-muted-foreground">of {(storage.quota / 1024 / 1024).toFixed(0)} MB available</p> : null}</div>
+              <div className="rounded-2xl border border-border bg-card p-4"><p className="flex items-center gap-1 text-xs text-muted-foreground"><HardDrive className="size-3" /> Storage used</p><p className="mt-1 font-display text-2xl font-semibold">{storage.usage ? `${(storage.usage / 1024 / 1024).toFixed(1)} MB` : "Local"}</p>{storage.quota ? <p className="mt-1 text-xs text-muted-foreground">of {(storage.quota / 1024 / 1024).toFixed(0)} MB available</p> : null}</div>
             </div>
             <ul className="flex flex-col gap-2 text-left">
             {courses.map((course) => (

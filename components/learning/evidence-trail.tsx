@@ -113,7 +113,7 @@ export function EvidenceTrail({ items }: { items: MyLearningItem[] }) {
               <div className="flex items-start gap-3">
                 <Icon className={cn("mt-0.5 size-5 shrink-0", item.complete ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{stageLabel(item.stage)}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{stageLabel(item.stage)}</p>
                   <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug">{item.label}</p>
                   <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted-foreground">{item.detail}</p>
                   <Link href={item.href} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary outline-none hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring">

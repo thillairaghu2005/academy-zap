@@ -85,11 +85,11 @@ export const CourseCard = React.memo(function CourseCard({
       {/* Main card body with strictly aligned vertical layout */}
       <div className="flex flex-1 flex-col p-5">
         {/* 4 & 7. Category & Learning format */}
-        <div className="mb-2 flex items-center justify-between gap-2 text-[11px]">
+        <div className="mb-2 flex items-center justify-between gap-2 text-xs">
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate">
             {course.category}
           </span>
-          <span className="shrink-0 rounded bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground">
+          <span className="shrink-0 rounded bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
             {formatLabel}
           </span>
         </div>
@@ -116,7 +116,7 @@ export const CourseCard = React.memo(function CourseCard({
             {course.skills.slice(0, 3).map((skill) => (
               <span
                 key={skill}
-                className="rounded border border-border bg-surface-1 px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                className="rounded border border-border bg-surface-1 px-1.5 py-0.5 text-xs text-muted-foreground"
               >
                 {skill}
               </span>
@@ -165,7 +165,7 @@ export const CourseCard = React.memo(function CourseCard({
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>{course.isFree ? "Free Access" : `₹${(course.priceCents / 100).toLocaleString("en-IN")}`}</span>
               {course.badge && (
-                <span className="text-[11px] font-medium text-foreground">
+                <span className="text-xs font-medium text-foreground">
                   Skill Credential
                 </span>
               )}

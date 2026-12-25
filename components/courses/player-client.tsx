@@ -123,14 +123,14 @@ function CodeBlock({ className, children }: { className?: string; children?: Rea
 
   return (
     <div className="my-5 overflow-hidden rounded-xl border border-border bg-[#0d1117] text-xs shadow-xs">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border/40 bg-[#161b22] text-[11px]">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-border/40 bg-[#161b22] text-xs">
         <span className="font-semibold uppercase tracking-wider font-mono text-slate-300">
           {lang || "CODE"}
         </span>
         <button
           type="button"
           onClick={onCopy}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-sans font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-sans font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
           aria-label="Copy code snippet"
         >
           {copied ? <CheckCheck className="size-3.5 text-white" /> : <Copy className="size-3.5" />}
@@ -284,11 +284,11 @@ function SkillBuildLabSandbox({
               <span className="text-xs font-bold text-white uppercase tracking-wider">
                 Simulated Browser Sandbox
               </span>
-              <Badge variant="outline" className="text-[10px] border-neutral-700 text-neutral-200 bg-neutral-900">
+              <Badge variant="outline" className="text-xs border-neutral-700 text-neutral-200 bg-neutral-900">
                 Simulated Session
               </Badge>
             </div>
-            <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
+            <p className="text-xs text-neutral-400 font-mono mt-0.5">
               Environment: {labData.region} · Runs locally in browser (distinct from live infrastructure)
             </p>
           </div>
@@ -313,7 +313,7 @@ function SkillBuildLabSandbox({
       {/* Lab Overview Card */}
       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
         <div>
-          <Badge variant="outline" className="text-[10px] uppercase border-border bg-secondary text-foreground mb-2">
+          <Badge variant="outline" className="text-xs uppercase border-border bg-secondary text-foreground mb-2">
             Hands-on Lab Exercise
           </Badge>
           <h3 className="font-display text-xl font-bold text-foreground">
@@ -326,7 +326,7 @@ function SkillBuildLabSandbox({
 
         {/* Architecture Topology View */}
         <div className="p-4 rounded-xl border border-border bg-surface-1 space-y-3">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
             Lab Architecture Topology
           </span>
           <div className="flex flex-wrap items-center gap-2">
@@ -387,7 +387,7 @@ function SkillBuildLabSandbox({
                       {task.description}
                     </p>
                     {task.cliHint && (
-                      <div className="pt-1 flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+                      <div className="pt-1 flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
                         <Terminal className="size-3" />
                         <code>{task.cliHint}</code>
                       </div>
@@ -407,14 +407,14 @@ function SkillBuildLabSandbox({
               <span>cloudshell@zapsters-sandbox:~$ {activeCommand}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-slate-400">Click runnable command:</span>
+              <span className="text-xs text-slate-400">Click runnable command:</span>
               <div className="flex gap-1.5">
                 {labData.cliSamples.map((s, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => runCommand(s.command, s.output)}
-                    className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-200 hover:text-white border border-slate-700 transition-colors"
+                    className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 hover:text-white border border-slate-700 transition-colors"
                   >
                     CMD {idx + 1}
                   </button>
@@ -591,7 +591,7 @@ function SkillBuildKnowledgeCheck({
 
               {q.scenario && (
                 <div className="p-3.5 rounded-xl bg-surface-1 border border-border/80 text-xs sm:text-sm text-foreground/90 leading-relaxed font-sans">
-                  <span className="font-bold text-foreground block text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
+                  <span className="font-bold text-foreground block text-xs uppercase tracking-wider text-muted-foreground mb-1">
                     Scenario:
                   </span>
                   {q.scenario}
@@ -628,7 +628,7 @@ function SkillBuildKnowledgeCheck({
                     >
                       <span
                         className={cn(
-                          "grid size-5 shrink-0 place-items-center rounded-full border text-[11px] font-bold mt-0.5",
+                          "grid size-5 shrink-0 place-items-center rounded-full border text-xs font-bold mt-0.5",
                           !revealed && isSelected
                             ? "border-primary bg-primary text-primary-foreground"
                             : revealed && isOptionCorrect
@@ -665,7 +665,7 @@ function SkillBuildKnowledgeCheck({
                     <span>Technical Rationale:</span>
                   </div>
                   <p className="text-muted-foreground">{q.explanation}</p>
-                  <p className="text-[11px] font-mono text-muted-foreground/80 pt-1">
+                  <p className="text-xs font-mono text-muted-foreground/80 pt-1">
                     Citation: {q.documentationRef}
                   </p>
                 </div>
@@ -1052,7 +1052,7 @@ export function PlayerClient({ course }: { course: Course }) {
           </Link>
           <span className="text-border">/</span>
           <div className="flex items-center gap-2 truncate text-xs">
-            <Badge variant="outline" className="font-mono text-foreground font-semibold text-[10px] border-border bg-secondary hidden sm:inline-flex">
+            <Badge variant="outline" className="font-mono text-foreground font-semibold text-xs border-border bg-secondary hidden sm:inline-flex">
               {meta.courseCode}
             </Badge>
             <span className="text-muted-foreground truncate hidden lg:inline">
@@ -1127,10 +1127,10 @@ export function PlayerClient({ course }: { course: Course }) {
           {/* Drawer Header with Course Code & Progress */}
           <div className="shrink-0 bg-card p-4 border-b border-border space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-foreground font-mono px-2 py-0.5 rounded bg-secondary border border-border">
+              <span className="text-xs font-bold uppercase tracking-widest text-foreground font-mono px-2 py-0.5 rounded bg-secondary border border-border">
                 {meta.courseCode}
               </span>
-              <span className="text-[11px] font-bold text-muted-foreground font-mono">
+              <span className="text-xs font-bold text-muted-foreground font-mono">
                 {enrollment?.progress_pct ?? 0}% COMPLETED
               </span>
             </div>
@@ -1185,7 +1185,7 @@ export function PlayerClient({ course }: { course: Course }) {
                         )}
                       />
                       <div className="truncate">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block font-mono">
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block font-mono">
                           Module {si + 1}
                         </span>
                         <span className="text-xs font-semibold text-foreground truncate block">
@@ -1193,7 +1193,7 @@ export function PlayerClient({ course }: { course: Course }) {
                         </span>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                    <span className="text-xs font-mono text-muted-foreground shrink-0">
                       {sectionCompleted}/{section.lessons.length}
                     </span>
                   </button>

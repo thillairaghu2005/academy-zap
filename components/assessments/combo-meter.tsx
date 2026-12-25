@@ -29,7 +29,7 @@ export function ComboMeter({ combo }: { combo: ComboState }) {
           <span className="font-display text-small font-semibold">
             {active ? `${combo.count}× combo` : "Combo"}
           </span>
-          <span className="font-mono text-[11px] font-semibold text-foreground">
+          <span className="font-mono text-xs font-semibold text-foreground">
             ×{combo.multiplier.toFixed(2)}
           </span>
         </div>

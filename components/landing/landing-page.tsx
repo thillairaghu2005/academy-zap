@@ -96,7 +96,7 @@ function LandingSections({ courses, catalogUnavailable = false }: LandingPagePro
                       <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         {path.role}
                       </span>
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         {path.difficulty}
                       </Badge>
                     </div>

@@ -111,7 +111,7 @@ export function CourseThumbnail({
       )}
     >
       {/* Monogram / watermark in background */}
-      <div className="absolute right-3 top-2 text-[10px] font-mono tracking-widest text-neutral-600 font-semibold uppercase">
+      <div className="absolute right-3 top-2 text-xs font-mono tracking-widest text-neutral-600 font-semibold uppercase">
         {catCode}
       </div>
 

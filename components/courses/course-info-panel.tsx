@@ -42,14 +42,14 @@ export function CourseInfoPanel({
       <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
         {/* Top Badges */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-secondary text-foreground border border-border">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-secondary text-foreground border border-border">
             <ShieldCheck className="size-3.5" />
             {meta.courseCode}
           </span>
-          <Badge variant="outline" className="text-[11px] uppercase tracking-wider">
+          <Badge variant="outline" className="text-xs uppercase tracking-wider">
             {course.category}
           </Badge>
-          <Badge variant="outline" className="text-[11px] uppercase tracking-wider">
+          <Badge variant="outline" className="text-xs uppercase tracking-wider">
             {course.level} Level
           </Badge>
           <span className="inline-flex items-center gap-1 text-muted-foreground ml-auto text-xs">
@@ -71,28 +71,28 @@ export function CourseInfoPanel({
         {/* KPI Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 text-xs">
           <div>
-            <span className="text-muted-foreground block text-[11px]">Duration</span>
+            <span className="text-muted-foreground block text-xs">Duration</span>
             <span className="font-semibold text-foreground text-sm flex items-center gap-1 mt-0.5">
               <Clock className="size-3.5 text-foreground" />
               {course.estimated_hours} Hours
             </span>
           </div>
           <div>
-            <span className="text-muted-foreground block text-[11px]">CEU Credits</span>
+            <span className="text-muted-foreground block text-xs">CEU Credits</span>
             <span className="font-semibold text-foreground text-sm flex items-center gap-1 mt-0.5">
               <Award className="size-3.5 text-foreground" />
               {meta.badgeInfo.ceuCredits} CEUs
             </span>
           </div>
           <div>
-            <span className="text-muted-foreground block text-[11px]">Passing Score</span>
+            <span className="text-muted-foreground block text-xs">Passing Score</span>
             <span className="font-semibold text-foreground text-sm flex items-center gap-1 mt-0.5">
               <CheckCircle2 className="size-3.5 text-foreground" />
               {meta.badgeInfo.passingScorePct}% on Quizzes
             </span>
           </div>
           <div>
-            <span className="text-muted-foreground block text-[11px]">Rating</span>
+            <span className="text-muted-foreground block text-xs">Rating</span>
             <span className="font-semibold text-foreground text-sm flex items-center gap-1 mt-0.5">
               <Star className="size-3.5 fill-foreground text-foreground" />
               {course.rating.toFixed(1)} ({course.review_count || 184})
@@ -128,7 +128,7 @@ export function CourseInfoPanel({
               key={i}
               className="flex items-start gap-3 p-3.5 rounded-xl border border-border/70 bg-surface-1 text-xs text-foreground leading-relaxed"
             >
-              <span className="grid size-5 shrink-0 place-items-center rounded-md bg-secondary text-foreground font-mono text-[10px] mt-0.5">
+              <span className="grid size-5 shrink-0 place-items-center rounded-md bg-secondary text-foreground font-mono text-xs mt-0.5">
                 {i + 1}
               </span>
               <span>{obj}</span>
@@ -215,7 +215,7 @@ export function CourseInfoPanel({
             <div key={section.id} className="rounded-xl border border-border/70 overflow-hidden">
               <div className="p-3.5 bg-surface-1 flex items-center justify-between text-xs font-semibold text-foreground">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded font-mono text-[10px] bg-secondary text-secondary-foreground uppercase">
+                  <span className="px-2 py-0.5 rounded font-mono text-xs bg-secondary text-secondary-foreground uppercase">
                     Module {sIdx + 1}
                   </span>
                   <span>{section.title}</span>
@@ -234,7 +234,7 @@ export function CourseInfoPanel({
                       className="p-3 flex items-center justify-between gap-3 text-xs hover:bg-surface-2/40 transition-colors"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="text-muted-foreground shrink-0 font-mono text-[11px]">
+                        <span className="text-muted-foreground shrink-0 font-mono text-xs">
                           {sIdx + 1}.{lIdx + 1}
                         </span>
                         {isLab ? (
@@ -249,14 +249,14 @@ export function CourseInfoPanel({
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-mono text-muted-foreground text-[11px]">
+                        <span className="font-mono text-muted-foreground text-xs">
                           {lesson.duration_seconds ? `${Math.round(lesson.duration_seconds / 60)} min` : "10 min"}
                         </span>
                         {onStartTopic && (
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-7 text-[11px] px-2 text-foreground hover:text-foreground"
+                            className="h-7 text-xs px-2 text-foreground hover:text-foreground"
                             onClick={() => onStartTopic(lesson.id)}
                           >
                             Open

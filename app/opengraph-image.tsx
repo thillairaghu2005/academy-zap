@@ -29,7 +29,7 @@ export default async function OpengraphImage() {
           flexDirection: "column",
           alignItems: "flex-start",
           justifyContent: "space-between",
-          background: "#ffffff",
+          background: "#edf0f2",
           padding: "72px 80px",
         }}
       >
@@ -37,7 +37,7 @@ export default async function OpengraphImage() {
           {logo ? (
             <img src={logo} alt="" width={180} height={120} style={{ objectFit: "contain" }} />
           ) : (
-            <div style={{ display: "flex", fontSize: 64, fontWeight: 700, color: "#171717" }}>Zapsters</div>
+            <div style={{ display: "flex", fontSize: 64, fontWeight: 700, color: "#22272b" }}>Zapsters</div>
           )}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -47,19 +47,19 @@ export default async function OpengraphImage() {
               fontSize: 88,
               fontWeight: 700,
               letterSpacing: "-0.04em",
-              color: "#171717",
+              color: "#22272b",
               lineHeight: 1,
             }}
           >
             Learn. Build. Prove.
           </div>
-          <div style={{ display: "flex", fontSize: 34, color: "#5b5b5b", lineHeight: 1.3 }}>
+          <div style={{ display: "flex", fontSize: 34, color: "#565e65", lineHeight: 1.3 }}>
             Learn the technology. Build the capability. Prove the skill.
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div style={{ width: 56, height: 8, background: "#0A0A0A", borderRadius: 4 }} />
-          <div style={{ display: "flex", fontSize: 26, fontWeight: 600, letterSpacing: "0.14em", color: "#0A0A0A" }}>
+          <div style={{ width: 56, height: 8, background: "#b48cf2" }} />
+          <div style={{ display: "flex", fontSize: 26, fontWeight: 600, letterSpacing: "0.14em", color: "#1f6f63" }}>
             ZAPSTERS ACADEMY
           </div>
         </div>

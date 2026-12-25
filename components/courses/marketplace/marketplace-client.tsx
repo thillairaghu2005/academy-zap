@@ -451,7 +451,7 @@ export function MarketplaceClient() {
                   className="group flex flex-col justify-between rounded-lg border border-border/80 bg-surface-1 p-3.5 transition-colors hover:border-border-strong"
                 >
                   <div className="space-y-1">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                    <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
                       {course.category}
                     </span>
                     <h3 className="line-clamp-1 font-display text-xs font-bold text-foreground group-hover:text-primary transition-colors">
@@ -460,7 +460,7 @@ export function MarketplaceClient() {
                   </div>
 
                   <div className="mt-3 space-y-2">
-                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>{progressPct}% completed</span>
                       <span className="font-medium text-foreground">{course.durationHours}h total</span>
                     </div>
@@ -489,7 +489,7 @@ export function MarketplaceClient() {
                     <Filter className="size-3.5" />
                     Filter Courses
                     {hasActiveFilters && (
-                      <span className="text-[10px] font-bold font-mono text-muted-foreground">(active)</span>
+                      <span className="text-xs font-bold font-mono text-muted-foreground">(active)</span>
                     )}
                   </Button>
                 </SheetTrigger>

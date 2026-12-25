@@ -179,7 +179,7 @@ export function SocialProof() {
                 <div className="mt-5 rounded-xl border border-border bg-surface-2 p-4">
                   <p className="text-xs text-muted-foreground">Guild momentum</p>
                   <p className="mt-1 font-display text-3xl">{guild.combined_xp_this_week.toLocaleString()}</p>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">XP this week</p>
+                  <p className="mt-1 font-mono text-xs uppercase tracking-widest text-muted-foreground">XP this week</p>
                 </div>
                 <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
                   <span className="flex items-center gap-1.5"><Users className="size-3.5" /> {guild.member_count} members</span>

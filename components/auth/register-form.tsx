@@ -97,7 +97,7 @@ export function RegisterForm({ next }: { next?: string }) {
   const strengthLabel = strength <= 1 ? "Weak" : strength === 2 ? "Fair" : strength === 3 ? "Good" : "Strong";
 
   return (
-    <Card className="w-full max-w-md border-border bg-card shadow-[0_12px_36px_rgb(23_23_23_/_8%)]">
+    <Card className="w-full max-w-md border-border bg-card">
       <CardHeader className="items-center gap-2 pb-6 pt-8 text-center">
         <Logo size="lg" linkTo={null} />
         <CardTitle as="h1" className="mt-2 text-xl">Join the climb</CardTitle>
@@ -114,7 +114,7 @@ export function RegisterForm({ next }: { next?: string }) {
                 <GitBranch /> GitHub sign-in (coming soon)
               </Button>
             </div>
-            <div className="relative py-1 text-center text-[11px] text-muted-foreground before:absolute before:left-0 before:right-0 before:top-1/2 before:border-t before:border-border"><span className="relative bg-card px-3">or use your email</span></div>
+            <div className="relative py-1 text-center text-xs text-muted-foreground before:absolute before:left-0 before:right-0 before:top-1/2 before:border-t before:border-border"><span className="relative bg-card px-3">or use your email</span></div>
             <FormField
               control={form.control}
               name="display_name"
@@ -169,7 +169,7 @@ export function RegisterForm({ next }: { next?: string }) {
                   <FormMessage />
                   {field.value ? (
                     <div className="mt-3" aria-live="polite">
-                      <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center justify-between text-xs">
                         <span className="text-muted-foreground">Password strength</span>
                         <span className="font-semibold text-primary">{strengthLabel}</span>
                       </div>
@@ -189,7 +189,7 @@ export function RegisterForm({ next }: { next?: string }) {
                           <span
                             key={check.label}
                             className={cn(
-                              "inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[10px]",
+                              "inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs",
                               check.valid
                                 ? "border-primary/40 bg-primary/10 text-primary font-medium"
                                 : "border-border text-muted-foreground",

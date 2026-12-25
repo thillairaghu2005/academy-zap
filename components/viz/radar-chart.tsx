@@ -83,7 +83,7 @@ export function RadarChart({ axes, size = 260, height, className }: RadarChartPr
         {labels.map(({ x, y, label, value }) => (
           <span
             key={label}
-            className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] font-medium text-muted-foreground"
+            className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-xs font-medium text-muted-foreground"
             style={{ left: `${(x / chartSize) * 100}%`, top: `${(y / chartSize) * 100}%` }}
           >
             {label} {value}%

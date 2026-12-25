@@ -19,14 +19,6 @@
  */
 
 :root {
-  --font-heading: "Geist Variable", "Geist", system-ui, sans-serif;
-  --font-body: "Inter Variable", "Inter", system-ui, sans-serif;
-  /*
-   * Strict two-font system:
-   * Primary: Geist (--font-heading)
-   * Secondary: Inter (--font-body)
-   * Fallback aliases ensure no third font family is ever loaded on the site.
-   */
   --font-mono: var(--font-body);
 
   /* ------------------------------------------------------------------ */
@@ -37,7 +29,7 @@
   --fs-h1: clamp(1.75rem, 1.3rem + 1.2vw, 2.25rem);
   --fs-h2: clamp(1.35rem, 1.15rem + 0.6vw, 1.65rem);
   --fs-h3: clamp(1.1rem, 1rem + 0.3vw, 1.25rem);
-  --fs-body: 0.9375rem;
+  --fs-body: 1rem;
   --fs-small: 0.875rem;
   --fs-caption: 0.8125rem;
 
@@ -46,12 +38,12 @@
   /* alone. Geist's variable axis lets us step smoothly from 300–800.   */
   /* Calibrated lighter weights for a cleaner, less heavy visual feel.  */
   /* ------------------------------------------------------------------ */
-  --fw-heading-strong: 650; /* hero, h1, h2 (was 800) */
+  --fw-heading-strong: 700; /* hero, h1, h2 (was 800) */
   --fw-heading: 600;        /* h3, sub-headings (was 700) */
   --fw-body: 400;           /* body copy (was 500) */
   --fw-ui: 500;             /* labels, nav items, buttons (was 600) */
   --fw-emphasis: 600;       /* inline bold within body copy (was 700) */
-  --fw-bold: 650;           /* strong emphasis (was 800) */
+  --fw-bold: 700;           /* strong emphasis (was 800) */
 
   /* ------------------------------------------------------------------ */
   /* Leading tracks size inversely: tight on large display, looser on    */
@@ -87,14 +79,6 @@
   --font-display: var(--font-heading);
   --font-serif: var(--font-heading);
   --font-mono: var(--font-body);
-
-  /* Calibrated lighter weights across entire site */
-  --font-weight-normal: 400;
-  --font-weight-medium: 450;
-  --font-weight-semibold: 550;
-  --font-weight-bold: 600;
-  --font-weight-extrabold: 700;
-  --font-weight-black: 800;
 
   /* Text utilities: each size carries its own line-height, weight, and
      letter-spacing so a single class sets the complete type role.       */
@@ -168,16 +152,4 @@ b {
 
 .font-sans {
   font-family: var(--font-body);
-}
-
-/* ------------------------------------------------------------------ */
-/* Semibold / bold weight utilities for .font-display elements.         */
-/* Without these, Tailwind's font-semibold / font-bold apply weight to  */
-/* the element but the display font-family still needs to be set        */
-/* explicitly when these utilities co-occur.                            */
-/* ------------------------------------------------------------------ */
-@layer utilities {
-  .font-display.font-semibold { font-weight: 550; }
-  .font-display.font-bold     { font-weight: 600; }
-  .font-display.font-extrabold { font-weight: 700; }
 }

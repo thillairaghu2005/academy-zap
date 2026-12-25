@@ -189,10 +189,10 @@ export function LearningPathDetail({ id }: { id: string }) {
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-start">
           <div className="max-w-3xl space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="border-border bg-secondary text-[11px] font-medium text-foreground">
+              <Badge variant="outline" className="border-border bg-secondary text-xs font-medium text-foreground">
                 {path.difficulty}
               </Badge>
-              <Badge variant="outline" className="border-border text-[11px] text-muted-foreground">
+              <Badge variant="outline" className="border-border text-xs text-muted-foreground">
                 {path.category}
               </Badge>
               <span className="text-xs text-muted-foreground">{path.role}</span>
@@ -255,7 +255,7 @@ export function LearningPathDetail({ id }: { id: string }) {
                   <p className="truncate text-xs font-semibold text-foreground">
                     {path.credentialTitle}
                   </p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Issued upon completing all requirements
                   </p>
                 </div>
@@ -338,12 +338,12 @@ export function LearningPathDetail({ id }: { id: string }) {
                           <div className="flex items-center gap-2">
                             <Badge
                               variant="outline"
-                              className="gap-1 border-border bg-secondary px-2 py-0 text-[10px] font-medium uppercase text-foreground"
+                              className="gap-1 border-border bg-secondary px-2 py-0 text-xs font-medium uppercase text-foreground"
                             >
                               <Icon className="size-3" />
                               {MILESTONE_LABEL[item.kind]}
                             </Badge>
-                            <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                            <span className="flex items-center gap-1 text-xs text-muted-foreground">
                               <Clock className="size-3" />
                               {item.durationLabel}
                             </span>

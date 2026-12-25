@@ -26,7 +26,7 @@ export function TeamPresence({ isEnabled, onToggle }: { isEnabled: boolean; onTo
           {MOCK_TEAM.map((member) => (
             <Avatar key={member.id} className="inline-block h-6 w-6 rounded-full ring-2 ring-background">
               <AvatarImage src={member.avatar} />
-              <AvatarFallback className="text-[9px]">{member.name[0]}</AvatarFallback>
+              <AvatarFallback className="text-xs">{member.name[0]}</AvatarFallback>
             </Avatar>
           ))}
         </div>
@@ -72,7 +72,7 @@ export function SharedCursorOverlay({ isEnabled }: { isEnabled: boolean }) {
         >
           <MousePointer2 className="h-4 w-4 drop-shadow-md" style={{ color: p.color, fill: p.color }} />
           <div 
-            className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-bold text-white shadow-sm"
+            className="ml-2 px-1.5 py-0.5 rounded text-xs font-bold text-white shadow-sm"
             style={{ backgroundColor: p.color }}
           >
             {p.name}

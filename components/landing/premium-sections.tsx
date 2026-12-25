@@ -133,7 +133,7 @@ export function DetailedPricingSection({ standalone = false, headingAs: Heading 
                     />
                   ) : null}
                   {option}
-                  {option === "Yearly" ? <span className="ml-1 text-[10px] font-semibold">-20%</span> : null}
+                  {option === "Yearly" ? <span className="ml-1 text-xs font-semibold">-20%</span> : null}
                 </button>
               );
               return option === "Yearly" ? (
@@ -156,7 +156,7 @@ export function DetailedPricingSection({ standalone = false, headingAs: Heading 
                 : `/register?plan=${plan.name.toLowerCase()}`;
             return (
               <Card key={plan.name} className={cn("relative flex h-full flex-col p-6 sm:p-7", plan.highlighted && "border-border shadow-md")}>
-                {plan.highlighted ? <span className="absolute right-5 top-5 rounded-full border border-border bg-secondary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground">Most popular</span> : null}
+                {plan.highlighted ? <span className="absolute right-5 top-5 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-foreground">Most popular</span> : null}
                 <p className="text-sm font-semibold">{plan.name}</p>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{plan.description}</p>
                 <div className="mt-7 flex items-end gap-1">
@@ -189,7 +189,7 @@ export function DetailedPricingSection({ standalone = false, headingAs: Heading 
                 tabIndex={0}
                 role="note"
                 aria-label="Payments are PCI-DSS compliant via our payment provider. Zapsters never stores card numbers."
-                className="flex cursor-help items-center gap-1.5 rounded text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex cursor-help items-center gap-1.5 rounded text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Lock className="size-3.5" /> PCI-DSS via our payment provider
                 <Info className="size-3" aria-hidden="true" />

@@ -228,7 +228,7 @@ export function BillingClient() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <code className="font-mono text-[11px] text-muted-foreground">
+                        <code className="font-mono text-xs text-muted-foreground">
                           {seat.seat_id}
                         </code>
                       </td>

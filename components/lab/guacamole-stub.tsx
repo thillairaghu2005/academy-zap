@@ -54,7 +54,7 @@ export function GuacamoleStub({ sessionId }: { sessionId: string }) {
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             Connecting via Guacamole…
           </div>
-          <p className="font-mono text-[10px] text-muted-foreground/60">
+          <p className="font-mono text-xs text-muted-foreground/60">
             rdp://10.0.0.2:3389 · websocket handshake
           </p>
         </div>

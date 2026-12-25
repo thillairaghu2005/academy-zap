@@ -53,7 +53,7 @@ function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
                 <CardTitle className="text-base">{surface.title}</CardTitle>
                 <p className="text-xs text-muted-foreground">{surface.navLabel}</p>
               </div>
-              <span className="shrink-0 rounded-full border border-border bg-surface-1 px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+              <span className="shrink-0 rounded-full border border-border bg-surface-1 px-2 py-1 font-mono text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
                 {surface.stage}
               </span>
             </div>
@@ -64,7 +64,7 @@ function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
             {surface.tagline}
           </p>
           <div className="mt-4 flex items-center justify-between gap-3 pt-2">
-            <span className="text-[11px] font-medium text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               {statusLabel}
             </span>
             <span className="flex items-center gap-1.5 text-xs font-medium text-foreground sm:opacity-0 sm:transition-opacity sm:duration-200 sm:group-hover:opacity-100">
@@ -96,7 +96,7 @@ function MomentumPanel({ userId }: { userId: string }) {
       ) : data ? (
         <>
           {data.freeze_status === "frozen_pending_review" ? (
-            <p className="mt-3 flex items-center gap-1.5 rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-[11px] font-medium text-foreground">
+            <p className="mt-3 flex items-center gap-1.5 rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-xs font-medium text-foreground">
               <ShieldAlert className="size-3.5 shrink-0" />
               Progress frozen pending review
             </p>
@@ -104,7 +104,7 @@ function MomentumPanel({ userId }: { userId: string }) {
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div>
               <p className="font-display text-xl font-semibold tracking-[-0.03em]">{data.rank.rank_name}</p>
-              <p className="mt-1 text-[11px] text-muted-foreground">Level {data.rank.level} rank</p>
+              <p className="mt-1 text-xs text-muted-foreground">Level {data.rank.level} rank</p>
             </div>
             <div>
               <div className="flex items-center gap-1.5">
@@ -113,16 +113,16 @@ function MomentumPanel({ userId }: { userId: string }) {
                   <AnimatedNumber value={data.streak.current_streak_days} countUpOnMount />
                 </p>
               </div>
-              <p className="mt-1 text-[11px] text-muted-foreground">Day streak</p>
+              <p className="mt-1 text-xs text-muted-foreground">Day streak</p>
             </div>
           </div>
           <div className="mt-4">
-            <div className="mb-2 flex items-center justify-between text-[11px] text-muted-foreground">
+            <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
               <span>Next rank</span>
               <span className="font-medium tabular-nums text-foreground">{data.rank.rank_progress_pct}%</span>
             </div>
             <Progress value={data.rank.rank_progress_pct} className="h-1.5 bg-primary/10" indicatorClassName="bg-primary" />
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground">
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
               <span><span className="font-semibold text-foreground">{(data.rank.completion_xp + data.rank.mastery_xp).toLocaleString()}</span> total XP</span>
               <span><span className="font-semibold text-foreground">{data.rank.rank_progress_pct}%</span> to next rank</span>
             </div>

@@ -59,7 +59,7 @@ export function SeasonPassCard() {
             <p className="font-display text-small font-bold">
               {data.season_name}
             </p>
-            <p className="font-mono text-[10px] text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground">
               {data.xp_this_season.toLocaleString()} XP this season
             </p>
           </div>
@@ -120,7 +120,7 @@ export function SeasonPassCard() {
                 </span>
                 <span
                   className={cn(
-                    "flex items-center gap-0.5 font-mono text-[9px]",
+                    "flex items-center gap-0.5 font-mono text-xs",
                     reached ? "text-muted-foreground" : "text-muted-foreground/60",
                   )}
                 >

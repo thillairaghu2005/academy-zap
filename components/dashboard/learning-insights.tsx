@@ -85,7 +85,7 @@ function WeeklyGoal({ activity }: { activity: DemoActivity[] }) {
           <Badge variant="secondary">{progress}%</Badge>
         </div>
         <div className="mt-5 rounded-xl border border-border bg-surface-1 p-3">
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             This week
           </p>
           <AreaChart data={days.length ? days : [0, 0, 0, 0, 0, 0, 0]} width={280} height={72} className="w-full" />
@@ -93,10 +93,10 @@ function WeeklyGoal({ activity }: { activity: DemoActivity[] }) {
         <div className="mt-5 grid grid-cols-7 gap-1.5" aria-label="Activity this week">
           {days.map((count, index) => (
              <div key={`${WEEKDAY_LABELS[index]}-${index}`} className="text-center">
-              <span className={`mx-auto grid size-7 place-items-center rounded-lg text-[10px] font-semibold ${count ? "bg-foreground text-background" : "bg-secondary text-muted-foreground"}`} title={`${count} activities`}>
+              <span className={`mx-auto grid size-7 place-items-center rounded-lg text-xs font-semibold ${count ? "bg-foreground text-background" : "bg-secondary text-muted-foreground"}`} title={`${count} activities`}>
                 {count || "·"}
               </span>
-               <span className="mt-1 block text-[10px] text-muted-foreground">{WEEKDAY_LABELS[index]}</span>
+               <span className="mt-1 block text-xs text-muted-foreground">{WEEKDAY_LABELS[index]}</span>
             </div>
           ))}
         </div>
@@ -116,7 +116,7 @@ function RecentActivity({ activity }: { activity: DemoActivity[] }) {
       <CardContent>
         {entries.length ? (
           <div className="space-y-2">
-            {entries.map((entry) => <div key={`${entry.created_at}-${entry.label}`} className="flex items-center gap-3 py-1.5"><Flame className="size-4 shrink-0 text-muted-foreground" /><span className="min-w-0 flex-1 truncate text-xs font-medium">{entry.label}</span><span className="shrink-0 text-[10px] text-muted-foreground">{formatShortMonthDay(entry.created_at)}</span></div>)}
+            {entries.map((entry) => <div key={`${entry.created_at}-${entry.label}`} className="flex items-center gap-3 py-1.5"><Flame className="size-4 shrink-0 text-muted-foreground" /><span className="min-w-0 flex-1 truncate text-xs font-medium">{entry.label}</span><span className="shrink-0 text-xs text-muted-foreground">{formatShortMonthDay(entry.created_at)}</span></div>)}
           </div>
         ) : <p className="text-sm leading-relaxed text-muted-foreground">Your completed lessons, labs, assessments, and Judge attempts will appear here.</p>}
         <Button variant="ghost" size="sm" className="mt-4 px-0 text-foreground underline hover:text-muted-foreground" asChild><Link href="/rank">View your progress <ArrowRight /></Link></Button>

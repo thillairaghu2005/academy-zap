@@ -75,7 +75,7 @@ export function AdminUsersClient() {
       key: "id",
       header: "User id",
       cell: (u) => (
-        <code className="font-mono text-[11px] text-muted-foreground">
+        <code className="font-mono text-xs text-muted-foreground">
           {u.id.slice(0, 13)}…
         </code>
       ),

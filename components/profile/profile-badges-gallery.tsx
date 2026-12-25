@@ -97,14 +97,14 @@ export function ProfileBadgesGallery() {
                   />
                   <Badge
                     variant="outline"
-                    className="absolute bottom-2.5 right-3 border-border bg-card text-[10px] text-foreground"
+                    className="absolute bottom-2.5 right-3 border-border bg-card text-xs text-foreground"
                   >
                     Certificate
                   </Badge>
                 </div>
 
                 <div className="space-y-2 p-5 pb-3">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     {cert.category}
                   </span>
                   <h4 className="font-display text-base font-semibold leading-snug text-foreground">
@@ -118,7 +118,7 @@ export function ProfileBadgesGallery() {
               </div>
 
               <div className="space-y-3 p-5 pt-0">
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span className="truncate">{cert.credentialId}</span>
                   <span>{cert.ceus} CEU</span>
                 </div>
@@ -158,14 +158,14 @@ export function ProfileBadgesGallery() {
                   />
                   <Badge
                     variant="outline"
-                    className="absolute bottom-2.5 right-3 border-border bg-card text-[10px] capitalize text-foreground"
+                    className="absolute bottom-2.5 right-3 border-border bg-card text-xs capitalize text-foreground"
                   >
                     {badge.status}
                   </Badge>
                 </div>
 
                 <div className="space-y-2 p-5 pb-3">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     {badge.category}
                   </span>
                   <h4 className="font-display text-base font-semibold leading-snug text-foreground">

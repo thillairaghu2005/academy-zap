@@ -3,9 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
-import { m as motion } from "framer-motion";
+import { ChevronDown, Menu } from "lucide-react";
 
+import { ZArtwork } from "@/components/shared/color-blocks";
 import { Logo } from "@/components/layout/logo";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/sheet";
 import { useSession } from "@/components/providers/session-provider";
 import { cn } from "@/lib/utils";
+import { DEFAULT_LEARNING_PATHS } from "@/lib/data/learning-paths";
+import { MARKETPLACE_COURSES } from "@/lib/fixtures/seed/marketplace";
 
 const links = [
   { href: "/learning-paths", label: "Learning Paths" },
@@ -29,34 +31,133 @@ const links = [
   { href: "/assessments", label: "Assessments" },
 ] as const;
 
+// ponytail: menu entries come from the seed catalog; switch to the API when the real catalog exists.
+const menus: Record<
+  string,
+  {
+    heading: string;
+    viewAll: string;
+    filterParam?: string;
+    items: { href: string; title: string; detail: string; category: string }[];
+  }
+> = {
+  "/learning-paths": {
+    heading: "Career paths",
+    viewAll: "View all learning paths",
+    items: DEFAULT_LEARNING_PATHS.filter((path) => path.status === "published").map((path) => ({
+      href: `/learning-paths/${path.slug}`,
+      title: path.title.replace(/ Path$/, ""),
+      detail: path.role,
+      category: path.category,
+    })),
+  },
+  "/courses": {
+    heading: "Courses",
+    viewAll: "Browse course catalog",
+    filterParam: "category",
+    items: MARKETPLACE_COURSES.map((course) => ({
+      href: `/courses/${course.id}`,
+      title: course.title,
+      detail: `${course.category} · ${course.level.charAt(0).toUpperCase()}${course.level.slice(1)}`,
+      category: course.category,
+    })),
+  },
+};
+
+const linkClass =
+  "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md text-[0.9375rem] font-medium text-foreground hover:text-black";
+
+function MegaMenu({ href, onNavigate }: { href: string; onNavigate: () => void }) {
+  const menu = menus[href]!;
+  const [category, setCategory] = React.useState<string | null>(null);
+  const categories = [...new Set(menu.items.map((item) => item.category))];
+  const items = menu.items.filter((item) => !category || item.category === category).slice(0, 10);
+  const viewAll =
+    category && menu.filterParam
+      ? `${href}?${menu.filterParam}=${encodeURIComponent(category)}`
+      : href;
+
+  return (
+    <div
+      id="mega-menu"
+      className="absolute inset-x-0 top-full grid grid-cols-[220px_minmax(0,1fr)_240px] gap-6 border-y border-border bg-card px-8 py-6"
+    >
+      <div className="flex flex-col border-r border-border pr-4">
+        {categories.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={category === name}
+            onClick={() => setCategory(category === name ? null : name)}
+            className={cn(
+              "min-h-11 rounded-md px-3 text-left text-[0.9375rem] hover:bg-muted",
+              category === name && "bg-muted font-medium",
+            )}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div>
+        <p className="px-3 pb-2 pt-1 text-xs font-medium text-muted-foreground">{menu.heading}</p>
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
+          {items.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href} onClick={onNavigate} className="block rounded-md px-3 py-2.5 hover:bg-muted">
+                <span className="block text-[0.9375rem] font-medium">{item.title}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{item.detail}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <ZArtwork />
+        <Link href={viewAll} onClick={onNavigate} className={cn(linkClass, "mt-2")}>
+          {menu.viewAll} →
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 /** Public navigation keeps the landing page distinct from the learner shell. */
 export function MarketingNav() {
-  const [scrolled, setScrolled] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [openPanel, setOpenPanel] = React.useState<string | null>(null);
+  const headerRef = React.useRef<HTMLElement>(null);
   const pathname = usePathname();
   const { user, isLoading } = useSession();
 
+  // The open panel closes on Escape (focus returns to its trigger) and on an outside click.
   React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!openPanel) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      headerRef.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus();
+      setOpenPanel(null);
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setOpenPanel(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [openPanel]);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 px-3 py-3 transition-all duration-200 motion-reduce:transition-none sm:px-5",
-        scrolled ? "bg-background/95 shadow-sm" : "bg-transparent",
-      )}
-    >
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-0 sm:px-1 lg:h-16">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-card">
+      <div className="grid h-[72px] grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-8 min-[1100px]:grid-cols-[1fr_auto_1fr]">
+        <div className="flex items-center gap-2">
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden shrink-0"
+              className="min-[1100px]:hidden shrink-0"
               aria-label="Open site navigation"
             >
               <Menu />
@@ -104,51 +205,63 @@ export function MarketingNav() {
           </SheetContent>
         </Sheet>
 
-        <Logo size="lg" eager className="shrink-0" />
+          <Logo size="lg" eager className="shrink-0" />
+        </div>
 
-        <nav className="ml-4 hidden items-center gap-1 lg:flex shrink-0" aria-label="Primary navigation">
-           {links.map((link) => {
-             const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
-             return (
-               <Link
-                 key={link.href}
-                 href={link.href}
-                 aria-current={isActive ? "page" : undefined}
-                 className={cn(
-                   "relative rounded-md px-3.5 py-2 text-sm font-medium outline-none transition-colors duration-150 hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                   isActive ? "text-foreground font-semibold" : "text-muted-foreground",
-                 )}
-               >
-                 {link.label}
-                 {isActive && (
-                   <motion.div
-                     layoutId="marketing-nav-underline"
-                     className="absolute inset-x-3 -bottom-1 h-0.5 rounded-full bg-primary"
-                     transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                   />
-                 )}
-               </Link>
-             );
-           })}
+        <nav className="hidden items-center gap-5 min-[1100px]:flex xl:gap-9" aria-label="Primary navigation">
+          {links.map((link) => {
+            const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+            const className = cn(linkClass, isActive && "underline decoration-2 underline-offset-8");
+            return menus[link.href] ? (
+              <button
+                key={link.href}
+                type="button"
+                aria-expanded={openPanel === link.href}
+                aria-controls="mega-menu"
+                onClick={() => setOpenPanel(openPanel === link.href ? null : link.href)}
+                className={className}
+              >
+                {link.label}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn("size-4", openPanel === link.href && "rotate-180")}
+                />
+              </button>
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? "page" : undefined}
+                className={className}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-3">
+        <div className="col-start-3 flex items-center justify-self-end gap-5">
           {isLoading ? (
-            <Skeleton className="hidden h-9 w-28 rounded-md sm:block" />
+            <Skeleton className="hidden h-10 w-28 rounded-md sm:block" />
           ) : user ? (
             <UserMenu />
           ) : (
             <>
-              <Button variant="ghost" className="hidden sm:inline-flex text-sm font-medium" asChild>
-                <Link href="/login">Log In</Link>
-              </Button>
-              <Button variant="default" size="sm" className="font-medium" asChild>
+              <Link href="/login" className={cn(linkClass, "hidden sm:inline-flex")}>
+                Log In
+              </Link>
+              <Button size="sm" className="text-[0.9375rem]" asChild>
                 <Link href="/register">Sign up</Link>
               </Button>
             </>
           )}
         </div>
       </div>
+      {openPanel && (
+        <div className="hidden min-[1100px]:block">
+          <MegaMenu key={openPanel} href={openPanel} onNavigate={() => setOpenPanel(null)} />
+        </div>
+      )}
     </header>
   );
 }

@@ -77,7 +77,7 @@ export function ComboCurveTeaser() {
         })}
       </div>
 
-      <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-muted-foreground">
+      <div className="mt-2 flex items-center justify-between font-mono text-xs text-muted-foreground">
         <span>0 correct</span>
         <span>
           ×{(data.find((s) => s.count === 4)?.multiplier ?? 2).toFixed(2)} at 4

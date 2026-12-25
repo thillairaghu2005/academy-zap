@@ -250,7 +250,7 @@ function PaidPanel({
       </h2>
       <p className="mt-2 max-w-md text-sm text-muted-foreground/90 leading-relaxed">
         Your order is confirmed and entitlements were granted. A{" "}
-        <code className="rounded bg-secondary px-1 font-mono text-[11px]">
+        <code className="rounded bg-secondary px-1 font-mono text-xs">
           payment.succeeded
         </code>{" "}
         event fired exactly once.

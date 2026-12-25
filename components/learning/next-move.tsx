@@ -269,7 +269,7 @@ export function NextMove() {
           <Icon className="size-6 shrink-0 text-foreground mt-1" aria-hidden="true" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary" className="rounded-full border-border bg-secondary text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground">
+              <Badge variant="secondary" className="rounded-full border-border bg-secondary text-xs font-semibold uppercase tracking-[0.12em] text-foreground">
                 Next move
               </Badge>
               <span className="text-xs font-medium text-muted-foreground">{move.eyebrow}</span>
@@ -312,7 +312,7 @@ export function NextMove() {
           </p>
           {typeof move.progressPct === "number" ? (
             <div className="mt-4">
-              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>Course progress</span>
                 <span className="font-medium tabular-nums text-foreground">{move.progressPct}%</span>
               </div>
@@ -331,7 +331,7 @@ export function NextMove() {
                   transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 />
               </div>
-              <p className="mt-2 text-[11px] text-muted-foreground">
+              <p className="mt-2 text-xs text-muted-foreground">
                 {move.progressPct >= 100
                   ? "Course complete — pick the next surface."
                   : `${100 - move.progressPct}% to course complete.`}

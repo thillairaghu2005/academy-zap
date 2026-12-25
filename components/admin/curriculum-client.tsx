@@ -260,7 +260,7 @@ export function AdminCurriculumClient() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="font-display text-sm font-semibold">{cat.name}</p>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       {cat.active ? "Active" : "Hidden"}
                     </Badge>
                   </div>
@@ -367,10 +367,10 @@ export function AdminCurriculumClient() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-display text-sm font-semibold">{p.title}</p>
-                    <Badge variant="outline" className="text-[10px] capitalize">
+                    <Badge variant="outline" className="text-xs capitalize">
                       {p.status}
                     </Badge>
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="secondary" className="text-xs">
                       {p.category}
                     </Badge>
                   </div>
@@ -464,10 +464,10 @@ export function AdminCurriculumClient() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="font-display text-sm font-semibold">{ann.title}</p>
-                    <Badge variant="outline" className="text-[10px] capitalize">
+                    <Badge variant="outline" className="text-xs capitalize">
                       {ann.audience}
                     </Badge>
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="secondary" className="text-xs">
                       {ann.active ? "Active" : "Archived"}
                     </Badge>
                   </div>
@@ -515,7 +515,7 @@ export function AdminCurriculumClient() {
           ) : (
             <div className="overflow-x-auto rounded-xl border border-border bg-card">
               <table className="w-full text-left text-xs">
-                <thead className="bg-surface-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <thead className="bg-surface-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3">Learner</th>
                     <th className="px-4 py-3">Course</th>

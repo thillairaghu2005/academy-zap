@@ -69,7 +69,7 @@ function AssessmentCard({
           <div>
             {/* Header Track Ribbon (Certification Practice Exam vs Diagnostic Check) */}
             <div className="bg-surface-1/50 px-5 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground">
                 <span>
                   {isTrackPracticeExam
                     ? "Official Practice Exam"
@@ -78,7 +78,7 @@ function AssessmentCard({
               </div>
               <Badge
                 variant="outline"
-                className="text-[10px] font-mono uppercase border-border text-muted-foreground bg-surface-1"
+                className="text-xs font-mono uppercase border-border text-muted-foreground bg-surface-1"
               >
                 v{assessment.version}
               </Badge>
@@ -98,15 +98,15 @@ function AssessmentCard({
             {/* Stats Row */}
             <div className="grid grid-cols-3 gap-2 p-2.5 bg-surface-1/50 rounded-lg text-center text-xs">
               <div className="space-y-0.5">
-                <span className="text-[10px] font-mono uppercase text-muted-foreground">Passing</span>
+                <span className="text-xs font-mono uppercase text-muted-foreground">Passing</span>
                 <p className="font-semibold text-foreground font-mono">{assessment.passing_percent}%</p>
               </div>
               <div className="space-y-0.5">
-                <span className="text-[10px] font-mono uppercase text-muted-foreground">Time Limit</span>
+                <span className="text-xs font-mono uppercase text-muted-foreground">Time Limit</span>
                 <p className="font-semibold text-foreground font-mono">{assessment.estimated_minutes}m</p>
               </div>
               <div className="space-y-0.5">
-                <span className="text-[10px] font-mono uppercase text-muted-foreground">Attempts</span>
+                <span className="text-xs font-mono uppercase text-muted-foreground">Attempts</span>
                 <p className="font-semibold text-foreground font-mono">{assessment.attempts_allowed}</p>
               </div>
             </div>
@@ -124,7 +124,7 @@ function AssessmentCard({
                   return (
                     <span
                       key={t}
-                      className="rounded bg-surface-1 px-1.5 py-0.5 text-[10px] font-mono border border-border/40 text-muted-foreground"
+                      className="rounded bg-surface-1 px-1.5 py-0.5 text-xs font-mono border border-border/40 text-muted-foreground"
                     >
                       {meta.label}
                     </span>
@@ -135,7 +135,7 @@ function AssessmentCard({
 
             {/* Credential Note */}
             {isTrackPracticeExam && (
-              <div className="rounded-lg bg-surface-1 border border-border px-2.5 py-1.5 flex items-center gap-2 text-[11px] text-foreground">
+              <div className="rounded-lg bg-surface-1 border border-border px-2.5 py-1.5 flex items-center gap-2 text-xs text-foreground">
                 <Award className="size-3.5 shrink-0 text-foreground" />
                 <span className="truncate">Unlocks Verifiable Credly Badge</span>
               </div>

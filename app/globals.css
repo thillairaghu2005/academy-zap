@@ -22,28 +22,48 @@
   --font-serif: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
-  /* Calibrated lighter weights across entire site */
-  --font-weight-normal: 400;
-  --font-weight-medium: 450;
-  --font-weight-semibold: 550;
-  --font-weight-bold: 600;
-  --font-weight-extrabold: 700;
-  --font-weight-black: 800;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Brand: red is the Z and logo only; teal is the word "academy". */
+  --color-brand: #a80f33;
+  --color-academy: #1f6f63;
+  --color-wordmark: #c3c8cb;
+  --color-block-violet: #b48cf2;
+  --color-block-plum: #7f5fc4;
+  --color-block-amber: #f5b52e;
+  --color-block-orange: #f58f52;
+  --color-block-teal: #45dccb;
+  --color-block-pine: #2f8577;
+  --color-block-ink: #34424a;
+
+  /* Flat only: every shadow utility resolves to nothing. */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
 
   /* ------------------------------------------------------------ */
   /* Surfaces (3-step elevation). AA for small text verified on   */
   /* every surface: muted-foreground = 4.98:1 on white, 4.77:1 on */
   /* surface-2, 4.76:1 on surface-3.                              */
   /* ------------------------------------------------------------ */
-  --color-background: oklch(1 0 0);
-  --color-surface-1: oklch(1 0 0);
-  --color-surface-2: oklch(0.985 0.002 250); /* #fafafa */
-  --color-surface-3: oklch(0.982 0.002 250); /* #f9fafb */
-  --color-card: oklch(1 0 0);
-  --color-popover: oklch(1 0 0);
-  --color-muted: oklch(0.985 0.002 250);
-  --color-secondary: oklch(0.985 0.002 250);
-  --color-accent: oklch(0.985 0.002 250);
+  --color-background: #edf0f2;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #f8fafa;
+  --color-surface-3: #f1f3f5;
+  --color-card: #ffffff;
+  --color-popover: #ffffff;
+  --color-muted: #f1f3f5;
+  --color-secondary: #f8fafa;
+  --color-accent: #f1f3f5;
 
   /* ------------------------------------------------------------ */
   /* Text tiers — three explicit levels, verified WCAG AA.        */
@@ -52,9 +72,9 @@
   /*   3. muted-foreground      4.98:1 tertiary / small text      */
   /* muted-foreground no longer overlaps secondary-foreground.    */
   /* ------------------------------------------------------------ */
-  --color-foreground: oklch(0.205 0.006 286);
-  --color-foreground-secondary: oklch(0.37 0.012 286);
-  --color-foreground-muted: oklch(0.544 0.035 265);
+  --color-foreground: #22272b;
+  --color-foreground-secondary: #3d454c;
+  --color-foreground-muted: #565e65;
   --color-card-foreground: var(--color-foreground);
   --color-popover-foreground: var(--color-foreground);
   --color-secondary-foreground: var(--color-foreground-secondary);
@@ -62,33 +82,33 @@
   --color-accent-foreground: var(--color-foreground);
 
   /* Hairlines & focus */
-  --color-border: oklch(0.928 0.006 264);
-  --color-border-strong: oklch(0.872 0.012 260);
-  --color-input: oklch(0.872 0.012 260);
+  --color-border: #e1e5e8;
+  --color-border-strong: #aab1b6;
+  --color-input: #aab1b6;
   /* Luminance-independent neutral focus ring (WCAG 2.4.11): no hue,
      ≥3:1 on every light surface; the white gap in :focus-visible keeps
      it visible even on colored buttons. */
-  --color-ring: oklch(0.3 0.02 286);
+  --color-ring: #22272b;
 
   /* ------------------------------------------------------------ */
   /* Brand / action — hover/active derived perceptually from the  */
   /* base with one consistent OKLCH lightness step (ΔL = 0.05).   */
   /* ------------------------------------------------------------ */
-  --color-primary: oklch(0.505 0.179 18);      /* base */
-  --color-primary-hover: oklch(0.455 0.179 18); /* base − 0.05 L */
-  --color-primary-active: oklch(0.405 0.179 18); /* base − 0.10 L */
-  --color-primary-deep: oklch(0.348 0.121 16);
-  --color-primary-glow: oklch(0.505 0.179 18);
-  --color-primary-light: oklch(0.968 0 0);       /* neutral — was pinkish */
-  --color-primary-muted: oklch(0.978 0 0);       /* neutral — was pinkish */
-  --color-card-tint: oklch(0.985 0 0);           /* neutral — was pinkish */
-  --color-primary-border: oklch(0.88 0 0);       /* neutral — was red-tinted */
-  --color-secondary-accent: oklch(0.46 0.164 17);
+  --color-primary: #111315;
+  --color-primary-hover: #000000;
+  --color-primary-active: #000000;
+  --color-primary-deep: #111315;
+  --color-primary-glow: #111315;
+  --color-primary-light: #f1f3f5;
+  --color-primary-muted: #f8fafa;
+  --color-card-tint: #f8fafa;
+  --color-primary-border: #aab1b6;
+  --color-secondary-accent: #22272b;
   --color-primary-foreground: oklch(1 0 0);
 
-  --color-destructive: oklch(0.505 0.179 18);
-  --color-destructive-hover: oklch(0.455 0.179 18);
-  --color-destructive-active: oklch(0.405 0.179 18);
+  --color-destructive: #111315;
+  --color-destructive-hover: #000000;
+  --color-destructive-active: #000000;
   --color-destructive-foreground: oklch(1 0 0);
 
   /* ------------------------------------------------------------ */
@@ -149,9 +169,9 @@
   /* Radius scale */
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.5rem;
 
   /* Motion tokens */
   --duration-fast: 160ms;
@@ -271,8 +291,7 @@
      Dark neutral outline + a white "gap" so it reads on any surface. */
   :focus-visible {
     outline: 2px solid var(--color-ring);
-    outline-offset: 3px;
-    box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-background) 92%, transparent);
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -306,11 +325,6 @@
 
   html[data-density="compact"] {
     --spacing: 0.2rem;
-    --radius-sm: 0.125rem;
-    --radius-md: 0.25rem;
-    --radius-lg: 0.375rem;
-    --radius-xl: 0.5rem;
-    --radius-2xl: 0.75rem;
   }
 
   html[data-density="compact"] .font-display {
@@ -379,23 +393,6 @@
 /* ------------------------------------------------------------------ */
 
 @layer components {
-  /* Anchors to the sticky/persistent chrome element itself (sticky is a
-     positioned ancestor, so no position override needed here). */
-  .chrome-edge-bottom::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -6px;
-    height: 6px;
-    pointer-events: none;
-    background: linear-gradient(
-      to bottom,
-      color-mix(in oklab, var(--color-background) 45%, transparent),
-      transparent
-    );
-  }
-
   /* Solid surface transitions for overlays and menus. */
   [data-slot="sheet-content"],
   [data-slot="dialog-content"],
@@ -439,10 +436,6 @@
   [data-slot="dropdown-menu-sub-content"],
   [data-slot="select-content"] {
     background: var(--color-popover) !important;
-    box-shadow: 0 8px 24px rgb(23 23 23 / 10%) !important;
-  }
-  .chrome-edge-bottom::after {
-    display: none !important;
   }
 }
 
@@ -472,5 +465,25 @@
   [data-slot="dialog-overlay"],
   [data-slot="sheet-overlay"] {
     background: rgb(23 23 23 / 45%) !important;
+  }
+}
+
+/* Wordmark load animation: "Za" lifts, "academy" slides out from under it. */
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark-za {
+    animation: wordmark-lift 0.8s 0.6s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+  }
+  .wordmark-academy {
+    animation: wordmark-out 0.8s 1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+@keyframes wordmark-lift {
+  from {
+    transform: translateY(26px);
+  }
+}
+@keyframes wordmark-out {
+  from {
+    transform: translateY(-61.2px);
   }
 }

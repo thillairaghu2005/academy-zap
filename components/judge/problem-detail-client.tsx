@@ -56,8 +56,8 @@ function SubmissionHistory({ problemId, userId }: { problemId: string; userId: s
         <div className="flex flex-col gap-2">
           {data.map((result) => (
             <div key={result.submission_id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3.5 py-2.5">
-              <div className="flex min-w-0 items-center gap-2.5"><VerdictBadge verdict={result.verdict} /><span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">{result.submission_id}</span></div>
-              <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] text-muted-foreground"><span>{result.test_cases_passed}/{result.test_cases_total}</span><span>{result.runtime_ms}ms</span><span className="hidden sm:inline">{timeAgo(result.graded_at)}</span></div>
+              <div className="flex min-w-0 items-center gap-2.5"><VerdictBadge verdict={result.verdict} /><span className="hidden font-mono text-xs text-muted-foreground sm:inline">{result.submission_id}</span></div>
+              <div className="flex shrink-0 items-center gap-3 font-mono text-xs text-muted-foreground"><span>{result.test_cases_passed}/{result.test_cases_total}</span><span>{result.runtime_ms}ms</span><span className="hidden sm:inline">{timeAgo(result.graded_at)}</span></div>
             </div>
           ))}
         </div>

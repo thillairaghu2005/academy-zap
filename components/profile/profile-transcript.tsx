@@ -163,7 +163,7 @@ export function ProfileTranscript({ learnerName: _learnerName }: { learnerName: 
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-left text-xs">
-            <thead className="bg-surface-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <thead className="bg-surface-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Module / Credential</th>
                 <th className="px-4 py-3">Format</th>
@@ -180,10 +180,10 @@ export function ProfileTranscript({ learnerName: _learnerName }: { learnerName: 
                     <p className="text-xs font-semibold leading-snug text-foreground">
                       {record.title}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{record.provider}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{record.provider}</p>
                   </td>
                   <td className="px-4 py-3.5">
-                    <Badge variant="outline" className="text-[10px] uppercase">
+                    <Badge variant="outline" className="text-xs uppercase">
                       {record.type}
                     </Badge>
                   </td>
@@ -195,7 +195,7 @@ export function ProfileTranscript({ learnerName: _learnerName }: { learnerName: 
                     {record.ceus.toFixed(1)}
                   </td>
                   <td className="px-4 py-3.5">
-                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <ShieldCheck className="size-3.5 shrink-0 text-foreground" />
                       <span className="max-w-[120px] truncate">{record.verificationRef}</span>
                     </div>

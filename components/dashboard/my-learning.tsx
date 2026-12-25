@@ -91,7 +91,7 @@ function StatsRow({
             <p className="font-display text-xl font-semibold tracking-tight tabular-nums">
               {stat.value}
             </p>
-            <p className="truncate text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+            <p className="truncate text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
               {stat.label}
             </p>
           </div>
@@ -113,10 +113,10 @@ function ContinueLearning({ item }: { item: MyLearningItem }) {
       <div className="relative grid gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(250px,0.72fr)] lg:items-center lg:gap-12 lg:p-9">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className="rounded-md border-border bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground">
+            <Badge className="rounded-md border-border bg-secondary px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-foreground">
               Continue learning
             </Badge>
-            <Badge variant="outline" className="rounded-md px-2.5 py-1 text-[11px] font-medium">
+            <Badge variant="outline" className="rounded-md px-2.5 py-1 text-xs font-medium">
               {course.category}
             </Badge>
           </div>
@@ -167,7 +167,7 @@ function ContinueLearning({ item }: { item: MyLearningItem }) {
             {course.level} level
           </div>
           <div className="relative z-10">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground">
               Active enrollment
             </p>
             <p className="mt-2 max-w-[17rem] font-display text-lg font-semibold leading-snug text-foreground">
@@ -234,7 +234,7 @@ function EnrolledAndCompletedSection({ items }: { items: MyLearningItem[] }) {
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span>{course.category}</span>
-                    <Badge variant="outline" className="text-[10px] uppercase">
+                    <Badge variant="outline" className="text-xs uppercase">
                       {isComplete ? "Completed" : `${Math.round(enrollment.progress_pct)}%`}
                     </Badge>
                   </div>
@@ -325,7 +325,7 @@ function ActiveLearningPathsSection({
                   <GitBranch className="size-3.5" />
                   {path.category}
                 </span>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   {progress.status === "completed"
                     ? "Completed"
                     : progress.status === "in-progress"
@@ -406,7 +406,7 @@ function SkillOverviewSection({ items }: { items: MyLearningItem[] }) {
               <span className="font-medium tabular-nums text-foreground">{d.avgPct}%</span>
             </div>
             <Progress value={d.avgPct} className="h-1.5 bg-secondary" indicatorClassName="bg-primary" />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {d.courseCount} enrolled {d.courseCount === 1 ? "course" : "courses"}
             </p>
           </div>
@@ -491,7 +491,7 @@ function UpcomingAssessmentsAndSavedSection({
                 >
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold text-foreground">{asm.title}</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {asm.estimated_minutes} min · {asm.passing_percent}% pass
                     </p>
                   </div>
@@ -527,7 +527,7 @@ function UpcomingAssessmentsAndSavedSection({
                 >
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold text-foreground">{course.title}</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {course.category} · {course.estimated_hours}h
                     </p>
                   </div>
@@ -563,7 +563,7 @@ function UpcomingAssessmentsAndSavedSection({
                 >
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold text-foreground">{cert.courseTitle}</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Issued {formatLocalDate(cert.completedAt)} · {cert.ceus} CEU
                     </p>
                   </div>
@@ -599,7 +599,7 @@ function UpcomingAssessmentsAndSavedSection({
                 className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:border-border-strong"
               >
                 <div>
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     {course.category}
                   </span>
                   <h4 className="mt-1.5 font-display text-sm font-semibold text-foreground">

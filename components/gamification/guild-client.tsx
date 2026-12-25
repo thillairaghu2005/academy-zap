@@ -228,7 +228,7 @@ export function GuildClient() {
                           <p className="flex items-center gap-2 truncate text-sm font-semibold text-foreground/90 group-hover:text-foreground">
                             {m.display_name}
                             {m.is_me && (
-                              <Badge variant="secondary" className="text-[9px] uppercase tracking-wider py-0 px-1.5 h-4.5 bg-secondary text-foreground font-bold">
+                              <Badge variant="secondary" className="text-xs uppercase tracking-wider py-0 px-1.5 h-4.5 bg-secondary text-foreground font-bold">
                                 You
                               </Badge>
                             )}
@@ -243,9 +243,9 @@ export function GuildClient() {
 
                       <div className="flex flex-col sm:items-end gap-0.5 shrink-0 mt-2 sm:mt-0">
                         <span className="font-mono text-base font-bold tracking-tight text-foreground flex items-center gap-1.5">
-                          {m.xp_this_week.toLocaleString()} <span className="text-[9px] text-muted-foreground uppercase font-sans font-bold">XP</span>
+                          {m.xp_this_week.toLocaleString()} <span className="text-xs text-muted-foreground uppercase font-sans font-bold">XP</span>
                         </span>
-                        <div className="text-[9px] text-muted-foreground font-medium uppercase tracking-wider">
+                        <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
                           This Week
                         </div>
                       </div>
@@ -299,7 +299,7 @@ function GuildVsCard({
         <p className="flex items-center gap-2 font-display text-sm font-semibold tracking-wide">
           <Swords className="size-4 text-foreground" /> Guild vs Guild
         </p>
-        <Badge variant="outline" className="text-[10px] uppercase tracking-widest text-muted-foreground border-border/50">Live</Badge>
+        <Badge variant="outline" className="text-xs uppercase tracking-widest text-muted-foreground border-border/50">Live</Badge>
       </div>
       <p className="text-xs text-muted-foreground mb-8 font-medium">
         This week, by combined XP.
@@ -358,7 +358,7 @@ function VsRow({
           {delta !== undefined && (
             <span
               className={cn(
-                "flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wider",
+                "flex items-center gap-0.5 text-xs font-bold uppercase tracking-wider",
                 delta >= 0 ? "text-primary" : "text-foreground",
               )}
             >

@@ -102,10 +102,10 @@ function LabCard({
       <Card className="relative flex h-full flex-col overflow-hidden border border-border bg-card transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-border-strong group-hover:shadow-md">
         {/* Accreditation header */}
         <div className="bg-surface-1/60 px-4 py-2 flex items-center justify-between">
-          <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-foreground flex items-center gap-1.5">
+          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-foreground flex items-center gap-1.5">
             Interactive Cloud Sandbox
           </span>
-          <span className="text-[10px] text-muted-foreground font-mono">
+          <span className="text-xs text-muted-foreground font-mono">
             TTL: ~{lab.estimated_minutes}m
           </span>
         </div>
@@ -121,7 +121,7 @@ function LabCard({
               </h3>
               <span
                 className={cn(
-                  "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase font-mono tracking-wide",
+                  "shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold uppercase font-mono tracking-wide",
                   diff.className,
                 )}
               >
@@ -131,7 +131,7 @@ function LabCard({
             {lab.requires_gui ? (
               <Badge
                 variant="secondary"
-                className="absolute right-3 top-3 bg-surface-1/90 text-foreground text-[10px] border border-border/50"
+                className="absolute right-3 top-3 bg-surface-1/90 text-foreground text-xs border border-border/50"
               >
                 <Monitor className="size-3 mr-1" /> GUI Desktop
               </Badge>
@@ -143,27 +143,27 @@ function LabCard({
               {lab.description}
             </p>
 
-            <div className="grid grid-cols-3 gap-2 py-2.5 text-center text-[11px] text-muted-foreground">
+            <div className="grid grid-cols-3 gap-2 py-2.5 text-center text-xs text-muted-foreground">
               <div className="flex flex-col items-center">
-                <span className="text-[9px] font-mono uppercase text-muted-foreground/80">Checkpoints</span>
+                <span className="text-xs font-mono uppercase text-muted-foreground/80">Checkpoints</span>
                 <span className="font-semibold text-foreground">{lab.objectives.length} Objectives</span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-[9px] font-mono uppercase text-muted-foreground/80">Success Rate</span>
+                <span className="text-xs font-mono uppercase text-muted-foreground/80">Success Rate</span>
                 <span className="font-semibold text-foreground">{lab.success_rate_pct}%</span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-[9px] font-mono uppercase text-muted-foreground/80">Environment</span>
+                <span className="text-xs font-mono uppercase text-muted-foreground/80">Environment</span>
                 <span className="font-semibold text-foreground truncate max-w-[70px]">{lab.category}</span>
               </div>
             </div>
 
             <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
-              <span className="flex items-center gap-1 text-[11px] text-foreground font-medium">
+              <span className="flex items-center gap-1 text-xs text-foreground font-medium">
                 <ShieldCheck className="size-3.5" />
                 Live Verification Check
               </span>
-              <span className="text-[11px] font-mono text-muted-foreground/70">Terminal &amp; Cloud CLI</span>
+              <span className="text-xs font-mono text-muted-foreground/70">Terminal &amp; Cloud CLI</span>
             </div>
           </CardContent>
         </Link>

@@ -128,7 +128,7 @@ export function EnterpriseFilterRail({
             <Award className="size-4 text-primary shrink-0" aria-hidden="true" />
             <div>
               <p className="text-xs font-semibold text-foreground">Verifiable Badge</p>
-              <p className="text-[11px] text-muted-foreground">Accredited skill credential</p>
+              <p className="text-xs text-muted-foreground">Accredited skill credential</p>
             </div>
           </div>
           <input
@@ -165,7 +165,7 @@ export function EnterpriseFilterRail({
                 <span className="truncate mr-2">{dom.label}</span>
                 <span className="flex items-center gap-1.5 shrink-0">
                   {typeof count === "number" && (
-                    <span className="text-[11px] font-mono text-muted-foreground">
+                    <span className="text-xs font-mono text-muted-foreground">
                       {count}
                     </span>
                   )}

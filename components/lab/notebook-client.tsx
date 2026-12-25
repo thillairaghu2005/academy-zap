@@ -106,7 +106,7 @@ function CellOutput({ state }: { state: CellExecutionState | undefined }) {
         ) : (
           <p className="px-4 py-3 text-xs text-muted-foreground">No output.</p>
         )}
-        <div className="flex items-center gap-3 border-t border-white/5 px-4 py-1.5 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-3 border-t border-white/5 px-4 py-1.5 text-xs text-muted-foreground">
           <span className="flex items-center gap-1 text-foreground">
             <CheckCircle2 className="size-3 text-foreground" /> exit 0
           </span>
@@ -128,7 +128,7 @@ function CellOutput({ state }: { state: CellExecutionState | undefined }) {
         ) : (
           <p className="px-4 py-3 text-xs text-muted-foreground">The program exited with a non-zero code.</p>
         )}
-        <div className="flex items-center gap-3 border-t border-white/5 px-4 py-1.5 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-3 border-t border-white/5 px-4 py-1.5 text-xs text-muted-foreground">
           <span className="text-zinc-200">exit {state.exit_code ?? "?"}</span>
           {typeof state.runtime_ms === "number" ? <span>{formatRuntime(state.runtime_ms)}</span> : null}
         </div>
@@ -164,7 +164,7 @@ function CodeCell({
     <Card className="overflow-hidden border-border/80 shadow-none">
       <div className="flex items-center justify-between gap-2 bg-muted/40 px-3 py-2">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-[11px] text-muted-foreground">cell · code</span>
+          <span className="font-mono text-xs text-muted-foreground">cell · code</span>
         </div>
         <Button
           variant="outline"
@@ -421,7 +421,7 @@ export function NotebookClient({
                 <BookOpenText className="size-3" /> v{notebook?.version ?? 1}
               </Badge>
             </div>
-            <p className="font-mono text-[11px] text-muted-foreground">{initialLab.slug}</p>
+            <p className="font-mono text-xs text-muted-foreground">{initialLab.slug}</p>
           </div>
         </div>
 
@@ -574,7 +574,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <span className="font-mono text-[11px] text-foreground/90">{value}</span>
+      <span className="font-mono text-xs text-foreground/90">{value}</span>
     </div>
   );
 }

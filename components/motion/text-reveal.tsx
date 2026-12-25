@@ -32,7 +32,7 @@ export function TextReveal({ text, className, mode = "words", delay = 0 }: TextR
       {parts.map((part, index) => {
         const occurrence = partOccurrences.get(part) ?? 0;
         partOccurrences.set(part, occurrence + 1);
-        return <span key={`${mode}-${part}-${occurrence}`} className={mode === "lines" ? "block overflow-hidden" : "inline-block overflow-hidden"}>
+        return <React.Fragment key={`${mode}-${part}-${occurrence}`}><span className={mode === "lines" ? "block overflow-hidden" : "inline-block overflow-hidden"}>
           <motion.span
             aria-hidden="true"
             className="inline-block"
@@ -44,8 +44,9 @@ export function TextReveal({ text, className, mode = "words", delay = 0 }: TextR
           >
             {part}
           </motion.span>
+        </span>
           {mode === "words" && index < parts.length - 1 ? " " : null}
-        </span>;
+        </React.Fragment>;
       })}
     </motion.span>
   );

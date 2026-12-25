@@ -92,11 +92,11 @@ function CredentialArt({
     >
       <div className="relative flex h-full flex-col justify-between text-white">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-white/60">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.22em] text-white/60">
             <Trophy className="size-3.5 text-white/80" />
             Zapsters credential
           </div>
-          <span className="rounded-full border border-white/15 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-white/60">
+          <span className="rounded-full border border-white/15 px-2 py-1 font-mono text-xs uppercase tracking-wider text-white/60">
             {category}
           </span>
         </div>
@@ -110,7 +110,7 @@ function CredentialArt({
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="font-display text-xl font-semibold">{badgeName}</p>
-            <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-white/50">
+            <p className="mt-1 font-mono text-xs uppercase tracking-widest text-white/50">
               Skill signal / {status}
             </p>
           </div>
@@ -154,12 +154,12 @@ export function VerifyClient({ credentialId }: { credentialId: string }) {
             <Logo size={30} linkTo={null} />
             <div>
               <p className="font-display text-sm font-semibold">Zapsters</p>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
                 Credential verification
               </p>
             </div>
           </div>
-          <p className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
+          <p className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
             <Fingerprint className="size-3.5" />
             /verify/{credentialId}
           </p>
@@ -224,7 +224,7 @@ export function VerifyClient({ credentialId }: { credentialId: string }) {
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Stamp className="size-3.5" /> Ed25519 signature
             </div>
-            <code className="break-all rounded-lg border border-border bg-secondary/40 p-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
+            <code className="break-all rounded-lg border border-border bg-secondary/40 p-3 font-mono text-xs leading-relaxed text-muted-foreground">
               {data.signature}
             </code>
           </div>
@@ -245,7 +245,7 @@ function DetailRow({
 }) {
   return (
     <div className="rounded-xl border border-border bg-secondary/20 px-4 py-3">
-      <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         <Icon className="size-3.5" />
         {label}
       </p>

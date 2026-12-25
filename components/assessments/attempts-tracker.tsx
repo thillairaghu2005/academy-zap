@@ -108,14 +108,14 @@ export function AttemptsTracker({
                 className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="font-mono text-xs text-muted-foreground">
                     #{attempt.attempt_number}
                   </span>
                   <Badge variant="outline" className="text-caption">
                     {STATUS_LABEL[attempt.status] ?? attempt.status}
                   </Badge>
                 </div>
-                <div className="flex shrink-0 items-center gap-2.5 font-mono text-[11px] text-muted-foreground">
+                <div className="flex shrink-0 items-center gap-2.5 font-mono text-xs text-muted-foreground">
                   {attempt.status === "submitted" ? (
                     <>
                       <span className="text-foreground">
@@ -127,7 +127,7 @@ export function AttemptsTracker({
                           </span>
                         ) : null}
                       </span>
-                      <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px]" onClick={() => setReviewAttemptId(attempt.attempt_id)}>Review</Button>
+                      <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => setReviewAttemptId(attempt.attempt_id)}>Review</Button>
                     </>
                   ) : attempt.status === "expired" ? (
                     <span className="flex items-center gap-1 text-muted-foreground">

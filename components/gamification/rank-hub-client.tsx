@@ -207,7 +207,7 @@ export function RankHubClient() {
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-2">
-                  <p className="font-mono text-[11px] text-muted-foreground">
+                  <p className="font-mono text-xs text-muted-foreground">
                     ctx v{ctx.context_version} ·{" "}
                     {formatLocalDate(ctx.computed_at)}
                   </p>
@@ -642,7 +642,7 @@ function RankLadderSection({
                     {r.tagline}
                   </p>
                 </div>
-                <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                <span className="shrink-0 font-mono text-xs text-muted-foreground">
                   {r.min_xp.toLocaleString()}
                   {r.max_xp !== null ? ` – ${r.max_xp.toLocaleString()}` : "+"}
                 </span>

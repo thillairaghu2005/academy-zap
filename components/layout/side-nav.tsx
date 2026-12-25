@@ -64,7 +64,7 @@ function NavLink({
       {unread ? (
         <span
           aria-hidden="true"
-          className="relative z-[1] rounded px-1 text-[10px] font-semibold text-foreground"
+          className="relative z-[1] rounded px-1 text-xs font-semibold text-foreground"
         >
           New
         </span>

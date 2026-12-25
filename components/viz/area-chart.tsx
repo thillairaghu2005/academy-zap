@@ -84,7 +84,7 @@ export function AreaChart({
         </defs>
       </svg>
       {labels ? (
-        <div className="mt-2 flex justify-between text-[10px] text-muted-foreground">
+        <div className="mt-2 flex justify-between text-xs text-muted-foreground">
           <span>{labels[0]}</span>
           <span>{labels[labels.length - 1]}</span>
         </div>

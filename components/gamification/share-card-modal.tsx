@@ -100,7 +100,7 @@ export function ShareCardModal({
                   <p className="font-display text-small font-bold text-white">
                     ZAPSTERS
                   </p>
-                  <span className="rounded-full border border-white/20 px-2 py-0.5 font-mono text-[9px] text-white/60">
+                  <span className="rounded-full border border-white/20 px-2 py-0.5 font-mono text-xs text-white/60">
                     {data.league_tier ? data.league_tier.toUpperCase() : "UNRANKED"}
                   </span>
                 </div>
@@ -117,10 +117,10 @@ export function ShareCardModal({
                   <CardStat label="Prestige" value={data.prestige_tier > 0 ? `${data.prestige_tier}` : "—"} />
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3">
-                  <span className="flex items-center gap-1 font-mono text-[9px] text-white/50">
+                  <span className="flex items-center gap-1 font-mono text-xs text-white/50">
                     <ShieldCheck className="size-3" /> {data.card_hash}
                   </span>
-                  <span className="font-mono text-[9px] text-white/50">
+                  <span className="font-mono text-xs text-white/50">
                     verify/zapsters
                   </span>
                 </div>
