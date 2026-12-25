@@ -2,15 +2,17 @@
 (fastapi-backend-sop.md §11.3). Rate-limited per §9.2 (the credential-stuffing target).
 """
 
+import secrets
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, Response
+from fastapi.responses import RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from platform_core.core.config import settings
 from platform_core.core.constants import REFRESH_COOKIE_NAME
 from platform_core.core.deps import CurrentUser, DbSession, RedisClient
-from platform_core.core.exceptions import NotAuthenticated
+from platform_core.core.exceptions import NotAuthenticated, OAuthFailed, ResourceNotFound
 from platform_core.core.rate_limiting import CompatibleRateLimiter
 from platform_core.core.rate_limits import AUTH_RATE_LIMIT, REFRESH_RATE_LIMIT
 from platform_core.core.schemas.auth import (
@@ -20,11 +22,13 @@ from platform_core.core.schemas.auth import (
     TokenPair,
 )
 from platform_core.core.schemas.user import UserRead
+from platform_core.core.services import oauth
 from platform_core.core.services.auth import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 _bearer_scheme = HTTPBearer(auto_error=False)
 REFRESH_COOKIE_PATH = "/api/v1/auth"
+OAUTH_COOKIE_NAME = "zapsters_oauth"
 
 _auth_rate_limit = CompatibleRateLimiter(
     times=AUTH_RATE_LIMIT.times,
@@ -95,6 +99,66 @@ async def logout(
 @router.get("/me", response_model=UserRead)
 async def me(current_user: CurrentUser) -> UserRead:
     return UserRead.model_validate(current_user)
+
+
+@router.get("/oauth/providers")
+async def oauth_providers() -> list[str]:
+    return [name for name in oauth.PROVIDERS if oauth.is_configured(name)]
+
+
+@router.get("/oauth/{provider}/start", dependencies=[Depends(_refresh_rate_limit)])
+async def oauth_start(provider: str) -> RedirectResponse:
+    if not oauth.is_configured(provider):
+        raise ResourceNotFound()
+    state, verifier = oauth.new_state()
+    response = RedirectResponse(oauth.authorize_url(provider, state, verifier), status_code=302)
+    # lax, not strict: the cookie must come back on the provider's cross-site redirect.
+    response.set_cookie(
+        OAUTH_COOKIE_NAME,
+        f"{provider}.{state}.{verifier}",
+        max_age=600,
+        path=REFRESH_COOKIE_PATH,
+        secure=settings.is_production,
+        httponly=True,
+        samesite="lax",
+    )
+    return response
+
+
+@router.get("/oauth/{provider}/callback", dependencies=[Depends(_refresh_rate_limit)])
+async def oauth_callback(
+    provider: str,
+    session: DbSession,
+    redis: RedisClient,
+    code: str = "",
+    state: str = "",
+    oauth_cookie: str | None = Cookie(default=None, alias=OAUTH_COOKIE_NAME),
+) -> RedirectResponse:
+    failed = RedirectResponse(f"{settings.FRONTEND_URL}/login?error=oauth", status_code=302)
+    failed.delete_cookie(OAUTH_COOKIE_NAME, path=REFRESH_COOKIE_PATH)
+
+    expected_provider, _, rest = (oauth_cookie or "").partition(".")
+    expected_state, _, verifier = rest.partition(".")
+    if (
+        not oauth.is_configured(provider)
+        or not code
+        or not verifier
+        or expected_provider != provider
+        or not secrets.compare_digest(state.encode(), expected_state.encode())
+    ):
+        return failed
+    try:
+        identity = await oauth.fetch_identity(provider, code, verifier)
+        user = await oauth.sign_in(session, provider, identity)
+    except OAuthFailed:
+        return failed
+
+    # The page that loads next trades this cookie for an access token.
+    _, refresh_token = AuthService(session, redis).issue_tokens(user)
+    response = RedirectResponse(f"{settings.FRONTEND_URL}/dashboard", status_code=302)
+    response.delete_cookie(OAUTH_COOKIE_NAME, path=REFRESH_COOKIE_PATH)
+    _set_refresh_cookie(response, refresh_token)
+    return response
 
 
 def _set_refresh_cookie(response: Response, refresh_token: str) -> None:

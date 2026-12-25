@@ -51,6 +51,11 @@ class EmailAlreadyRegistered(AppError):
     detail = "An account with this email already exists."
 
 
+class OAuthFailed(AppError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    detail = "Sign-in with that provider failed."
+
+
 class TooManyAttempts(AppError):
     status_code = status.HTTP_429_TOO_MANY_REQUESTS
     detail = "Too many attempts. Try again later."

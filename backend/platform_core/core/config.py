@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     JWT_ACCESS_TOKEN_EXPIRE_SECONDS: int = 900  # 15 minutes
     JWT_REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
+    # Google/GitHub sign-in. A provider stays off until both of its values are set.
+    FRONTEND_URL: str = "http://localhost:3000"
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: SecretStr = SecretStr("")
+    GITHUB_CLIENT_ID: str = ""
+    GITHUB_CLIENT_SECRET: SecretStr = SecretStr("")
+
     # CORS — explicit allow-list, never a wildcard combined with credentials
     CORS_ORIGINS: list[str] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]

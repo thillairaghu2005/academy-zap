@@ -31,6 +31,8 @@ async function proxy(request: Request, context: RouteContext): Promise<Response>
       headers,
       body: body && body.byteLength > 0 ? body : undefined,
       cache: "no-store",
+      // OAuth redirects belong to the browser, not the proxy.
+      redirect: "manual",
     });
   } catch (error) {
     console.error("[backend-proxy] upstream request failed", {
@@ -45,12 +47,10 @@ async function proxy(request: Request, context: RouteContext): Promise<Response>
   responseHeaders.delete("content-encoding");
   responseHeaders.delete("content-length");
 
-  const setCookie = responseHeaders.get("set-cookie");
-  if (setCookie) {
-    responseHeaders.set(
-      "set-cookie",
-      setCookie.replace(/Path=\/api\/v1\/auth/gi, "Path=/api/backend/auth"),
-    );
+  // Append one by one: joining several cookies into one header corrupts them.
+  responseHeaders.delete("set-cookie");
+  for (const cookie of response.headers.getSetCookie()) {
+    responseHeaders.append("set-cookie", cookie.replace(/Path=\/api\/v1\/auth/gi, "Path=/api/backend/auth"));
   }
 
   return new Response(response.body, {

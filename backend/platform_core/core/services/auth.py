@@ -56,9 +56,9 @@ class AuthService:
         valid, new_hash = await asyncio.to_thread(
             verify_and_update_password,
             password,
-            user.hashed_password if user else DUMMY_PASSWORD_HASH,
+            (user.hashed_password if user else None) or DUMMY_PASSWORD_HASH,
         )
-        if user is None or not user.is_active or not valid:
+        if user is None or user.hashed_password is None or not user.is_active or not valid:
             raise InvalidCredentials()
         if new_hash:
             user.hashed_password = new_hash
@@ -76,14 +76,16 @@ class AuthService:
 
     def issue_tokens(self, user: User, sid: str | None = None) -> tuple[TokenPair, str]:
         sid = sid or str(uuid.uuid4())
-        access, _ = create_access_token(user_id=user.id, role=Role(user.role), sid=sid)
-        refresh, _ = create_refresh_token(user_id=user.id, sid=sid)
+        access, _ = create_access_token(
+            user_id=user.id, role=Role(user.role), sid=sid, ver=user.token_version
+        )
+        refresh, _ = create_refresh_token(user_id=user.id, sid=sid, ver=user.token_version)
         return TokenPair(access_token=access), refresh
 
     async def refresh(self, refresh_token: str) -> tuple[TokenPair, str]:
         payload = await consume_refresh_token(refresh_token, self._redis)
         user = await self._users.get_by_id(uuid.UUID(str(payload["sub"])))
-        if user is None or not user.is_active:
+        if user is None or not user.is_active or payload.get("ver") != user.token_version:
             raise InvalidCredentials()
         return self.issue_tokens(user, str(payload["sid"]))
 

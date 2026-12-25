@@ -30,7 +30,7 @@ async def authenticate_websocket(
         return None
 
     user = await UserRepository(session).get_by_id(user_id)
-    if user is None or not user.is_active:
+    if user is None or not user.is_active or payload.get("ver") != user.token_version:
         await websocket.close(code=4401)
         return None
     return user

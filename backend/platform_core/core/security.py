@@ -61,21 +61,23 @@ def _encode(
     return token, jti
 
 
-def create_access_token(*, user_id: uuid.UUID, role: Role, sid: str) -> tuple[str, str]:
+def create_access_token(
+    *, user_id: uuid.UUID, role: Role, sid: str, ver: int = 0
+) -> tuple[str, str]:
     return _encode(
         subject=str(user_id),
         token_type=TOKEN_TYPE_ACCESS,
         expires_delta=timedelta(seconds=settings.JWT_ACCESS_TOKEN_EXPIRE_SECONDS),
-        extra_claims={"role": role.value, "sid": sid},
+        extra_claims={"role": role.value, "sid": sid, "ver": ver},
     )
 
 
-def create_refresh_token(*, user_id: uuid.UUID, sid: str) -> tuple[str, str]:
+def create_refresh_token(*, user_id: uuid.UUID, sid: str, ver: int = 0) -> tuple[str, str]:
     return _encode(
         subject=str(user_id),
         token_type=TOKEN_TYPE_REFRESH,
         expires_delta=timedelta(days=settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS),
-        extra_claims={"sid": sid},
+        extra_claims={"sid": sid, "ver": ver},
     )
 
 
