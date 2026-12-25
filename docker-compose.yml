@@ -1,0 +1,98 @@
+# Local development only: `docker compose up`, then http://localhost:3000
+# (API docs: http://localhost:8000/docs). Code is bind-mounted, so edits reload live.
+# The frontend uses demo auth by default (seeded accounts in README.md);
+# `AUTH_MODE=backend docker compose up` points it at the real API instead.
+name: zapsters-dev
+
+x-backend: &backend
+  image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+  working_dir: /app
+  volumes:
+    - ./backend:/app:z
+    - venv:/venv
+  environment:
+    UV_PROJECT_ENVIRONMENT: /venv
+    PYTHONDONTWRITEBYTECODE: "1"
+    ENV: development
+    SECRET_KEY: dev-only-secret-key-never-use-in-production
+    DATABASE_URL: postgresql+asyncpg://zapsters:zapsters@postgres:5432/zapsters
+    REDIS_URL: redis://redis:6379/0
+
+x-after-migrate: &after-migrate
+  migrate:
+    condition: service_completed_successfully
+  redis:
+    condition: service_healthy
+
+services:
+  web:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile --store-dir /pnpm-store && pnpm dev"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    volumes:
+      - .:/app:z
+      # Keep container-built files out of the host checkout.
+      - node_modules:/app/node_modules
+      - next_cache:/app/.next
+      - monaco:/app/public/vs
+      - pnpm_store:/pnpm-store
+    environment:
+      CI: "true"
+      # Slow networks otherwise abort the first install.
+      pnpm_config_fetch_timeout: "600000"
+      pnpm_config_fetch_retries: "5"
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      NEXT_PUBLIC_AUTH_MODE: ${AUTH_MODE:-demo}
+      ZAPSTERS_API_URL: http://api:8000
+
+  api:
+    <<: *backend
+    command: /venv/bin/uvicorn main:app --reload --host 0.0.0.0 --port 8000
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on: *after-migrate
+
+  # Processes events (XP, streaks, leaderboard). No auto-reload: `docker compose restart worker`.
+  worker:
+    <<: *backend
+    command: /venv/bin/arq platform_core.bus.worker.WorkerSettings
+    depends_on: *after-migrate
+
+  # Runs once per `up`: installs Python deps and applies database migrations.
+  migrate:
+    <<: *backend
+    command: sh -c "uv sync --frozen --no-install-project && /venv/bin/alembic upgrade head"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: timescale/timescaledb:2.17.2-pg16
+    environment:
+      POSTGRES_USER: zapsters
+      POSTGRES_PASSWORD: zapsters
+      POSTGRES_DB: zapsters
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # -h forces TCP, so the temporary init-time server doesn't count as ready.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U zapsters -d zapsters"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  node_modules:
+  next_cache:
+  monaco:
+  pnpm_store:
+  venv:
+  postgres_data:

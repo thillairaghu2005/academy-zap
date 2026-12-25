@@ -20,6 +20,7 @@ dependencies = [
     "redis[hiredis]>=5.0",
     "pwdlib[argon2]>=0.2",
     "pyjwt>=2.9,<3",
+    "cryptography>=43",
     # 0.1.6 is the Redis-backed release. Its route scan is not compatible with FastAPI's
     # newer nested router entries, so platform_core.core.rate_limiting wraps that dependency
     # without changing its Redis/Lua enforcement semantics.
