@@ -310,10 +310,10 @@ from typing import Iterator, Dict, Any, Optional
 
 # Standard OpenSSH auth.log pattern with named capture groups
 AUTH_FAILED_PATTERN = re.compile(
-    r'^(?P<timestamp>[A-Z][a-z]{2}\s+\d+\s+\d{2}:\d{2}:\d{2})\s+'
-    r'(?P<hostname>[\w\.\-]+)\s+sshd\[(?P<pid>\d+)\]:\s+'
-    r'Failed password for (?:invalid user )?(?P<username>[\w\.\-]+)\s+'
-    r'from (?P<source_ip>\d{1,3}(?:\.\d{1,3}){3})\s+port\s+(?P<port>\d+)'
+    r'^(?P<timestamp>[A-Z][a-z]{2}\\s+\\d+\\s+\\d{2}:\\d{2}:\\d{2})\\s+'
+    r'(?P<hostname>[\\w\\.\\-]+)\\s+sshd\\[(?P<pid>\\d+)\\]:\\s+'
+    r'Failed password for (?:invalid user )?(?P<username>[\\w\\.\\-]+)\\s+'
+    r'from (?P<source_ip>\\d{1,3}(?:\\.\\d{1,3}){3})\\s+port\\s+(?P<port>\\d+)'
 )
 
 def parse_auth_line(line: str) -> Optional[Dict[str, Any]]:

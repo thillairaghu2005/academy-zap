@@ -412,7 +412,7 @@ export function getLabScenario(course: Course, lesson: CourseLesson): LabScenari
   const region = hash % 2 === 0 ? "us-east-1 (N. Virginia)" : "eu-west-1 (Ireland)";
 
   return {
-    scenarioTitle: `Hands-on Lab: ${lesson.title}`,
+    scenarioTitle: `Hands-on Lab: ${lesson.title.replace(/^Lab:\s*/, "")}`,
     region,
     architectureSummary: `In this lab, you configure, audit, and validate cloud infrastructure resources according to the principle of least privilege and strict telemetry standards.`,
     topologyNodes: [

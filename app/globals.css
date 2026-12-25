@@ -487,3 +487,8 @@
     transform: translateY(-61.2px);
   }
 }
+
+/* Code stays monospace; --font-mono is the body font because labels use it. Unlayered so it beats utilities. */
+code, pre, kbd, samp {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}

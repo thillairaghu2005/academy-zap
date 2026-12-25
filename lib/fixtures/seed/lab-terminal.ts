@@ -96,10 +96,10 @@ export class MockLabSocket {
     const lab = MOCK_LABS_BY_ID.get(this.session.lab_id);
     const labTitle = lab?.title ?? "Unknown Lab";
     return [
-      `\x1b[1;32mZapsters Virtual Lab\x1b[0m — ${labTitle}`,
-      `Session \x1b[2m${this.session.session_id}\x1b[0m · isolated network · egress denied`,
-      `Type \x1b[1mhelp\x1b[0m for available commands. Objectives are checked by the demo service.`,
-      ``,
+      `\x1b[1;32mZapsters Virtual Lab\x1b[0m — ${labTitle}\r\n`,
+      `Session \x1b[2m${this.session.session_id}\x1b[0m · isolated network · egress denied\r\n`,
+      `Type \x1b[1mhelp\x1b[0m for available commands. Objectives are checked by the demo service.\r\n`,
+      `\r\n`,
     ];
   }
 
