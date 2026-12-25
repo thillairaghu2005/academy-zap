@@ -281,6 +281,8 @@ async def test_course_detail_does_not_expose_non_preview_lesson_bodies(
 ) -> None:
     course, preview_lesson, locked_lesson = await _course_with_lessons(db_session)
 
+    token = await register_and_login(client, "cd0@example.com")
+    client.headers["Authorization"] = f"Bearer {token}"
     response = await client.get(f"/api/v1/courses/{course.id}")
 
     assert response.status_code == 200

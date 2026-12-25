@@ -32,7 +32,9 @@ async def list_courses(
 
 
 @router.get("/courses/{course_id}", response_model=Course)
-async def get_course(course_id: uuid.UUID, session: DbSession) -> Course:
+async def get_course(
+    course_id: uuid.UUID, session: DbSession, _current_user: CurrentUser
+) -> Course:
     return await CourseService(session).get_course(course_id)
 
 

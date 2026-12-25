@@ -39,3 +39,39 @@ jobs:
       - name: Dependency audit (track only)
         continue-on-error: true
         run: pnpm audit --prod
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: zapsters
+          POSTGRES_PASSWORD: zapsters
+          POSTGRES_DB: zapsters
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U zapsters" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      SECRET_KEY: ci-only-secret-key-that-is-at-least-32-chars
+      DATABASE_URL: postgresql+asyncpg://zapsters:zapsters@localhost:5432/zapsters
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --extra dev --frozen
+      - run: uv run ruff check .
+      - run: uv run mypy .
+      - run: uv run lint-imports
+      - run: uv run alembic upgrade head
+      # The judge sandbox tests run real containers from this pinned image.
+      - run: docker pull "$(sed -n 's/^JUDGE_SANDBOX_IMAGE=//p' .env.example)"
+      - run: uv run pytest -q

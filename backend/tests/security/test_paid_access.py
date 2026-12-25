@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from commerce import access
 from judge.models import Problem
+from platform_core.core.rbac import Role
 from platform_core.core.repositories.user import UserRepository
 from tests.conftest import register_and_login
 
@@ -52,3 +53,35 @@ async def test_paid_problem_follows_the_entitlement(
     await access.grant(db_session, user.id, product, kind="plan", expires_at=past)
     await db_session.commit()
     assert await status() == 403
+
+
+@pytest.mark.asyncio
+async def test_admin_cannot_manage_admins_and_guests_get_no_content(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    db_session.add(
+        Problem(id=uuid.uuid4(), slug="hid", title="Hid", difficulty="easy", statement="Secret.")
+    )
+    admin_token = await register_and_login(client, "plain-admin@example.com")
+    await register_and_login(client, "boss@example.com")
+    users = UserRepository(db_session)
+    admin = await users.get_by_email("plain-admin@example.com")
+    boss = await users.get_by_email("boss@example.com")
+    assert admin is not None and boss is not None
+    admin.role, boss.role = Role.ADMIN, Role.SUPER_ADMIN
+    await db_session.commit()
+    headers = {"Authorization": f"Bearer {admin_token}"}
+
+    for user_id, body in (
+        (boss.id, {"is_active": False}),
+        (admin.id, {"role": "super_admin"}),
+    ):
+        response = await client.patch(
+            f"/api/v1/admin/users/{user_id}", json=body, headers=headers
+        )
+        assert response.status_code == 403
+
+    listed = await client.get("/api/v1/problems")
+    assert listed.status_code == 200
+    assert all(item["statement"] == "" for item in listed.json())
+    assert (await client.get(f"/api/v1/courses/{uuid.uuid4()}")).status_code == 401

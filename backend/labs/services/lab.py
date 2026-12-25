@@ -26,7 +26,12 @@ class LabService:
 
     async def list_labs(self, *, limit: int = 50, offset: int = 0) -> list[Lab]:
         rows = await self._repo.list_all(limit=limit, offset=offset)
-        return [self._to_contract(row) for row in rows]
+        # Guests see the list, so objective hints are left out.
+        labs = [self._to_contract(row) for row in rows]
+        for lab in labs:
+            for objective in lab.objectives:
+                objective.hints = []
+        return labs
 
     async def get_lab(self, identifier: str, *, user_id: uuid.UUID) -> LabDetail:
         """Resolve a lab slug-first, with UUID fallback (B6 + foundation compatibility).

@@ -16,7 +16,13 @@ class ProblemService:
 
     async def list_problems(self, *, limit: int = 50, offset: int = 0) -> list[Problem]:
         rows = await self._repo.list_all(limit=limit, offset=offset)
-        return [await self._to_contract(row, include_samples=False) for row in rows]
+        # Guests see the list, so it carries no problem content.
+        return [
+            (await self._to_contract(row, include_samples=False)).model_copy(
+                update={"statement": "", "constraints": [], "starter_code": ""}
+            )
+            for row in rows
+        ]
 
     async def get_problem(self, problem_id: uuid.UUID, *, user_id: uuid.UUID) -> Problem:
         row = await self._repo.get_by_id(problem_id)

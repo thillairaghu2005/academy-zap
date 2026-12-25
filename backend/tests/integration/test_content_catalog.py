@@ -9,6 +9,7 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from content.models import Course, Lesson, Module
+from tests.conftest import register_and_login
 
 
 @pytest.mark.asyncio
@@ -68,6 +69,8 @@ async def test_get_course_returns_syllabus(client: AsyncClient, db_session: Asyn
     db_session.add_all([course, module, lesson])
     await db_session.commit()
 
+    token = await register_and_login(client, "cd0@example.com")
+    client.headers["Authorization"] = f"Bearer {token}"
     response = await client.get(f"/api/v1/courses/{course_id}")
 
     assert response.status_code == 200
@@ -77,6 +80,8 @@ async def test_get_course_returns_syllabus(client: AsyncClient, db_session: Asyn
 
 @pytest.mark.asyncio
 async def test_get_course_404s_for_an_unknown_id(client: AsyncClient) -> None:
+    token = await register_and_login(client, "cd1@example.com")
+    client.headers["Authorization"] = f"Bearer {token}"
     response = await client.get(f"/api/v1/courses/{uuid.uuid4()}")
     assert response.status_code == 404
 
@@ -96,6 +101,8 @@ async def test_get_course_does_not_expose_a_draft(
     db_session.add(draft)
     await db_session.commit()
 
+    token = await register_and_login(client, "cd2@example.com")
+    client.headers["Authorization"] = f"Bearer {token}"
     response = await client.get(f"/api/v1/courses/{draft.id}")
 
     assert response.status_code == 404
