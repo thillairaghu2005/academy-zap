@@ -64,7 +64,7 @@ export function PlayerNotes({
           htmlFor={`note-${lessonId}`}
           className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"
         >
-          <StickyNote className="size-4 text-primary" />
+          <StickyNote className="size-4" />
           Timestamped Notes
         </label>
         <span className="text-caption text-muted-foreground">
@@ -97,12 +97,12 @@ export function PlayerNotes({
               <div className="flex items-start justify-between gap-2">
                 <button 
                   onClick={() => onSeek && onSeek(note.timeSeconds)}
-                  className="flex items-center gap-1 rounded border border-border bg-secondary px-1.5 py-0.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+                  className="flex min-h-11 items-center gap-1 rounded-md border border-border bg-secondary px-1.5 py-0.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
                 >
                   <Clock className="size-3 text-foreground" />
                   {Math.floor(note.timeSeconds / 60)}:{Math.floor(note.timeSeconds % 60).toString().padStart(2, "0")}
                 </button>
-                <button onClick={() => deleteNote(note.id)} className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-opacity">
+                <button type="button" aria-label="Delete note" onClick={() => deleteNote(note.id)} className="grid size-11 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
                   <Trash2 className="size-3.5" />
                 </button>
               </div>

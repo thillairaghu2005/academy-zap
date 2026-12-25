@@ -124,15 +124,15 @@ function CodeBlock({ className, children }: { className?: string; children?: Rea
   };
 
   return (
-    <div className="my-5 overflow-hidden rounded-xl border border-border bg-[#0d1117] text-xs shadow-xs">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border/40 bg-[#161b22] text-xs">
+    <div className="my-5 overflow-hidden rounded-md border border-border bg-[#0d1117] text-xs">
+      <div className="flex items-center justify-between px-4 py-1 border-b border-border/40 bg-[#161b22] text-xs">
         <span className="font-semibold uppercase tracking-wider font-mono text-slate-300">
           {lang || "CODE"}
         </span>
         <button
           type="button"
           onClick={onCopy}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-sans font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-md text-xs font-sans font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
           aria-label="Copy code snippet"
         >
           {copied ? <CheckCheck className="size-3.5 text-white" /> : <Copy className="size-3.5" />}
@@ -155,7 +155,7 @@ function SkillBuildArticleBody({ lesson, course }: { lesson: CourseLesson; cours
   const body = content.body || lesson.preview_body?.trim();
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-xs space-y-6">
+    <div className="rounded-2xl border border-border bg-card p-6 sm:p-10 space-y-6">
       {/* Lesson Header */}
       <div>
         <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
@@ -279,32 +279,31 @@ function SkillBuildLabSandbox({
   return (
     <div className="space-y-6">
       {/* Sandbox Status Bar */}
-      <div className="rounded-xl border border-border bg-neutral-950 p-4 text-white flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div className="rounded-xl border border-border bg-card p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white uppercase tracking-wider">
+              <span className="text-xs font-bold text-foreground uppercase tracking-wider">
                 Simulated Browser Sandbox
               </span>
-              <Badge variant="outline" className="text-xs border-neutral-700 text-neutral-200 bg-neutral-900">
+              <Badge variant="outline" className="text-xs">
                 Simulated Session
               </Badge>
             </div>
-            <p className="text-xs text-neutral-400 font-mono mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Environment: {labData.region} · Runs locally in browser (distinct from live infrastructure)
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 text-xs">
-          <span className="text-neutral-400">
+          <span className="text-muted-foreground">
             Tasks: {completedTasks.size}/{labData.tasks.length}
           </span>
           <Button
             size="sm"
             variant="outline"
-            onClick={handleValidateLab}
-            className="text-xs border-neutral-700 bg-neutral-900 text-white hover:bg-neutral-800 gap-1.5"
+            onClick={handleValidateLab} className="gap-1.5"
           >
             <ShieldCheck className="size-3.5" />
             Validate Lab
@@ -313,7 +312,7 @@ function SkillBuildLabSandbox({
       </div>
 
       {/* Lab Overview Card */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div>
           <Badge variant="outline" className="text-xs uppercase border-border bg-secondary text-foreground mb-2">
             Hands-on Lab Exercise
@@ -348,7 +347,7 @@ function SkillBuildLabSandbox({
 
         {/* Step-by-Step Task Checklist */}
         <div className="space-y-3 pt-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-foreground">
               Step-by-Step Lab Tasks ({completedTasks.size} of {labData.tasks.length} Completed)
             </span>
@@ -361,11 +360,14 @@ function SkillBuildLabSandbox({
             {labData.tasks.map((task) => {
               const isDone = completedTasks.has(task.id);
               return (
-                <div
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={isDone}
                   key={task.id}
                   onClick={() => toggleTask(task.id)}
                   className={cn(
-                    "flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors",
+                    "flex w-full items-start gap-3 p-3.5 rounded-xl border text-left cursor-pointer transition-colors",
                     isDone
                       ? "border-border bg-secondary/40 text-foreground"
                       : "border-border bg-surface-1 hover:bg-surface-2/60 text-muted-foreground",
@@ -381,7 +383,7 @@ function SkillBuildLabSandbox({
                   >
                     <Check className="size-3.5 stroke-[3]" />
                   </div>
-                  <div className="space-y-1 flex-1">
+                  <div className="min-w-0 space-y-1 flex-1">
                     <p className={cn("text-xs sm:text-sm font-semibold", isDone ? "text-foreground" : "text-foreground/90")}>
                       {task.title}
                     </p>
@@ -391,24 +393,24 @@ function SkillBuildLabSandbox({
                     {task.cliHint && (
                       <div className="pt-1 flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
                         <Terminal className="size-3" />
-                        <code>{task.cliHint}</code>
+                        <code className="min-w-0 break-all">{task.cliHint}</code>
                       </div>
                     )}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
         </div>
 
         {/* Embedded Interactive Web Terminal / Cloud Shell */}
-        <div className="rounded-xl border border-slate-800 bg-slate-950 overflow-hidden shadow-lg mt-4">
-          <div className="flex items-center justify-between bg-slate-900 px-4 py-2.5 border-b border-slate-800 text-xs text-slate-300">
-            <div className="flex items-center gap-2 font-mono">
-              <Terminal className="size-3.5 text-foreground" />
+        <div className="rounded-md border border-slate-800 bg-slate-950 overflow-hidden mt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 px-4 py-2.5 border-b border-slate-800 text-xs text-slate-300">
+            <div className="flex min-w-0 items-center gap-2 font-mono break-all">
+              <Terminal className="size-3.5 shrink-0" />
               <span>cloudshell@zapsters-sandbox:~$ {activeCommand}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-slate-400">Click runnable command:</span>
               <div className="flex gap-1.5">
                 {labData.cliSamples.map((s, idx) => (
@@ -416,7 +418,7 @@ function SkillBuildLabSandbox({
                     key={idx}
                     type="button"
                     onClick={() => runCommand(s.command, s.output)}
-                    className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 hover:text-white border border-slate-700 transition-colors"
+                    className="min-h-11 px-3 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 hover:text-white border border-slate-700 transition-colors"
                   >
                     CMD {idx + 1}
                   </button>
@@ -436,8 +438,7 @@ function SkillBuildLabSandbox({
             Complete the steps above and check the verification button to record progress.
           </p>
           <Button
-            onClick={handleValidateLab}
-            className="font-bold text-xs gap-1.5"
+            onClick={handleValidateLab} className="gap-1.5"
           >
             <ShieldCheck className="size-4" />
             {labVerified ? "Lab Completed & Verified" : "Run Automated Verification Check"}
@@ -515,7 +516,7 @@ function SkillBuildKnowledgeCheck({
   return (
     <div className="space-y-6">
       {/* Assessment Header Card */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {isFinal ? <Award className="size-7 text-primary shrink-0" /> : <Lightbulb className="size-7 text-primary shrink-0" />}
@@ -573,7 +574,7 @@ function SkillBuildKnowledgeCheck({
           const isCorrect = selected === q.correctIndex;
 
           return (
-            <div key={q.id} className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+            <div key={q.id} className="rounded-2xl border border-border bg-card p-6 space-y-4">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span className="font-semibold text-primary uppercase tracking-wider">
                   Question {qIndex + 1} of {questions.length} · {q.domain}
@@ -678,7 +679,7 @@ function SkillBuildKnowledgeCheck({
       </div>
 
       {/* Assessment Action Strip */}
-      <div className="p-5 rounded-2xl border border-border bg-card flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div className="p-5 rounded-2xl border border-border bg-card flex flex-wrap items-center justify-between gap-4">
         <div>
           {revealed ? (
             <div className="space-y-0.5">
@@ -705,7 +706,7 @@ function SkillBuildKnowledgeCheck({
 
         <div className="flex items-center gap-2">
           {revealed ? (
-            <Button variant="outline" size="sm" onClick={handleReset} className="text-xs gap-1.5">
+            <Button variant="outline" size="sm" onClick={handleReset} className="gap-1.5">
               <RefreshCw className="size-3.5" />
               Retake Assessment
             </Button>
@@ -714,7 +715,7 @@ function SkillBuildKnowledgeCheck({
               size="sm"
               onClick={handleCheck}
               disabled={answeredCount < questions.length}
-              className="font-bold text-xs gap-1.5 shadow-sm"
+              className="gap-1.5"
             >
               <CheckCircle2 className="size-4" />
               Submit & Check Answers
@@ -740,7 +741,7 @@ export function PlayerClient({ course }: { course: Course }) {
   const [pickedLessonId, setPickedLessonId] = React.useState<string | null>(null);
   const [collapsedSections, setCollapsedSections] = React.useState<Record<string, boolean>>({});
   const [lessonSearch, setLessonSearch] = React.useState("");
-  const [sidebarOpen, setSidebarOpen] = React.useState(true);
+  const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [certificateOpen, setCertificateOpen] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState<"content" | "overview" | "lab" | "quiz" | "resources" | "notes">("content");
 
@@ -1051,10 +1052,10 @@ export function PlayerClient({ course }: { course: Course }) {
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href={`/courses/${course.id}`}
-            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium shrink-0"
+            className="inline-flex min-h-11 min-w-11 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium shrink-0"
           >
-            <ArrowLeft className="size-3.5" />
-            <span className="hidden md:inline font-semibold">Course Overview</span>
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            <span className="sr-only md:not-sr-only font-semibold">Course Overview</span>
           </Link>
           <span className="text-border">/</span>
           <div className="flex items-center gap-2 truncate text-xs">
@@ -1085,18 +1086,16 @@ export function PlayerClient({ course }: { course: Course }) {
           <Button
             size="sm"
             variant={activeTab === "overview" ? "default" : "outline"}
-            onClick={() => setActiveTab(activeTab === "overview" ? "content" : "overview")}
-            className="text-xs gap-1.5"
+            onClick={() => setActiveTab(activeTab === "overview" ? "content" : "overview")} className="gap-1.5"
           >
             <Info className="size-3.5" />
-            <span className="hidden md:inline">Course Info</span>
+            <span className="sr-only md:not-sr-only">Course Info</span>
           </Button>
 
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => setSidebarOpen((prev) => !prev)}
-            className="text-xs lg:hidden"
+            onClick={() => setSidebarOpen((prev) => !prev)} className="lg:hidden"
             aria-label="Toggle curriculum navigation"
           >
             {sidebarOpen ? <X className="size-4" /> : <Layers className="size-4" />}
@@ -1126,8 +1125,8 @@ export function PlayerClient({ course }: { course: Course }) {
         {/* Left Drawer / Table of Contents (Pinned Sidebar) */}
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-40 flex w-[calc(100vw-2.5rem)] max-w-80 flex-col border-r border-border bg-card transition-transform duration-200 lg:static lg:w-[340px] lg:max-w-none lg:h-full lg:translate-x-0 shrink-0",
-            sidebarOpen ? "translate-x-0" : "-translate-x-full",
+            "fixed inset-y-0 left-0 z-40 flex w-[calc(100vw-2.5rem)] max-w-80 flex-col border-r border-border bg-card transition-[transform,visibility] duration-200 motion-reduce:transition-none lg:static lg:w-[340px] lg:max-w-none lg:h-full lg:translate-x-0 shrink-0",
+            sidebarOpen ? "translate-x-0" : "-translate-x-full max-lg:invisible",
           )}
         >
           {/* Drawer Header with Course Code & Progress */}
@@ -1153,13 +1152,14 @@ export function PlayerClient({ course }: { course: Course }) {
           {/* Search Box */}
           <div className="shrink-0 p-3 border-b border-border bg-surface-1">
             <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
+              <Search className="absolute left-2.5 top-3.5 size-3.5 text-muted-foreground" />
               <input
-                type="text"
+                type="search"
+                aria-label="Search topics and labs"
                 placeholder="Search topics & labs..."
                 value={lessonSearch}
                 onChange={(e) => setLessonSearch(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-border bg-card text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                className="h-11 w-full pl-8 pr-3 rounded-md border border-input bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
           </div>
@@ -1223,12 +1223,12 @@ export function PlayerClient({ course }: { course: Course }) {
                               setActiveTab("content");
                               if (window.innerWidth < 1024) setSidebarOpen(false);
                               if (typeof window !== "undefined") {
-                                window.scrollTo({ top: 0, behavior: "smooth" });
+                                window.scrollTo({ top: 0, behavior: "auto" });
                               }
-                              mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+                              mainRef.current?.scrollTo({ top: 0, behavior: "auto" });
                             }}
                             className={cn(
-                              "w-full flex items-center justify-between p-3 text-left transition-colors text-xs relative",
+                              "w-full flex min-h-11 items-center justify-between p-3 text-left transition-colors text-xs relative",
                               active
                                 ? "bg-primary/10 text-foreground font-semibold before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-primary"
                                 : "text-muted-foreground hover:bg-surface-2 hover:text-foreground",
@@ -1264,7 +1264,7 @@ export function PlayerClient({ course }: { course: Course }) {
                 /* QUIZ / FINAL ASSESSMENT VIEW */
                 isFinalAssessment && !areAllPriorModulesComplete ? (
                   /* Prerequisite locked gate for Final Assessment */
-                  <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-5 shadow-xs">
+                  <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-5">
                     <div className="flex items-start gap-4">
                       <ShieldCheck className="size-6 text-foreground shrink-0 mt-0.5" />
                       <div className="space-y-1.5 flex-1">
@@ -1301,11 +1301,10 @@ export function PlayerClient({ course }: { course: Course }) {
                             setPickedLessonId(firstIncompleteLesson.id);
                             setActiveTab("content");
                             if (typeof window !== "undefined") {
-                              window.scrollTo({ top: 0, behavior: "smooth" });
+                              window.scrollTo({ top: 0, behavior: "auto" });
                             }
-                            mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-                          }}
-                          className="font-bold text-xs gap-1.5"
+                            mainRef.current?.scrollTo({ top: 0, behavior: "auto" });
+                          }} className="h-auto min-h-11 max-w-full shrink gap-1.5 whitespace-normal py-2 text-left"
                         >
                           <span>Resume Incomplete Topics ({firstIncompleteLesson.title})</span>
                           <ArrowRight className="size-3.5" />
@@ -1334,9 +1333,9 @@ export function PlayerClient({ course }: { course: Course }) {
                           setPickedLessonId(lessonId);
                           setActiveTab("content");
                           if (typeof window !== "undefined") {
-                            window.scrollTo({ top: 0, behavior: "smooth" });
+                            window.scrollTo({ top: 0, behavior: "auto" });
                           }
-                          mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+                          mainRef.current?.scrollTo({ top: 0, behavior: "auto" });
                         }}
                       />
                     </div>
@@ -1368,7 +1367,7 @@ export function PlayerClient({ course }: { course: Course }) {
 
                   {activeTab === "resources" && (
                     <div className="space-y-6">
-                      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+                      <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
                         <div className="flex items-center gap-2 text-foreground font-bold text-base">
                           <Download className="size-5 text-foreground" />
                           <h3>Course Resources, Whitepapers & Cheatsheets</h3>
@@ -1387,7 +1386,7 @@ export function PlayerClient({ course }: { course: Course }) {
                                 Comprehensive CLI commands & security architecture notes.
                               </p>
                             </div>
-                            <Button size="sm" variant="outline" onClick={downloadResources} className="text-xs shrink-0">
+                            <Button size="sm" variant="outline" onClick={downloadResources} className="shrink-0">
                               <Download className="size-3.5 mr-1" />
                               Download
                             </Button>
@@ -1402,7 +1401,7 @@ export function PlayerClient({ course }: { course: Course }) {
                                 Verification checklist for IAM, S3, and workload policies.
                               </p>
                             </div>
-                            <Button size="sm" variant="outline" onClick={downloadResources} className="text-xs shrink-0">
+                            <Button size="sm" variant="outline" onClick={downloadResources} className="shrink-0">
                               <Download className="size-3.5 mr-1" />
                               Download
                             </Button>
@@ -1442,7 +1441,7 @@ export function PlayerClient({ course }: { course: Course }) {
 
               {/* Course Complete Milestone Banner */}
               {isCourseComplete && (
-                <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
+                <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-4">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <Badge variant="outline" className="text-xs border-border bg-secondary text-foreground font-bold mb-2">
@@ -1459,11 +1458,11 @@ export function PlayerClient({ course }: { course: Course }) {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <Button variant="default" className="text-xs" onClick={() => setCertificateOpen(true)}>
+                    <Button variant="default" onClick={() => setCertificateOpen(true)}>
                       <Award className="size-3.5 mr-1.5" />
                       View &amp; Download Certificate
                     </Button>
-                    <Button variant="outline" asChild className="text-xs">
+                    <Button variant="outline" asChild>
                       <Link href="/courses">Explore More Courses <ArrowRight className="size-3.5 ml-1" /></Link>
                     </Button>
                   </div>
@@ -1489,11 +1488,10 @@ export function PlayerClient({ course }: { course: Course }) {
                       setPickedLessonId(previousLesson.id);
                       setActiveTab("content");
                       if (typeof window !== "undefined") {
-                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        window.scrollTo({ top: 0, behavior: "auto" });
                       }
-                      mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="text-xs gap-1.5"
+                      mainRef.current?.scrollTo({ top: 0, behavior: "auto" });
+                    }} className="gap-1.5"
                   >
                     <ArrowLeft className="size-3.5" />
                     Previous Topic
@@ -1528,11 +1526,10 @@ export function PlayerClient({ course }: { course: Course }) {
                         setPickedLessonId(nextLesson.id);
                         setActiveTab("content");
                         if (typeof window !== "undefined") {
-                          window.scrollTo({ top: 0, behavior: "smooth" });
+                          window.scrollTo({ top: 0, behavior: "auto" });
                         }
-                        mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className="font-bold text-xs gap-1.5"
+                        mainRef.current?.scrollTo({ top: 0, behavior: "auto" });
+                      }} className="gap-1.5"
                     >
                       <span>Next Topic</span>
                       <ArrowRight className="size-3.5" />
@@ -1541,8 +1538,7 @@ export function PlayerClient({ course }: { course: Course }) {
                     <Button
                       size="sm"
                       variant="outline"
-                      asChild
-                      className="font-bold text-xs gap-1.5"
+                      asChild className="gap-1.5"
                     >
                       <Link href="/courses">
                         <span>Browse Courses</span>

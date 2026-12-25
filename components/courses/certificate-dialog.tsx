@@ -167,7 +167,7 @@ export function CertificateDialog({
             <Share2 className="size-3.5" />
             Share
           </Button>
-          <Button variant="gradient" size="sm" onClick={downloadCertificate}>
+          <Button size="sm" onClick={downloadCertificate}>
             <Download className="size-3.5" />
             Download certificate
           </Button>
