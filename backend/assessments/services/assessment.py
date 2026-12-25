@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from assessments.models import Assessment as AssessmentModel
 from assessments.repositories.assessment import AssessmentRepository
 from assessments.services.access import get_accessible_assessment
+from commerce.access import has_access
 from content.read_api import get_published_course, is_enrolled
 from platform_core.contracts.assessments import Assessment, AssessmentQuestion
 
@@ -32,6 +33,11 @@ class AssessmentService:
             if course is None:
                 continue
             if not await is_enrolled(self._session, row.course_id, user_id):
+                continue
+            # The list carries the questions too, so it needs the same paid check as detail.
+            if not await has_access(
+                self._session, user_id, free=course.price_cents == 0, product_id=course.id
+            ):
                 continue
             accessible.append(self._to_contract(row))
         return accessible

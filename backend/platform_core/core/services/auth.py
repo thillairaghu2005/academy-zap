@@ -60,13 +60,15 @@ class AuthService:
         )
         if user is None or user.hashed_password is None or not user.is_active or not valid:
             raise InvalidCredentials()
+        await self._redis.delete(f"login:email:{email.lower()}")
         if new_hash:
             user.hashed_password = new_hash
             await self._session.commit()
         return user
 
     async def _throttle_email(self, email: str) -> None:
-        """Per-account limit, so rotating source IPs does not help a password guesser."""
+        """Per-account limit on failures (a success clears it), so rotating source IPs does not
+        help a password guesser."""
         key = f"login:email:{email}"
         attempts = await self._redis.incr(key)
         if attempts == 1:

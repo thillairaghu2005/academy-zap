@@ -7,7 +7,9 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from assessments.models import Assessment
 from commerce import access
+from content.models import Course, Enrollment
 from judge.models import Problem
 from platform_core.core.rbac import Role
 from platform_core.core.repositories.user import UserRepository
@@ -85,3 +87,43 @@ async def test_admin_cannot_manage_admins_and_guests_get_no_content(
     assert listed.status_code == 200
     assert all(item["statement"] == "" for item in listed.json())
     assert (await client.get(f"/api/v1/courses/{uuid.uuid4()}")).status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_assessment_list_hides_questions_without_paid_access(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    course = Course(
+        id=uuid.uuid4(),
+        title="Paid course",
+        category="c",
+        level="beginner",
+        price_cents=100,
+        status="published",
+        instructor_user_id=uuid.uuid4(),
+    )
+    assessment = Assessment(
+        id=uuid.uuid4(),
+        course_id=course.id,
+        slug="paid-quiz",
+        title="Quiz",
+        category="c",
+        status="published",
+    )
+    db_session.add_all([course, assessment])
+    token = await register_and_login(client, "refunded@example.com")
+    user = await UserRepository(db_session).get_by_email("refunded@example.com")
+    assert user is not None
+    db_session.add(Enrollment(course_id=course.id, user_id=user.id))
+    await db_session.commit()
+
+    async def listed() -> int:
+        response = await client.get(
+            "/api/v1/assessments", headers={"Authorization": f"Bearer {token}"}
+        )
+        return len(response.json())
+
+    assert await listed() == 0
+    await access.grant(db_session, user.id, course.id, kind="course")
+    await db_session.commit()
+    assert await listed() == 1
