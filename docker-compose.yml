@@ -40,6 +40,9 @@ services:
       - pnpm_store:/pnpm-store
     environment:
       CI: "true"
+      # Slow networks otherwise abort the first install.
+      pnpm_config_fetch_timeout: "600000"
+      pnpm_config_fetch_retries: "5"
       COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
       NEXT_PUBLIC_AUTH_MODE: ${AUTH_MODE:-demo}
       ZAPSTERS_API_URL: http://api:8000
