@@ -121,7 +121,7 @@ export function ProfileTranscript({ learnerName: _learnerName }: { learnerName: 
             Learning Record &amp; Transcript
           </h3>
           <p className="text-xs text-muted-foreground">
-            Generated exclusively from verified course completions, passed assessments, and completed lab sessions.
+            From completed courses, passed assessments and labs.
           </p>
         </div>
 
@@ -131,7 +131,6 @@ export function ProfileTranscript({ learnerName: _learnerName }: { learnerName: 
             size="sm"
             onClick={() => window.print()}
             disabled={records.length === 0}
-            className="h-8 gap-1.5 text-xs font-semibold"
           >
             <Printer className="size-3.5" />
             Print
@@ -141,7 +140,6 @@ export function ProfileTranscript({ learnerName: _learnerName }: { learnerName: 
             size="sm"
             onClick={() => window.print()}
             disabled={records.length === 0}
-            className="h-8 gap-1.5 text-xs font-semibold"
           >
             <Download className="size-3.5" />
             Export PDF
@@ -163,7 +161,7 @@ export function ProfileTranscript({ learnerName: _learnerName }: { learnerName: 
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-left text-xs">
-            <thead className="bg-surface-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <thead className="bg-surface-2 text-xs font-semibold text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Module / Credential</th>
                 <th className="px-4 py-3">Format</th>
@@ -183,7 +181,7 @@ export function ProfileTranscript({ learnerName: _learnerName }: { learnerName: 
                     <p className="mt-0.5 text-xs text-muted-foreground">{record.provider}</p>
                   </td>
                   <td className="px-4 py-3.5">
-                    <Badge variant="outline" className="text-xs uppercase">
+                    <Badge variant="outline" className="text-xs">
                       {record.type}
                     </Badge>
                   </td>

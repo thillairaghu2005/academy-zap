@@ -80,9 +80,8 @@ export function ProfilePageClient() {
   return (
     <PageContainer>
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Your learning identity</p>
         <h1 className="font-display text-h1">Profile</h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">Tune the signals that shape your recommendations and show the community what you are working toward.</p>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">Your goals, skills and progress.</p>
       </div>
 
       <div className="mt-8 flex flex-col lg:flex-row gap-6 items-start">
@@ -90,8 +89,8 @@ export function ProfilePageClient() {
         <div className="w-full lg:w-[320px] xl:w-[360px] shrink-0 flex flex-col gap-4">
           {/* Profile Card */}
           <Card className="flex flex-col">
-            <CardContent className="flex flex-col items-center gap-4 p-6 text-center">
-              <Avatar className="size-24 border-4 border-background shadow-md">
+            <CardContent className="flex flex-col items-center gap-4 p-6 text-center sm:p-6">
+              <Avatar className="size-24 border-4 border-background">
                 {profile.avatar_url ? <AvatarImage src={profile.avatar_url} alt="" /> : null}
                 <AvatarFallback className="text-xl">{getInitials(profile.display_name)}</AvatarFallback>
               </Avatar>
@@ -132,7 +131,7 @@ export function ProfilePageClient() {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 min-w-0 flex flex-col gap-6">
+        <div className="flex w-full min-w-0 flex-1 flex-col gap-6">
           {/* Profile Completion */}
           <div className="w-full">
             <ProfileCompletion checklist={profile.checklist} />
@@ -157,6 +156,14 @@ export function ProfilePageClient() {
   );
 }
 
+const TABS = [
+  ["credentials", "Digital Badges & Credentials"],
+  ["transcript", "Official Transcript"],
+  ["matrix", "Skill Competency Matrix"],
+  ["saved", "Saved Learning"],
+  ["orders", "Order History"],
+] as const;
+
 function ActivityTabs({
   savedCourseIds,
   labBookmarkIds,
@@ -166,68 +173,27 @@ function ActivityTabs({
   labBookmarkIds: string[];
   learnerName: string;
 }) {
-  const [activeTab, setActiveTab] = React.useState<
-    "credentials" | "transcript" | "matrix" | "saved" | "orders"
-  >("credentials");
+  const [activeTab, setActiveTab] = React.useState<(typeof TABS)[number][0]>("credentials");
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex gap-4 border-b border-border/50 overflow-x-auto no-scrollbar">
-        <button
-          onClick={() => setActiveTab("credentials")}
-          className={cn(
-            "pb-3 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap",
-            activeTab === "credentials"
-              ? "border-foreground text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
-          )}
-        >
-          Digital Badges &amp; Credentials
-        </button>
-        <button
-          onClick={() => setActiveTab("transcript")}
-          className={cn(
-            "pb-3 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap",
-            activeTab === "transcript"
-              ? "border-foreground text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
-          )}
-        >
-          Official Transcript
-        </button>
-        <button
-          onClick={() => setActiveTab("matrix")}
-          className={cn(
-            "pb-3 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap",
-            activeTab === "matrix"
-              ? "border-foreground text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
-          )}
-        >
-          Skill Competency Matrix
-        </button>
-        <button
-          onClick={() => setActiveTab("saved")}
-          className={cn(
-            "pb-3 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap",
-            activeTab === "saved"
-              ? "border-foreground text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
-          )}
-        >
-          Saved Learning
-        </button>
-        <button
-          onClick={() => setActiveTab("orders")}
-          className={cn(
-            "pb-3 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 whitespace-nowrap",
-            activeTab === "orders"
-              ? "border-foreground text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
-          )}
-        >
-          Order History
-        </button>
+      <div className="flex flex-wrap gap-x-5 border-b border-border">
+        {TABS.map(([tab, label]) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            aria-pressed={activeTab === tab}
+            className={cn(
+              "min-h-11 border-b-2 text-sm font-medium transition-colors",
+              activeTab === tab
+                ? "border-foreground text-foreground"
+                : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+            )}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       <div className="pt-2">
@@ -268,7 +234,7 @@ function GamifiedBadges({ achievements, certificates }: { achievements: string[]
   }
 
   return (
-    <Card className="overflow-hidden border border-border shadow-sm">
+    <Card className="overflow-hidden">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Sparkles className="size-5 text-foreground" />
@@ -278,14 +244,14 @@ function GamifiedBadges({ achievements, certificates }: { achievements: string[]
       <CardContent>
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {certificates.map((cert) => (
-            <div key={cert} className="group flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface-1 p-4 transition-all hover:bg-accent hover:shadow-sm">
-              <Medal className="size-8 text-foreground transition-transform group-hover:scale-105" />
+            <div key={cert} className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface-2 p-4">
+              <Medal className="size-8 text-foreground" />
               <p className="text-center text-xs font-medium capitalize text-foreground">{cert.replace(/-/g, " ")}</p>
             </div>
           ))}
           {achievements.map((ach) => (
-            <div key={ach} className="group flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface-1 p-4 transition-all hover:bg-accent hover:shadow-sm">
-              <Trophy className="size-8 text-foreground transition-transform group-hover:scale-105" />
+            <div key={ach} className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface-2 p-4">
+              <Trophy className="size-8 text-foreground" />
               <p className="text-center text-xs font-medium capitalize text-foreground">{ach.replace(/-/g, " ")}</p>
             </div>
           ))}
@@ -296,7 +262,7 @@ function GamifiedBadges({ achievements, certificates }: { achievements: string[]
 }
 
 function SavedLabs({ ids }: { ids: string[] }) {
-  return <Card><CardHeader><CardTitle>Bookmarked labs</CardTitle></CardHeader><CardContent>{ids.length === 0 ? <EmptyState icon={FlaskConical} title="No bookmarked labs" description="Bookmark hands-on labs to keep your next practice session close." primaryAction={<Button size="sm" variant="outline" asChild><Link href="/labs">Explore labs</Link></Button>} className="border-0 bg-transparent px-0 py-8" /> : <div className="flex flex-wrap gap-2">{ids.map((id) => <Link key={id} href={`/labs/${id}`} className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary/80">{id}</Link>)}</div>}</CardContent></Card>;
+  return <Card><CardHeader><CardTitle>Bookmarked labs</CardTitle></CardHeader><CardContent>{ids.length === 0 ? <EmptyState icon={FlaskConical} title="No bookmarked labs" description="Bookmark hands-on labs to keep your next practice session close." primaryAction={<Button size="sm" variant="outline" asChild><Link href="/labs">Explore labs</Link></Button>} className="border-0 bg-transparent px-0 py-8" /> : <div className="flex flex-wrap gap-2">{ids.map((id) => <Link key={id} href={`/labs/${id}`} className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-sm font-medium text-foreground hover:bg-accent">{id}</Link>)}</div>}</CardContent></Card>;
 }
 
 function SavedCourses({ courseIds }: { courseIds: string[] }) {
@@ -344,7 +310,7 @@ function SavedCourseRow({ course }: { course: CourseSummary }) {
   return (
     <Link
       href={`/courses/${course.id}`}
-      className="rounded-2xl border border-border bg-surface-1 p-4 transition-colors hover:border-primary/30 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="rounded-xl border border-border bg-surface-2 p-4 transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -462,7 +428,7 @@ function EditProfileDialog({
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor="profile-experience">Experience level</Label>
-                <select id="profile-experience" value={form.experience_level} onChange={(event) => updateField("experience_level", event.target.value as ExperienceLevel)} className="h-10 w-full rounded-xl border border-input bg-card px-3 text-sm outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/10">
+                <select id="profile-experience" value={form.experience_level} onChange={(event) => updateField("experience_level", event.target.value as ExperienceLevel)} className="h-11 w-full rounded-md border border-input bg-card px-3 text-sm">
                   <option value="beginner">Beginner</option>
                   <option value="intermediate">Intermediate</option>
                   <option value="advanced">Advanced</option>

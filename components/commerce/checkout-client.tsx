@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { m as motion } from "framer-motion";
 import {
   ArrowRight,
   BadgeCheck,
@@ -112,13 +111,13 @@ function HostedEmbed({
   });
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card">
       {/* Provider frame chrome */}
       <div className="flex items-center gap-3 bg-muted/30 px-4 py-3">
         <CreditCard className="size-5 text-foreground shrink-0" />
         <div className="flex-1">
-          <p className="text-sm font-semibold tracking-tight">{PROVIDER_LABEL} Checkout</p>
-          <p className="text-caption text-muted-foreground/80">
+          <p className="text-sm font-semibold ">{PROVIDER_LABEL} Checkout</p>
+          <p className="text-caption text-muted-foreground">
             hosted checkout · sandbox test mode
           </p>
         </div>
@@ -130,24 +129,11 @@ function HostedEmbed({
 
       {/* Embed body — the provider page content (mock) */}
       <div className="flex flex-col gap-5 p-6">
-        <p className="text-sm text-muted-foreground/90 leading-relaxed">
-          Paying for{" "}
-          <span className="font-medium text-foreground">
-            {session.cart.items.length} item
-            {session.cart.items.length === 1 ? "" : "s"}
-          </span>{" "}
-          — {PROVIDER_LABEL} hosts the payment form, Zapsters never sees your
-          card details.
-        </p>
-
         <div className="flex flex-col gap-1 rounded-xl border border-border bg-muted/20 p-3">
-          {session.cart.items.map((item, index) => (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
+          {session.cart.items.map((item) => (
+            <div
               key={item.product_id}
-              className="group flex items-center justify-between gap-3 text-sm rounded-lg p-2.5 transition-colors hover:bg-muted/50"
+              className="flex items-center justify-between gap-3 p-2.5 text-sm"
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 {item.kind === "lab" ? (
@@ -155,23 +141,23 @@ function HostedEmbed({
                 ) : (
                   <BookOpen className="size-4 shrink-0 text-foreground" />
                 )}
-                <span className="truncate font-medium text-foreground/90 group-hover:text-foreground transition-colors">{item.title}</span>
+                <span className="truncate font-medium text-foreground">{item.title}</span>
                 {item.quantity > 1 ? (
-                  <Badge variant="outline" className="text-caption bg-background/50">
+                  <Badge variant="outline" className="text-caption">
                     ×{item.quantity}
                   </Badge>
                 ) : null}
               </span>
-              <span className="font-semibold text-foreground/90">
+              <span className="font-semibold text-foreground">
                 {formatMoney(
                   item.unit_price_cents * item.quantity,
                   session.currency,
                 )}
               </span>
-            </motion.div>
+            </div>
           ))}
           <div className="mt-2 flex items-center justify-between px-2 pt-4 pb-1">
-            <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Total</span>
+            <span className="text-sm font-semibold">Total</span>
             <span className="font-display text-2xl font-bold">
               {formatMoney(session.amount_cents, session.currency)}
             </span>
@@ -180,7 +166,7 @@ function HostedEmbed({
 
         {/* The provider's pay action — not a card form */}
         <Button
-          className="w-full transition-transform hover:scale-[1.02]"
+          className="w-full"
           size="lg"
           disabled={payMutation.isPending}
           onClick={() => payMutation.mutate()}
@@ -193,27 +179,27 @@ function HostedEmbed({
           ) : (
             <>
               Pay {formatMoney(session.amount_cents, session.currency)}
-              <ArrowRight className="transition-transform group-hover:translate-x-1" />
+              <ArrowRight />
             </>
           )}
         </Button>
 
-        <div className="flex items-center justify-center gap-2 pt-1 text-caption text-muted-foreground/70">
+        <div className="flex items-center justify-center gap-2 pt-1 text-caption text-muted-foreground">
           <ShieldCheck className="size-3.5 text-foreground" />
           <span>
-            PCI-DSS scope stays with {PROVIDER_LABEL} · 3-D Secure applies in test mode
+            {PROVIDER_LABEL} hosts the form. We never see your card.
           </span>
         </div>
 
         {payMutation.isError ? (
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex items-center gap-2 rounded-lg border border-destructive/25 bg-destructive/10 p-3 text-xs text-destructive-foreground">
+          <div className="flex items-center gap-2 rounded-lg border border-destructive/25 bg-destructive/5 p-3 text-xs text-destructive">
             <TriangleAlert className="size-4 shrink-0" />
             <span className="font-medium">
               {payMutation.error instanceof Error
                 ? payMutation.error.message
                 : "Payment processing failed."}
             </span>
-          </motion.div>
+          </div>
         ) : null}
       </div>
     </div>
@@ -238,22 +224,15 @@ function PaidPanel({
   replaying?: boolean;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+    <div
       className="flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-12 text-center"
     >
       <CheckCircle2 className="mb-5 size-12 text-foreground" />
-      <h2 className="font-display text-h2 font-bold tracking-tight text-foreground">
+      <h2 className="font-display text-h2 text-foreground">
         Payment succeeded
       </h2>
-      <p className="mt-2 max-w-md text-sm text-muted-foreground/90 leading-relaxed">
-        Your order is confirmed and entitlements were granted. A{" "}
-        <code className="rounded bg-secondary px-1 font-mono text-xs">
-          payment.succeeded
-        </code>{" "}
-        event fired exactly once.
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+        Your order is confirmed and access is unlocked.
       </p>
 
       <div className="mt-5 w-full max-w-md rounded-lg border border-border bg-card p-4 text-left text-xs">
@@ -272,7 +251,7 @@ function PaidPanel({
           </p>
           <p className="flex justify-between gap-4">
             <span>idempotency_key</span>
-            <span className="max-w-[60%] truncate text-foreground">
+            <span className="min-w-0 truncate text-foreground">
               {session.idempotency_key}
             </span>
           </p>
@@ -281,7 +260,7 @@ function PaidPanel({
 
       {granted.length > 0 ? (
         <div className="mt-5 w-full max-w-md rounded-lg border border-border bg-card p-4 text-left">
-          <p className="text-caption font-semibold uppercase tracking-widest text-muted-foreground/60">
+          <p className="text-caption font-semibold text-muted-foreground">
             Granted to your account
           </p>
           <ul className="mt-2 flex flex-col gap-1.5 text-sm">
@@ -339,26 +318,21 @@ function PaidPanel({
           fulfillment.
         </p>
       ) : null}
-    </motion.div>
+    </div>
   );
 }
 
 function DeclinedPanel() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+    <div
       className="flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-12 text-center"
     >
       <TriangleAlert className="mb-5 size-12 text-foreground" />
-      <h2 className="font-display text-h2 font-bold tracking-tight text-foreground">
+      <h2 className="font-display text-h2 text-foreground">
         Payment declined
       </h2>
-      <p className="mt-2 max-w-md text-sm text-muted-foreground/90 leading-relaxed">
-        The provider declined this payment (simulated test-mode decline). No
-        charge was made and no entitlements were granted. Start a new checkout
-        to retry — sessions are single-use.
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+        No charge was made. Start a new checkout to try again.
       </p>
       <Button variant="gradient" className="mt-5" asChild>
         <Link href="/cart">
@@ -366,25 +340,21 @@ function DeclinedPanel() {
           <ArrowRight />
         </Link>
       </Button>
-    </motion.div>
+    </div>
   );
 }
 
 function ExpiredPanel() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+    <div
       className="flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-12 text-center"
     >
       <Hourglass className="mb-5 size-12 text-foreground" />
-      <h2 className="font-display text-h2 font-bold tracking-tight text-foreground">
+      <h2 className="font-display text-h2 text-foreground">
         Checkout expired
       </h2>
-      <p className="mt-2 max-w-md text-sm text-muted-foreground/90 leading-relaxed">
-        This checkout link expired before payment completed (30-minute
-        validity). Your cart is untouched — start a fresh session.
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+        This link lasts 30 minutes. Your cart is unchanged.
       </p>
       <Button variant="gradient" className="mt-5" asChild>
         <Link href="/cart">
@@ -392,7 +362,7 @@ function ExpiredPanel() {
           <ArrowRight />
         </Link>
       </Button>
-    </motion.div>
+    </div>
   );
 }
 
@@ -559,19 +529,19 @@ export function CheckoutClient({ checkoutId }: { checkoutId: string }) {
       <HostedEmbed session={session} onPaid={refreshSession} />
 
       {/* Delivery expectation timeline (UI §7.1) */}
-      <ol className="mt-6 grid gap-4 sm:grid-cols-3 sm:gap-4 relative z-0">
+      <ol className="mt-8 grid gap-4 sm:grid-cols-3">
         {[
-          { title: "Pay securely", body: "Provider-hosted form, PCI-DSS out of your hands." },
-          { title: "Instant entitlement", body: "payment.succeeded unlocks your item immediately." },
-          { title: "Download proof", body: "Receipt and credential available in your profile." },
+          { title: "Pay securely", body: "On the provider's page." },
+          { title: "Instant access", body: "Your item unlocks right away." },
+          { title: "Get a receipt", body: "Find it in your profile." },
         ].map((step, index) => (
-          <li key={step.title} className="group relative flex flex-col items-center text-center sm:items-start sm:text-left rounded-xl border border-border bg-card p-4 hover:border-border transition-all">
+          <li key={step.title} className="flex flex-col items-center rounded-xl border border-border bg-card p-4 text-center sm:items-start sm:text-left">
             <span className="mb-2 font-display text-sm font-bold text-foreground">
               {index + 1}.
             </span>
             <div>
-              <p className="text-sm font-semibold tracking-tight text-foreground/90 group-hover:text-foreground transition-colors">{step.title}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground/80">{step.body}</p>
+              <p className="text-sm font-semibold text-foreground">{step.title}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.body}</p>
             </div>
           </li>
         ))}
@@ -579,9 +549,8 @@ export function CheckoutClient({ checkoutId }: { checkoutId: string }) {
 
       {/* Demo strip + mock note — demo scaffolding, gated in production. */}
       {DEMO_MODE ? (
-        <>
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-border bg-card/40 px-4 py-3">
-            <p className="text-caption font-semibold uppercase tracking-widest text-muted-foreground/60">
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-border bg-card px-4 py-3">
+            <p className="text-caption font-semibold text-muted-foreground">
               Demo states
             </p>
             <Button variant="outline" size="sm" asChild>
@@ -594,28 +563,6 @@ export function CheckoutClient({ checkoutId }: { checkoutId: string }) {
               <Link href="/checkout/cs-paid-demo">Already paid</Link>
             </Button>
           </div>
-
-          <p className="mt-4 rounded-lg border border-border bg-card/50 px-4 py-3 text-caption leading-relaxed text-muted-foreground">
-            <Lock className="mr-1.5 inline size-3 align-[-1px]" />
-            Mock note: the frame above stands in for the{" "}
-            <span className="font-medium text-foreground">
-              {session.provider}
-            </span>{" "}
-            hosted checkout embed (<code className="font-mono">
-              {session.checkout_url}
-            </code>
-            ). No card form is rendered here — payment UI is provider-hosted by
-            design. Demo states:{" "}
-            <Link href="/checkout/cs-fail-demo" className="underline">
-              declined
-            </Link>{" "}
-            ·{" "}
-            <Link href="/checkout/cs-expired-demo" className="underline">
-              expired
-            </Link>
-            .
-          </p>
-        </>
       ) : null}
     </PageContainer>
   );

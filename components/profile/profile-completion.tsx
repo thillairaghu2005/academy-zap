@@ -52,7 +52,7 @@ export function ProfileCompletion({
                 {item.completed ? (
                   <Check className="size-4 shrink-0 text-foreground mt-0.5" />
                 ) : (
-                  <Circle className="size-4 shrink-0 text-muted-foreground/40 mt-0.5" />
+                  <Circle className="size-4 shrink-0 text-muted-foreground mt-0.5" />
                 )}
                 <span className="min-w-0">
                   <span className={cn("block text-sm font-medium", item.completed && "text-muted-foreground")}>{item.label}</span>

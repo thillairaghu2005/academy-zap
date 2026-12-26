@@ -59,7 +59,7 @@ export function ProfileBadgesGallery() {
             Verified Credentials &amp; Certificates
           </h3>
           <p className="text-xs text-muted-foreground">
-            Credentials are issued only when actual course, lab, or assessment completion requirements are verified.
+            Issued only for verified completions.
           </p>
         </div>
       </div>
@@ -104,7 +104,7 @@ export function ProfileBadgesGallery() {
                 </div>
 
                 <div className="space-y-2 p-5 pb-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-xs font-semibold text-muted-foreground">
                     {cert.category}
                   </span>
                   <h4 className="font-display text-base font-semibold leading-snug text-foreground">
@@ -123,7 +123,7 @@ export function ProfileBadgesGallery() {
                   <span>{cert.ceus} CEU</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" asChild>
+                  <Button variant="outline" size="sm" className="gap-1.5" asChild>
                     <Link href={cert.verificationUrl}>
                       <ExternalLink className="size-3" />
                       Verify
@@ -133,7 +133,7 @@ export function ProfileBadgesGallery() {
                     variant="secondary"
                     size="sm"
                     onClick={() => handleCopyVerification(cert.verificationUrl)}
-                    className="h-8 gap-1.5 text-xs"
+                    className="gap-1.5"
                   >
                     <Copy className="size-3" />
                     Copy link
@@ -165,7 +165,7 @@ export function ProfileBadgesGallery() {
                 </div>
 
                 <div className="space-y-2 p-5 pb-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-xs font-semibold text-muted-foreground">
                     {badge.category}
                   </span>
                   <h4 className="font-display text-base font-semibold leading-snug text-foreground">
@@ -183,7 +183,7 @@ export function ProfileBadgesGallery() {
                   {badge.description}
                 </p>
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" asChild>
+                  <Button variant="outline" size="sm" className="gap-1.5" asChild>
                     <Link href={badge.verify_url}>
                       <ExternalLink className="size-3" />
                       Verify
@@ -193,7 +193,7 @@ export function ProfileBadgesGallery() {
                     variant="secondary"
                     size="sm"
                     onClick={() => handleCopyVerification(badge.verify_url)}
-                    className="h-8 gap-1.5 text-xs"
+                    className="gap-1.5"
                   >
                     <Copy className="size-3" />
                     Copy link

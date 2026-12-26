@@ -59,8 +59,7 @@ export function MyTicketsClient() {
             Support
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your tickets and their replies — add a ticket any time something
-            breaks or billing looks off.
+            Your tickets and replies.
           </p>
         </div>
         <Button variant="gradient" asChild className="mt-3 w-fit sm:mt-0">
@@ -102,9 +101,9 @@ export function MyTicketsClient() {
               document.getElementById(`support-tab-${next.value}`)?.focus();
             }}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "min-h-11 rounded-md border px-4 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
               tab === status.value
-                ? "border-border bg-secondary font-medium text-foreground"
+                ? "border-foreground bg-card font-medium text-foreground"
                 : "border-border bg-card text-muted-foreground hover:text-foreground",
             )}
           >
@@ -139,8 +138,8 @@ export function MyTicketsClient() {
                 href={`/support/${ticket.id}`}
                  className="group block rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                <Card className="transition-[transform,border-color,box-shadow] group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-lg">
-                  <CardContent className="flex items-center gap-4 p-4">
+                <Card className="group-hover:border-border-strong">
+                  <CardContent className="flex items-center gap-4 p-4 sm:p-4">
                     <MessageSquare className="size-5 shrink-0 text-muted-foreground" />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -169,7 +168,7 @@ export function MyTicketsClient() {
                           {ticket.assignee_name}
                         </span>
                       ) : null}
-                      <ArrowRight className="size-4 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+                      <ArrowRight className="size-4 text-muted-foreground group-hover:text-foreground" />
                     </div>
                   </CardContent>
                 </Card>

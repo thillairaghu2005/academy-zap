@@ -50,7 +50,7 @@ function MessageBubble({
         className={cn(
           "max-w-[85%] rounded-2xl border px-4 py-3 text-sm sm:max-w-[70%]",
           mine
-            ? "border-primary/30 bg-primary/10 text-foreground"
+            ? "border-border-strong bg-muted text-foreground"
             : "border-border bg-card text-foreground",
         )}
       >
@@ -61,10 +61,10 @@ function MessageBubble({
           )}
         >
           <span className="text-xs font-semibold">{message.author_name}</span>
-          <span className="text-caption uppercase tracking-wide text-muted-foreground">
+          <span className="text-caption text-muted-foreground">
             {message.author_role === "agent" ? "Support" : "You"}
           </span>
-          <span className="text-caption text-muted-foreground/70">
+          <span className="text-caption text-muted-foreground">
             {formatSupportDateTime(message.created_at)}
           </span>
         </div>
@@ -161,7 +161,7 @@ export function TicketThreadClient({ ticketId }: { ticketId: string }) {
     <PageContainer>
       <Link
         href="/support"
-        className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ArrowLeft className="size-4" />
         My tickets
@@ -186,7 +186,7 @@ export function TicketThreadClient({ ticketId }: { ticketId: string }) {
             {ticket.assignee_name ? ` · Assigned to ${ticket.assignee_name}` : ""}
           </p>
         </div>
-        <div className="shrink-0 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+        <div className="shrink-0 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
           <p className="flex items-center gap-1.5">
             <Lock className="size-3" />
             Private to you &amp; support agents
@@ -204,7 +204,7 @@ export function TicketThreadClient({ ticketId }: { ticketId: string }) {
       {/* Reply */}
       <Card className="mt-6">
         <CardContent className="flex flex-col gap-3 p-4 sm:p-5">
-          <p className="flex items-center gap-1.5 text-sm font-medium">
+          <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
             <Send className="size-4 text-muted-foreground" />
             Add a reply
             <span className="text-xs font-normal text-muted-foreground">

@@ -125,7 +125,7 @@ export function CreateTicketForm() {
     <PageContainer>
       <Link
         href="/support"
-        className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ArrowLeft className="size-4" />
         Back to my tickets
@@ -136,8 +136,7 @@ export function CreateTicketForm() {
           Open a ticket
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Tell us what broke or what looks off — an agent picks it up from the
-          support queue.
+          Tell us what went wrong.
         </p>
       </div>
 
@@ -177,7 +176,6 @@ export function CreateTicketForm() {
                     <FormControl>
                       <Input
                         placeholder="e.g. Double charge on Cloud Security Essentials"
-                        className="h-10"
                         aria-describedby="support-subject-hint"
                         {...field}
                       />
@@ -203,7 +201,7 @@ export function CreateTicketForm() {
                           value={field.value}
                           onValueChange={field.onChange}
                         >
-                          <SelectTrigger className="h-10 w-full">
+                          <SelectTrigger className="w-full">
                             <SelectValue placeholder="Select a category" />
                           </SelectTrigger>
                           <SelectContent>
@@ -230,7 +228,7 @@ export function CreateTicketForm() {
                           value={field.value}
                           onValueChange={field.onChange}
                         >
-                          <SelectTrigger className="h-10 w-full">
+                          <SelectTrigger className="w-full">
                             <SelectValue placeholder="Select a priority" />
                           </SelectTrigger>
                           <SelectContent>
@@ -275,7 +273,7 @@ export function CreateTicketForm() {
                 )}
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
                   <Lock className="size-3" />
                   Internal notes are only visible to agents — never to you.

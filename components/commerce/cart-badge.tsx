@@ -27,7 +27,7 @@ export function CartBadge({ className }: { className?: string }) {
       variant="ghost"
       size="icon"
       className={cn(
-        "relative size-11 rounded-xl border border-border bg-white text-muted-foreground shadow-none hover:border-border-strong hover:bg-secondary hover:text-foreground active:bg-primary-light",
+        "relative border border-border bg-card text-muted-foreground hover:border-border-strong hover:bg-secondary hover:text-foreground active:bg-primary-light",
         className,
       )}
       asChild

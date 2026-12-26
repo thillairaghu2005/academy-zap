@@ -21,7 +21,7 @@ export function CheckoutOutage({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-3 rounded-xl border border-primary-border bg-primary-muted px-6 py-8 text-center"
+      className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-8 text-center"
     >
       <ServerCrash className="size-9 text-foreground" />
       <div>
@@ -29,8 +29,7 @@ export function CheckoutOutage({
           Checkout service is temporarily unavailable.
         </h3>
         <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted-foreground">
-          This is a simulated provider outage (CHECKOUT_DEMO_503). Your cart is
-          safe — nothing was charged and no entitlements changed.
+          Your cart is safe and nothing was charged.
         </p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">

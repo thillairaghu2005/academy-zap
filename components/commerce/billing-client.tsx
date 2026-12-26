@@ -154,7 +154,7 @@ export function BillingClient() {
         <Badge
           variant="outline"
           className={cn(
-            "px-3 py-1 shadow-sm transition-colors",
+            "px-3 py-1",
             subscription.active
               ? "border-border bg-secondary text-foreground"
               : "border-border bg-secondary text-muted-foreground",
@@ -188,7 +188,7 @@ export function BillingClient() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="bg-muted/40 text-caption uppercase tracking-widest text-muted-foreground/70">
+                <tr className="bg-muted text-caption text-muted-foreground">
                   <th className="px-4 py-2.5 font-semibold">Member</th>
                   <th className="px-4 py-2.5 font-semibold">Status</th>
                   <th className="px-4 py-2.5 font-semibold">Assigned course</th>
@@ -215,7 +215,7 @@ export function BillingClient() {
                       <td className="px-4 py-3">
                         <span
                           className={cn(
-                            "inline-flex items-center rounded-full border px-2 py-0.5 text-caption font-semibold uppercase tracking-wide",
+                            "inline-flex items-center rounded-full border px-2 py-0.5 text-caption font-semibold",
                             style.className,
                           )}
                         >
@@ -224,7 +224,7 @@ export function BillingClient() {
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                         {seat.assigned_course_id ?? (
-                          <span className="text-muted-foreground/50">—</span>
+                          <span className="text-muted-foreground">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -241,8 +241,8 @@ export function BillingClient() {
         </Card>
 
         {/* Next invoice */}
-        <Card className="mt-6 border-border bg-muted/20 shadow-sm">
-          <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <Card className="mt-6">
+          <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="flex items-center gap-3">
               <CreditCard className="size-6 text-foreground shrink-0" />
               <div>
@@ -254,7 +254,7 @@ export function BillingClient() {
               </div>
             </div>
             <div className="text-right">
-              <p className="font-display text-2xl font-bold tracking-tight">
+              <p className="font-display text-2xl font-semibold">
                 {formatMoney(subscription.next_invoice_cents)}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -268,9 +268,7 @@ export function BillingClient() {
 
         <p className="mt-4 flex items-start gap-1.5 text-caption leading-relaxed text-muted-foreground">
           <CheckCircle2 className="mt-0.5 size-3 shrink-0" />
-          Mock-only read model. Seat
-          provisioning, invites and reassignment are deferred — the docs leave
-          them open.
+          Demo data only.
         </p>
       </div>
     </PageContainer>
@@ -292,8 +290,8 @@ function renderPlans(plans: Plan[], currentPlanId?: string) {
             <Card
               key={plan.plan_id}
               className={cn(
-                "relative flex flex-col gap-3 p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md",
-                isCurrent ? "border-primary border-2 shadow-sm" : "border-border",
+                "relative flex flex-col gap-3 p-6",
+                isCurrent ? "border-primary border-2" : "border-border",
               )}
             >
               {isCurrent ? (
@@ -308,7 +306,7 @@ function renderPlans(plans: Plan[], currentPlanId?: string) {
                   </p>
                 </div>
               </div>
-              <p className="font-display text-2xl font-bold tracking-tight mt-2">
+              <p className="font-display text-2xl font-semibold mt-2">
                 {formatMoney(plan.price_per_seat_cents)}
                 <span className="text-base font-medium text-muted-foreground">
                   {" "}

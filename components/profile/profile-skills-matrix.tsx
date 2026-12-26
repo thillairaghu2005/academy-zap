@@ -72,7 +72,7 @@ export function ProfileSkillsMatrix() {
             Skill Competency Matrix
           </h3>
           <p className="text-xs text-muted-foreground">
-            Derived directly from your enrolled and completed courses across technology domains.
+            Based on your courses.
           </p>
         </div>
       </div>
@@ -106,7 +106,7 @@ export function ProfileSkillsMatrix() {
                 <div className="flex shrink-0 items-center gap-3">
                   <Badge
                     variant="outline"
-                    className="border-border bg-secondary text-xs uppercase text-foreground"
+                    className="border-border bg-secondary text-xs text-foreground"
                   >
                     {domain.level}
                   </Badge>

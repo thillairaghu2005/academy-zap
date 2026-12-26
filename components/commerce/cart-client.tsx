@@ -10,7 +10,6 @@ import {
   BookOpen,
   FlaskConical,
   LoaderCircle,
-  Lock,
   Minus,
   Plus,
   ReceiptText,
@@ -205,25 +204,14 @@ export function CartClient() {
 
   return (
     <PageContainer className="max-w-6xl">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <div className="mb-3 flex items-center gap-2 text-caption font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            <ShoppingCart className="size-4 text-foreground" />
-            Secure learning checkout
-          </div>
-          <h1 className="font-display text-h1">
-            Your cart
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {itemCount} item
-            {itemCount === 1 ? "" : "s"} ·
-            payment handled by a hosted provider page
-          </p>
-        </div>
-        <div className="hidden items-center gap-2 text-caption text-muted-foreground sm:flex">
-          <ShieldCheck className="size-4 text-foreground" />
-          Secure payment
-        </div>
+      <div>
+        <h1 className="font-display text-h1">
+          Your cart
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {itemCount} item
+          {itemCount === 1 ? "" : "s"}
+        </p>
       </div>
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -232,7 +220,7 @@ export function CartClient() {
           {cart.items.map((item, index) => (
             <Card
               key={`${item.product_id}-${index}`}
-              className="group overflow-hidden hover:border-primary/25"
+              className="overflow-hidden"
             >
               <CardContent className="grid gap-5 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-center">
                 <div className="flex min-w-0 items-center gap-3">
@@ -243,10 +231,10 @@ export function CartClient() {
                   )}
 
                   <div className="min-w-0">
-                    <Badge variant="outline" className="border-border bg-secondary/50 px-2 py-0.5 text-xs uppercase tracking-[0.13em] text-foreground">
+                    <Badge variant="outline" className="border-border bg-secondary text-foreground">
                       {item.kind === "lab" ? "Lab pass" : "Course"}
                     </Badge>
-                    <p className="mt-2 truncate font-display text-lg font-semibold tracking-[-0.02em]">
+                    <p className="mt-2 truncate font-display text-lg font-semibold">
                       {item.title}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -262,7 +250,6 @@ export function CartClient() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-8 rounded-md"
                     aria-label={`Decrease quantity of ${item.title}`}
                     disabled={qtyMutation.isPending || item.quantity === 1}
                     onClick={() => qtyMutation.mutate({
@@ -278,7 +265,6 @@ export function CartClient() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-8 rounded-md"
                     aria-label={`Increase quantity of ${item.title}`}
                     disabled={qtyMutation.isPending || item.quantity >= 9}
                     onClick={() =>
@@ -296,7 +282,7 @@ export function CartClient() {
                 <div className="flex items-center justify-between gap-5 md:pt-0">
                   <div className="text-left md:min-w-[126px] md:text-right">
                     <p className="text-caption text-muted-foreground">{formatMoney(item.unit_price_cents)} each</p>
-                    <p className="mt-0.5 font-display text-xl font-semibold tracking-[-0.02em]">
+                    <p className="mt-0.5 font-display text-xl font-semibold">
                       {formatMoney(item.unit_price_cents * item.quantity)}
                     </p>
                   </div>
@@ -322,8 +308,7 @@ export function CartClient() {
             <CardContent className="flex flex-col gap-4 p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-display text-xl font-semibold tracking-[-0.02em]">Summary</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Your learning access, ready when you are.</p>
+                  <p className="font-display text-xl font-semibold">Summary</p>
                 </div>
                 <ReceiptText className="size-5 text-foreground shrink-0" />
               </div>
@@ -364,7 +349,7 @@ export function CartClient() {
 
               <div className="flex items-end justify-between pt-2">
                 <span className="text-sm font-semibold">Total</span>
-                <span className="font-display text-2xl font-semibold tracking-[-0.03em]">
+                <span className="font-display text-2xl font-semibold">
                   {formatMoney(cart.total_cents)}
                 </span>
               </div>
@@ -400,7 +385,7 @@ export function CartClient() {
                     {DEMO_MODE &&
                     cart.items.some((i) => i.product_id === "course-boom") ? (
                       <button
-                        className="self-center text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                        className="min-h-11 self-center text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
                         disabled={removeMutation.isPending}
                         onClick={() => removeMutation.mutate("course-boom")}
                       >
@@ -423,9 +408,7 @@ export function CartClient() {
 
               <p className="flex items-center gap-1.5 text-caption leading-relaxed text-muted-foreground">
                 <ShieldCheck className="size-3.5 shrink-0 text-foreground" />
-                Payment happens on the provider&apos;s hosted page — Zapsters
-                never touches card numbers (PCI scope stays with Razorpay /
-                Stripe).
+                Pay on the provider&apos;s hosted page. We never see your card.
               </p>
             </CardContent>
           </Card>
@@ -434,8 +417,8 @@ export function CartClient() {
               Demo scaffolding: gated in production-shaped builds. */}
           {DEMO_MODE ? (
             <Card className="border-dashed">
-              <CardContent className="flex flex-col gap-2 p-4">
-                <p className="text-caption font-semibold uppercase tracking-widest text-muted-foreground/60">
+              <CardContent className="flex flex-col gap-2 p-4 sm:p-4">
+                <p className="text-caption font-semibold text-muted-foreground">
                   Demo states
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -466,10 +449,6 @@ export function CartClient() {
                     <Link href="/checkout/cs-paid-demo">Already paid</Link>
                   </Button>
                 </div>
-                <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
-                  <Lock className="size-3 shrink-0" />
-                  Deterministic mock ids so every state is demoable.
-                </p>
               </CardContent>
             </Card>
           ) : null}
@@ -500,7 +479,7 @@ function CouponField({
 }) {
   if (appliedCode) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-secondary/50 px-3 py-2 text-xs">
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-secondary py-0.5 pr-0.5 pl-3 text-xs">
         <span className="flex min-w-0 items-center gap-1.5 font-medium text-foreground">
           <TicketPercent className="size-3.5 shrink-0 text-foreground" />
           <span className="truncate">{appliedCode}</span>
@@ -511,7 +490,7 @@ function CouponField({
           onClick={onRemove}
           disabled={pending}
           aria-label={`Remove coupon ${appliedCode}`}
-          className="shrink-0 rounded p-0.5 text-muted-foreground outline-none transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+          className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="size-3.5" />
         </button>
@@ -539,7 +518,7 @@ function CouponField({
             }
           }}
           placeholder="Enter promo code"
-          className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-11 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
         />
         <Button
           variant="secondary"
@@ -552,15 +531,14 @@ function CouponField({
         </Button>
       </div>
       {suggestions.length > 0 ? (
-        <p className="text-caption text-muted-foreground">
-          Available codes: {" "}
-          {suggestions.map((code, index) => (
+        <p className="flex flex-wrap items-center gap-x-2 text-caption text-muted-foreground">
+          Available codes:
+          {suggestions.map((code) => (
             <React.Fragment key={code}>
-              {index > 0 ? " · " : ""}
               <button
                 type="button"
                 onClick={() => onInputChange(code)}
-                className="rounded font-mono text-xs font-medium text-foreground underline underline-offset-2 outline-none hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-h-11 min-w-11 rounded-md text-xs font-medium text-foreground underline underline-offset-2 outline-none hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {code}
               </button>
