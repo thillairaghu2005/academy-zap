@@ -38,7 +38,11 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   learn: "Learn",
   session: "Session",
   attempt: "Attempt",
+  instructor: "Studio",
 };
+
+const titleCase = (segment: string) =>
+  decodeURIComponent(segment).replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 function TopNavBreadcrumbs({ pathname }: { pathname: string }) {
   const segments = pathname.split("/").filter(Boolean);
@@ -54,7 +58,7 @@ function TopNavBreadcrumbs({ pathname }: { pathname: string }) {
         const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment);
         const label =
           BREADCRUMB_LABELS[segment] ??
-          (isUuid ? (segments[index - 1] === "courses" ? "Course Details" : "Details") : decodeURIComponent(segment).replace(/[-_]/g, " "));
+          (isUuid ? (segments[index - 1] === "courses" ? "Course Details" : "Details") : titleCase(segment));
         const current = index === segments.length - 1;
 
         return (
@@ -87,7 +91,7 @@ export function TopNav() {
   const { user, isLoading } = useSession();
   const section = pathname.split("/").filter(Boolean)[0];
   const sectionLabel = section
-    ? BREADCRUMB_LABELS[section] ?? section.replace(/[-_]/g, " ")
+    ? BREADCRUMB_LABELS[section] ?? titleCase(section)
     : "Dashboard";
 
   return (

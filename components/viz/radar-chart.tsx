@@ -51,8 +51,9 @@ export function RadarChart({ axes, size = 260, height, className }: RadarChartPr
   });
 
   return (
-    <div className={cn("relative", className)}>
-      <svg viewBox={`0 0 ${chartSize} ${chartSize}`} width="100%" height={chartSize} role="img" aria-label="Skill coverage">
+    <div className={cn("px-12 py-4", className)}>
+      <div className="relative mx-auto" style={{ maxWidth: chartSize }}>
+      <svg viewBox={`0 0 ${chartSize} ${chartSize}`} width="100%" className="block aspect-square" role="img" aria-label="Skill coverage">
         {Array.from({ length: levels }).map((_, level) => (
           <polygon
             key={level}
@@ -83,12 +84,13 @@ export function RadarChart({ axes, size = 260, height, className }: RadarChartPr
         {labels.map(({ x, y, label, value }) => (
           <span
             key={label}
-            className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-xs font-medium text-muted-foreground"
+            className="absolute -translate-x-1/2 -translate-y-1/2 w-24 text-center text-xs font-medium text-muted-foreground"
             style={{ left: `${(x / chartSize) * 100}%`, top: `${(y / chartSize) * 100}%` }}
           >
             {label} {value}%
           </span>
         ))}
+      </div>
       </div>
     </div>
   );

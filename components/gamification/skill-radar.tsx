@@ -26,11 +26,11 @@ export function SkillRadar() {
   }));
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-border-strong">
-      <p className="flex items-center gap-2 font-display text-sm font-semibold tracking-wide">
+    <div className="rounded-2xl border border-border bg-card p-6">
+      <p className="flex items-center gap-2 font-display text-h3">
         <Radar className="size-4 text-foreground" /> Skill Balance
       </p>
-      <p className="mt-1.5 text-xs text-muted-foreground font-medium">
+      <p className="mt-1.5 text-small text-muted-foreground">
         Category completion across the curriculum.
       </p>
       {isLoading ? (

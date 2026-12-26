@@ -1,8 +1,6 @@
 "use client";
 
-import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import * as d3 from "d3";
 import { GitFork } from "lucide-react";
 
 import { getSkillTree } from "@/lib/fixtures/services/gamification";
@@ -11,21 +9,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { SkeletonLines } from "@/components/shared/skeletons";
 
-/* ------------------------------------------------------------------ */
-/*  Skill tree — d3 tree layout over the category-XP projection (§6).  */
-/*  Pure read-projection: only category-level XP feeds it. */
-/* ------------------------------------------------------------------ */
-
-interface TreeNodeDatum {
-  name: string;
-  xp?: number;
-  progress?: number;
-  children?: TreeNodeDatum[];
-}
-
-const WIDTH = 720;
-const HEIGHT = 380;
-const RADIUS = 9;
+const percent = (progress = 0) => `${Math.round(progress * 100)}%`;
 
 export function SkillTree() {
   const { user } = useSession();
@@ -36,102 +20,12 @@ export function SkillTree() {
     retry: false,
   });
 
-  const svgRef = React.useRef<SVGSVGElement>(null);
-
-  React.useEffect(() => {
-    if (!data || data.length === 0 || !svgRef.current) return;
-
-    const svg = d3.select(svgRef.current);
-    svg.selectAll("*").remove();
-
-    const root: TreeNodeDatum = {
-      name: "Skills",
-      children: data.map((c) => ({
-        name: c.category,
-        xp: c.completion_xp,
-        progress: c.progress,
-        children: c.children.map((s) => ({
-          name: s.name,
-          xp: s.completion_xp,
-          progress: s.progress,
-        })),
-      })),
-    };
-
-    const hierarchy = d3.hierarchy<TreeNodeDatum>(root);
-    const tree = d3
-      .tree<TreeNodeDatum>()
-      .size([HEIGHT - 40, WIDTH - 140])
-      .separation((a, b) => (a.parent === b.parent ? 1.15 : 1.6));
-    const layout = tree(hierarchy);
-
-    const g = svg
-      .attr("viewBox", `0 0 ${WIDTH} ${HEIGHT}`)
-      .append("g")
-      .attr("transform", "translate(70,20)");
-
-    // Links
-    g.append("g")
-      .selectAll("path")
-      .data(layout.links())
-      .join("path")
-      .attr("fill", "none")
-      .attr("stroke", "currentColor")
-      .attr("stroke-opacity", 0.18)
-      .attr("stroke-width", 1.2)
-      .attr(
-        "d",
-        d3
-          .linkHorizontal<
-            d3.HierarchyPointLink<TreeNodeDatum>,
-            d3.HierarchyPointNode<TreeNodeDatum>
-          >()
-          .x((d) => d.y)
-          .y((d) => d.x),
-      );
-
-    // Nodes
-    const nodes = g
-      .append("g")
-      .selectAll<SVGGElement, d3.HierarchyPointNode<TreeNodeDatum>>("g")
-      .data(layout.descendants())
-      .join("g")
-      .attr("transform", (d) => `translate(${d.y},${d.x})`);
-
-    nodes
-      .append("circle")
-      .attr("r", RADIUS)
-      .attr("fill", (d) => {
-        if (!d.parent) return "var(--color-secondary)";
-        const p = d.data.progress ?? 0;
-        return p >= 0.85 ? "var(--color-primary)" : "var(--color-secondary)";
-      })
-      .attr("fill-opacity", 0.85)
-      .attr("stroke", "var(--color-foreground)")
-      .attr("stroke-width", 1.5);
-
-    nodes
-      .append("text")
-      .attr("dy", (d) => (d.depth === 0 ? -RADIUS - 8 : d.children ? -RADIUS - 8 : RADIUS + 14))
-      .attr("text-anchor", "middle")
-      .style("font-size", (d) => (d.depth === 0 ? "11px" : d.depth === 1 ? "10px" : "9px"))
-      .style("font-weight", (d) => (d.depth <= 1 ? 500 : 400))
-      .style("fill", "var(--color-foreground)")
-      .text((d) => {
-        if (d.depth === 0) return d.data.name;
-        const pct = d.data.progress !== undefined ? Math.round(d.data.progress * 100) : 0;
-        return `${d.data.name} · ${pct}%`;
-      });
-  }, [data]);
-
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-border-strong">
-      <p className="flex items-center gap-2 font-display text-sm font-semibold tracking-wide">
+    <div className="rounded-2xl border border-border bg-card p-6">
+      <p className="flex items-center gap-2 font-display text-h3">
         <GitFork className="size-4 text-foreground" /> Skill Tree
       </p>
-      <p className="mt-1.5 text-xs text-muted-foreground font-medium">
-        Category-level completion projection across active domains.
-      </p>
+      <p className="mt-1.5 text-small text-muted-foreground">Completion by category.</p>
       {isLoading ? (
         <div className="mt-3">
           <SkeletonLines count={4} />
@@ -149,16 +43,22 @@ export function SkillTree() {
           description="Complete courses to grow your tree."
         />
       ) : (
-        <div className="mt-2 overflow-x-auto">
-          <svg
-            ref={svgRef}
-            width={WIDTH}
-            height={HEIGHT}
-            className="mx-auto text-foreground"
-            role="img"
-            aria-label="Skill tree"
-          />
-        </div>
+        <ul className="mt-4 flex flex-col gap-4 text-small">
+          {data.map((category) => (
+            <li key={category.category}>
+              <p className="flex justify-between gap-3 font-medium">
+                {category.category} <span>{percent(category.progress)}</span>
+              </p>
+              <ul className="mt-1 border-l border-border pl-3 text-muted-foreground">
+                {category.children.map((skill) => (
+                  <li key={skill.name} className="flex justify-between gap-3 py-0.5">
+                    {skill.name} <span>{percent(skill.progress)}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
