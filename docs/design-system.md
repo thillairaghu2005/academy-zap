@@ -6,7 +6,9 @@ Approved 2026-12-24 from the hero and navbar prototype. Every new or redesigned 
 
 - Live prototype (private): https://claude.ai/artifact/8gAHz7R2t5UrwgH3h3nZac
 - Source: [`design/hero-prototype.dc.html`](design/hero-prototype.dc.html) (design-canvas file; the logo URL only resolves inside the artifact)
-- Status: **prototype only**. `app/` and `components/` still use the old style.
+- Updated 2026-12-25: blocks are raised and sit on a ground of dots and thin lines. The live prototype and its
+  source still show the earlier flat blocks; the code and the images below are current.
+- Status: the shared pieces, public pages and sign-in use this style. The other pages follow batch by batch.
 
 ![Hero](design/hero.png)
 
@@ -16,9 +18,10 @@ Approved 2026-12-24 from the hero and navbar prototype. Every new or redesigned 
 
 ## The look
 
-Flat, pale and roomy, after the Microsoft Build 2019 key art: a grey wordmark, small colour blocks, short copy.
+Pale and roomy, after the Microsoft Build 2019 key art: a grey wordmark, small raised colour blocks, short copy.
 
-- Flat only. No glows, gradients, 3D extrusion, or tilted perspective.
+- Flat interface: cards, buttons and menus have no shadows, glows or gradients.
+- Only the decorative colour blocks are raised. No tilted perspective.
 - Generous empty space. One idea per screen, centred.
 - Short copy. Two small lines under a hero, not a long headline plus paragraph.
 
@@ -34,6 +37,7 @@ Flat, pale and roomy, after the Microsoft Build 2019 key art: a grey wordmark, s
 | Button | `#111315` | Primary action, white label |
 | Wordmark grey | `#c3c8cb` | Large display letters only, never body text |
 | Zapsters red | `#a80f33` | The **Z** and the logo only |
+| Lattice | `#d3dde1` | Dots and thin lines behind blocks |
 | Academy teal | `#1f6f63` | The word "academy" |
 
 Block colours, for decoration only: violet `#b48cf2`, plum `#7f5fc4`, amber `#f5b52e`, orange `#f58f52`,
@@ -49,10 +53,22 @@ Red is never a button, link, or block colour.
 
 ## Colour blocks
 
-- Squares and bars on a 22px unit, flat, square corners.
-- Blocks **touch** to form small shapes: stepped pair, bar with a cube, zigzag, L.
+Code: `components/shared/color-blocks.tsx`. Use `ColorBlocks`; never draw blocks by hand.
+
+- Squares and bars on a 22px unit, 1px corner radius.
+- Raised: a 3px darker bottom edge and one soft shadow (`0 4px 4px`, 20% ink).
+- Blocks **touch** to form small shapes: `stepped`, `scatter`, `post`, `bar`, `hook`, `zigzag`, `brick`, `hop`, `ell`.
+- The blocks inside the wordmark letters stay flat.
 - Shapes sit apart around the edges of a section, never bunched or on top of text.
-- Hidden below 700px.
+- Hidden below 700px. The hero shows five shapes up to 1280px and nine above.
+
+### Dots and lines
+
+- `BlockGround` draws dot patches (16px grid) and thin diagonal lines behind the blocks.
+- Lines fade out in the middle of the section, so they never cross the text.
+- Use it on open sections: heroes, sign-in, pricing, the closing call to action, 404. Not behind catalogs, forms,
+  tables or lesson content.
+- The parent needs `relative isolate overflow-hidden`. Hidden below 700px.
 
 ## Wordmark
 
@@ -64,7 +80,7 @@ Red is never a button, link, or block colour.
 
 - White, 72px, hairline bottom. Logo left, links centred, Log In and Sign up right.
 - **Learning Paths** and **Courses** open a full-width panel: category rail (220px), two columns of
-  title plus one-line detail, artwork tile (240px). Flat Z-and-blocks artwork, not stock photos.
+  title plus one-line detail, artwork tile (240px). Z-and-blocks artwork, not stock photos.
 - Below 1100px the links move into a menu button.
 
 ## Buttons

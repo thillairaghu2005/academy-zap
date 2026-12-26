@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { ColorBlocks } from "@/components/shared/color-blocks";
+import { BlockGround, ColorBlocks } from "@/components/shared/color-blocks";
 
 /** Underlined so it reads as a link without colour; 44px target. */
 export const authLinkClass =
@@ -9,7 +9,8 @@ export const authLinkClass =
 /** Shared auth screen ground: one centred card, colour blocks around the edges. */
 export function AuthBackdrop({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background px-4 py-12">
+    <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-background px-4 py-12">
+      <BlockGround />
       <ColorBlocks shape="stepped" className="left-[5%] top-10" />
       <ColorBlocks shape="bar" className="right-[5%] top-[18%]" />
       <ColorBlocks shape="ell" className="bottom-8 left-[2%]" />
