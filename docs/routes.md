@@ -101,7 +101,6 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 |---|---|---|---|---|
 | Cart | `/cart` | built | MVP | Line items, coupon field, GST breakdown. |
 | Checkout | `/checkout`, `/checkout/[id]` | built | MVP | Gateway picked by region: UPI first in India, cards abroad. Shows the confirmation state from the webhook. |
-| Billing details | `/checkout/billing` | built | MVP | Billing name and address, plus an optional GSTIN for business invoices. |
 | Orders & invoices | `/account/orders` | new | MVP | Every payment with a downloadable GST invoice PDF. |
 | Manage subscription | `/account/subscription` | new | MVP | Renewal date, change plan, pause, cancel, update payment method. No support email needed. |
 | Request refund | `/account/orders/[id]/refund` | new | MVP | Self-serve within the window, with a reason picker and status tracking. |

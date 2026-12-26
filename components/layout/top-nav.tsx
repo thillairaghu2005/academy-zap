@@ -33,7 +33,6 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   mentors: "Mentors",
   cart: "Cart",
   checkout: "Checkout",
-  billing: "Billing",
   profile: "Profile",
   learn: "Learn",
   session: "Session",
