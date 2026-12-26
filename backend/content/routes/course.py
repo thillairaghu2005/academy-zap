@@ -1,4 +1,5 @@
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Query
 
@@ -8,10 +9,12 @@ from content.schemas.progress import CourseProgress, LessonProgressInput, MyLear
 from content.services.course import CourseService
 from content.services.enrollment import EnrollmentService, ProgressService
 from content.services.lesson import LessonService
-from platform_core.contracts.content import Enrollment
+from platform_core.contracts.content import CareerTrack, CourseFormat, CourseLevel, Enrollment
 from platform_core.core.deps import CurrentUser, DbSession, RedisClient
 
 router = APIRouter(tags=["content"])
+
+NO_NUL = r"^[^\x00]*$"
 
 
 @router.get("/me/enrollments", response_model=list[MyLearningItem])
@@ -22,11 +25,32 @@ async def list_my_learning(session: DbSession, current_user: CurrentUser) -> lis
 @router.get("/courses", response_model=CourseListResponse)
 async def list_courses(
     session: DbSession,
-    limit: int = Query(50, le=100),
-    offset: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0, le=1_000_000),
+    # Postgres rejects NUL in text, so it is refused here rather than surfacing as a 500.
+    q: str | None = Query(None, max_length=200, pattern=NO_NUL),
+    category: str | None = Query(None, max_length=80, pattern=NO_NUL),
+    level: CourseLevel | None = None,
+    price: Literal["free", "paid"] | None = None,
+    format: CourseFormat | None = None,
+    career_track: CareerTrack | None = None,
+    project_based: bool = False,
+    certificate: bool = False,
+    # Not a Literal: sorts with no data behind them yet (rated, recommended) fall back to newest.
+    sort: str = Query("newest", max_length=20),
 ) -> CourseListResponse:
     return await CourseService(session).list_courses(
-        limit=limit, offset=offset
+        limit=limit,
+        offset=offset,
+        q=q,
+        category=category,
+        level=level,
+        price=price,
+        format=format,
+        career_track=career_track,
+        project_based=project_based,
+        certificate=certificate,
+        sort=sort,
     )
 
 

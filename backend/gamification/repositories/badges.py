@@ -128,6 +128,20 @@ class CredentialRepository:
         )
         return list(result.scalars().all())
 
+    async def list_certificates(
+        self, user_id: uuid.UUID, *, badge_id: str | None = None
+    ) -> list[Credential]:
+        """One user's course certificates, newest first."""
+        statement = (
+            select(Credential)
+            .where(Credential.user_id == user_id, Credential.credential_type == "certificate")
+            .order_by(Credential.issued_at.desc(), Credential.id)
+        )
+        if badge_id is not None:
+            statement = statement.where(Credential.badge_id == badge_id)
+        result = await self._session.execute(statement)
+        return list(result.scalars().all())
+
     async def get_by_ids(self, ids: list[uuid.UUID]) -> list[Credential]:
         if not ids:
             return []
@@ -143,6 +157,7 @@ class CredentialRepository:
         claim: dict[str, Any],
         signature: str,
         source_event_id: uuid.UUID,
+        credential_type: str = "badge",
     ) -> Credential:
         """Insert one signed credential with a caller-supplied non-guessable public id. The
         UNIQUE constraint on public_id is the identity invariant — a collision
@@ -153,12 +168,14 @@ class CredentialRepository:
             public_id=public_id,
             user_id=user_id,
             badge_id=badge_id,
-            credential_type="badge",
+            credential_type=credential_type,
             status="verified",
             issuer="Zapsters",
             claim=claim,
             signature=signature,
             source_event_id=source_event_id,
+            # Not the server default: now() is frozen per transaction and loses ordering.
+            issued_at=datetime.now(UTC),
         )
         self._session.add(credential)
         await self._session.flush()

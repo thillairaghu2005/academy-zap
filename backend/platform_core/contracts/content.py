@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import Literal, Protocol
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 CourseLevel = Literal["beginner", "intermediate", "advanced"]
 LessonKind = Literal["video", "article"]
@@ -140,8 +140,19 @@ class MeilisearchCatalogResponse(BaseModel):
 # -- Studio (authoring) ------------------------------------------------------
 
 
-class CourseInput(BaseModel):
+class _StudioInput(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    @field_validator("*")
+    @classmethod
+    def _no_nul(cls, value: object) -> object:
+        # Postgres text columns cannot hold NUL; without this it is a 500.
+        if isinstance(value, str) and "\x00" in value:
+            raise ValueError("must not contain NUL characters")
+        return value
+
+
+class CourseInput(_StudioInput):
 
     title: str = Field(min_length=3, max_length=200)
     subtitle: str = Field(default="", max_length=300)
@@ -157,10 +168,8 @@ class CourseInput(BaseModel):
     certificate_included: bool = False
 
 
-class LessonInput(BaseModel):
+class LessonInput(_StudioInput):
     """`id` omitted means a new lesson. Video duration and files are set by upload, not here."""
-
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     id: UUID | None = None
     title: str = Field(min_length=1, max_length=200)
@@ -169,8 +178,7 @@ class LessonInput(BaseModel):
     body: str | None = Field(default=None, max_length=200_000)
 
 
-class SectionInput(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+class SectionInput(_StudioInput):
 
     id: UUID | None = None
     title: str = Field(min_length=1, max_length=200)

@@ -29,9 +29,10 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from content.read_api import get_course
 from gamification.context.schema import ProgressContext
 from gamification.integrity.credentials import build_vc, sign_vc
-from gamification.models import BadgeDefinition, UserBadge
+from gamification.models import BadgeDefinition, Credential, UserBadge
 from gamification.repositories.badges import (
     BadgeDefinitionRepository,
     CredentialRepository,
@@ -63,6 +64,7 @@ class BadgeEvaluator:
     concurrent event processing (the DB unique constraints remain the hard guarantee)."""
 
     def __init__(self, session: AsyncSession) -> None:
+        self._session = session
         self._definitions = BadgeDefinitionRepository(session)
         self._awards = UserBadgeRepository(session)
         self._credentials = CredentialRepository(session)
@@ -131,10 +133,55 @@ class BadgeEvaluator:
     async def _award(
         self, *, definition: BadgeDefinition, event: BaseEvent, context: ProgressContext
     ) -> UserBadge | None:
-        """Create the signed credential first, then the award row referencing it. A badge
-        awarded for an event whose ledger entry is flagged gets a `flagged` credential
-        (public display frozen pending review, gamification §7.4) — private state still
-        accrues, exactly like XP."""
+        """Create the signed credential first, then the award row referencing it."""
+        credential = await self._issue_credential(
+            event=event,
+            context=context,
+            badge_id=definition.badge_id,
+            name=definition.name,
+            category=definition.category,
+        )
+        return await self._awards.award(
+            user_id=event.user_id,
+            badge_id=definition.badge_id,
+            source_event_id=event.event_id,
+            credential_id=credential.id,
+        )
+
+    async def issue_certificate(
+        self, *, event: CourseCompletedEvent, context: ProgressContext
+    ) -> None:
+        """One certificate per user and course, for courses that include one. It is a
+        credential with no `user_badge` row, so it never appears on the badge wall. The
+        caller's ledger append holds the per-user lock, which makes check-then-insert safe."""
+        course = await get_course(self._session, event.course_id)
+        if course is None or not course.certificate_included:
+            return
+        badge_id = f"course:{course.id}"
+        if await self._credentials.list_certificates(event.user_id, badge_id=badge_id):
+            return
+        await self._issue_credential(
+            event=event,
+            context=context,
+            badge_id=badge_id,
+            name=course.title,
+            category=course.category,
+            credential_type="certificate",
+        )
+
+    async def _issue_credential(
+        self,
+        *,
+        event: BaseEvent,
+        context: ProgressContext,
+        badge_id: str,
+        name: str,
+        category: str,
+        credential_type: str = "badge",
+    ) -> Credential:
+        """Sign and store one credential. One issued for an event whose ledger entry is flagged
+        is `flagged` (public display frozen pending review, gamification §7.4) — private state
+        still accrues, exactly like XP."""
         user = await self._users.get_by_id(event.user_id)
         display_name = user.display_name if user else "Learner"
 
@@ -145,9 +192,9 @@ class BadgeEvaluator:
             public_id=public_id,
             user_id=str(event.user_id),
             display_name=display_name,
-            badge_id=definition.badge_id,
-            badge_name=definition.name,
-            category=definition.category,
+            badge_id=badge_id,
+            badge_name=name,
+            category=category,
             level=context.rank.level,
             rank_name=context.rank.rank_name,
             earned_at=earned_at,
@@ -159,19 +206,14 @@ class BadgeEvaluator:
         credential = await self._credentials.issue(
             public_id=public_id,
             user_id=event.user_id,
-            badge_id=definition.badge_id,
+            badge_id=badge_id,
             claim=vc,
             signature=signature,
             source_event_id=event.event_id,
+            credential_type=credential_type,
         )
         credential.status = status
-
-        return await self._awards.award(
-            user_id=event.user_id,
-            badge_id=definition.badge_id,
-            source_event_id=event.event_id,
-            credential_id=credential.id,
-        )
+        return credential
 
     # -- read model ----------------------------------------------------------------
 

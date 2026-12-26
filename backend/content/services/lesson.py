@@ -10,6 +10,7 @@ import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from commerce.access import is_staff, require_access
+from content.models import Course, Lesson
 from content.repositories.enrollment import EnrollmentRepository
 from content.repositories.progress import ProgressRepository
 from content.schemas.lesson import LessonContent
@@ -22,9 +23,10 @@ class LessonService:
         self._lessons = ProgressRepository(session)
         self._enrollments = EnrollmentRepository(session)
 
-    async def get_lesson_content(
+    async def get_accessible_lesson(
         self, lesson_id: uuid.UUID, user_id: uuid.UUID
-    ) -> LessonContent:
+    ) -> tuple[Lesson, Course]:
+        """The one access check for a lesson's text and its video."""
         lesson_course = await self._lessons.get_lesson_course(lesson_id)
         if lesson_course is None:
             raise ResourceNotFound("Lesson not found.")
@@ -40,6 +42,12 @@ class LessonService:
             await require_access(
                 self._session, user_id, free=course.price_cents == 0, product_id=course.id
             )
+        return lesson, course
+
+    async def get_lesson_content(
+        self, lesson_id: uuid.UUID, user_id: uuid.UUID
+    ) -> LessonContent:
+        lesson, _course = await self.get_accessible_lesson(lesson_id, user_id)
         return LessonContent(
             id=lesson.id,
             title=lesson.title,

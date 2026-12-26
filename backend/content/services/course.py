@@ -4,11 +4,16 @@ no enrollment writes here — see `content/routes/course.py` for what's still a 
 """
 
 import uuid
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from content.models import Course as CourseRow
-from content.repositories.course import CourseRepository
+from content.repositories.course import (
+    DEFAULT_CAREER_TRACK,
+    DEFAULT_FORMAT,
+    CourseRepository,
+)
 from content.schemas.course import Course, CourseListResponse, CourseSummary
 from platform_core.contracts.content import CourseInstructor, CourseLesson, CourseSection
 from platform_core.contracts.identity import IdentityProvider
@@ -27,30 +32,19 @@ class CourseService:
         *,
         limit: int = 50,
         offset: int = 0,
+        **filters: Any,
     ) -> CourseListResponse:
-        rows, total = await self._courses.list_published(limit=limit, offset=offset)
+        """`filters` are `CourseRepository.list_published`'s."""
+        rows, total = await self._courses.list_published(limit=limit, offset=offset, **filters)
+        enrolled = await self._courses.enrollment_counts([row.id for row in rows])
         items = []
         for row in rows:
             instructor = await self._identity.get_public_identity(row.instructor_user_id)
             items.append(
-                CourseSummary(
-                    id=row.id,
-                    title=row.title,
-                    subtitle=row.subtitle,
-                    category=row.category,
-                    level=row.level,
-                    rating=0.0,  # aggregate rating is a future read-model (build.md §11), not AVG()
-                    review_count=0,
-                    price_cents=row.price_cents,
-                    enrolled_count=0,
-                    estimated_hours=float(row.estimated_hours),
-                    total_lessons=sum(len(m.lessons) for m in row.modules) if row.modules else 0,
-                    instructor_name=instructor.display_name if instructor else "",
-                    language=row.language,
-                    format=row.format or "video",
-                    career_track=row.career_track or "web_development",
-                    is_project_based=row.is_project_based,
-                    certificate_included=row.certificate_included,
+                course_summary(
+                    row,
+                    instructor.display_name if instructor else "",
+                    enrolled.get(row.id, 0),
                 )
             )
         return CourseListResponse(items=items, total=total)
@@ -61,7 +55,31 @@ class CourseService:
             raise ResourceNotFound("Course not found.")
 
         instructor = await self._identity.get_public_identity(row.instructor_user_id)
-        return course_contract(row, instructor.display_name if instructor else "")
+        enrolled = await self._courses.enrollment_counts([row.id])
+        course = course_contract(row, instructor.display_name if instructor else "")
+        return course.model_copy(update={"enrolled_count": enrolled.get(row.id, 0)})
+
+
+def course_summary(row: CourseRow, instructor_name: str, enrolled_count: int) -> CourseSummary:
+    return CourseSummary(
+        id=row.id,
+        title=row.title,
+        subtitle=row.subtitle,
+        category=row.category,
+        level=row.level,
+        rating=0.0,  # aggregate rating is a future read-model (build.md §11), not AVG()
+        review_count=0,
+        price_cents=row.price_cents,
+        enrolled_count=enrolled_count,
+        estimated_hours=float(row.estimated_hours),
+        total_lessons=sum(len(module.lessons) for module in row.modules),
+        instructor_name=instructor_name,
+        language=row.language,
+        format=row.format or DEFAULT_FORMAT,
+        career_track=row.career_track or DEFAULT_CAREER_TRACK,
+        is_project_based=row.is_project_based,
+        certificate_included=row.certificate_included,
+    )
 
 
 def course_contract(

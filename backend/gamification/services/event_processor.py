@@ -212,6 +212,8 @@ class GamificationEventProcessor:
             return EventProcessResult(context=None)
 
         awarded = await self._badges.evaluate_and_award(event=event, context=context)
+        if isinstance(event, CourseCompletedEvent):
+            await self._badges.issue_certificate(event=event, context=context)
         return EventProcessResult(
             context=context,
             awarded_badges=awarded,

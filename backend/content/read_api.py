@@ -22,6 +22,11 @@ async def get_published_course(
     return await CourseRepository(session).get_published_by_id(course_id)
 
 
+async def get_course(session: AsyncSession, course_id: uuid.UUID) -> Course | None:
+    """The course in any status: what a learner already earned outlives an unpublish."""
+    return await CourseRepository(session).get_by_id(course_id)
+
+
 async def is_enrolled(
     session: AsyncSession, course_id: uuid.UUID, user_id: uuid.UUID
 ) -> bool:

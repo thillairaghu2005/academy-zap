@@ -10,7 +10,7 @@ from content.repositories.course import CourseRepository
 from content.repositories.enrollment import EnrollmentRepository
 from content.repositories.progress import ProgressRepository
 from content.schemas.progress import CourseProgress, LessonProgressInput, MyLearningItem
-from platform_core.contracts.content import CourseSummary
+from content.services.course import course_summary
 from platform_core.contracts.content import Enrollment as EnrollmentContract
 from platform_core.core.exceptions import ResourceNotFound, UnprocessableEntity
 from platform_core.core.redis import AsyncRedis
@@ -42,7 +42,9 @@ class EnrollmentService:
     ) -> list[MyLearningItem]:
         identity = IdentityService(self._session)
         items: list[MyLearningItem] = []
-        for enrollment in await self._enrollments.list_for_user(user_id):
+        enrollments = await self._enrollments.list_for_user(user_id)
+        enrolled = await self._courses.enrollment_counts([row.course_id for row in enrollments])
+        for enrollment in enrollments:
             course = await self._courses.get_published_by_id(enrollment.course_id)
             if course is None:
                 continue
@@ -50,24 +52,10 @@ class EnrollmentService:
             items.append(
                 MyLearningItem(
                     enrollment=_enrollment_contract(enrollment),
-                    course=CourseSummary(
-                        id=course.id,
-                        title=course.title,
-                        subtitle=course.subtitle,
-                        category=course.category,
-                        level=course.level,
-                        rating=0,
-                        review_count=0,
-                        price_cents=course.price_cents,
-                        enrolled_count=0,
-                        estimated_hours=float(course.estimated_hours),
-                        total_lessons=sum(len(module.lessons) for module in course.modules),
-                        instructor_name=instructor.display_name if instructor else "",
-                        language=course.language,
-                        format=course.format or "video",
-                        career_track=course.career_track or "web_development",
-                        is_project_based=course.is_project_based,
-                        certificate_included=course.certificate_included,
+                    course=course_summary(
+                        course,
+                        instructor.display_name if instructor else "",
+                        enrolled.get(course.id, 0),
                     ),
                 )
             )
@@ -162,7 +150,13 @@ class ProgressService:
         progress = await self._progress.get_lesson_progress(lesson_id, user_id)
         # Idempotent no-op: a report that does not advance the stored position can change no
         # completion state, so skip the write entirely (slice 02 §6 — no polling-write churn).
-        if progress is not None and data.position_seconds <= progress.last_position_seconds:
+        # Except a full-length report on an unfinished course: after staff remove a lesson or
+        # shorten a video, that is what brings the enrollment up to date.
+        if (
+            progress is not None
+            and data.position_seconds <= progress.last_position_seconds
+            and (data.position_seconds < duration or enrollment.status == "completed")
+        ):
             return await self.get_progress(course.id, user_id)
         now = datetime.now(UTC)
         completed = data.position_seconds >= duration

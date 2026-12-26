@@ -83,3 +83,9 @@ async def revoke(session: AsyncSession, user_id: uuid.UUID, product_id: uuid.UUI
         return False
     row.active = False
     return True
+
+
+async def has_grants(session: AsyncSession, product_id: uuid.UUID) -> bool:
+    """Whether anyone holds, or has held, an entitlement to this product."""
+    query = select(Entitlement.user_id).where(Entitlement.product_id == product_id)
+    return await session.scalar(query.limit(1)) is not None
