@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 
 import { ProblemListClient } from "@/components/judge/problem-list-client";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Judge Engine",
+export const metadata: Metadata = buildMetadata({
+  title: "Code Judge",
   description:
-    "Judge Engine — HackerRank-shaped code judge. Solve problems in the Monaco editor and get deterministic verdicts.",
-  alternates: { canonical: "/judge" },
-  robots: { index: true, follow: true },
-};
+    "Solve engineering and algorithmic challenges inside the browser Monaco editor with deterministic test-case verdicts and submission history.",
+  path: "/judge",
+  keywords: ["code judge", "coding challenges", "deterministic grading", "algorithms"],
+  index: true,
+});
 
 export default function JudgePage() {
   return <ProblemListClient />;

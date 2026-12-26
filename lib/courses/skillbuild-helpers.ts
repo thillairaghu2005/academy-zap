@@ -188,7 +188,7 @@ export function getCourseSkillBuildMeta(course: Course) {
       "Demonstrate hands-on competency in the interactive Cloud Sandbox",
       "Achieve 80% or higher score on the scenario-based Knowledge Check Assessment",
     ],
-    verificationUrl: `https://zapsters.dev/verify/cred-${course.id.slice(0, 8)}`,
+    verificationUrl: `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://academy-zap.vercel.app").replace(/\/$/, "")}/rank/verify/cred-${course.id.slice(0, 8)}`,
     issueDate: "October 2026",
     expiryDate: "Valid indefinitely (No expiration)",
   };

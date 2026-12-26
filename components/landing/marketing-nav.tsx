@@ -47,7 +47,7 @@ export function MarketingNav() {
     <header
       className={cn(
         "sticky top-0 z-40 px-3 py-3 transition-all duration-200 motion-reduce:transition-none sm:px-5",
-        scrolled ? "bg-background/95 shadow-sm" : "bg-transparent",
+        scrolled ? "border-b border-border bg-background" : "bg-background",
       )}
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-0 sm:px-1 lg:h-16">

@@ -4,14 +4,45 @@ import { BACKEND_API_URL } from "@/lib/server/backend-url";
 
 type RouteContext = { params: Promise<{ path: string[] }> };
 
+const UNSAFE_SEGMENT_PATTERN = /[\0/\\]|%2f|%5c|%00/i;
+
+function buildUpstreamUrl(baseUrl: string, segments: string[], search: string): URL | null {
+  if (segments.length === 0) return null;
+  for (const raw of segments) {
+    if (!raw || raw === "." || raw === ".." || UNSAFE_SEGMENT_PATTERN.test(raw)) {
+      return null;
+    }
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(raw);
+    } catch {
+      return null;
+    }
+    if (decoded === "." || decoded === ".." || decoded.includes("/") || decoded.includes("\\") || decoded.includes("\0")) {
+      return null;
+    }
+  }
+
+  const base = new URL(baseUrl);
+  const encodedPath = segments.map((segment) => encodeURIComponent(segment)).join("/");
+  const target = new URL(`/api/v1/${encodedPath}`, base);
+  if (target.origin !== base.origin || !target.pathname.startsWith("/api/v1/")) {
+    return null;
+  }
+  target.search = search;
+  return target;
+}
+
 async function proxy(request: Request, context: RouteContext): Promise<Response> {
   if (!BACKEND_API_URL) {
     return Response.json({ detail: "Backend is not configured." }, { status: 503 });
   }
 
   const { path } = await context.params;
-  const target = new URL(`/api/v1/${path.map((segment) => encodeURIComponent(segment)).join("/")}`, BACKEND_API_URL);
-  target.search = new URL(request.url).search;
+  const target = buildUpstreamUrl(BACKEND_API_URL, path, new URL(request.url).search);
+  if (!target) {
+    return Response.json({ detail: "Invalid backend path." }, { status: 400 });
+  }
 
   const headers = new Headers(request.headers);
   headers.delete("host");

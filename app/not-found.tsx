@@ -21,7 +21,7 @@ export default function NotFound() {
 
   return (
     <PageContainer className="flex min-h-[70vh] flex-col items-center justify-center text-center" as="main" id="main-content">
-      <p className="font-mono text-sm font-medium tracking-widest text-muted-foreground">
+      <p className="text-sm font-semibold tracking-widest tabular-nums text-muted-foreground">
         404
       </p>
       <h1 className="mt-4 font-display text-h1">

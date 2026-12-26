@@ -92,7 +92,7 @@ export function HeroSection() {
               fetchPriority="high"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 500px"
               quality={80}
-              className="w-full h-auto object-contain drop-shadow-2xl" 
+              className="w-full h-auto object-contain" 
             />
           </div>
         </div>

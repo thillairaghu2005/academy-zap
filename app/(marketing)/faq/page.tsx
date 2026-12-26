@@ -48,7 +48,7 @@ export default function FaqPage() {
               Ready to get started?
             </p>
             <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button variant="gradient" size="lg" asChild>
+              <Button variant="default" size="lg" asChild>
                 <Link href="/register">Create a free account</Link>
               </Button>
               <Button variant="outline" size="lg" asChild>

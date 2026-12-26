@@ -40,13 +40,13 @@ export function ComparisonSection() {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <SectionTitle
           title="Hands-On Execution, No Passive Theory"
-          description="A standard tutorial provides a video. Zapsters provides an isolated lab environment, automated validation, and verifiable credentials."
+          description="A standard tutorial provides a video. Zapsters Academy provides an isolated lab environment, automated validation, and verifiable credentials."
         />
         <div className="mt-8 overflow-hidden rounded-xl border border-border bg-card">
           <div className="grid grid-cols-3 bg-surface-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
             <div className="px-2.5 py-2.5 sm:px-6 sm:py-3" />
             <div className="px-2.5 py-2.5 text-center sm:px-6 sm:py-3">Generic Platforms</div>
-            <div className="px-2.5 py-2.5 text-center text-foreground sm:px-6 sm:py-3">Zapsters</div>
+            <div className="px-2.5 py-2.5 text-center text-foreground sm:px-6 sm:py-3">Zapsters Academy</div>
           </div>
           {COMPARISON_ROWS.map((row, index) => (
             <motion.div
@@ -93,7 +93,7 @@ function cnRow(index: number): string {
 
 const PLATFORM_FACTS = [
   { label: "Core Technical Tracks", value: "6 Tracks", subtext: "Cloud, Security, AI & Systems" },
-  { label: "Deterministic Code Judge", value: "100%", subtext: "Automated test-case verification" },
+  { label: "Deterministic Code Judge", value: "Automated", subtext: "Test-case verification with clear verdicts" },
   { label: "Isolated Lab Sessions", value: "Zero Local Risk", subtext: "Browser-based sandbox environments" },
   { label: "Cryptographic Credentials", value: "Verifiable", subtext: "Publicly shareable achievement ledger" },
 ] as const;

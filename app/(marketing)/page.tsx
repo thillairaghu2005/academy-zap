@@ -5,9 +5,9 @@ import { searchCatalog } from "@/lib/data/demo/content";
 import type { CourseSummary } from "@/lib/contracts/content";
 
 export const metadata: Metadata = {
-  title: "Learn. Build. Climb.",
+  title: "Learn. Build. Prove.",
   description:
-    "Build practical skills through courses, coding challenges, virtual labs, and progression that keeps you moving.",
+    "Learn the technology. Build the capability. Prove the skill through structured learning paths, isolated virtual labs, a deterministic code judge, and verifiable credentials.",
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
 };

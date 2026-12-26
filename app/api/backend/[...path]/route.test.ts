@@ -40,4 +40,28 @@ describe("backend proxy route", () => {
     expect(cookies[0]).toContain("Path=/api/backend/auth/refresh");
     expect(cookies[1]).toContain("Path=/api/backend/auth");
   });
+
+  it("rejects path traversal and encoded separator segments with 400", async () => {
+    vi.stubEnv("ZAPSTERS_API_URL", "https://api.example.test");
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const { GET } = await import("@/app/api/backend/[...path]/route");
+    const dangerousPaths = [
+      ["..", "health"],
+      ["auth", "..", "..", "admin"],
+      ["auth%2f..%2fadmin"],
+      ["auth\\login"],
+      ["."],
+      [],
+    ];
+
+    for (const segments of dangerousPaths) {
+      const req = new Request("https://app.example.test/api/backend/test", { method: "GET" });
+      const res = await GET(req, { params: Promise.resolve({ path: segments }) });
+      expect(res.status).toBe(400);
+    }
+
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
 });

@@ -74,7 +74,7 @@ export const surfaces: SurfaceMeta[] = [
     status: "shipped",
     icon: CodeXml,
     accent: "bg-primary/10 text-primary",
-    tagline: "HackerRank-shaped code judge",
+    tagline: "Deterministic code judge & IDE",
     description:
       "Solve problems in the Monaco editor, submit, and get deterministic verdicts from the mock judge API.",
     planned: [
@@ -99,7 +99,7 @@ export const surfaces: SurfaceMeta[] = [
     status: "shipped",
     icon: FlaskConical,
     accent: "bg-primary/10 text-primary",
-    tagline: "TryHackMe-shaped virtual labs",
+    tagline: "Isolated browser-based virtual labs",
     description:
       "Drive a simulated xterm.js terminal and verify objectives with local demo state.",
     planned: [

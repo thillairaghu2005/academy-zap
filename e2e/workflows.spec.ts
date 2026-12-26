@@ -104,9 +104,9 @@ test("demo auth persists sessions and supports registration and logout", async (
   await expect(page).toHaveURL(/\/dashboard/);
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: /Welcome back/ })).toBeVisible({ timeout: 10_000 });
   await dismissCookieBanner(page);
   await dismissDialogs(page);
+  await expect(page.getByRole("heading", { name: /Welcome back/ })).toBeVisible({ timeout: 10_000 });
 
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();

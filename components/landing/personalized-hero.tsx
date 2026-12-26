@@ -46,7 +46,7 @@ export function PersonalizedHero() {
     <section className="relative overflow-hidden bg-background text-foreground">
       <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-16 lg:px-8 lg:py-20">
         <div className="max-w-2xl motion-safe:animate-fade-up">
-          <p className="font-mono text-xs font-medium uppercase tracking-widest text-muted-foreground">Welcome back, {user.display_name.split(" ")[0]}</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Welcome back, {user.display_name.split(" ")[0]}</p>
           <h1 className="mt-5 max-w-xl font-display font-bold text-h1 text-foreground">
             Resume your active<br />
             <span>lab session.</span>

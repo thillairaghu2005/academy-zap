@@ -60,18 +60,18 @@ function AssessmentCard({
     >
       <Link
         href={`/assessments/${assessment.id}`}
-        className="block h-full outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-2xl"
+        className="block h-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xl"
       >
         <Card className="relative h-full overflow-hidden border border-border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md flex flex-col justify-between">
           <div>
             {/* Header Category Ribbon */}
-            <div className="bg-surface-1/50 px-5 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="bg-surface-1 px-5 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <span>{assessment.category}</span>
               </div>
               <Badge
                 variant="outline"
-                className="text-[10px] font-mono uppercase border-border text-muted-foreground bg-surface-1"
+                className="text-[10px] uppercase border-border text-muted-foreground bg-card tabular-nums"
               >
                 v{assessment.version}
               </Badge>
@@ -89,18 +89,18 @@ function AssessmentCard({
 
           <div className="p-5 pt-0 space-y-4">
             {/* Stats Row */}
-            <div className="grid grid-cols-3 gap-2 p-2.5 bg-surface-1/50 rounded-lg text-center text-xs">
+            <div className="grid grid-cols-3 gap-2 p-2.5 bg-surface-1 rounded-lg text-center text-xs">
               <div className="space-y-0.5">
-                <span className="text-[10px] font-mono uppercase text-muted-foreground">Passing</span>
-                <p className="font-semibold text-foreground font-mono">{assessment.passing_percent}%</p>
+                <span className="text-[10px] uppercase text-muted-foreground">Passing</span>
+                <p className="font-semibold tabular-nums text-foreground">{assessment.passing_percent}%</p>
               </div>
               <div className="space-y-0.5">
-                <span className="text-[10px] font-mono uppercase text-muted-foreground">Time Limit</span>
-                <p className="font-semibold text-foreground font-mono">{assessment.estimated_minutes}m</p>
+                <span className="text-[10px] uppercase text-muted-foreground">Time Limit</span>
+                <p className="font-semibold tabular-nums text-foreground">{assessment.estimated_minutes}m</p>
               </div>
               <div className="space-y-0.5">
-                <span className="text-[10px] font-mono uppercase text-muted-foreground">Attempts</span>
-                <p className="font-semibold text-foreground font-mono">{assessment.attempts_allowed}</p>
+                <span className="text-[10px] uppercase text-muted-foreground">Attempts</span>
+                <p className="font-semibold tabular-nums text-foreground">{assessment.attempts_allowed}</p>
               </div>
             </div>
 
@@ -117,7 +117,7 @@ function AssessmentCard({
                   return (
                     <span
                       key={t}
-                      className="rounded bg-surface-1 px-1.5 py-0.5 text-[10px] font-mono border border-border/40 text-muted-foreground"
+                      className="rounded bg-surface-1 px-1.5 py-0.5 text-[10px] border border-border text-muted-foreground"
                     >
                       {meta.label}
                     </span>

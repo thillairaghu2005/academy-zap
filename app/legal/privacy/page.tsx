@@ -94,10 +94,23 @@ export default function PrivacyPage() {
         <Section title="Contact">
           <p>
             For privacy questions, open a ticket via{" "}
-            <Link href="/support" className="font-medium text-primary hover:underline">
+            <Link href="/support/new" className="font-medium text-primary hover:underline">
               Support
             </Link>
-            , or email our team at <span className="font-mono text-xs">[support email — to be configured]</span>.
+            {process.env.NEXT_PUBLIC_CONTACT_EMAIL ? (
+              <>
+                {" "}or email our team at{" "}
+                <a
+                  href={`mailto:${process.env.NEXT_PUBLIC_CONTACT_EMAIL}`}
+                  className="font-medium text-primary hover:underline"
+                >
+                  {process.env.NEXT_PUBLIC_CONTACT_EMAIL}
+                </a>
+                .
+              </>
+            ) : (
+              "."
+            )}
           </p>
         </Section>
       </div>

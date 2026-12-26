@@ -72,7 +72,7 @@ export function LearningLoop() {
                 <div className="group block h-full outline-none">
                   <Card className="relative h-full overflow-hidden border-border/80 p-5 transition-colors">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+                      <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
                         {step.label}
                       </span>
                       <Icon className="size-5 text-muted-foreground" />

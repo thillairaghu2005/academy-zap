@@ -50,7 +50,7 @@ function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
                 <CardTitle className="text-base">{surface.title}</CardTitle>
                 <p className="text-xs text-muted-foreground">{surface.navLabel}</p>
               </div>
-              <span className="shrink-0 rounded-full border border-border bg-surface-1 px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+              <span className="shrink-0 rounded-full border border-border bg-surface-1 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 {surface.stage}
               </span>
             </div>

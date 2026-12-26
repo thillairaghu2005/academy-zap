@@ -50,46 +50,21 @@ export const MARKETING_PLANS: MarketingPlan[] = [
   },
 ];
 
-export const MARKETING_TESTIMONIALS: MarketingTestimonial[] = [
-  {
-    name: "Maya Chen",
-    role: "Security engineer, Northstar",
-    quote: "The automated grading and isolated environments let me focus entirely on exploiting vulnerabilities, rather than troubleshooting my setup.",
-    initials: "MC",
-    rating: 5,
-    featured: true,
-  },
-  {
-    name: "Arjun Mehta",
-    role: "Frontend lead, Meridian",
-    quote: "Receiving instant, deterministic feedback from the Judge engine accelerated my learning curve immensely.",
-    initials: "AM",
-    rating: 5,
-  },
-  {
-    name: "Elena Rossi",
-    role: "Cloud analyst, Orbital",
-    quote: "The progression system is tied to real, verifiable engineering achievements, not just watching videos.",
-    initials: "ER",
-    rating: 5,
-  },
-];
-
 export const MARKETING_FAQ: MarketingFaq[] = [
   {
-    question: "Is Zapsters free to try?",
-    answer: "Yes. The Starter plan provides full access to foundational courses, public lab environments, and basic progression tracking without requiring a credit card.",
+    question: "Is Zapsters Academy free to try?",
+    answer: "Yes. The Starter plan provides access to foundational courses, public Judge problems, and basic progression tracking without requiring a credit card.",
   },
   {
     question: "Are the labs real environments?",
-    answer: "Yes. Zapsters provisions real, isolated lab environments for every session to ensure safe, hands-on learning without risking your local machine.",
+    answer: "In production deployments, Zapsters Academy provisions isolated sandbox lab environments for every session. This public preview runs in browser-based demo mode so you can explore the full lab workflow with zero local risk.",
   },
   {
     question: "Can I learn on mobile?",
-    answer: "Yes. The app shell, course player, labs, checkout, flashcard-style review, and navigation are designed for touch-sized controls and narrow screens.",
+    answer: "Yes. The app shell, course player, labs, assessments, and navigation are built for touch-sized controls and narrow viewports down to 375px.",
   },
   {
     question: "How does progression work?",
-    answer: "Every completed lesson, Judge submission, and lab objective feeds into a verified ledger, building your rank and momentum streak based on tangible engineering effort.",
+    answer: "Every completed lesson, Judge submission, and lab objective feeds into a tamper-resistant ledger, building your rank and momentum streak based on verified engineering effort.",
   },
 ];

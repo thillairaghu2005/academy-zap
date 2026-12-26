@@ -96,12 +96,25 @@ export default function TermsPage() {
 
         <Section title="Governing law and contact">
           <p>
-            These terms are governed by the laws of <span className="font-mono text-xs">[governing jurisdiction — to be configured]</span>.
-            Questions? Open a ticket via{" "}
-            <Link href="/support" className="font-medium text-primary hover:underline">
+            These terms are governed by the applicable laws of the jurisdiction in which Zapsters Academy operates.
+            For questions, open a ticket via{" "}
+            <Link href="/support/new" className="font-medium text-primary hover:underline">
               Support
-            </Link>{" "}
-            or write to <span className="font-mono text-xs">[contact email — to be configured]</span>.
+            </Link>
+            {process.env.NEXT_PUBLIC_CONTACT_EMAIL ? (
+              <>
+                {" "}or write to{" "}
+                <a
+                  href={`mailto:${process.env.NEXT_PUBLIC_CONTACT_EMAIL}`}
+                  className="font-medium text-primary hover:underline"
+                >
+                  {process.env.NEXT_PUBLIC_CONTACT_EMAIL}
+                </a>
+                .
+              </>
+            ) : (
+              "."
+            )}
           </p>
         </Section>
       </div>
