@@ -33,7 +33,7 @@ services:
       retries: 10
 
   minio:
-    image: minio/minio:RELEASE.2024-10-13T13-34-11Z
+    image: cgr.dev/chainguard/minio:latest@sha256:c993248207127cc1e7d551822093bfc1c23b11b23fa27dea9b97544de95571b7
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:

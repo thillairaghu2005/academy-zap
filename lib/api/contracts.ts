@@ -39,6 +39,8 @@ const apiLessonSchema = z.object({
   isPreview: z.boolean().optional(),
   is_preview: z.boolean().optional(),
   preview_body: z.string().nullable().optional(),
+  has_video: z.boolean().optional(),
+  has_captions: z.boolean().optional(),
 });
 
 const apiSectionSchema = z.object({
@@ -506,3 +508,34 @@ export const apiLabCompleteResultSchema = z.object({
 
 export type ApiUser = z.infer<typeof apiUserSchema>;
 export type AuthSession = z.infer<typeof authSessionSchema>;
+
+export const apiUploadTicketSchema = z.object({
+  url: z.string(),
+  fields: z.record(z.string(), z.string()),
+  key: z.string(),
+});
+
+export const apiLessonMediaSchema = z.object({
+  has_video: z.boolean(),
+  has_captions: z.boolean(),
+  duration_seconds: z.number(),
+});
+
+export const apiSignedManifestSchema = z.object({
+  lesson_id: z.string().uuid(),
+  user_id: z.string().uuid(),
+  manifest_url: z.string(),
+  expires_at: z.string(),
+  signature: z.string(),
+  captions_url: z.string().nullable(),
+});
+
+export const apiCertificatesSchema = z.array(
+  z.object({
+    credential_id: z.string(),
+    course_id: z.string().uuid(),
+    course_title: z.string(),
+    issued_at: z.string(),
+    status: z.string(),
+  }),
+);

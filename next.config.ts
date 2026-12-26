@@ -14,14 +14,16 @@ const scriptSrc = [
   ...(isDevelopment ? ["'unsafe-eval'"] : []),
   ...(gaEnabled ? ["https://www.googletagmanager.com", "https://*.google-analytics.com"] : []),
 ];
+// Local MinIO is plain http; S3 and CloudFront are covered by `https:`.
+const mediaOrigins = isDevelopment ? " http://localhost:9000" : "";
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src ${scriptSrc.join(" ")}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https:",
-  "media-src 'self' blob: https:",
+  `connect-src 'self' https:${mediaOrigins}`,
+  `media-src 'self' blob: https:${mediaOrigins}`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",

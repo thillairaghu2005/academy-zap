@@ -7,6 +7,7 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from content.models import Course as CourseRow
 from content.repositories.course import CourseRepository
 from content.schemas.course import Course, CourseListResponse, CourseSummary
 from platform_core.contracts.content import CourseInstructor, CourseLesson, CourseSection
@@ -60,57 +61,68 @@ class CourseService:
             raise ResourceNotFound("Course not found.")
 
         instructor = await self._identity.get_public_identity(row.instructor_user_id)
-        syllabus = [
-            CourseSection(
-                id=module.id,
-                title=module.title,
-                position=module.position,
-                lessons=[
-                    CourseLesson(
-                        id=lesson.id,
-                        title=lesson.title,
-                        kind=lesson.kind,
-                        duration_seconds=lesson.duration_seconds,
-                        position=lesson.position,
-                        is_preview=lesson.is_preview,
-                        # Only free-preview lessons expose their body through the public course
-                        # detail. Full lesson content is served enrollment-gated via
-                        # GET /lessons/{lesson_id} (slice 02 §2) — the syllabus must not be a
-                        # back door past that boundary.
-                        preview_body=lesson.preview_body if lesson.is_preview else None,
-                    )
-                    for lesson in sorted(module.lessons, key=lambda item: item.position)
-                ],
-            )
-            for module in sorted(row.modules, key=lambda item: item.position)
-        ]
+        return course_contract(row, instructor.display_name if instructor else "")
 
-        return Course(
-            id=row.id,
-            title=row.title,
-            subtitle=row.subtitle,
-            description=row.description,
-            category=row.category,
-            level=row.level,
-            language=row.language,
-            status=row.status,
-            submitted_by=row.submitted_by,
-            reviewed_by=row.reviewed_by,
-            instructor=CourseInstructor(
-                id=row.instructor_user_id,
-                display_name=instructor.display_name if instructor else "",
-                title="",
-            ),
-            rating=0.0,
-            review_count=0,
-            price_cents=row.price_cents,
-            enrolled_count=0,
-            estimated_hours=float(row.estimated_hours),
-            syllabus=syllabus,
-            created_at=row.created_at,
-            updated_at=row.updated_at,
-            format=row.format,
-            career_track=row.career_track,
-            is_project_based=row.is_project_based,
-            certificate_included=row.certificate_included,
+
+def course_contract(
+    row: CourseRow, instructor_name: str, *, all_bodies: bool = False
+) -> Course:
+    """`all_bodies` is for studio responses only: lesson bodies are paid content."""
+    syllabus = [
+        CourseSection(
+            id=module.id,
+            title=module.title,
+            position=module.position,
+            lessons=[
+                CourseLesson(
+                    id=lesson.id,
+                    title=lesson.title,
+                    kind=lesson.kind,
+                    duration_seconds=lesson.duration_seconds,
+                    position=lesson.position,
+                    is_preview=lesson.is_preview,
+                    # Only free-preview lessons expose their body through the public course
+                    # detail. Full lesson content is served enrollment-gated via
+                    # GET /lessons/{lesson_id} (slice 02 §2) — the syllabus must not be a
+                    # back door past that boundary.
+                    preview_body=(
+                        lesson.preview_body if all_bodies or lesson.is_preview else None
+                    ),
+                    has_video=lesson.video_key is not None,
+                    has_captions=lesson.captions_key is not None,
+                )
+                for lesson in sorted(module.lessons, key=lambda item: item.position)
+            ],
         )
+        for module in sorted(row.modules, key=lambda item: item.position)
+    ]
+
+    return Course(
+        id=row.id,
+        title=row.title,
+        subtitle=row.subtitle,
+        description=row.description,
+        category=row.category,
+        level=row.level,
+        language=row.language,
+        status=row.status,
+        submitted_by=row.submitted_by,
+        reviewed_by=row.reviewed_by,
+        instructor=CourseInstructor(
+            id=row.instructor_user_id,
+            display_name=instructor_name,
+            title="",
+        ),
+        rating=0.0,
+        review_count=0,
+        price_cents=row.price_cents,
+        enrolled_count=0,
+        estimated_hours=float(row.estimated_hours),
+        syllabus=syllabus,
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+        format=row.format,
+        career_track=row.career_track,
+        is_project_based=row.is_project_based,
+        certificate_included=row.certificate_included,
+    )

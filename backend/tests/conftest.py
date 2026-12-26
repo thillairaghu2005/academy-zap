@@ -52,10 +52,10 @@ from platform_core.core.db.session import get_session  # noqa: E402
 from platform_core.core.redis import get_redis  # noqa: E402
 
 TEST_DB_HOST = "localhost"
-TEST_DB_PORT = 5433
+TEST_DB_PORT = int(os.environ.get("TEST_DB_PORT", "5433"))
 TEST_DB_USER = "zapsters"
 TEST_DB_PASSWORD = "zapsters"
-TEST_DB_NAME = "zapsters_test"
+TEST_DB_NAME = os.environ.get("TEST_DB_NAME", "zapsters_test")
 TEST_DATABASE_URL = f"postgresql+asyncpg://{TEST_DB_USER}:{TEST_DB_PASSWORD}@{TEST_DB_HOST}:{TEST_DB_PORT}/{TEST_DB_NAME}"
 
 

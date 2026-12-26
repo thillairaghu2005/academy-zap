@@ -45,6 +45,8 @@ class CourseLesson(BaseModel):
     # doesn't require the whole codebase to violate PEP 8 naming.
     is_preview: bool = Field(alias="isPreview")
     preview_body: str | None = None
+    has_video: bool = False
+    has_captions: bool = False
 
 
 class CourseSection(BaseModel):
@@ -133,6 +135,96 @@ class MeilisearchCatalogResponse(BaseModel):
     limit: int
     offset: int
     estimatedTotalHits: int  # noqa: N815 - verbatim Meilisearch field name
+
+
+# -- Studio (authoring) ------------------------------------------------------
+
+
+class CourseInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    title: str = Field(min_length=3, max_length=200)
+    subtitle: str = Field(default="", max_length=300)
+    description: str = Field(default="", max_length=20_000)
+    category: str = Field(min_length=1, max_length=80)
+    level: CourseLevel
+    language: str = Field(default="English", min_length=2, max_length=20)
+    price_cents: int = Field(default=0, ge=0, le=100_000_000)
+    estimated_hours: float = Field(default=0, ge=0, le=9999)
+    format: CourseFormat | None = None
+    career_track: CareerTrack | None = None
+    is_project_based: bool = False
+    certificate_included: bool = False
+
+
+class LessonInput(BaseModel):
+    """`id` omitted means a new lesson. Video duration and files are set by upload, not here."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    id: UUID | None = None
+    title: str = Field(min_length=1, max_length=200)
+    kind: LessonKind
+    is_preview: bool = False
+    body: str | None = Field(default=None, max_length=200_000)
+
+
+class SectionInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    id: UUID | None = None
+    title: str = Field(min_length=1, max_length=200)
+    lessons: list[LessonInput] = Field(default_factory=list, max_length=200)
+
+
+class SyllabusInput(BaseModel):
+    """The whole syllabus, in display order. Positions come from the list order."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sections: list[SectionInput] = Field(max_length=100)
+
+
+UploadKind = Literal["video", "captions"]
+
+
+class UploadRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: UploadKind
+    content_type: str = Field(max_length=100)
+    size_bytes: int = Field(gt=0)
+
+
+class UploadTicket(BaseModel):
+    """Presigned POST: send `fields` then the file (field name `file`) as multipart to `url`."""
+
+    url: str
+    fields: dict[str, str]
+    key: str
+
+
+class UploadConfirm(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: UploadKind
+    key: str = Field(max_length=500)
+    # Required for video: read from the file by the browser.
+    duration_seconds: int | None = Field(default=None, ge=1, le=86_400)
+
+
+class LessonMedia(BaseModel):
+    has_video: bool
+    has_captions: bool
+    duration_seconds: int
+
+
+class CertificateSummary(BaseModel):
+    credential_id: str
+    course_id: UUID
+    course_title: str
+    issued_at: datetime
+    status: str
 
 
 class ContentProvider(Protocol):

@@ -4,11 +4,13 @@ import {
   getCourseFromApi,
   getCourseProgressFromApi,
   getLessonFromApi,
+  getPlaybackManifestFromApi,
+  listCertificatesFromApi,
   listMyLearningFromApi,
   recordLessonProgressFromApi,
   searchCourses,
 } from "@/lib/api/client";
-import type { CatalogQuery, Course, CourseProgress as ApiCourseProgress, Enrollment, LessonPreview, MeilisearchCatalogResponse, SignedManifest } from "@/lib/contracts/content";
+import type { CatalogQuery, CertificateSummary, Course, CourseProgress as ApiCourseProgress, Enrollment, LessonPreview, MeilisearchCatalogResponse, SignedManifest } from "@/lib/contracts/content";
 import { MOCK_COURSES, MOCK_COURSES_BY_ID, courseToSummary } from "@/lib/fixtures/seed/courses";
 import { mockCompletedLessons, mockEnrollments, persistProgressStore } from "@/lib/fixtures/seed/store";
 import { hueForId } from "@/lib/visual";
@@ -241,10 +243,23 @@ export async function getLessonContent(
 }
 
 export async function getPlaybackManifest(lessonId: string, userId: string): Promise<SignedManifest> {
-  if (AUTH_MODE === "backend") {
-    throw new ApiError(501, "Signed playback delivery is not implemented in the backend slice.");
-  }
-  return getDemoPlaybackManifest(lessonId, userId);
+  return AUTH_MODE === "backend"
+    ? getPlaybackManifestFromApi(lessonId)
+    : getDemoPlaybackManifest(lessonId, userId);
+}
+
+export async function listCertificates(userId: string): Promise<CertificateSummary[]> {
+  if (AUTH_MODE === "backend") return listCertificatesFromApi();
+  // Demo: a completed enrollment in a course that includes a certificate.
+  return (await listDemoMyLearning(userId))
+    .filter((item) => item.enrollment.status === "completed" && item.course.certificate_included)
+    .map((item) => ({
+      credential_id: `demo-${item.course.id}`,
+      course_id: item.course.id,
+      course_title: item.course.title,
+      issued_at: item.enrollment.updated_at,
+      status: "verified",
+    }));
 }
 
 export function getEnrollment(courseId: string, userId: string): Promise<Enrollment | null> {

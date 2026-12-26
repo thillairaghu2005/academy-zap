@@ -8,9 +8,8 @@ from content.schemas.progress import CourseProgress, LessonProgressInput, MyLear
 from content.services.course import CourseService
 from content.services.enrollment import EnrollmentService, ProgressService
 from content.services.lesson import LessonService
-from platform_core.contracts.content import Enrollment, SignedManifest
+from platform_core.contracts.content import Enrollment
 from platform_core.core.deps import CurrentUser, DbSession, RedisClient
-from platform_core.core.exceptions import NotImplementedFoundationError
 
 router = APIRouter(tags=["content"])
 
@@ -72,11 +71,4 @@ async def get_lesson(
     """Enrollment-gated lesson content (slice 02 §2) — never trusts a client-supplied identity."""
     return await LessonService(session).get_lesson_content(
         lesson_id, current_user.id
-    )
-
-
-@router.get("/lessons/{lesson_id}/manifest", response_model=SignedManifest)
-async def get_manifest(lesson_id: uuid.UUID, _current_user: CurrentUser) -> SignedManifest:
-    raise NotImplementedFoundationError(
-        "content", see="ZAPSTERS_PLATFORM_FULL_ARCHITECTURE.md §2.3"
     )

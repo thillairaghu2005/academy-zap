@@ -28,6 +28,7 @@ dependencies = [
     "structlog>=24.1",
     "httpx>=0.27,<0.28",
     "arq>=0.26",
+    "boto3>=1.35",
     "prometheus-fastapi-instrumentator>=7.0",
 ]
 
@@ -79,7 +80,7 @@ plugins = ["pydantic.mypy"]
 exclude = ["alembic/"]
 
 [[tool.mypy.overrides]]
-module = ["arq.*", "fastapi_limiter.*"]
+module = ["arq.*", "fastapi_limiter.*", "boto3.*", "botocore.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -37,8 +37,10 @@ export interface CourseLesson {
   position: number;
   /** Guest-accessible lesson preview, served by the Content Engine. */
   isPreview: boolean;
-  /** Mock stand-in for the authored lesson body. */
+  /** Article text. Public course detail sends it for preview lessons only; studio sends all. */
   preview_body?: string | null;
+  has_video?: boolean;
+  has_captions?: boolean;
 }
 
 export interface LessonPreview {
@@ -205,4 +207,54 @@ export interface CatalogQuery {
   certificateIncluded?: boolean;
   minRating?: number;
   sort?: CourseSort;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Studio (authoring) and certificates                                 */
+/* ------------------------------------------------------------------ */
+
+export interface CourseInput {
+  title: string;
+  subtitle: string;
+  description: string;
+  category: string;
+  level: CourseLevel;
+  language: string;
+  price_cents: number;
+  estimated_hours: number;
+  format?: CourseFormat | null;
+  career_track?: CareerTrack | null;
+  is_project_based?: boolean;
+  certificate_included?: boolean;
+}
+
+/** `id` omitted means new. Positions come from list order. */
+export interface LessonInput {
+  id?: string;
+  title: string;
+  kind: LessonKind;
+  is_preview: boolean;
+  body: string | null;
+}
+
+export interface SectionInput {
+  id?: string;
+  title: string;
+  lessons: LessonInput[];
+}
+
+export type UploadKind = "video" | "captions";
+
+export interface LessonMedia {
+  has_video: boolean;
+  has_captions: boolean;
+  duration_seconds: number;
+}
+
+export interface CertificateSummary {
+  credential_id: string;
+  course_id: string;
+  course_title: string;
+  issued_at: string;
+  status: string;
 }

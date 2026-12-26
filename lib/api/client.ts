@@ -6,8 +6,12 @@ import {
   apiAssessmentsSchema,
   apiAttemptSchema,
   apiAttemptSummariesSchema,
+  apiCertificatesSchema,
   apiCourseListSchema,
   apiLessonContentSchema,
+  apiLessonMediaSchema,
+  apiSignedManifestSchema,
+  apiUploadTicketSchema,
   apiMyLearningSchema,
   apiCourseProgressSchema,
   apiCourseSchema,
@@ -30,7 +34,15 @@ import {
   tokenPairSchema,
   type AuthSession,
 } from "@/lib/api/contracts";
-import type { CatalogQuery } from "@/lib/contracts/content";
+import type {
+  CatalogQuery,
+  CertificateSummary,
+  CourseInput,
+  LessonMedia,
+  SectionInput,
+  SignedManifest,
+  UploadKind,
+} from "@/lib/contracts/content";
 import type {
   Assessment,
   AssessmentAttempt,
@@ -219,6 +231,8 @@ function courseDetail(raw: z.infer<typeof apiCourseSchema>): Course {
         position: lesson.position,
         isPreview: lesson.isPreview ?? lesson.is_preview ?? false,
         preview_body: lesson.preview_body,
+        has_video: lesson.has_video ?? false,
+        has_captions: lesson.has_captions ?? false,
       })),
     })),
     format: raw.format ?? undefined,
@@ -232,11 +246,30 @@ function toEnrollment(raw: z.infer<typeof apiEnrollmentSchema>): Enrollment {
   return raw;
 }
 
+function catalogParams(params: CatalogQuery, limit: number, offset: number): string {
+  const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  const filters = {
+    q: params.query?.trim(),
+    category: params.category,
+    level: params.level,
+    price: params.price,
+    format: params.format,
+    career_track: params.careerTrack,
+    project_based: params.projectBased ? "true" : undefined,
+    certificate: params.certificateIncluded ? "true" : undefined,
+    sort: params.sort,
+  };
+  for (const [key, value] of Object.entries(filters)) {
+    if (value && value !== "all") query.set(key, value);
+  }
+  return query.toString();
+}
+
 export async function searchCourses(params: CatalogQuery = {}): Promise<MeilisearchCatalogResponse> {
   const page = Math.max(1, params.page ?? 1);
   const pageSize = Math.min(100, params.pageSize ?? 50);
   const result = await apiRequest(
-    `/courses?limit=${pageSize}&offset=${(page - 1) * pageSize}`,
+    `/courses?${catalogParams(params, pageSize, (page - 1) * pageSize)}`,
     apiCourseListSchema,
   );
   let items = result.items.map(courseSummary);
@@ -441,4 +474,65 @@ export async function transitionCredentialFromApi(
     apiCredentialTransitionResultSchema,
     { method: "POST", body: JSON.stringify({ to_status: toStatus, reason }) },
   );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Studio, playback and certificates                                   */
+/* ------------------------------------------------------------------ */
+
+const studioCoursesSchema = apiCourseSchema.array();
+
+export async function listStudioCoursesFromApi(): Promise<Course[]> {
+  return (await apiRequest("/studio/courses", studioCoursesSchema)).map(courseDetail);
+}
+
+async function studioCourse(path: string, method = "GET", body?: unknown): Promise<Course> {
+  return courseDetail(
+    await apiRequest(`/studio/courses${path}`, apiCourseSchema, {
+      method,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+  );
+}
+
+export const getStudioCourseFromApi = (id: string) => studioCourse(`/${id}`);
+export const createStudioCourseFromApi = (input: CourseInput) => studioCourse("", "POST", input);
+export const updateStudioCourseFromApi = (id: string, input: CourseInput) =>
+  studioCourse(`/${id}`, "PUT", input);
+export const saveSyllabusFromApi = (id: string, sections: SectionInput[]) =>
+  studioCourse(`/${id}/syllabus`, "PUT", { sections });
+export const publishStudioCourseFromApi = (id: string) => studioCourse(`/${id}/publish`, "POST");
+export const unpublishStudioCourseFromApi = (id: string) =>
+  studioCourse(`/${id}/unpublish`, "POST");
+
+export async function deleteStudioCourseFromApi(id: string): Promise<void> {
+  await apiRequest(`/studio/courses/${id}`, z.undefined(), { method: "DELETE" });
+}
+
+export function requestUploadFromApi(
+  lessonId: string,
+  input: { kind: UploadKind; content_type: string; size_bytes: number },
+): Promise<z.infer<typeof apiUploadTicketSchema>> {
+  return apiRequest(`/studio/lessons/${lessonId}/upload`, apiUploadTicketSchema, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function confirmUploadFromApi(
+  lessonId: string,
+  input: { kind: UploadKind; key: string; duration_seconds?: number },
+): Promise<LessonMedia> {
+  return apiRequest(`/studio/lessons/${lessonId}/upload/confirm`, apiLessonMediaSchema, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function getPlaybackManifestFromApi(lessonId: string): Promise<SignedManifest> {
+  return apiRequest(`/lessons/${lessonId}/manifest`, apiSignedManifestSchema);
+}
+
+export function listCertificatesFromApi(): Promise<CertificateSummary[]> {
+  return apiRequest("/me/certificates", apiCertificatesSchema);
 }

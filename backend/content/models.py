@@ -75,6 +75,8 @@ class Lesson(Base):
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     is_preview: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     preview_body: Mapped[str | None] = mapped_column(Text, nullable=True)
+    video_key: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    captions_key: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     module: Mapped[Module] = relationship(back_populates="lessons")
 
