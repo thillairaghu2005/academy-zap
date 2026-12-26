@@ -39,7 +39,7 @@ export function MentorshipFlow() {
   if (step === "completed") {
     return (
       <Card className="p-8 flex flex-col items-center justify-center text-center gap-4 border-border bg-card">
-        <CheckCircle2 className="size-12 text-primary" />
+        <CheckCircle2 className="size-12 text-foreground" />
         <div>
           <h3 className="text-xl font-bold font-display text-foreground">Session Complete!</h3>
           <p className="mt-2 text-muted-foreground">You and your mentor both earned 250 XP.</p>
@@ -51,7 +51,7 @@ export function MentorshipFlow() {
 
   if (step === "matched" || step === "session") {
     return (
-      <Card className="p-6 flex flex-col gap-6 border-primary/20 bg-primary/5">
+      <Card className="p-6 flex flex-col gap-6 ">
         <div className="flex items-center gap-4 border-b border-border pb-4">
           <Avatar className="size-12">
             <AvatarImage src={selectedMentor?.avatar} />
@@ -61,18 +61,18 @@ export function MentorshipFlow() {
             <h3 className="font-bold text-lg">{selectedMentor?.name}</h3>
             <p className="text-sm text-muted-foreground">{selectedMentor?.rank}</p>
           </div>
-          <Badge variant="outline" className="border-primary/30 text-primary">Active Session</Badge>
+          <Badge variant="outline">Active Session</Badge>
         </div>
         
         {step === "matched" ? (
           <div className="flex flex-col gap-4 items-center justify-center py-4">
-             <MessageSquare className="size-12 text-primary/40" />
+             <MessageSquare className="size-12 text-muted-foreground" />
              <p className="text-center text-sm font-medium">Your mentor is ready. Jump into the chat or video call.</p>
              <Button onClick={() => setStep("session")} className="w-full sm:w-auto">Start Session <ArrowRight className="size-4 ml-2"/></Button>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-             <div className="h-40 rounded-xl bg-surface-1 border border-border flex items-center justify-center text-muted-foreground">
+             <div className="h-40 rounded-xl bg-surface-3 border border-border flex items-center justify-center text-muted-foreground">
                [Video / Chat Interface]
              </div>
              <Button onClick={completeSession} variant="default" className="w-full">End Session & Claim XP</Button>
@@ -87,7 +87,7 @@ export function MentorshipFlow() {
       <div className="flex items-center justify-between">
         <div>
            <h2 className="text-xl font-display font-semibold flex items-center gap-2">
-             <Users className="size-5 text-primary" />
+             <Users className="size-5 text-foreground" />
              Mentorship Hub
            </h2>
            <p className="text-sm text-muted-foreground mt-1">Get unblocked by pairing with a senior rank, or mentor others to earn massive XP.</p>
@@ -104,9 +104,9 @@ export function MentorshipFlow() {
                </Avatar>
                <div>
                   <h3 className="font-semibold">{mentor.name}</h3>
-                  <p className="text-xs text-muted-foreground">{mentor.rank}</p>
+                  <p className="text-sm text-muted-foreground">{mentor.rank}</p>
                   <div className="flex gap-1.5 mt-2 flex-wrap">
-                    {mentor.tags.map(t => <Badge key={t} variant="secondary" className="text-xs px-1.5 h-4">{t}</Badge>)}
+                    {mentor.tags.map(t => <Badge key={t} variant="secondary">{t}</Badge>)}
                   </div>
                </div>
             </div>
@@ -115,7 +115,7 @@ export function MentorshipFlow() {
                  <Star className="size-4 text-foreground fill-foreground" />
                  {mentor.rating}
                </div>
-               <Button size="sm" onClick={() => handleMatch(mentor)} disabled={step === "matching"}>
+               <Button onClick={() => handleMatch(mentor)} disabled={step === "matching"}>
                  {step === "matching" && selectedMentor?.id === mentor.id ? "Connecting..." : "Request Help"}
                </Button>
             </div>

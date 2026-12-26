@@ -52,7 +52,7 @@ export function GuildQuests() {
       <div className="flex items-center justify-between">
         <div>
            <h2 className="text-xl font-display font-semibold flex items-center gap-2">
-             <Shield className="size-5 text-primary" />
+             <Shield className="size-5 text-foreground" />
              Guild Quests
            </h2>
            <p className="text-sm text-muted-foreground mt-1">Co-op challenges. Work with your guild to unlock massive XP bonuses.</p>
@@ -65,7 +65,7 @@ export function GuildQuests() {
           const percent = (quest.progress / quest.target) * 100;
           
           return (
-            <Card key={quest.id} className="p-5 flex flex-col gap-4 border-2 transition-colors hover:border-primary/20">
+            <Card key={quest.id} className="p-5 flex flex-col gap-4">
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
@@ -74,9 +74,9 @@ export function GuildQuests() {
                   </div>
                   <p className="text-sm text-muted-foreground mt-1 leading-relaxed pr-4">{quest.description}</p>
                 </div>
-                <div className="flex flex-col items-end gap-1 shrink-0 bg-accent/50 p-2 rounded-lg">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reward</span>
-                  <span className="flex items-center gap-1 font-display font-bold text-primary">
+                <div className="flex flex-col items-end gap-1 shrink-0 bg-surface-3 p-2 rounded-md">
+                  <span className="text-sm text-muted-foreground">Reward</span>
+                  <span className="flex items-center gap-1 font-display font-bold">
                     <Zap className="size-4" /> {quest.rewardXP} XP
                   </span>
                 </div>
@@ -103,7 +103,7 @@ export function GuildQuests() {
                       </Avatar>
                     ))}
                   </div>
-                  <span className="ml-3 text-xs text-muted-foreground font-medium">Active Members</span>
+                  <span className="ml-3 text-sm text-muted-foreground font-medium">Active Members</span>
                 </div>
                 
                 <Button 

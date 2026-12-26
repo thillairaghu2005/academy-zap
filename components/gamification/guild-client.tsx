@@ -3,9 +3,8 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
-import { m as motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { ArrowUpRight, Crown, Shield, Swords, Trophy, Users, Zap, Target, Flame } from "lucide-react";
+import { Users } from "lucide-react";
 
 import type { GuildVsGuild } from "@/lib/contracts/gamification";
 import { getGuildBoard, getGuildVsGuild } from "@/lib/fixtures/services/gamification";
@@ -13,6 +12,7 @@ import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { ErrorState } from "@/components/shared/error-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageContainer } from "@/components/shared/page-container";
@@ -23,7 +23,7 @@ const SkillTree = dynamic(
   () => import("@/components/gamification/skill-tree").then((module) => module.SkillTree),
   {
     ssr: false,
-    loading: () => <div className="h-[460px] rounded-2xl border border-border bg-surface-1" aria-label="Loading skill tree" />,
+    loading: () => <div className="h-[460px] rounded-xl border border-border bg-card" aria-label="Loading skill tree" />,
   },
 );
 
@@ -34,7 +34,6 @@ const SkillRadar = dynamic(
 
 export function GuildClient() {
   const { user } = useSession();
-  const reducedMotion = useReducedMotion() ?? false;
 
   const boardQuery = useQuery({
     queryKey: ["guild-board", user?.id ?? "anonymous"],
@@ -53,73 +52,35 @@ export function GuildClient() {
   const vs = vsQuery.data;
 
   return (
-    <div className="min-h-screen bg-background selection:bg-primary/30 pb-20">
-      {/* Premium Hero Section */}
-      <div className="relative overflow-hidden border-b border-border bg-surface-1">
-        
-        <PageContainer className="relative py-16 sm:py-24">
-           {!user ? (
-             <div className="flex max-w-3xl flex-col gap-6">
-                <Badge variant="outline" className="w-fit rounded-full border-border bg-secondary px-3 py-1.5 text-xs text-secondary-foreground shadow-sm">
-                  <Shield className="mr-1.5 size-3.5" />
-                  Guild System
-                </Badge>
-                <h1 className="font-display text-h1 text-foreground">
-                  Collaborate and Conquer
-                </h1>
-                <p className="text-base leading-relaxed text-muted-foreground/90 sm:text-lg max-w-2xl">
-                  Join a guild to combine XP, compete against rival factions, and unlock exclusive skill tree projections.
-                </p>
-             </div>
-           ) : board ? (
-             <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-               <motion.div
-                 initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-                 animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-                 transition={{ duration: 0.5, ease: "easeOut" }}
-                 className="flex flex-col gap-5"
-               >
-                 <Badge variant="outline" className="w-fit rounded-full border-border bg-secondary px-3 py-1.5 text-xs text-secondary-foreground shadow-sm">
-                   <Trophy className="mr-1.5 size-3.5" />
-                   Global Rank #{board.guild_rank_global}
-                 </Badge>
-                 <h1 className="font-display text-h1 text-foreground flex items-center gap-3">
-                   <Shield className="size-8 sm:size-10 text-foreground shrink-0" />
-                   {board.name}
-                 </h1>
-               </motion.div>
-
-               <motion.div 
-                 initial={reducedMotion ? false : { opacity: 0, x: 20 }}
-                 animate={reducedMotion ? undefined : { opacity: 1, x: 0 }}
-                 transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                 className="flex gap-6 sm:gap-8 p-6 rounded-2xl bg-card border border-border shadow-sm"
-               >
-                 <div className="flex flex-col gap-1.5">
-                   <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Weekly XP</span>
-                   <span className="font-mono text-2xl sm:text-3xl font-bold tracking-tighter text-foreground flex items-center gap-2">
-                     <Zap className="size-5 text-foreground" fill="currentColor" />
-                     {board.combined_xp_this_week.toLocaleString()}
-                   </span>
-                 </div>
-                 <div className="flex flex-col gap-1.5">
-                   <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Members</span>
-                   <span className="font-mono text-2xl sm:text-3xl font-bold tracking-tighter text-foreground flex items-center gap-2">
-                     <Users className="size-5 text-muted-foreground" />
-                     {board.member_count}
-                   </span>
-                 </div>
-               </motion.div>
-             </div>
-           ) : (
-             <div className="flex max-w-3xl flex-col gap-6">
-                <SkeletonLines count={3} />
-             </div>
-           )}
-        </PageContainer>
+    <PageContainer className="pb-20">
+      <div className="mb-10">
+        {!user ? (
+          <div className="max-w-2xl">
+            <h1 className="font-display text-h1">Collaborate and Conquer</h1>
+            <p className="mt-2 text-muted-foreground">Pool your XP. Take on rival guilds.</p>
+          </div>
+        ) : board ? (
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="min-w-0">
+              <p className="text-sm text-muted-foreground">Global Rank #{board.guild_rank_global}</p>
+              <h1 className="mt-2 break-words font-display text-h1">{board.name}</h1>
+            </div>
+            <dl className="flex gap-10">
+              <div>
+                <dt className="text-sm text-muted-foreground">Weekly XP</dt>
+                <dd className="font-display text-h2 tabular-nums">{board.combined_xp_this_week.toLocaleString()}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted-foreground">Members</dt>
+                <dd className="font-display text-h2 tabular-nums">{board.member_count}</dd>
+              </div>
+            </dl>
+          </div>
+        ) : (
+          <SkeletonLines count={3} className="max-w-xl" />
+        )}
       </div>
 
-      <PageContainer className="py-12">
         {!user ? (
           <EmptyState
             icon={Users}
@@ -140,123 +101,69 @@ export function GuildClient() {
             <EmptyState icon={Users} title="No guild yet" description="Join a guild to practice with peers and climb the team board." primaryAction={<Button size="sm" asChild><Link href="/courses">Find your path</Link></Button>} secondaryAction={<Button size="sm" variant="outline" onClick={() => boardQuery.refetch()}>Refresh guilds</Button>} />
           ) : <ErrorState title="Guild board unavailable" message={boardQuery.error instanceof Error ? boardQuery.error.message : "The guild service is not responding."} code={boardQuery.error instanceof Error ? (boardQuery.error as { code?: string }).code : undefined} onRetry={() => boardQuery.refetch()} />
         ) : (
-          <div className="grid gap-8 lg:grid-cols-12">
-            {/* Main Column: Members + New Features */}
-            <div className="lg:col-span-8 flex flex-col gap-10">
-              
-              {/* NEW FEATURE: Weekly Objectives */}
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            {/* Main column: objectives and members */}
+            <div className="flex min-w-0 flex-col gap-10 lg:col-span-8">
               <section>
-                <div className="flex items-center justify-between mb-5">
-                  <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                    <Target className="size-4" />
-                    Weekly Objectives
-                  </h2>
-                </div>
-                <div className="grid sm:grid-cols-2 gap-5">
-                  <Card className="relative overflow-hidden border border-border bg-card p-5 hover:border-border-strong transition-colors shadow-sm">
-                    <div className="absolute top-0 right-0 p-4 opacity-5">
-                      <Flame className="size-16 text-foreground" />
+                <h2 className="mb-4 font-display text-h3">Weekly Objectives</h2>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Card className="p-5">
+                    <h3 className="font-semibold">XP Surge</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">Reach 50,000 combined XP</p>
+                    <div className="mt-6 flex justify-between gap-2 text-sm font-medium">
+                      <span>{board.combined_xp_this_week.toLocaleString()} / 50,000</span>
+                      <span>{Math.min(100, Math.round((board.combined_xp_this_week / 50000) * 100))}%</span>
                     </div>
-                    <h3 className="font-semibold text-base mb-1.5">XP Surge</h3>
-                    <p className="text-xs text-muted-foreground mb-6">Reach 50,000 combined XP</p>
-                    <div className="space-y-2.5">
-                      <div className="flex justify-between text-xs font-semibold">
-                        <span>{board.combined_xp_this_week.toLocaleString()} / 50,000</span>
-                        <span className="text-foreground">{Math.min(100, Math.round((board.combined_xp_this_week / 50000) * 100))}%</span>
-                      </div>
-                      <div className="h-2 rounded-full bg-secondary overflow-hidden">
-                        <div className="h-full bg-primary transition-all duration-1000" style={{ width: `${Math.min(100, (board.combined_xp_this_week / 50000) * 100)}%` }} />
-                      </div>
-                    </div>
+                    <Progress className="mt-2" value={(board.combined_xp_this_week / 50000) * 100} aria-label="XP Surge progress" />
                   </Card>
-                  
-                  <Card className="relative overflow-hidden border border-border bg-card p-5 hover:border-border-strong transition-colors shadow-sm">
-                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500">
-                      <Swords className="size-16 text-foreground" />
-                    </div>
-                    <h3 className="font-semibold text-base mb-1.5">Rival Dominance</h3>
-                    <p className="text-xs text-muted-foreground mb-6">Defeat top rival by 10% XP</p>
-                    <div className="space-y-2.5">
-                      <div className="flex justify-between text-xs font-semibold">
-                        <span>In Progress</span>
-                        <span className="text-foreground flex items-center gap-1"><Target className="size-3"/> Active</span>
-                      </div>
-                      <div className="h-2 rounded-full bg-secondary overflow-hidden">
-                        <div className="h-full bg-primary w-[65%] transition-all duration-1000" />
-                      </div>
-                    </div>
+
+                  <Card className="p-5">
+                    <h3 className="font-semibold">Rival Dominance</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">Defeat top rival by 10% XP</p>
+                    <div className="mt-6 text-sm font-medium">In Progress</div>
+                    <Progress className="mt-2" value={65} aria-label="Rival Dominance progress" />
                   </Card>
                 </div>
               </section>
 
-              {/* Members Roster */}
               <section>
-                <div className="flex items-center justify-between mb-5">
-                  <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                    <Users className="size-4" />
-                    Guild Roster
-                  </h2>
-                  <Badge variant="secondary" className="bg-surface-1 text-xs px-3 py-1 font-medium">
-                    {board.members.length} Members
-                  </Badge>
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <h2 className="font-display text-h3">Guild Roster</h2>
+                  <span className="text-sm text-muted-foreground">{board.members.length} Members</span>
                 </div>
-                
-                <Card className="overflow-hidden border border-border bg-card p-2 space-y-1 shadow-sm">
-                  {board.members.map((m, i) => (
-                    <motion.div
-                      key={m.user_id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.05 }}
-                      className={cn(
-                        "group flex flex-col sm:flex-row sm:items-center gap-4 px-6 py-4 transition-colors hover:bg-surface-1/50",
-                        m.is_me && "bg-primary/5 hover:bg-primary/10",
-                      )}
-                    >
-                      <div className="flex items-center gap-4 flex-1 min-w-0">
-                        <div className="relative">
-                          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-1 font-mono text-xs font-bold text-foreground border border-border shadow-sm">
-                            {m.display_name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .slice(0, 2)
-                              .join("")}
-                          </span>
-                        </div>
-                        
-                        <div className="min-w-0 flex-1">
-                          <p className="flex items-center gap-2 truncate text-sm font-semibold text-foreground/90 group-hover:text-foreground">
-                            {m.display_name}
-                            {m.is_me && (
-                              <Badge variant="secondary" className="text-xs uppercase tracking-wider py-0 px-1.5 h-4.5 bg-secondary text-foreground font-bold">
-                                You
-                              </Badge>
-                            )}
-                          </p>
-                          <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground font-medium">
-                            <span className="text-foreground/70">{m.rank_name}</span>
-                            <span className="text-muted-foreground/60">·</span>
-                            <span>Level {m.level}</span>
-                          </div>
-                        </div>
-                      </div>
 
-                      <div className="flex flex-col sm:items-end gap-0.5 shrink-0 mt-2 sm:mt-0">
-                        <span className="font-mono text-base font-bold tracking-tight text-foreground flex items-center gap-1.5">
-                          {m.xp_this_week.toLocaleString()} <span className="text-xs text-muted-foreground uppercase font-sans font-bold">XP</span>
-                        </span>
-                        <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-                          This Week
-                        </div>
+                <Card className="divide-y divide-border overflow-hidden">
+                  {board.members.map((m) => (
+                    <div
+                      key={m.user_id}
+                      className={cn("flex items-center gap-4 px-4 py-4 sm:px-6", m.is_me && "bg-surface-3")}
+                    >
+                      <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-md border border-border bg-card text-sm font-semibold">
+                        {m.display_name
+                          .split(" ")
+                          .map((n) => n[0])
+                          .slice(0, 2)
+                          .join("")}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="flex items-center gap-2 font-medium">
+                          <span className="truncate">{m.display_name}</span>
+                          {m.is_me && <Badge variant="outline">You</Badge>}
+                        </p>
+                        <p className="text-sm text-muted-foreground">{m.rank_name} · Level {m.level}</p>
                       </div>
-                    </motion.div>
+                      <div className="shrink-0 text-right">
+                        <p className="font-semibold tabular-nums">{m.xp_this_week.toLocaleString()} XP</p>
+                        <p className="text-sm text-muted-foreground">This week</p>
+                      </div>
+                    </div>
                   ))}
                 </Card>
               </section>
             </div>
 
             {/* Right rail: vs comparison + skill tree */}
-            <div className="lg:col-span-4 flex flex-col gap-6">
+            <div className="flex min-w-0 flex-col gap-6 lg:col-span-4">
               <GuildVsCard vs={vs} />
 
               <SkillRadar />
@@ -264,8 +171,7 @@ export function GuildClient() {
             </div>
           </div>
         )}
-      </PageContainer>
-    </div>
+    </PageContainer>
   );
 }
 
@@ -276,43 +182,26 @@ function GuildVsCard({
 }) {
   if (!vs) {
     return (
-      <Card className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <p className="flex items-center gap-2 font-display text-sm font-semibold tracking-wide">
-          <Swords className="size-4 text-muted-foreground" /> Guild vs Guild
-        </p>
-        <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-          Rival comparison unavailable this week.
-        </p>
+      <Card className="p-6">
+        <h2 className="font-display text-h3">Guild vs Guild</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Rival comparison unavailable this week.</p>
       </Card>
     );
   }
 
-  const g = vs;
   const maxXp = Math.max(
-    g.ours.combined_xp_this_week,
-    ...g.rivals.map((r) => r.combined_xp_this_week),
+    vs.ours.combined_xp_this_week,
+    ...vs.rivals.map((r) => r.combined_xp_this_week),
   );
 
   return (
-    <Card className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-      <div className="flex items-center justify-between mb-1">
-        <p className="flex items-center gap-2 font-display text-sm font-semibold tracking-wide">
-          <Swords className="size-4 text-foreground" /> Guild vs Guild
-        </p>
-        <Badge variant="outline" className="text-xs uppercase tracking-widest text-muted-foreground border-border/50">Live</Badge>
-      </div>
-      <p className="text-xs text-muted-foreground mb-8 font-medium">
-        This week, by combined XP.
-      </p>
+    <Card className="p-6">
+      <h2 className="font-display text-h3">Guild vs Guild</h2>
+      <p className="mt-1 text-sm text-muted-foreground">This week, by combined XP.</p>
 
-      <div className="space-y-6">
-        <VsRow
-          name={g.ours.name}
-          xp={g.ours.combined_xp_this_week}
-          maxXp={maxXp}
-          ours
-        />
-        {g.rivals.map((r) => (
+      <div className="mt-6 space-y-5">
+        <VsRow name={vs.ours.name} xp={vs.ours.combined_xp_this_week} maxXp={maxXp} ours />
+        {vs.rivals.map((r) => (
           <VsRow
             key={r.guild_id}
             name={r.name}
@@ -339,51 +228,23 @@ function VsRow({
   delta?: number;
   ours?: boolean;
 }) {
-  const pct = maxXp > 0 ? (xp / maxXp) * 100 : 0;
   return (
-    <div className="group">
-      <div className="flex items-end justify-between text-sm mb-2.5">
-        <span className={cn("flex items-center gap-2.5 font-semibold text-sm", ours ? "text-primary" : "text-foreground/90")}>
-          {ours ? (
-            <Crown className="size-4 text-foreground shrink-0" />
-          ) : (
-            <Shield className="size-4 text-muted-foreground shrink-0" />
-          )}
-          {name}
-        </span>
-        <div className="flex flex-col items-end gap-1">
-          <span className="flex items-center gap-2 font-mono font-bold tracking-tight">
-            {xp.toLocaleString()}
-          </span>
-          {delta !== undefined && (
-            <span
-              className={cn(
-                "flex items-center gap-0.5 text-xs font-bold uppercase tracking-wider",
-                delta >= 0 ? "text-primary" : "text-foreground",
-              )}
-            >
-              <ArrowUpRight
-                className={cn("size-3", delta < 0 && "rotate-180")}
-              />
-              {Math.abs(delta).toLocaleString()} XP {delta >= 0 ? 'Behind' : 'Ahead'}
-            </span>
-          )}
-        </div>
+    <div>
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className={cn("min-w-0 truncate", ours ? "font-semibold" : "font-medium")}>{name}</span>
+        <span className="font-semibold tabular-nums">{xp.toLocaleString()}</span>
       </div>
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-secondary/60">
-        <motion.div
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 1, ease: [0.21, 0.47, 0.32, 0.98] }}
-          style={{ width: `${pct}%`, originX: 0 }}
-          className={cn(
-            "absolute inset-y-0 left-0 rounded-full",
-            ours
-              ? "bg-primary"
-              : "bg-muted-foreground/40",
-          )}
-        />
-      </div>
+      {delta !== undefined && (
+        <p className="text-right text-sm text-muted-foreground">
+          {Math.abs(delta).toLocaleString()} XP {delta >= 0 ? "Behind" : "Ahead"}
+        </p>
+      )}
+      <Progress
+        className="mt-2"
+        value={maxXp > 0 ? (xp / maxXp) * 100 : 0}
+        indicatorClassName={ours ? undefined : "bg-border-strong"}
+        aria-label={`${name} weekly XP`}
+      />
     </div>
   );
 }
