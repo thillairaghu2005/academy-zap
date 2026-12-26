@@ -140,10 +140,10 @@ export function AdminCoursesClient() {
             Courses
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Author, review and publish — drafts and in-review courses included.
+            Draft, review and publish.
           </p>
         </div>
-        <Button variant="gradient" asChild className="mt-3 w-fit sm:mt-0">
+        <Button asChild className="mt-3 w-fit sm:mt-0">
           <Link href="/admin/courses/new">
             <Plus className="size-4" />
             New course

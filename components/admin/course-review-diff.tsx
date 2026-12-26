@@ -31,7 +31,7 @@ export function CourseReviewDiffCard({ courseId }: { courseId: string }) {
   if (diffQuery.isLoading) {
     return (
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="pt-5 sm:pt-6">
           <SkeletonLines count={3} />
         </CardContent>
       </Card>
@@ -41,7 +41,7 @@ export function CourseReviewDiffCard({ courseId }: { courseId: string }) {
   if (diffQuery.isError || !diffQuery.data) {
     return (
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="pt-5 sm:pt-6">
           <ErrorState
             title="Couldn't load the review diff"
             message={
@@ -60,13 +60,13 @@ export function CourseReviewDiffCard({ courseId }: { courseId: string }) {
 
   return (
     <Card className="border-border">
-      <CardHeader className="p-4 pb-2">
-        <CardTitle className="flex items-center gap-2 font-display text-small">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 font-display text-body font-semibold">
           <FileDiff className="size-4 text-foreground" />
           Changes since last published version
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-4 pt-2">
+      <CardContent>
         {!diff.has_published_version ? (
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
             <Info className="mt-0.5 size-4 shrink-0" />
@@ -83,7 +83,7 @@ export function CourseReviewDiffCard({ courseId }: { courseId: string }) {
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="bg-muted/40 text-caption uppercase tracking-widest text-muted-foreground/70">
+                <tr className="border-b border-border text-caption text-muted-foreground">
                   <th className="px-3 py-2 font-semibold">Field</th>
                   <th className="px-3 py-2 font-semibold">Published</th>
                   <th className="px-3 py-2 font-semibold">In review</th>

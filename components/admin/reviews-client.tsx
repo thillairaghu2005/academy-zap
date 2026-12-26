@@ -34,7 +34,7 @@ function StatusPill({ status }: { status: CredentialReview["status"] }) {
   };
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-caption font-semibold uppercase tracking-wide ${
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-caption font-medium capitalize ${
         styles[status] ?? ""
       }`}
     >
@@ -90,7 +90,7 @@ function ReviewActions({
       </div>
 
       {mutation.isError ? (
-        <p className="text-sm font-medium text-primary" role="alert">
+        <p className="text-sm font-medium text-destructive" role="alert">
           {apiErrorMessage(mutation.error)}
         </p>
       ) : null}
@@ -172,9 +172,7 @@ export function AdminReviewsClient() {
       <div>
         <h1 className="font-display text-h1">Credential reviews</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Flagged credentials routed by the integrity gate (gamification §7.4). A reviewer
-          clears or revokes; every decision is an immutable history row and a revoked
-          credential keeps its stable public verify URL reporting <code>revoked</code>.
+          Clear or revoke flagged credentials. Every decision is permanent history.
         </p>
       </div>
 
@@ -218,8 +216,8 @@ export function AdminReviewsClient() {
                   <button
                     type="button"
                     onClick={() => openReview(review.id)}
-                    className={`flex w-full flex-col gap-1 rounded-lg px-4 py-3 text-left transition-colors outline-none hover:bg-surface-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
-                      selectedId === review.id ? "bg-primary/5" : ""
+                    className={`flex w-full flex-col gap-1 rounded-lg px-4 py-3 text-left transition-colors outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+                      selectedId === review.id ? "bg-secondary" : ""
                     }`}
                   >
                     <span className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -294,7 +292,7 @@ export function AdminReviewsClient() {
               </dl>
 
               <div>
-                <h3 className="mb-2 text-caption font-semibold uppercase tracking-widest text-muted-foreground">
+                <h3 className="mb-2 text-caption font-medium text-muted-foreground">
                   Decision history
                 </h3>
                 {activeDetail.history.length === 0 ? (

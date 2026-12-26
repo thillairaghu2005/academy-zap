@@ -119,8 +119,7 @@ export function AdminSupportQueueClient() {
           Support queue
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Every ticket in the mock store — open, resolve or assign from the
-          detail view. Internal notes are visible here, never to learners.
+          Resolve and assign learner tickets.
         </p>
       </div>
 
@@ -180,11 +179,10 @@ export function AdminSupportQueueClient() {
               variant="outline"
               size="sm"
               asChild
-              className="text-xs"
             >
               <Link href={`/admin/support/${t.id}`}>
                 Open
-                <ExternalLink className="size-3" />
+                <ExternalLink className="size-4" />
               </Link>
             </Button>
           )}

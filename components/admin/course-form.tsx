@@ -307,7 +307,7 @@ export function CourseForm({ courseId }: { courseId?: string }) {
             href={`/courses/${course.id}?preview=1`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Eye className="size-4" />
             Preview
@@ -331,13 +331,13 @@ export function CourseForm({ courseId }: { courseId?: string }) {
             <>
               <CourseReviewDiffCard courseId={course.id} />
               <Card className="border-border">
-                <CardHeader className="p-4 pb-2">
-                  <CardTitle className="flex items-center gap-2 font-display text-small">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 font-display text-body font-semibold">
                     <CheckCircle2 className="size-4 text-foreground" />
                     Second-reviewer approval
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="flex flex-col gap-3 p-4 pt-2">
+                <CardContent className="flex flex-col gap-3">
                   <p className="text-sm text-muted-foreground">
                     Submitted by{" "}
                     <span className="font-medium text-foreground">
@@ -374,7 +374,6 @@ export function CourseForm({ courseId }: { courseId?: string }) {
                       <TooltipTrigger asChild>
                         <span className="inline-flex">
                           <Button
-                            variant="gradient"
                             disabled={
                               !reviewer ||
                               sameAsSubmitter ||
@@ -414,7 +413,7 @@ export function CourseForm({ courseId }: { courseId?: string }) {
 
       <Card className={isEdit && course ? "mt-4" : "mt-6"}>
         <CardHeader>
-                  <CardTitle className="font-display text-small">
+                  <CardTitle className="font-display text-body font-semibold">
             Course details
           </CardTitle>
         </CardHeader>
@@ -482,7 +481,8 @@ export function CourseForm({ courseId }: { courseId?: string }) {
                         <FormLabel>Category</FormLabel>
                         <Select
                           value={field.value}
-                          onValueChange={field.onChange}
+                          // Radix reports "" while a loaded value syncs; ignore it.
+                          onValueChange={(value) => value && field.onChange(value)}
                           disabled={locked}
                         >
                           <FormControl>
@@ -491,7 +491,7 @@ export function CourseForm({ courseId }: { courseId?: string }) {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {CATEGORIES.map((category) => (
+                            {[...new Set([...CATEGORIES, field.value])].map((category) => (
                               <SelectItem key={category} value={category}>
                                 {category}
                               </SelectItem>
@@ -511,7 +511,8 @@ export function CourseForm({ courseId }: { courseId?: string }) {
                         <FormLabel>Level</FormLabel>
                         <Select
                           value={field.value}
-                          onValueChange={field.onChange}
+                          // Radix reports "" while a loaded value syncs; ignore it.
+                          onValueChange={(value) => value && field.onChange(value)}
                           disabled={locked}
                         >
                           <FormControl>
@@ -664,7 +665,6 @@ export function CourseForm({ courseId }: { courseId?: string }) {
                 {!locked ? (
                   <Button
                     type="submit"
-                    variant="gradient"
                     disabled={saveMutation.isPending || !actor}
                   >
                     {saveMutation.isPending ? (

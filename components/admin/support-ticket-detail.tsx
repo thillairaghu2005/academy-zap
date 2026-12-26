@@ -48,14 +48,14 @@ const ALL_STATUSES: TicketStatus[] = ["open", "pending", "resolved", "closed"];
 function InternalNote({ message }: { message: TicketMessage }) {
   return (
     <div className="flex justify-start">
-      <div className="max-w-[85%] rounded-2xl border border-border bg-secondary/30 px-4 py-3 text-sm sm:max-w-[70%]">
+      <div className="max-w-[85%] rounded-lg border border-border bg-secondary px-4 py-3 text-sm sm:max-w-[70%]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-caption font-semibold uppercase tracking-wide text-foreground">
+          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-0.5 text-caption font-medium text-foreground">
             <Lock className="size-3" />
             Internal note
           </span>
           <span className="text-xs font-semibold">{message.author_name}</span>
-          <span className="text-caption text-muted-foreground/70">
+          <span className="text-caption text-muted-foreground">
             {formatSupportDateTime(message.created_at)}
           </span>
         </div>
@@ -78,9 +78,9 @@ function MessageBubble({
     <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[85%] rounded-2xl border px-4 py-3 text-sm sm:max-w-[70%]",
+          "max-w-[85%] rounded-lg border px-4 py-3 text-sm sm:max-w-[70%]",
           mine
-            ? "border-primary/30 bg-primary/10 text-foreground"
+            ? "border-border bg-secondary text-foreground"
             : "border-border bg-card text-foreground",
         )}
       >
@@ -91,10 +91,10 @@ function MessageBubble({
           )}
         >
           <span className="text-xs font-semibold">{message.author_name}</span>
-          <span className="text-caption uppercase tracking-wide text-muted-foreground">
+          <span className="text-caption text-muted-foreground">
             {message.author_role === "agent" ? "You" : "Learner"}
           </span>
-          <span className="text-caption text-muted-foreground/70">
+          <span className="text-caption text-muted-foreground">
             {formatSupportDateTime(message.created_at)}
           </span>
         </div>
@@ -203,7 +203,7 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
     <PageContainer>
       <Link
         href="/admin/support"
-        className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-md text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ArrowLeft className="size-4" />
         Support queue
@@ -243,7 +243,7 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
             onValueChange={changeAssignee}
             disabled={submitting}
           >
-            <SelectTrigger id="support-assignee" className="h-9 w-full">
+            <SelectTrigger id="support-assignee" className="w-full">
               <SelectValue placeholder="Unassigned" />
             </SelectTrigger>
             <SelectContent>
@@ -260,17 +260,16 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
 
       {/* Status workflow */}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted-foreground">
-          Status workflow — only allowed transitions are enabled (server
-          enforces the same table with 409s).
-        </p>
+        <p className="text-caption text-muted-foreground">Status</p>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Change ticket status">
           {ALL_STATUSES.map((status) => {
             const current = status === ticket.status;
             const allowed = allowedTransitions.includes(status);
             return (
-              <button
+              <Button
                 key={status}
+                size="sm"
+                variant={current ? "secondary" : "outline"}
                 onClick={() => changeStatus(status)}
                 disabled={current || !allowed || submitting}
                 title={
@@ -281,17 +280,10 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
                       : `Not allowed from ${ticket.status}`
                 }
                 aria-pressed={current}
-                className={cn(
-                  "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  current
-                    ? "border-border bg-secondary text-foreground font-semibold"
-                    : allowed
-                      ? "border-border bg-card text-muted-foreground hover:text-foreground"
-                      : "cursor-not-allowed border-border/50 bg-muted/30 text-muted-foreground/40",
-                )}
+                className={cn("capitalize", current && "disabled:opacity-100")}
               >
                 {status}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -320,25 +312,21 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
 
       {/* Reply */}
       <Card className="mt-6">
-        <CardContent className="flex flex-col gap-3 p-4 sm:p-5">
+        <CardContent className="flex flex-col gap-3 pt-5 sm:pt-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-1.5 text-sm font-medium">
               <Send className="size-4 text-muted-foreground" />
               Reply as {user?.display_name.split(" ")[0]}
             </p>
-            <button
+            <Button
+              size="sm"
+              variant={internalNote ? "secondary" : "outline"}
               onClick={() => setInternalNote((v) => !v)}
               aria-pressed={internalNote}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                internalNote
-                  ? "border-border bg-secondary text-foreground font-semibold"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
-              )}
             >
-              <Lock className="size-3.5" />
+              <Lock className="size-4" />
               {internalNote ? "Posting as internal note" : "Public reply"}
-            </button>
+            </Button>
           </div>
 
           <Textarea
@@ -359,7 +347,6 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
           <div className="flex justify-end">
             <Button
               onClick={submitReply}
-              variant="gradient"
               disabled={
                 submitting ||
                 body.trim().length === 0 ||

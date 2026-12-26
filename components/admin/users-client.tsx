@@ -1,217 +1,224 @@
 "use client";
 
 import * as React from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ShieldCheck, ShieldOff } from "lucide-react";
 
-import type { SessionUser } from "@/lib/contracts/session";
-import { listAdminUsers, setUserRole } from "@/lib/fixtures/services/admin";
+import type { SessionRole } from "@/lib/contracts/session";
+import { apiErrorMessage } from "@/lib/api/client";
+import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PageContainer } from "@/components/shared/page-container";
 import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { RoleBadge } from "@/components/admin/status-badges";
+import {
+  listUsers,
+  updateUser,
+  USERS_PAGE_SIZE,
+  type AdminUser,
+  type UserPatch,
+} from "@/components/admin/users-api";
+
+const ROLES: { value: SessionRole; label: string }[] = [
+  { value: "super_admin", label: "Super Admin" },
+  { value: "admin", label: "Administrator" },
+  { value: "author", label: "Author" },
+  { value: "intern", label: "Intern" },
+  { value: "student", label: "Student" },
+];
+
+/** Mirrors backend/admin/routes/users.py: an admin manages only these roles. */
+const ADMIN_MANAGED: SessionRole[] = ["student", "intern", "author"];
+
+const roleLabel = (role: SessionRole) => ROLES.find((r) => r.value === role)?.label ?? role;
 
 export function AdminUsersClient() {
   const queryClient = useQueryClient();
   const { user: actor } = useSession();
-  const actorId = actor?.id ?? "";
 
-  const [toggleTarget, setToggleTarget] = React.useState<{
-    user: SessionUser;
-    to: SessionUser["role"];
-  } | null>(null);
+  const [search, setSearch] = React.useState("");
+  const [role, setRole] = React.useState("all");
+  const [page, setPage] = React.useState(1);
+  const [pending, setPending] = React.useState<{ user: AdminUser; patch: UserPatch } | null>(null);
+  const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const usersQuery = useQuery({
-    queryKey: ["admin-users"],
-    queryFn: () => listAdminUsers(),
+    queryKey: ["admin-users", debouncedSearch, role, page],
+    queryFn: () => listUsers({ search: debouncedSearch, role, page }),
+    placeholderData: keepPreviousData,
     enabled: Boolean(actor),
   });
 
-  const roleMutation = useMutation({
-    mutationFn: ({ userId, role }: { userId: string; role: SessionUser["role"] }) =>
-      setUserRole(userId, role, actor!),
-    onSuccess: (updated) => {
+  // A role change under a role filter can empty the last page.
+  if (page > 1 && !usersQuery.isFetching && usersQuery.data?.items.length === 0) {
+    setPage(page - 1);
+  }
+
+  const mutation = useMutation({
+    mutationFn: ({ user, patch }: { user: AdminUser; patch: UserPatch }) =>
+      updateUser(user, patch, actor!),
+    onSuccess: (updated, { patch }) => {
       toast.success(
-        `${updated.display_name} is now ${updated.role === "admin" ? "an admin" : updated.role === "author" ? "an author" : "a student"}.`,
+        "role" in patch
+          ? `${updated.display_name} is now ${roleLabel(updated.role)}.`
+          : `${updated.display_name} ${updated.is_active ? "reactivated" : "deactivated"}.`,
       );
-      setToggleTarget(null);
+      setPending(null);
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error) => toast.error(apiErrorMessage(error, error.message)),
   });
 
-  const columns: DataTableColumn<SessionUser>[] = [
+  const canManage = (user: AdminUser) =>
+    user.id !== actor?.id &&
+    (actor?.role === "super_admin" || ADMIN_MANAGED.includes(user.role));
+  const assignable = ROLES.filter(
+    (r) => actor?.role === "super_admin" || ADMIN_MANAGED.includes(r.value),
+  );
+
+  const columns: DataTableColumn<AdminUser>[] = [
     {
       key: "name",
       header: "User",
-      sortable: true,
-      sortValue: (u) => u.display_name,
       cell: (u) => (
-        <div className="flex items-center gap-3">
-          <div className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-secondary text-caption font-bold text-foreground">
-            {u.display_name
-              .split(" ")
-              .map((n) => n[0])
-              .join("")}
-          </div>
-          <div className="min-w-0">
-            <p className="truncate font-medium">{u.display_name}</p>
-            <p className="truncate text-xs text-muted-foreground">{u.email}</p>
-          </div>
+        <div className="min-w-0">
+          <p className="truncate font-medium">{u.display_name}</p>
+          <p className="truncate text-caption text-muted-foreground">{u.email}</p>
         </div>
       ),
     },
     {
       key: "role",
       header: "Role",
-      sortable: true,
-      sortValue: (u) => u.role,
-      cell: (u) => <RoleBadge role={u.role} />,
+      cell: (u) =>
+        canManage(u) ? (
+          <Select
+            value={u.role}
+            // Next tick: otherwise the Enter that picks a role also presses the dialog's Cancel.
+            onValueChange={(next) =>
+              setTimeout(() => setPending({ user: u, patch: { role: next as SessionRole } }))
+            }
+          >
+            <SelectTrigger className="w-40" aria-label={`Role for ${u.display_name}`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {assignable.map((r) => (
+                <SelectItem key={r.value} value={r.value}>
+                  {r.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : (
+          <RoleBadge role={u.role} />
+        ),
     },
     {
-      key: "id",
-      header: "User id",
+      key: "status",
+      header: "Status",
       cell: (u) => (
-        <code className="font-mono text-xs text-muted-foreground">
-          {u.id.slice(0, 13)}…
-        </code>
+        <span className={u.is_active ? undefined : "text-muted-foreground"}>
+          {u.is_active ? "Active" : "Deactivated"}
+        </span>
       ),
     },
   ];
+
+  const deactivating = pending && "is_active" in pending.patch && !pending.patch.is_active;
 
   return (
     <PageContainer>
       <div>
         <h1 className="font-display text-h1">Users</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Directory + role management. The demo learner stays a learner so the
-          public demo never silently unlocks /admin.
+          {actor?.role === "super_admin"
+            ? "Manage roles and access."
+            : "Manage learner and author accounts."}
         </p>
       </div>
 
       <div className="mt-6">
         <DataTable
           columns={columns}
-          rows={usersQuery.data ?? []}
+          rows={usersQuery.data?.items ?? []}
           rowKey={(u) => u.id}
+          pageSize={USERS_PAGE_SIZE}
           loading={usersQuery.isLoading}
           error={usersQuery.isError}
-          errorMessage={
-            usersQuery.error instanceof Error
-              ? usersQuery.error.message
-              : undefined
-          }
+          errorMessage={apiErrorMessage(usersQuery.error)}
           onRetry={() => usersQuery.refetch()}
           searchPlaceholder="Search users…"
-          searchText={(u) => `${u.display_name} ${u.email} ${u.role}`}
-          filters={[
-            {
-              id: "role",
-              label: "role",
-              options: [
-                { value: "super_admin", label: "Super Admin" },
-                { value: "admin", label: "Administrator" },
-                { value: "author", label: "Author" },
-                { value: "intern", label: "Intern" },
-                { value: "student", label: "Student" },
-              ],
-              match: (u, value) => u.role === value,
+          filters={[{ id: "role", label: "role", options: ROLES, match: () => true }]}
+          server={{
+            total: usersQuery.data?.total ?? 0,
+            page,
+            onPage: setPage,
+            onSearch: (value) => {
+              setSearch(value);
+              setPage(1);
             },
-          ]}
+            onFilter: (_, value) => {
+              setRole(value);
+              setPage(1);
+            },
+          }}
           emptyTitle="No users"
-          emptyDescription="The user directory is empty."
           actions={(u) => (
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={!actor || u.id === actorId}
-                title={
-                  u.id === actorId
-                    ? "You can't change your own role"
-                    : u.role === "author"
-                      ? "Set as student"
-                      : "Assign author"
-                }
-                onClick={() =>
-                  setToggleTarget({
-                    user: u,
-                    to: u.role === "author" ? "student" : "author",
-                  })
-                }
-              >
-                {u.role === "author" ? "Demote" : "Make author"}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={!actor || u.id === actorId}
-                title={
-                  u.id === actorId
-                    ? "You can't change your own role"
-                    : u.role === "admin"
-                      ? "Revoke admin"
-                      : "Grant admin"
-                }
-                onClick={() =>
-                  setToggleTarget({
-                    user: u,
-                    to: u.role === "admin" ? "student" : "admin",
-                  })
-                }
-              >
-                {u.role === "admin" ? (
-                  <ShieldOff className="size-4 text-muted-foreground" />
-                ) : (
-                  <ShieldCheck className="size-4" />
-                )}
-                {u.role === "admin" ? "Revoke" : "Make admin"}
-              </Button>
-            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!canManage(u)}
+              title={
+                u.id === actor?.id
+                  ? "You can't change your own account"
+                  : canManage(u)
+                    ? undefined
+                    : "Only a super admin can manage this account"
+              }
+              aria-label={`${u.is_active ? "Deactivate" : "Activate"} ${u.display_name}`}
+              onClick={() => setPending({ user: u, patch: { is_active: !u.is_active } })}
+            >
+              {u.is_active ? "Deactivate" : "Activate"}
+            </Button>
           )}
         />
       </div>
 
       <ConfirmDialog
-        open={toggleTarget !== null}
-        onOpenChange={(open) => !open && setToggleTarget(null)}
+        open={pending !== null}
+        onOpenChange={(open) => !open && setPending(null)}
         title={
-          toggleTarget?.to === "admin"
-            ? "Grant admin role?"
-            : toggleTarget?.to === "author"
-              ? "Assign author role?"
-              : "Set role to student?"
+          !pending
+            ? ""
+            : "role" in pending.patch
+              ? `Make ${roleLabel(pending.patch.role)}?`
+              : deactivating
+                ? "Deactivate account?"
+                : "Reactivate account?"
         }
         description={
-          toggleTarget
-            ? `${toggleTarget.user.display_name} will become ${
-                toggleTarget.to === "admin"
-                  ? "an administrator"
-                  : toggleTarget.to === "author"
-                    ? "an author"
-                    : "a student"
-              }. The change is logged to the audit trail.`
+          pending
+            ? `${pending.user.display_name} (${pending.user.email}). ${
+                deactivating ? "Their sessions end. " : ""
+              }Logged to the audit trail.`
             : undefined
         }
         confirmLabel={
-          toggleTarget?.to === "admin"
-            ? "Grant admin"
-            : toggleTarget?.to === "author"
-              ? "Make author"
-              : "Confirm"
+          pending && "role" in pending.patch ? "Change role" : deactivating ? "Deactivate" : "Activate"
         }
-        pending={roleMutation.isPending}
-        onConfirm={() => {
-          if (toggleTarget) {
-            roleMutation.mutate({
-              userId: toggleTarget.user.id,
-              role: toggleTarget.to,
-            });
-          }
-        }}
+        destructive={Boolean(deactivating)}
+        pending={mutation.isPending}
+        onConfirm={() => pending && mutation.mutate(pending)}
       />
     </PageContainer>
   );

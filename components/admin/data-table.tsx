@@ -79,6 +79,14 @@ interface DataTableProps<T> {
   expandedRow?: (row: T) => React.ReactNode;
   /** Footer caption under the count, e.g. row totals. */
   caption?: string;
+  /** Server paging: `rows` is already the matching page; search and filters are reported up. */
+  server?: {
+    total: number;
+    page: number;
+    onPage: (page: number) => void;
+    onSearch: (query: string) => void;
+    onFilter: (id: string, value: string) => void;
+  };
 }
 
 type SortDir = "asc" | "desc";
@@ -109,6 +117,7 @@ export function DataTable<T>({
   expandable,
   expandedRow,
   caption,
+  server,
 }: DataTableProps<T>) {
   const filters = filtersProp ?? (EMPTY_FILTERS as DataTableFilter<T>[]);
   const [query, setQuery] = React.useState("");
@@ -135,15 +144,18 @@ export function DataTable<T>({
 
   const setQueryAndReset = (value: string) => {
     setQuery(value);
+    server?.onSearch(value);
     resetPage();
   };
   const setFilterAndReset = (id: string, value: string) => {
     setFilterValues((prev) => ({ ...prev, [id]: value }));
+    server?.onFilter(id, value);
     resetPage();
   };
 
   const visible = React.useMemo(() => {
     let out = rows;
+    if (server) return out;
     if (query.trim() && searchText) {
       const q = query.trim().toLowerCase();
       out = out.filter((row) => searchText(row).toLowerCase().includes(q));
@@ -164,11 +176,13 @@ export function DataTable<T>({
       });
     }
     return out;
-  }, [rows, query, searchText, filters, filterValues, columns, sortKey, sortDir]);
+  }, [server, rows, query, searchText, filters, filterValues, columns, sortKey, sortDir]);
 
-  const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const pageRows = visible.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const total = server ? server.total : visible.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(server ? server.page : page, totalPages);
+  const pageRows = server ? visible : visible.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const goToPage = server ? server.onPage : setPage;
 
   const toggleSort = (column: DataTableColumn<T>) => {
     if (!column.sortable) return;
@@ -191,16 +205,17 @@ export function DataTable<T>({
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 name="search"
+                maxLength={120}
                 placeholder={searchPlaceholder}
                 value={query}
                 onChange={(e) => setQueryAndReset(e.target.value)}
-                className="pl-9 pr-9"
+                className="pl-9 pr-11"
                 aria-label={searchPlaceholder}
               />
               {query ? (
                 <button
                   onClick={() => setQueryAndReset("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                  className="absolute right-0 top-0 grid size-11 place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label="Clear search"
                 >
                   <X className="size-4" />
@@ -215,11 +230,11 @@ export function DataTable<T>({
               value={filterValues[filter.id] ?? "all"}
               onValueChange={(v) => setFilterAndReset(filter.id, v)}
             >
-              <SelectTrigger className="w-full lg:w-[150px]">
+              <SelectTrigger className="w-full lg:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All {filter.label.toLowerCase()}s</SelectItem>
+                <SelectItem value="all">All {filter.label.toLowerCase().replace(/y$/, "ie").replace(/s$/, "se")}s</SelectItem>
                 {filter.options.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -262,11 +277,8 @@ export function DataTable<T>({
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setQuery("");
-                  setFilterValues(
-                    Object.fromEntries(filters.map((f) => [f.id, "all"])),
-                  );
-                  resetPage();
+                  setQueryAndReset("");
+                  filters.forEach((f) => setFilterAndReset(f.id, "all"));
                 }}
               >
                 Clear search & filters
@@ -279,8 +291,8 @@ export function DataTable<T>({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-border bg-muted/40 text-caption uppercase tracking-widest text-muted-foreground/70">
-                  {expandable ? <th className="w-9 px-2" /> : null}
+                <tr className="border-b border-border text-caption text-muted-foreground">
+                  {expandable ? <th className="w-14 px-1.5" /> : null}
                   {columns.map((column) => (
                     <th
                       key={column.key}
@@ -293,14 +305,14 @@ export function DataTable<T>({
                           : undefined
                       }
                       className={cn(
-                        "px-4 py-2.5 font-semibold",
+                        "px-4 py-1 font-medium",
                         column.className,
                       )}
                     >
                       <button
                         type="button"
                         className={cn(
-                          "inline-flex items-center gap-1 text-left outline-none",
+                          "inline-flex min-h-11 items-center gap-1 text-left outline-none",
                           column.sortable
                             ? "cursor-pointer select-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-ring"
                             : "cursor-default",
@@ -333,7 +345,7 @@ export function DataTable<T>({
                     </th>
                   ))}
                   {actions ? (
-                    <th className="px-4 py-2.5 text-right font-semibold">
+                    <th className="px-4 py-1 text-right font-medium">
                       Actions
                     </th>
                   ) : null}
@@ -355,11 +367,11 @@ export function DataTable<T>({
                         )}
                       >
                         {expandable ? (
-                          <td className="w-9 px-2 py-3 align-middle">
+                          <td className="w-14 px-1.5 py-1 align-middle">
                             {isExpandable ? (
                               <button
                                 onClick={() => toggleExpanded(key)}
-                                className="grid size-6 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                                className="grid size-11 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                                 aria-expanded={isExpanded}
                                 aria-label={
                                   isExpanded ? "Collapse details" : "Expand details"
@@ -410,7 +422,7 @@ export function DataTable<T>({
           {/* Pagination footer */}
           <div className="flex flex-col gap-2 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-muted-foreground">
-              {visible.length} {visible.length === 1 ? "row" : "rows"}
+              {total} {total === 1 ? "row" : "rows"}
               {caption ? <span className="ml-1.5">· {caption}</span> : null}
             </p>
             {totalPages > 1 ? (
@@ -419,7 +431,7 @@ export function DataTable<T>({
                   variant="outline"
                   size="sm"
                   disabled={safePage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  onClick={() => goToPage(safePage - 1)}
                 >
                   Previous
                 </Button>
@@ -430,7 +442,7 @@ export function DataTable<T>({
                   variant="outline"
                   size="sm"
                   disabled={safePage >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  onClick={() => goToPage(safePage + 1)}
                 >
                   Next
                 </Button>

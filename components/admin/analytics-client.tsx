@@ -50,10 +50,9 @@ export function AnalyticsClient() {
 
   if (!summary) {
     return (
-      <PageContainer className="pt-8 sm:pt-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Admin / demo analytics</p>
-        <h1 className="mt-2 font-display text-h1">Learning signal</h1>
-        <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">A frontend-only view of the activity events already captured by the demo experience.</p>
+      <PageContainer>
+        <h1 className="font-display text-h1">Learning signal</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Activity captured in this demo.</p>
         <div className="mt-8 flex items-center gap-2 text-sm text-muted-foreground">
           <LoaderCircle className="size-4 animate-spin" /> Loading analytics...
         </div>
@@ -62,11 +61,10 @@ export function AnalyticsClient() {
   }
 
   return (
-    <PageContainer className="pt-8 sm:pt-10">
+    <PageContainer>
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Admin / demo analytics</p>
-        <h1 className="mt-2 font-display text-h1">Learning signal</h1>
-        <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">A frontend-only view of the activity events already captured by the demo experience.</p>
+        <h1 className="font-display text-h1">Learning signal</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Activity captured in this demo.</p>
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -74,10 +72,10 @@ export function AnalyticsClient() {
           const Icon = stat.icon;
           return (
             <Card key={stat.label}>
-              <CardContent className="p-5">
+              <CardContent className="pt-5 sm:pt-6">
                 <div className="flex items-center justify-between">
                   <Icon className="size-4 text-foreground" />
-                  <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Demo</span>
+                  <span className="text-caption text-muted-foreground">Demo</span>
                 </div>
                 <p className="mt-5 font-display text-2xl font-semibold tabular-nums">{stat.value}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
@@ -90,7 +88,7 @@ export function AnalyticsClient() {
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.3fr_0.7fr]">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Engagement trend</CardTitle>
+            <CardTitle>Engagement trend</CardTitle>
             <p className="text-xs text-muted-foreground">Relative learning activity over the last twelve weeks.</p>
           </CardHeader>
           <CardContent>
@@ -105,7 +103,7 @@ export function AnalyticsClient() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Progression funnel</CardTitle>
+            <CardTitle>Progression funnel</CardTitle>
             <p className="text-xs text-muted-foreground">How learners move through the loop, top to bottom.</p>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -121,7 +119,7 @@ export function AnalyticsClient() {
                     <span className="tabular-nums text-muted-foreground">
                       {stage.count.toLocaleString()}
                       {index > 0 ? (
-                        <span className="ml-2 text-xs text-muted-foreground/70">
+                        <span className="ml-2 text-xs text-muted-foreground">
                           {Math.round((stage.count / Math.max(1, funnel[index - 1]?.count ?? 1)) * 100)}%
                         </span>
                       ) : null}

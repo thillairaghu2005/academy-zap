@@ -53,17 +53,15 @@ export function ReconciliationPanel() {
 
   return (
     <Card className="mt-6">
-      <CardHeader className="p-4 pb-2">
-          <CardTitle className="flex items-center gap-2 font-display text-small">
+      <CardHeader>
+          <CardTitle className="flex items-center gap-2 font-display text-body font-semibold">
           <Scale className="size-4 text-foreground" />
           Balance reconciliation
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3 p-4 pt-2">
+      <CardContent className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">
-          Sums a user&apos;s ledger entries and flags a mismatch against the
-          cached balance in their ProgressContext. The verdict is computed
-          in the demo service — this view never re-derives a balance.
+          Compares a user&apos;s ledger sum with their cached balance.
         </p>
 
         <div className="flex flex-col gap-1.5 sm:max-w-xs">

@@ -73,7 +73,7 @@ export function LedgerEntryDetail({ ledgerEntryId }: { ledgerEntryId: string }) 
         </span>
         <span
           className={cn(
-            "inline-flex items-center rounded-full border px-2 py-0.5 text-caption font-semibold uppercase tracking-wide",
+            "inline-flex items-center rounded-md border px-2 py-0.5 text-caption font-medium capitalize",
             INTEGRITY_STYLES[entry.integrity_status],
           )}
         >

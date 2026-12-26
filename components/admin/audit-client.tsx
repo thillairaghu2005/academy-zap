@@ -159,17 +159,15 @@ export function AdminAuditClient() {
           Audit log
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Append-only moderation trail — entries are created by admin writes
-          and never rewritten or deleted. Rows with an
+          Append-only. Expand rows marked
           <Link2 className="mx-1 inline size-3.5 text-foreground" />
-          link changed XP/economy state; expand them to see the linked ledger
-          entry.
+          to see the ledger entry.
         </p>
       </div>
 
       {/* Filter toolbar */}
       <div className="mt-6 flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
           <div className="flex flex-col gap-1.5 lg:min-w-[150px]">
               <Label htmlFor="audit-actor" className="text-caption text-muted-foreground">
               Actor
@@ -208,7 +206,7 @@ export function AdminAuditClient() {
             </Select>
           </div>
 
-          <div className="flex items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2 lg:shrink-0">
             <div className="flex flex-col gap-1.5">
                 <Label htmlFor="audit-from" className="text-caption text-muted-foreground">
                 From
@@ -219,10 +217,10 @@ export function AdminAuditClient() {
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
-                className="h-9 w-36"
+                className="w-40"
               />
             </div>
-            <span className="pb-2 text-muted-foreground">→</span>
+            <span className="hidden pb-3 text-muted-foreground sm:inline" aria-hidden>→</span>
             <div className="flex flex-col gap-1.5">
                 <Label htmlFor="audit-to" className="text-caption text-muted-foreground">
                 To
@@ -233,24 +231,20 @@ export function AdminAuditClient() {
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
-                className="h-9 w-36"
+                className="w-40"
               />
             </div>
           </div>
 
-          <button
+          <Button
+            variant={ledgerOnly ? "secondary" : "outline"}
+            size="sm"
             onClick={() => setLedgerOnly((v) => !v)}
             aria-pressed={ledgerOnly}
-            className={
-              "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring " +
-              (ledgerOnly
-                ? "border-border bg-secondary font-medium text-foreground"
-                : "border-border bg-background text-muted-foreground hover:text-foreground")
-            }
           >
-            <Link2 className="size-3.5" />
+            <Link2 className="size-4" />
             Ledger-linked only
-          </button>
+          </Button>
 
           {hasActiveFilters ? (
             <Button

@@ -201,22 +201,22 @@ export function AdminCurriculumClient() {
       <div>
         <h1 className="font-display text-h1">Paths, Categories &amp; Operations</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Manage technology domains, structured learning paths, learner announcements, and issued certificates.
+          Domains, paths, announcements and certificates.
         </p>
       </div>
 
       <Tabs defaultValue="categories" className="mt-6 space-y-6">
-        <TabsList className="border border-border bg-surface-1 p-1">
-          <TabsTrigger value="categories" className="gap-1.5 text-xs">
+        <TabsList className="h-auto max-w-full flex-wrap justify-start border border-border bg-card p-1">
+          <TabsTrigger value="categories" className="min-h-11 gap-1.5">
             <Layers className="size-3.5" /> Categories ({categories.length})
           </TabsTrigger>
-          <TabsTrigger value="paths" className="gap-1.5 text-xs">
+          <TabsTrigger value="paths" className="min-h-11 gap-1.5">
             <GitBranch className="size-3.5" /> Learning Paths ({paths.length})
           </TabsTrigger>
-          <TabsTrigger value="announcements" className="gap-1.5 text-xs">
+          <TabsTrigger value="announcements" className="min-h-11 gap-1.5">
             <Megaphone className="size-3.5" /> Announcements ({announcements.length})
           </TabsTrigger>
-          <TabsTrigger value="certificates" className="gap-1.5 text-xs">
+          <TabsTrigger value="certificates" className="min-h-11 gap-1.5">
             <Award className="size-3.5" /> Certificates ({certificates.length})
           </TabsTrigger>
         </TabsList>
@@ -225,7 +225,7 @@ export function AdminCurriculumClient() {
         <TabsContent value="categories" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Add technology domain</CardTitle>
+              <CardTitle className="text-body font-semibold">Add technology domain</CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleAddCategory} className="grid gap-4 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
@@ -256,9 +256,9 @@ export function AdminCurriculumClient() {
 
           <div className="grid gap-3 md:grid-cols-2">
             {categories.map((cat) => (
-              <Card key={cat.id} className="flex items-start justify-between gap-4 p-4">
+              <Card key={cat.id} className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-start">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <p className="font-display text-sm font-semibold">{cat.name}</p>
                     <Badge variant="outline" className="text-xs">
                       {cat.active ? "Active" : "Hidden"}
@@ -270,7 +270,7 @@ export function AdminCurriculumClient() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 text-xs"
+                   
                     onClick={() => toggleCategoryActive(cat.id)}
                   >
                     {cat.active ? "Hide" : "Activate"}
@@ -278,7 +278,7 @@ export function AdminCurriculumClient() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-8 text-muted-foreground hover:text-destructive"
+                    className="text-muted-foreground hover:text-destructive"
                     aria-label={`Delete ${cat.name}`}
                     onClick={() => setDeletingCategory(cat)}
                   >
@@ -294,7 +294,7 @@ export function AdminCurriculumClient() {
         <TabsContent value="paths" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Create learning path</CardTitle>
+              <CardTitle className="text-body font-semibold">Create learning path</CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleAddPath} className="grid gap-4 sm:grid-cols-2">
@@ -322,7 +322,7 @@ export function AdminCurriculumClient() {
                     id="path-cat"
                     value={pathCategory}
                     onChange={(e) => setPathCategory(e.target.value)}
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    className="h-11 w-full rounded-md border border-input bg-card px-3 text-sm"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.name}>{c.name}</option>
@@ -335,7 +335,7 @@ export function AdminCurriculumClient() {
                     id="path-diff"
                     value={pathDifficulty}
                     onChange={(e) => setPathDifficulty(e.target.value as PathDifficulty)}
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    className="h-11 w-full rounded-md border border-input bg-card px-3 text-sm"
                   >
                     <option value="Foundational">Foundational</option>
                     <option value="Associate">Associate</option>
@@ -379,7 +379,7 @@ export function AdminCurriculumClient() {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <Button variant="ghost" size="sm" className="h-8 text-xs" asChild>
+                  <Button variant="ghost" size="sm" asChild>
                     <Link href={`/learning-paths/${p.id}`}>
                       <ExternalLink className="size-3.5" /> View
                     </Link>
@@ -387,7 +387,7 @@ export function AdminCurriculumClient() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 text-xs"
+                   
                     onClick={() => togglePathStatus(p.id)}
                   >
                     {p.status === "published" ? "Unpublish" : "Publish"}
@@ -395,7 +395,7 @@ export function AdminCurriculumClient() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-8 text-muted-foreground hover:text-destructive"
+                    className="text-muted-foreground hover:text-destructive"
                     aria-label={`Delete ${p.title}`}
                     onClick={() => setDeletingPath(p)}
                   >
@@ -411,7 +411,7 @@ export function AdminCurriculumClient() {
         <TabsContent value="announcements" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Publish announcement</CardTitle>
+              <CardTitle className="text-body font-semibold">Publish announcement</CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleAddAnnouncement} className="grid gap-4">
@@ -433,7 +433,7 @@ export function AdminCurriculumClient() {
                       onChange={(e) =>
                         setAnnAudience(e.target.value as PlatformAnnouncement["audience"])
                       }
-                      className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      className="h-11 w-full rounded-md border border-input bg-card px-3 text-sm"
                     >
                       <option value="all">All users</option>
                       <option value="learners">Learners</option>
@@ -462,7 +462,7 @@ export function AdminCurriculumClient() {
             {announcements.map((ann) => (
               <Card key={ann.id} className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <p className="font-display text-sm font-semibold">{ann.title}</p>
                     <Badge variant="outline" className="text-xs capitalize">
                       {ann.audience}
@@ -477,7 +477,7 @@ export function AdminCurriculumClient() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 text-xs"
+                   
                     onClick={() => {
                       saveAnnouncements(
                         announcements.map((a) =>
@@ -492,7 +492,7 @@ export function AdminCurriculumClient() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-8 text-muted-foreground hover:text-destructive"
+                    className="text-muted-foreground hover:text-destructive"
                     aria-label={`Delete ${ann.title}`}
                     onClick={() => setDeletingAnnouncement(ann)}
                   >
@@ -514,8 +514,8 @@ export function AdminCurriculumClient() {
             />
           ) : (
             <div className="overflow-x-auto rounded-xl border border-border bg-card">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-surface-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border text-caption text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3">Learner</th>
                     <th className="px-4 py-3">Course</th>

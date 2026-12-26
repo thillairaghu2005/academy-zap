@@ -1,7 +1,10 @@
 import type { SessionUser } from "@/lib/contracts/session";
 import {
   MOCK_ADMIN,
+  MOCK_INSTRUCTOR,
+  MOCK_INTERN,
   MOCK_LEARNER,
+  MOCK_SUPER_ADMIN,
   MOCK_REVIEWERS,
 } from "@/lib/fixtures/seed/users";
 import { auditLedgerLinkFor } from "@/lib/fixtures/seed/gamification";
@@ -29,13 +32,9 @@ export const MOCK_ADMIN_USERS: SessionUser[] = [
   ...MOCK_REVIEWERS.filter((reviewer) =>
     reviewer.id !== MOCK_ADMIN.id && reviewer.id !== MOCK_LEARNER.id,
   ),
-  {
-    id: "9f3b2c4d-1a9e-4f6b-8c0d-5e2a9f3b7c81",
-    display_name: "Ravi Kapoor",
-    email: "ravi@zapsters.dev",
-    avatar_url: null,
-    role: "student",
-  },
+  MOCK_SUPER_ADMIN,
+  MOCK_INSTRUCTOR,
+  MOCK_INTERN,
   {
     id: "5f1a9e3b-2c4d-4f6b-8c0d-7e2a9f3b1c81",
     display_name: "Sana Iyer",

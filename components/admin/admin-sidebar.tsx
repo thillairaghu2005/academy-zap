@@ -47,7 +47,7 @@ function AdminNavLink({
     <Link
       href={href}
       className={cn(
-        "flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex min-h-11 shrink-0 items-center gap-2 rounded-md px-3 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active
           ? "bg-secondary font-semibold text-foreground"
           : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
@@ -69,10 +69,10 @@ export function AdminSidebar() {
   return (
     <nav
       aria-label="Admin sections"
-      className="flex gap-1 overflow-x-auto no-scrollbar border-b border-border bg-white px-4 py-2 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:w-52 lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-3 lg:py-5"
+      className="flex gap-1 overflow-x-auto no-scrollbar border-b border-border bg-white px-4 py-2 lg:sticky lg:top-[4.5rem] lg:h-[calc(100dvh-4.5rem)] lg:w-52 lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-3 lg:py-5"
     >
-      <p className="hidden px-3 pb-1.5 pt-1 text-caption font-semibold uppercase tracking-widest text-muted-foreground/60 lg:block">
-        Admin / CMS
+      <p className="hidden px-3 pb-1.5 pt-1 text-caption text-muted-foreground lg:block">
+        Admin
       </p>
       {ADMIN_NAV.map((item) => {
         const active =

@@ -8,7 +8,6 @@ import {
   CodeXml,
   FlaskConical,
   LifeBuoy,
-  LoaderCircle,
   Plus,
   ScrollText,
   ShoppingCart,
@@ -18,12 +17,12 @@ import {
 import { getAdminDashboard } from "@/lib/fixtures/services/admin";
 import { DEMO_MODE } from "@/lib/config";
 import { useSession } from "@/components/providers/session-provider";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageContainer } from "@/components/shared/page-container";
 import { ErrorState } from "@/components/shared/error-state";
 import { SkeletonCard } from "@/components/shared/skeletons";
+import { RoleBadge } from "@/components/admin/status-badges";
 import { formatDate } from "@/lib/format-admin";
 
 const STATS = [
@@ -52,12 +51,12 @@ export function AdminDashboardClient() {
           Admin console
         </h1>
         <p className="text-sm text-muted-foreground">
-          Authoring, review and audit — the CMS surfaces of the platform.
+          Content, people and audit.
         </p>
       </div>
 
       {dashboardQuery.isLoading ? (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+        <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
           {Array.from({ length: 6 }).map((_, i) => (
             <SkeletonCard key={i} className="h-32" />
           ))}
@@ -78,15 +77,15 @@ export function AdminDashboardClient() {
       ) : dashboardQuery.data ? (
         <>
           {/* Stat cards */}
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
             {STATS.map((stat) => {
               const Icon = stat.icon;
               const count =
                 dashboardQuery.data.counts[stat.key as keyof typeof dashboardQuery.data.counts];
               return (
                 <Link key={stat.key} href={stat.href} className="group rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
-                  <Card className="h-full transition-[transform,border-color,box-shadow] group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-lg">
-                    <CardContent className="flex flex-col gap-3 p-4">
+                  <Card className="h-full transition-colors group-hover:border-border-strong">
+                    <CardContent className="flex flex-col gap-3 pt-5 sm:pt-6">
                       <Icon className="size-5 text-foreground" />
                       <div>
                         <p className="font-display text-h2">
@@ -106,19 +105,19 @@ export function AdminDashboardClient() {
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_320px]">
             {/* Recent audit */}
             <Card>
-              <CardContent className="p-5">
+              <CardContent className="pt-5 sm:pt-6">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-h2">
+                    <h2 className="font-display text-h3">
                       Recent audit activity
                     </h2>
                     <p className="text-xs text-muted-foreground">
-                      Append-only — entries are never rewritten
+                      Append-only
                     </p>
                   </div>
                   <Button variant="outline" size="sm" asChild>
                     <Link href="/admin/audit">
-                      <ScrollText className="size-3.5" />
+                      <ScrollText className="size-4" />
                       Full log
                     </Link>
                   </Button>
@@ -137,7 +136,7 @@ export function AdminDashboardClient() {
                           {entry.detail}
                         </p>
                       </div>
-                        <span className="shrink-0 font-mono text-caption text-muted-foreground/60">
+                        <span className="shrink-0 text-caption text-muted-foreground">
                         {formatDate(entry.created_at)}
                       </span>
                     </li>
@@ -149,11 +148,11 @@ export function AdminDashboardClient() {
             {/* Quick actions */}
             <div className="flex flex-col gap-3">
               <Card>
-                <CardContent className="flex flex-col gap-2.5 p-5">
+                <CardContent className="flex flex-col gap-2.5 pt-5 sm:pt-6">
                   <p className="font-display text-small font-semibold">
                     Quick actions
                   </p>
-                  <Button variant="gradient" asChild>
+                  <Button asChild>
                     <Link href="/admin/courses/new">
                       <Plus className="size-4" />
                       New course
@@ -169,7 +168,7 @@ export function AdminDashboardClient() {
               </Card>
 
               <Card>
-                <CardContent className="flex flex-col gap-2 p-5">
+                <CardContent className="flex flex-col gap-2 pt-5 sm:pt-6">
                   <p className="font-display text-small font-semibold">Signed in as</p>
                   <div className="flex items-center gap-3">
                     <div className="grid size-9 place-items-center rounded-full border border-border bg-secondary text-xs font-bold text-foreground">
@@ -185,20 +184,14 @@ export function AdminDashboardClient() {
                       <p className="truncate text-xs text-muted-foreground">
                         {user?.email}
                       </p>
+                      {user ? <RoleBadge role={user.role} /> : null}
                     </div>
-                    <Badge variant="info" className="ml-auto">
-                      admin
-                    </Badge>
                   </div>
                 </CardContent>
               </Card>
 
               {DEMO_MODE ? (
-                <p className="flex items-center gap-1.5 text-caption leading-relaxed text-muted-foreground">
-                  <LoaderCircle className="size-3 shrink-0" />
-                  Mock note: counts come from the fixture stores — the real
-                  CMS reads live tables.
-                </p>
+                <p className="text-caption text-muted-foreground">Demo data.</p>
               ) : null}
             </div>
           </div>

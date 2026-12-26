@@ -38,9 +38,9 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         <EmptyState
           icon={ShieldX}
           title="Admins only"
-           description="This area is restricted to admin accounts in the frontend demo."
+           description="Sign in with an admin account."
           action={
-            <Button variant="gradient" asChild>
+            <Button asChild>
               <Link href={`/login?next=/admin`}>Sign in as admin</Link>
             </Button>
           }
