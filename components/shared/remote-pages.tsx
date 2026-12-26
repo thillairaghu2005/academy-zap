@@ -78,20 +78,13 @@ export function RemoteCourse({ id, previewMode }: { id: string; previewMode: boo
 }
 
 export function RemoteCoursePlayer({ id }: { id: string }) {
-  const { user, isInstructor } = useSession();
+  const { user } = useSession();
   return (
     <Loaded
       queryKey={["course-player", id, user?.id ?? ""]}
       load={async () => ({ course: await getCourse(id), progress: await getCourseProgress(id, user?.id) })}
     >
-      {({ course, progress }) =>
-        // A paid course with no enrollment has nothing this learner may play; staff review freely.
-        course.price_cents > 0 && !progress.enrollment && !isInstructor ? (
-          <PageContainer narrow><LockedState /></PageContainer>
-        ) : (
-          <PlayerClient course={course} />
-        )
-      }
+      {({ course }) => <PlayerClient course={course} />}
     </Loaded>
   );
 }

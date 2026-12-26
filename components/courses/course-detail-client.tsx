@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   useMutation,
   useQuery,
@@ -32,7 +33,8 @@ import { isUnpaid, LockedState } from "@/components/shared/locked-state";
 import { formatMarketPrice } from "@/components/courses/marketplace/price-format";
 
 function getLessonActivityLabel(lesson: CourseLesson): string {
-  const title = lesson.title.toLowerCase();
+  // Titles are only a hint for demo seed data; authored lessons are what their kind says.
+  const title = AUTH_MODE === "demo" ? lesson.title.toLowerCase() : "";
   if (title.includes("lab") || title.includes("hands-on")) return "Lab";
   if (title.includes("assessment") || title.includes("capstone")) return "Assessment";
   if (title.includes("quiz") || title.includes("knowledge check")) return "Quiz";
@@ -55,7 +57,7 @@ function LessonRow({
       <span className="w-5 shrink-0 text-xs text-muted-foreground">
         {completed ? <Check className="size-4" aria-label="Completed" /> : index + 1}
       </span>
-      <span className="min-w-0 flex-1 text-sm text-foreground">{lesson.title}</span>
+      <span className="min-w-0 flex-1 break-words text-sm text-foreground">{lesson.title}</span>
       <span className="shrink-0 text-right text-xs text-muted-foreground">
         {getLessonActivityLabel(lesson)}
         {lesson.duration_seconds > 0 && ` · ${Math.round(lesson.duration_seconds / 60)} min`}
@@ -80,6 +82,7 @@ export function CourseDetailClient({
   course: Course;
   previewMode?: boolean;
 }) {
+  const router = useRouter();
   const { user } = useSession();
   const queryClient = useQueryClient();
   const userId = user?.id ?? "";
@@ -107,6 +110,8 @@ export function CourseDetailClient({
 
   const allLessons = course.syllabus.flatMap((section) => section.lessons);
   const relatedCourses = React.useMemo(() => {
+    // Seed courses: not real in backend mode.
+    if (AUTH_MODE === "backend") return [];
     return MARKETPLACE_COURSES.filter(
       (c) => c.category === course.category && c.id !== course.id,
     ).slice(0, 3);
@@ -144,6 +149,8 @@ export function CourseDetailClient({
   const owned = ownedQuery.data ?? false;
 
   const enrollment = progress?.enrollment ?? null;
+  const progressPct = Math.round(enrollment?.progress_pct ?? 0);
+  const instructorLine = [course.instructor.display_name, course.instructor.title].filter(Boolean).join(", ");
   const completedSet = new Set(progress?.completed_lesson_ids ?? []);
   const completedCount = allLessons.filter((l) => completedSet.has(l.id)).length;
   const isDraft = course.status === "draft";
@@ -155,7 +162,7 @@ export function CourseDetailClient({
       `COURSE:         ${course.title}`,
       `LEVEL:          ${course.level}`,
       `ESTIMATED TIME: ${course.estimated_hours} hours`,
-      `INSTRUCTOR:     ${course.instructor.display_name} (${course.instructor.title})`,
+      `INSTRUCTOR:     ${instructorLine}`,
       ``,
       `OVERVIEW:`,
       course.description,
@@ -198,13 +205,13 @@ export function CourseDetailClient({
 
       <header className="max-w-3xl space-y-3">
         <p className="text-sm text-muted-foreground">
-          {course.category} · <span className="capitalize">{course.level}</span> · {course.estimated_hours} hours ·{" "}
-          {course.language}
+          {course.category} · <span className="capitalize">{course.level}</span>
+          {course.estimated_hours > 0 && ` · ${course.estimated_hours} ${course.estimated_hours === 1 ? "hour" : "hours"}`} · {course.language}
         </p>
         <h1 className="break-words font-display text-h1 text-foreground">{course.title}</h1>
-        <p className="text-muted-foreground">{course.subtitle}</p>
+        <p className="break-words text-muted-foreground">{course.subtitle}</p>
         <p className="text-sm text-muted-foreground">
-          {course.instructor.display_name}, {course.instructor.title}
+          {instructorLine}
           {course.review_count > 0 && ` · ${course.rating.toFixed(1)} from ${course.review_count.toLocaleString()} reviews`}
           {course.enrolled_count > 0 && ` · ${course.enrolled_count.toLocaleString()} enrolled`}
         </p>
@@ -216,9 +223,9 @@ export function CourseDetailClient({
             <div className="space-y-2 text-sm">
               <div className="flex justify-between gap-2">
                 <span className="font-medium text-foreground">Your progress</span>
-                <span className="text-foreground">{enrollment.progress_pct}%</span>
+                <span className="text-foreground">{progressPct}%</span>
               </div>
-              <Progress value={enrollment.progress_pct} aria-label="Course progress" />
+              <Progress value={progressPct} aria-label="Course progress" />
               <p className="text-xs text-muted-foreground">
                 {completedCount} of {allLessons.length} lessons finished
               </p>
@@ -288,7 +295,7 @@ export function CourseDetailClient({
           <TabsContent value="overview" className="space-y-8">
             <section className="space-y-3">
               <h2 className="font-display text-h3 text-foreground">About this course</h2>
-              <p className="text-base text-muted-foreground">{course.description}</p>
+              <p className="whitespace-pre-line break-words text-base text-muted-foreground">{course.description}</p>
             </section>
 
             {relatedCourses.length > 0 && (
@@ -340,7 +347,7 @@ export function CourseDetailClient({
                       aria-expanded={!isCollapsed}
                     >
                       <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-foreground">{section.title}</span>
+                        <span className="block break-words text-sm font-semibold text-foreground">{section.title}</span>
                         <span className="block font-sans text-xs font-normal text-muted-foreground">
                           {section.lessons.length} lessons
                           {enrollment && sectionCompleted > 0 && ` · ${sectionCompleted} completed`}
@@ -362,10 +369,11 @@ export function CourseDetailClient({
                           index={li}
                           completed={completedSet.has(lesson.id)}
                           onPreview={
-                            lesson.isPreview
+                            // Backend mode has nothing to preview before enrolling.
+                            lesson.isPreview && (enrollment || AUTH_MODE === "demo")
                               ? () => {
                                   if (enrollment) {
-                                    window.location.href = `/courses/${course.id}/learn`;
+                                    router.push(`/courses/${course.id}/learn`);
                                   } else {
                                     toast.info(`Previewing: ${lesson.title}`);
                                   }

@@ -62,7 +62,7 @@ Zapsters Academy eliminates generic SaaS aesthetics and AI-generated UI patterns
 
 ### 6. Enterprise Administration & Operations
 
-- **Two-Person Publishing Rule:** Strict draft-to-publish workflow requiring an independent second reviewer to approve course revisions with visual diff inspection.
+- **Course Studio:** Staff write, upload video and publish courses directly. A published course is read-only until unpublished.
 - **Ledger Audit & Integrity Gate:** Administrative console to inspect raw ledger entries, context version snapshots, and flag or reverse suspicious transactions.
 - **Support Operations:** Ticket management queue with internal staff notes, status transitions, and user inquiry threading.
 
@@ -272,7 +272,7 @@ When running in demo mode (`NEXT_PUBLIC_AUTH_MODE=demo`), the following pre-seed
 | Account Type   | Email                     | Password        | Role / Access Level                                       |
 | :------------- | :------------------------ | :-------------- | :-------------------------------------------------------- |
 | **Learner**    | `demo@zapsters.dev`       | `demo123`       | Full student profile, active streak, enrolled courses     |
-| **Admin**      | `admin@zapsters.dev`      | `admin123`      | Course review workflow, ledger reconciliation, audit logs |
+| **Admin**      | `admin@zapsters.dev`      | `admin123`      | Course studio, ledger reconciliation, audit logs |
 | **Author**     | `instructor@zapsters.dev` | `instructor123` | Course authoring console, student metrics                 |
 | **Intern**     | `intern@zapsters.dev`     | `intern123`     | Same as a student for now                                 |
 

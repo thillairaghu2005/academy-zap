@@ -1,10 +1,10 @@
-import { InstructorDashboard } from "@/components/instructor/instructor-dashboard";
+import { CourseList } from "@/components/instructor/course-list";
 
 export const metadata = {
-  title: "Instructor Portal",
-  description: "Manage authored courses, inspect learner enrollments, and access curriculum tools.",
+  title: "Course studio",
+  description: "Create, edit and publish your courses.",
 };
 
 export default function InstructorPage() {
-  return <InstructorDashboard />;
+  return <CourseList base="/instructor/courses" />;
 }

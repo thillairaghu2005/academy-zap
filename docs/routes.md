@@ -50,7 +50,7 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 | Calendar | `/calendar` | new | Next | Live sessions, assessment deadlines and a study plan, with add-to-calendar. |
 | Notifications | `/notifications` | new | MVP | Replies, grades, renewals and live reminders, with per-type mute. |
 | Rank & badges | `/rank`, `/rank/badges` | built | Next | XP ledger view and earned badges. |
-| Certificates | `/certificates` | new | MVP | Every earned certificate in one place, with download, share and the verify link. |
+| Certificates | `/certificates` | built | MVP | Every earned certificate in one place, with download, share and the verify link. |
 | Global search | `Cmd/Ctrl + K` | new | Next | Jump to any course, lesson, problem or setting. |
 
 ## Learning & practice (batch 4)
@@ -120,8 +120,8 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 
 | Page | Route | Status | Priority | What it must do |
 |---|---|---|---|---|
-| Studio home | `/instructor` | extend | MVP | Staff only: my courses, drafts, items awaiting review, unanswered questions. Learners never see a create-course button. |
-| Course builder | `/instructor/courses/[id]` | new | MVP | Sections and lessons of any type (video, reading, quiz, lab, judge problem, assignment, live). Drag to reorder, bulk upload, preview as a learner, submit for the two-person review. Only staff accounts can open it. |
+| Studio home | `/instructor` | extend | MVP | Staff only: my courses and drafts (built); unanswered questions later. Learners never see a create-course button. |
+| Course builder | `/instructor/courses/[id]` | new | MVP | Built: video and reading lessons, reorder, video and caption upload, direct publish (no review step; published courses are read-only). Later: quiz, lab, judge problem, assignment and live lessons, drag to reorder, bulk upload, preview as a learner. Only staff accounts can open it. |
 | Video upload | inside builder | new | MVP | Upload with processing status, auto captions, chapter markers and thumbnail. |
 | Quiz & assessment builder | inside builder | new | MVP | Question bank, explanations per answer, domain tags, randomisation. |
 | Learner Q&A inbox | `/instructor/questions` | new | Next | Every unanswered question across courses, oldest first. |
@@ -135,7 +135,7 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 | Courses | `/admin/courses`, `/admin/courses/new`, `/admin/courses/[courseId]/edit` | built | MVP | Create and edit courses. |
 | Curriculum | `/admin/curriculum` | built | MVP | Path and syllabus structure. |
 | Labs & problems | `/admin/labs`, `/admin/problems` | built | MVP | Practice content management. |
-| Reviews moderation | `/admin/reviews` | built | MVP | Approve and reply to course reviews, plus the two-person publish rule. |
+| Reviews moderation | `/admin/reviews` | built | MVP | Approve and reply to course reviews. |
 | Site pages (CMS) | `/admin/cms/pages` | new | MVP | Edit home, pricing and landing sections as blocks: hero, course rail, FAQ, banner. Includes navigation and footer, with draft and publish. |
 | Media library | `/admin/cms/media` | new | MVP | Images, PDFs and video with alt text, used everywhere. |
 | Blog & help articles | `/admin/cms/posts` | new | Next | Posts and help articles with categories and scheduling. |

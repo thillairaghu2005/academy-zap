@@ -5,6 +5,8 @@ import { Check } from "lucide-react";
 
 import { listCategories, listLearningPaths } from "@/lib/data/learning-paths";
 import { Button } from "@/components/ui/button";
+import { AUTH_MODE } from "@/lib/config";
+import { COURSE_CATEGORIES } from "@/lib/contracts/content";
 import { cn } from "@/lib/utils";
 
 export interface EnterpriseFilterState {
@@ -13,6 +15,7 @@ export interface EnterpriseFilterState {
   format: string;
   level: string;
   hasBadge: boolean;
+  certificate: boolean;
   duration: string;
   price: string;
 }
@@ -21,7 +24,7 @@ interface EnterpriseFilterRailProps {
   filters: EnterpriseFilterState;
   onFilterChange: (key: keyof EnterpriseFilterState, value: string | boolean) => void;
   onClearFilters: () => void;
-  totalResults: number;
+  totalResults?: number;
   categoryCounts?: Record<string, number>;
 }
 
@@ -33,6 +36,18 @@ const FORMATS: Option[] = [
   { value: "lab", label: "Hands-on lab" },
   { value: "project", label: "Guided project" },
   { value: "assessment", label: "Assessment" },
+];
+
+const IS_BACKEND = AUTH_MODE === "backend";
+
+/** The API's course formats. */
+export const BACKEND_FORMATS: Option[] = [
+  { value: "all", label: "All formats" },
+  { value: "video", label: "Video course" },
+  { value: "interactive", label: "Interactive" },
+  { value: "lab", label: "Hands-on lab" },
+  { value: "project", label: "Guided project" },
+  { value: "judge", label: "Coding practice" },
 ];
 
 const LEVELS: Option[] = [
@@ -64,15 +79,27 @@ export function EnterpriseFilterRail({
   categoryCounts = {},
 }: EnterpriseFilterRailProps) {
   const paths = React.useMemo(() => listLearningPaths(false), []);
-  const domains = React.useMemo(() => listCategories().filter((c) => c.active), []);
+  const domains = React.useMemo(
+    () => (IS_BACKEND ? COURSE_CATEGORIES : listCategories().filter((c) => c.active).map((c) => c.name)),
+    [],
+  );
+  // A category from a link that is not in the list still shows as selected.
+  const names =
+    IS_BACKEND && filters.domain !== "all" && !domains.includes(filters.domain)
+      ? [...domains, filters.domain]
+      : domains;
 
-  const groups: { key: Exclude<keyof EnterpriseFilterState, "hasBadge">; title: string; options: Option[] }[] = [
+  const toggle = IS_BACKEND
+    ? ({ key: "certificate", label: "Awards a certificate" } as const)
+    : ({ key: "hasBadge", label: "Awards a badge" } as const);
+
+  const groups: { key: Exclude<keyof EnterpriseFilterState, "hasBadge" | "certificate">; title: string; options: Option[] }[] = [
     {
       key: "domain",
       title: "Domain",
       options: [
         { value: "all", label: "All domains", count: totalResults },
-        ...domains.map((c) => ({ value: c.name, label: c.name, count: categoryCounts[c.name] })),
+        ...names.map((name) => ({ value: name, label: name, count: categoryCounts[name] })),
       ],
     },
     {
@@ -84,12 +111,17 @@ export function EnterpriseFilterRail({
       ],
     },
     { key: "level", title: "Level", options: LEVELS },
-    { key: "format", title: "Format", options: FORMATS },
+    { key: "format", title: "Format", options: IS_BACKEND ? BACKEND_FORMATS : FORMATS },
     { key: "duration", title: "Duration", options: DURATIONS },
     { key: "price", title: "Price", options: PRICES },
   ];
 
-  const isFiltered = filters.hasBadge || groups.some((group) => filters[group.key] !== "all");
+  // The API cannot filter these.
+  const shown = IS_BACKEND
+    ? groups.filter((group) => group.key !== "learningPath" && group.key !== "duration")
+    : groups;
+
+  const isFiltered = filters[toggle.key] || groups.some((group) => filters[group.key] !== "all");
 
   return (
     <div className="flex flex-col gap-6">
@@ -102,14 +134,14 @@ export function EnterpriseFilterRail({
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-foreground">
         <input
           type="checkbox"
-          checked={filters.hasBadge}
-          onChange={(e) => onFilterChange("hasBadge", e.target.checked)}
+          checked={filters[toggle.key]}
+          onChange={(e) => onFilterChange(toggle.key, e.target.checked)}
           className="size-5 accent-primary"
         />
-        Awards a badge
+        {toggle.label}
       </label>
 
-      {groups.map((group) => (
+      {shown.map((group) => (
         <div key={group.key} role="group" aria-label={group.title}>
           <h3 className="mb-1 text-sm font-semibold text-foreground">{group.title}</h3>
           {group.options.map((option) => {

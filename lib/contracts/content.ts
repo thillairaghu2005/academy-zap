@@ -15,9 +15,8 @@ export type CareerTrack = "cyber_security" | "web_development" | "ai_ml" | "clou
 export type DurationFilter = "under_2" | "2_to_5" | "5_to_10" | "over_10";
 export type CourseSort = "popular" | "rated" | "newest" | "recommended" | "shortest";
 /**
- * §4.4 — courses are versioned like code: draft vs published.
- * F7 (Admin/CMS) adds `in_review` for the submit-for-review →
- * second-reviewer-publish workflow (build.md F7).
+ * §4.4 — draft vs published. `in_review` is a leftover database value: courses
+ * are published directly and nothing sets it.
  */
 export type ContentStatus = "draft" | "in_review" | "published";
 export type EnrollmentStatus = "active" | "completed";
@@ -92,13 +91,8 @@ export interface Course {
   language: string;
   /** §4.4 draft vs published */
   status: ContentStatus;
-  /**
-   * F7 review workflow — who submitted the current revision for review.
-   * Drives the two-person rule (publisher must differ from the submitter).
-   * Null until a draft is submitted. Provisional, logged in the register.
-   */
+  /** Unused review columns, still sent by the API. */
   submitted_by?: string | null;
-  /** F7 review workflow — who published the last version (second reviewer). */
   reviewed_by?: string | null;
   instructor: CourseInstructor;
   rating: number;
@@ -258,3 +252,6 @@ export interface CertificateSummary {
   issued_at: string;
   status: string;
 }
+
+/** What the studio offers and the backend-mode catalog filters by. */
+export const COURSE_CATEGORIES = ["Cybersecurity", "Web Development", "Cloud & DevOps", "Programming"];

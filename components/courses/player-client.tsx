@@ -4,27 +4,20 @@ import * as React from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import rehypeSanitize from "rehype-sanitize";
 import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
   Award,
   Check,
-  CheckCheck,
   CheckCircle2,
   ChevronDown,
-  Copy,
-  Download,
   FileText,
   FlaskConical,
   HelpCircle,
   Info,
   Layers,
   Lightbulb,
-  LoaderCircle,
   PlayCircle,
   RefreshCw,
   Search,
@@ -48,7 +41,8 @@ import { ErrorState } from "@/components/shared/error-state";
 import { isUnpaid, LockedState } from "@/components/shared/locked-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { cn } from "@/lib/utils";
-import { PlayerNotes } from "@/components/courses/player-notes";
+import { LessonSkeleton, LessonView } from "@/components/courses/player-lesson";
+import { Markdown } from "@/components/courses/player-markdown";
 import { CertificateDialog } from "@/components/courses/certificate-dialog";
 import { recordEarnedCertificate } from "@/lib/data/learning-paths";
 import { feedback } from "@/lib/feedback";
@@ -59,17 +53,14 @@ import {
 } from "@/lib/courses/skillbuild-helpers";
 import { getLessonContent } from "@/lib/courses/lesson-content";
 import { CourseInfoPanel } from "@/components/courses/course-info-panel";
+import { AUTH_MODE } from "@/lib/config";
 
-function PlayerSkeleton() {
-  return (
-    <div className="flex aspect-video w-full items-center justify-center rounded-2xl border border-border bg-secondary/30">
-      <LoaderCircle className="size-6 animate-spin text-muted-foreground" />
-    </div>
-  );
-}
+/** Backend courses show only what was authored; quizzes, labs and summaries are demo content. */
+const REAL = AUTH_MODE === "backend";
 
 function getLessonActivityDetails(lesson: CourseLesson) {
-  const title = lesson.title.toLowerCase();
+  // A backend lesson is only what its kind says: a title containing "quiz" does not make one.
+  const title = REAL ? "" : lesson.title.toLowerCase();
   if (title.includes("lab") || title.includes("hands-on")) {
     return {
       type: "lab",
@@ -94,6 +85,10 @@ function getLessonActivityDetails(lesson: CourseLesson) {
       badgeClass: "border-border bg-secondary text-foreground",
     };
   }
+  if (REAL) {
+    const Icon = lesson.kind === "article" ? FileText : PlayCircle;
+    return { type: lesson.kind, label: lesson.kind, icon: <Icon className="size-4 text-foreground" />, badgeClass: "" };
+  }
   if (lesson.kind === "article") {
     return {
       type: "guide",
@@ -108,42 +103,6 @@ function getLessonActivityDetails(lesson: CourseLesson) {
     icon: <PlayCircle className="size-4 text-foreground" />,
     badgeClass: "border-border bg-surface-2 text-foreground",
   };
-}
-
-function CodeBlock({ className, children }: { className?: string; children?: React.ReactNode }) {
-  const [copied, setCopied] = React.useState(false);
-  const match = /language-(\w+)/.exec(className || "");
-  const lang = match ? match[1] : "";
-  const codeText = String(children).replace(/\n$/, "");
-
-  const onCopy = () => {
-    navigator.clipboard.writeText(codeText);
-    setCopied(true);
-    toast.success("Code copied to clipboard", { position: "top-center" });
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <div className="my-5 overflow-hidden rounded-md border border-border bg-[#0d1117] text-xs">
-      <div className="flex items-center justify-between px-4 py-1 border-b border-border/40 bg-[#161b22] text-xs">
-        <span className="font-semibold uppercase tracking-wider font-mono text-slate-300">
-          {lang || "CODE"}
-        </span>
-        <button
-          type="button"
-          onClick={onCopy}
-          className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-md text-xs font-sans font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
-          aria-label="Copy code snippet"
-        >
-          {copied ? <CheckCheck className="size-3.5 text-white" /> : <Copy className="size-3.5" />}
-          <span>{copied ? "Copied" : "Copy"}</span>
-        </button>
-      </div>
-      <div className="p-4 overflow-x-auto bg-[#0d1117] text-[#e6edf3] font-mono text-xs leading-relaxed whitespace-pre select-text selection:bg-primary/35 selection:text-white">
-        {codeText}
-      </div>
-    </div>
-  );
 }
 
 /** Zapsters Enterprise Article Lesson Viewer with Architecture Callouts & Key Takeaways */
@@ -167,30 +126,7 @@ function SkillBuildArticleBody({ lesson, course }: { lesson: CourseLesson; cours
       </div>
 
       {/* Markdown Body */}
-      <div className="max-w-none text-sm leading-7 text-muted-foreground [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-foreground [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground [&_p]:my-3 [&_li]:my-1.5 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:text-foreground [&_hr]:my-6 [&_hr]:border-border [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:text-foreground [&_table]:my-4 [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs [&_th]:border [&_th]:border-border [&_th]:bg-surface-2 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_th]:text-foreground [&_td]:border [&_td]:border-border [&_td]:px-3 [&_td]:py-2">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeSanitize]}
-          components={{
-            pre({ children }) {
-              return <>{children}</>;
-            },
-            code({ className, children, ...props }) {
-              const isInline = !className && !String(children).includes("\n");
-              if (isInline) {
-                return (
-                  <code className="rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-foreground border border-border/50" {...props}>
-                    {children}
-                  </code>
-                );
-              }
-              return <CodeBlock className={className}>{children}</CodeBlock>;
-            },
-          }}
-        >
-          {body}
-        </ReactMarkdown>
-      </div>
+      <Markdown>{body ?? ""}</Markdown>
 
       {/* Architecture Best Practice Callout Box */}
       <div className="rounded-xl border border-border bg-secondary/20 p-4 sm:p-5 text-sm space-y-2">
@@ -743,7 +679,7 @@ export function PlayerClient({ course }: { course: Course }) {
   const [lessonSearch, setLessonSearch] = React.useState("");
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [certificateOpen, setCertificateOpen] = React.useState(false);
-  const [activeTab, setActiveTab] = React.useState<"content" | "overview" | "lab" | "quiz" | "resources" | "notes">("content");
+  const [showInfo, setShowInfo] = React.useState(false);
 
   const meta = React.useMemo(() => getCourseSkillBuildMeta(course), [course]);
 
@@ -751,6 +687,7 @@ export function PlayerClient({ course }: { course: Course }) {
     data: progress,
     isLoading: progressLoading,
     error: progressError,
+    refetch: refetchProgress,
   } = useQuery({
     queryKey: ["course-progress", course.id, userId],
     queryFn: () => getCourseProgress(course.id, userId),
@@ -768,6 +705,8 @@ export function PlayerClient({ course }: { course: Course }) {
     allLessons.find((l) => l.id === pickedLessonId) ??
     allLessons.find((l) => l.id === enrollment?.last_lesson_id) ??
     allLessons[0];
+  // Pin the resumed lesson, so progress saved elsewhere cannot switch it mid-playback.
+  if (!pickedLessonId && progress && activeLesson) setPickedLessonId(activeLesson.id);
   const activeLessonIndex = activeLesson ? allLessons.findIndex((l) => l.id === activeLesson.id) : -1;
   const previousLesson = activeLessonIndex > 0 ? allLessons[activeLessonIndex - 1] ?? null : null;
   const nextLesson = activeLessonIndex >= 0 && activeLessonIndex < allLessons.length - 1 ? allLessons[activeLessonIndex + 1] ?? null : null;
@@ -816,15 +755,15 @@ export function PlayerClient({ course }: { course: Course }) {
   }, [progress?.completed_lesson_ids]);
 
   const progressMutation = useMutation({
-    mutationFn: (input: { lessonId: string; completed: boolean }) =>
+    mutationFn: (input: { lessonId: string; completed: boolean; position?: number }) =>
       recordProgress({
         courseId: course.id,
         lessonId: input.lessonId,
         userId,
-        position_seconds: 1,
+        position_seconds: input.position ?? 1,
         completed: input.completed,
       }),
-    onSuccess: (updatedEnrollment, input) => {
+    onSuccess: (_enrollment, input) => {
       queryClient.invalidateQueries({
         queryKey: ["course-progress", course.id, userId],
       });
@@ -835,7 +774,11 @@ export function PlayerClient({ course }: { course: Course }) {
         toast.success("Topic marked complete", { position: "top-center" });
       }
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error, input) => {
+      // Let the next report try again. Demo keeps the guard: its scroll tracker would loop.
+      if (REAL) completedLessonIdsRef.current.delete(input.lessonId);
+      toast.error(err.message, { id: "progress-error" });
+    },
   });
 
   const isActiveCompleted = activeLesson ? completedSet.has(activeLesson.id) : false;
@@ -850,13 +793,31 @@ export function PlayerClient({ course }: { course: Course }) {
     progressMutation.mutate({ lessonId: activeLesson.id, completed: true });
   }, [activeLesson, completedSet, progressMutation]);
 
+  // Backend progress: the position watched, or 1 for an article read to the end.
+  const reportLesson = (lesson: CourseLesson, position: number) => {
+    if (!enrollment) return;
+    const completed =
+      position >= Math.max(1, lesson.duration_seconds) &&
+      !completedSet.has(lesson.id) &&
+      !completedLessonIdsRef.current.has(lesson.id);
+    if (completed) completedLessonIdsRef.current.add(lesson.id);
+    progressMutation.mutate({ lessonId: lesson.id, completed, position });
+  };
+
+  const openLesson = (lessonId: string) => {
+    setPickedLessonId(lessonId);
+    setShowInfo(false);
+    window.scrollTo({ top: 0, behavior: "auto" });
+    mainRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  };
+
   // Scroll back to top on lesson switch
   React.useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
+    window.scrollTo({ top: 0, behavior: "instant" });
     mainRef.current?.scrollTo({ top: 0, behavior: "instant" });
+  }, [activeLesson?.id]);
 
+  React.useEffect(() => {
     const rafId = requestAnimationFrame(() => {
       if (activeLesson && completedSet.has(activeLesson.id)) {
         setReadingProgress(100);
@@ -872,7 +833,7 @@ export function PlayerClient({ course }: { course: Course }) {
 
   // Track scroll depth and automatically update progress when scrolling down content
   React.useEffect(() => {
-    if (!activeLesson || completedSet.has(activeLesson.id)) return;
+    if (REAL || !activeLesson || completedSet.has(activeLesson.id)) return;
 
     const computeProgress = () => {
       const contentEl = contentContainerRef.current;
@@ -963,7 +924,7 @@ export function PlayerClient({ course }: { course: Course }) {
     (allLessons.length > 0 && completedSet.size >= allLessons.length);
 
   React.useEffect(() => {
-    if (!isCourseComplete || !user) return;
+    if (REAL || !isCourseComplete || !user) return;
     const credentialId = `cred-${course.id.slice(0, 8).toLowerCase()}-${course.id.length}`;
     recordEarnedCertificate({
       credentialId,
@@ -989,7 +950,7 @@ export function PlayerClient({ course }: { course: Course }) {
   if (progressLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-6">
-        <PlayerSkeleton />
+        <LessonSkeleton />
       </div>
     );
   }
@@ -998,51 +959,18 @@ export function PlayerClient({ course }: { course: Course }) {
     return <PageContainer narrow><LockedState /></PageContainer>;
   }
 
-  if (progressError) {
+  // A failed background refetch must not tear down a playing video.
+  if (progressError && !progress) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-6">
         <ErrorState
           title="Could not load course progress"
-          message="Please refresh the page to try again."
+          message="Check your connection and try again."
+          onRetry={() => void refetchProgress()}
         />
       </div>
     );
   }
-
-  const downloadResources = () => {
-    const text = [
-      `ZAPSTERS ENTERPRISE ACADEMY — OFFICIAL STUDY GUIDE & REFERENCE`,
-      `ACCREDITED UNDER ZAPSTERS ENTERPRISE STANDARDS`,
-      `=============================================================`,
-      `COURSE:         ${course.title}`,
-      `COURSE CODE:    ${meta.courseCode}`,
-      `CURRENT TOPIC:  ${activeLesson?.title ?? "Overview"}`,
-      `=============================================================`,
-      ``,
-      `QUICK CLI REFERENCE CHEATSHEET:`,
-      `* zapster iam get-account-summary`,
-      `* zapster storage get-bucket-encryption --bucket <bucket-name>`,
-      `* zapster kms list-keys`,
-      `* zapster telemetry describe-audit-trails`,
-      ``,
-      `ARCHITECTURE DESIGN RULES:`,
-      `1. Least privilege: No wildcard (*) in IAM actions or resources.`,
-      `2. Redundancy: Minimum 2 Availability Zones for all compute nodes.`,
-      `3. Key Rotation: Customer-managed KMS keys rotated automatically.`,
-      `4. Telemetry: Audit streams must have at least 365-day retention.`,
-    ].join("\n");
-
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `${meta.courseCode}-study-guide.txt`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
-    toast.success("Study guide downloaded!");
-  };
 
   return (
     <div className="flex h-full flex-col bg-background text-foreground overflow-hidden">
@@ -1059,9 +987,11 @@ export function PlayerClient({ course }: { course: Course }) {
           </Link>
           <span className="text-border">/</span>
           <div className="flex items-center gap-2 truncate text-xs">
-            <Badge variant="outline" className="font-mono text-foreground font-semibold text-xs border-border bg-secondary hidden sm:inline-flex">
-              {meta.courseCode}
-            </Badge>
+            {!REAL && (
+              <Badge variant="outline" className="font-mono text-foreground font-semibold text-xs border-border bg-secondary hidden sm:inline-flex">
+                {meta.courseCode}
+              </Badge>
+            )}
             <span className="text-muted-foreground truncate hidden lg:inline">
               {currentSection?.title ?? course.title}
             </span>
@@ -1085,8 +1015,8 @@ export function PlayerClient({ course }: { course: Course }) {
 
           <Button
             size="sm"
-            variant={activeTab === "overview" ? "default" : "outline"}
-            onClick={() => setActiveTab(activeTab === "overview" ? "content" : "overview")} className="gap-1.5"
+            variant={showInfo ? "default" : "outline"}
+            onClick={() => setShowInfo((prev) => !prev)} className="gap-1.5"
           >
             <Info className="size-3.5" />
             <span className="sr-only md:not-sr-only">Course Info</span>
@@ -1103,12 +1033,14 @@ export function PlayerClient({ course }: { course: Course }) {
         </div>
 
         {/* Scroll-based Reading Progress Line */}
-        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-border/40 overflow-hidden">
-          <div
-            className="h-full transition-[width] duration-150 ease-out bg-primary"
-            style={{ width: `${isActiveCompleted ? 100 : readingProgress}%` }}
-          />
-        </div>
+        {!REAL && (
+          <div className="absolute inset-x-0 bottom-0 h-0.5 bg-border/40 overflow-hidden">
+            <div
+              className="h-full transition-[width] duration-150 ease-out bg-primary"
+              style={{ width: `${isActiveCompleted ? 100 : readingProgress}%` }}
+            />
+          </div>
+        )}
       </header>
 
       {/* Main LMS Layout: Left Drawer (Curriculum) + Right Learning Canvas */}
@@ -1132,9 +1064,11 @@ export function PlayerClient({ course }: { course: Course }) {
           {/* Drawer Header with Course Code & Progress */}
           <div className="shrink-0 bg-card p-4 border-b border-border space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-widest text-foreground font-mono px-2 py-0.5 rounded bg-secondary border border-border">
-                {meta.courseCode}
-              </span>
+              {!REAL && (
+                <span className="text-xs font-bold uppercase tracking-widest text-foreground font-mono px-2 py-0.5 rounded bg-secondary border border-border">
+                  {meta.courseCode}
+                </span>
+              )}
               <span className="text-xs font-bold text-muted-foreground font-mono">
                 {enrollment?.progress_pct ?? 0}% COMPLETED
               </span>
@@ -1155,8 +1089,8 @@ export function PlayerClient({ course }: { course: Course }) {
               <Search className="absolute left-2.5 top-3.5 size-3.5 text-muted-foreground" />
               <input
                 type="search"
-                aria-label="Search topics and labs"
-                placeholder="Search topics & labs..."
+                aria-label="Search topics"
+                placeholder="Search topics..."
                 value={lessonSearch}
                 onChange={(e) => setLessonSearch(e.target.value)}
                 className="h-11 w-full pl-8 pr-3 rounded-md border border-input bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -1219,13 +1153,8 @@ export function PlayerClient({ course }: { course: Course }) {
                             key={lesson.id}
                             type="button"
                             onClick={() => {
-                              setPickedLessonId(lesson.id);
-                              setActiveTab("content");
-                              if (window.innerWidth < 1024) setSidebarOpen(false);
-                              if (typeof window !== "undefined") {
-                                window.scrollTo({ top: 0, behavior: "auto" });
-                              }
-                              mainRef.current?.scrollTo({ top: 0, behavior: "auto" });
+                              openLesson(lesson.id);
+                              setSidebarOpen(false);
                             }}
                             className={cn(
                               "w-full flex min-h-11 items-center justify-between p-3 text-left transition-colors text-xs relative",
@@ -1297,14 +1226,7 @@ export function PlayerClient({ course }: { course: Course }) {
                     <div className="flex flex-wrap items-center gap-3 pt-2">
                       {firstIncompleteLesson && (
                         <Button
-                          onClick={() => {
-                            setPickedLessonId(firstIncompleteLesson.id);
-                            setActiveTab("content");
-                            if (typeof window !== "undefined") {
-                              window.scrollTo({ top: 0, behavior: "auto" });
-                            }
-                            mainRef.current?.scrollTo({ top: 0, behavior: "auto" });
-                          }} className="h-auto min-h-11 max-w-full shrink gap-1.5 whitespace-normal py-2 text-left"
+                          onClick={() => openLesson(firstIncompleteLesson.id)} className="h-auto min-h-11 max-w-full shrink gap-1.5 whitespace-normal py-2 text-left"
                         >
                           <span>Resume Incomplete Topics ({firstIncompleteLesson.title})</span>
                           <ArrowRight className="size-3.5" />
@@ -1325,101 +1247,30 @@ export function PlayerClient({ course }: { course: Course }) {
               ) : (
                 /* REGULAR LEARNING TOPIC VIEW (Guide / Cloud Lab / Resources / Notes) */
                 <>
-                  {activeTab === "overview" && (
+                  {showInfo ? (
+                    <CourseInfoPanel course={course} onStartTopic={openLesson} />
+                  ) : REAL ? (
                     <div className="space-y-6">
-                      <CourseInfoPanel
-                        course={course}
-                        onStartTopic={(lessonId) => {
-                          setPickedLessonId(lessonId);
-                          setActiveTab("content");
-                          if (typeof window !== "undefined") {
-                            window.scrollTo({ top: 0, behavior: "auto" });
-                          }
-                          mainRef.current?.scrollTo({ top: 0, behavior: "auto" });
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  {activeTab === "content" && (
-                    <div className="space-y-6">
-                      {activityDetails?.type === "lab" ? (
-                        <SkillBuildLabSandbox
-                          course={course}
-                          lesson={activeLesson}
-                          onCompleteLab={completeCurrentLesson}
-                        />
-                      ) : (
-                        <SkillBuildArticleBody lesson={activeLesson} course={course} />
-                      )}
-                    </div>
-                  )}
-
-                  {activeTab === "lab" && (
-                    <div className="space-y-6">
-                      <SkillBuildLabSandbox
+                      <LessonView
+                        key={activeLesson.id}
                         course={course}
                         lesson={activeLesson}
-                        onCompleteLab={completeCurrentLesson}
+                        userId={userId}
+                        enrolled={Boolean(enrollment)}
+                        savedSeconds={
+                          enrollment?.last_lesson_id === activeLesson.id ? enrollment.last_position_seconds : 0
+                        }
+                        onPosition={(seconds) => reportLesson(activeLesson, seconds)}
                       />
                     </div>
-                  )}
-
-                  {activeTab === "resources" && (
-                    <div className="space-y-6">
-                      <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
-                        <div className="flex items-center gap-2 text-foreground font-bold text-base">
-                          <Download className="size-5 text-foreground" />
-                          <h3>Course Resources, Whitepapers & Cheatsheets</h3>
-                        </div>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                          Download supplementary technical blueprints, security configuration checklists, and examination blueprints for {course.title}.
-                        </p>
-
-                        <div className="grid sm:grid-cols-2 gap-3 pt-2">
-                          <div className="p-4 rounded-xl border border-border bg-surface-1 flex items-start justify-between gap-3">
-                            <div>
-                              <h4 className="text-sm font-semibold text-foreground">
-                                Official Technical Study Guide
-                              </h4>
-                              <p className="text-xs text-muted-foreground mt-0.5">
-                                Comprehensive CLI commands & security architecture notes.
-                              </p>
-                            </div>
-                            <Button size="sm" variant="outline" onClick={downloadResources} className="shrink-0">
-                              <Download className="size-3.5 mr-1" />
-                              Download
-                            </Button>
-                          </div>
-
-                          <div className="p-4 rounded-xl border border-border bg-surface-1 flex items-start justify-between gap-3">
-                            <div>
-                              <h4 className="text-sm font-semibold text-foreground">
-                                CIS Benchmark & Compliance Checklist
-                              </h4>
-                              <p className="text-xs text-muted-foreground mt-0.5">
-                                Verification checklist for IAM, S3, and workload policies.
-                              </p>
-                            </div>
-                            <Button size="sm" variant="outline" onClick={downloadResources} className="shrink-0">
-                              <Download className="size-3.5 mr-1" />
-                              Download
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {activeTab === "notes" && (
-                    <div className="space-y-6">
-                      <PlayerNotes
-                        key={activeLesson.id}
-                        courseId={course.id}
-                        lessonId={activeLesson.id}
-                        lessonTitle={activeLesson.title}
-                      />
-                    </div>
+                  ) : activityDetails?.type === "lab" ? (
+                    <SkillBuildLabSandbox
+                      course={course}
+                      lesson={activeLesson}
+                      onCompleteLab={completeCurrentLesson}
+                    />
+                  ) : (
+                    <SkillBuildArticleBody lesson={activeLesson} course={course} />
                   )}
                 </>
               )}
@@ -1440,7 +1291,22 @@ export function PlayerClient({ course }: { course: Course }) {
               )}
 
               {/* Course Complete Milestone Banner */}
-              {isCourseComplete && (
+              {isCourseComplete && REAL && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-6">
+                  <h3 className="min-w-0 break-words font-display text-xl font-bold text-foreground">
+                    You have completed {course.title}
+                  </h3>
+                  <Button asChild>
+                    {course.certificate_included ? (
+                      <Link href="/certificates">View certificates</Link>
+                    ) : (
+                      <Link href="/courses">Explore more courses</Link>
+                    )}
+                  </Button>
+                </div>
+              )}
+
+              {isCourseComplete && !REAL && (
                 <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-4">
                   <div className="flex items-start justify-between gap-4">
                     <div>
@@ -1484,14 +1350,7 @@ export function PlayerClient({ course }: { course: Course }) {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => {
-                      setPickedLessonId(previousLesson.id);
-                      setActiveTab("content");
-                      if (typeof window !== "undefined") {
-                        window.scrollTo({ top: 0, behavior: "auto" });
-                      }
-                      mainRef.current?.scrollTo({ top: 0, behavior: "auto" });
-                    }} className="gap-1.5"
+                    onClick={() => openLesson(previousLesson.id)} className="gap-1.5"
                   >
                     <ArrowLeft className="size-3.5" />
                     Previous Topic
@@ -1512,6 +1371,12 @@ export function PlayerClient({ course }: { course: Course }) {
                       <Lightbulb className="size-3.5" />
                       <span>Pass quiz (&ge; 80%) to complete</span>
                     </div>
+                  ) : REAL ? (
+                    enrollment && (
+                      <span className="text-xs text-muted-foreground">
+                        {activeLesson.kind === "video" ? "Watch to the end to complete" : "Read to the end to complete"}
+                      </span>
+                    )
                   ) : (
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <ArrowDown className="size-3.5 text-foreground" />
@@ -1522,14 +1387,7 @@ export function PlayerClient({ course }: { course: Course }) {
                   {nextLesson ? (
                     <Button
                       size="sm"
-                      onClick={() => {
-                        setPickedLessonId(nextLesson.id);
-                        setActiveTab("content");
-                        if (typeof window !== "undefined") {
-                          window.scrollTo({ top: 0, behavior: "auto" });
-                        }
-                        mainRef.current?.scrollTo({ top: 0, behavior: "auto" });
-                      }} className="gap-1.5"
+                      onClick={() => openLesson(nextLesson.id)} className="gap-1.5"
                     >
                       <span>Next Topic</span>
                       <ArrowRight className="size-3.5" />

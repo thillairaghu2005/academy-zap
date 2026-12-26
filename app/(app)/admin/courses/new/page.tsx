@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 
-import { CourseForm } from "@/components/admin/course-form";
+import { CourseBuilder } from "@/components/instructor/course-builder";
 
-export const metadata: Metadata = {
-  title: "Admin · New course",
-  description: "Author a new course (draft).",
-};
+export const metadata: Metadata = { title: "Admin · New course" };
 
 export default function NewCoursePage() {
-  return <CourseForm />;
+  return <CourseBuilder base="/admin/courses" />;
 }

@@ -534,7 +534,7 @@ const l = (
   title: string,
   duration_seconds: number,
   kind: "video" | "article" = "video",
-) => ({ id, title, kind, duration_seconds, position: 0 });
+) => ({ id, title, kind, duration_seconds, position: 0, has_video: kind === "video" });
 
 const s = (id: string, title: string, lessons: ReturnType<typeof l>[]) => {
   const allLessons = [
@@ -576,55 +576,6 @@ export const sFinal = (courseId: string, courseTitle: string, position: number) 
     },
   ],
 });
-
-/**
- * Last published snapshot per course id (F7 Task 2 diff view).
- *
- * When a course is published, its editable fields are snapshotted here so a
- * later revision (in_review) can be diffed against what learners actually
- * have. Mock-only — the real CMS keeps versioned rows in the `courses`
- * table; this map is the stand-in for "last published version".
- */
-export interface CoursePublishedSnapshot {
-  title: string;
-  subtitle: string;
-  description: string;
-  category: string;
-  level: Course["level"];
-  language: string;
-  price_cents: number;
-  estimated_hours: number;
-}
-
-const publishedSnapshots = new Map<string, CoursePublishedSnapshot>();
-
-/** The editable fields of a course, as a snapshot row. */
-export function snapshotOf(course: Course): CoursePublishedSnapshot {
-  return {
-    title: course.title,
-    subtitle: course.subtitle,
-    description: course.description,
-    category: course.category,
-    level: course.level,
-    language: course.language,
-    price_cents: course.price_cents,
-    estimated_hours: course.estimated_hours,
-  };
-}
-
-export function setPublishedSnapshot(
-  courseId: string,
-  snapshot: CoursePublishedSnapshot,
-): void {
-  publishedSnapshots.set(courseId, snapshot);
-}
-
-export function getPublishedSnapshot(
-  courseId: string,
-): CoursePublishedSnapshot | undefined {
-  return publishedSnapshots.get(courseId);
-}
-
 
 export const MOCK_COURSES: Course[] = [
   {
@@ -954,7 +905,7 @@ export const MOCK_COURSES: Course[] = [
     category: "Cybersecurity",
     level: "intermediate",
     language: "English",
-    status: "in_review",
+    status: "draft",
     instructor: {
       id: MOCK_REVIEWER_MEERA_ID,
       display_name: "Meera Patel",
@@ -967,7 +918,7 @@ export const MOCK_COURSES: Course[] = [
     estimated_hours: 9,
     created_at: "2026-07-18T09:00:00Z",
     updated_at: "2026-07-29T09:00:00Z",
-    submitted_by: MOCK_REVIEWER_MEERA_ID,
+    submitted_by: null,
     reviewed_by: null,
     syllabus: [
       s("sec-1", "Sigma Foundations", [
@@ -984,20 +935,6 @@ export const MOCK_COURSES: Course[] = [
   },
 ];
 
-// Seed the in-review course's LAST PUBLISHED version so the review diff has
-// something to compare against (Task 2). The current draft has since moved:
-// subtitle, description, level, price and hours all differ below.
-setPublishedSnapshot(MOCK_IN_REVIEW_COURSE_ID, {
-  title: "Threat Hunting with Sigma",
-  subtitle: "Detection engineering for blue teams.",
-  description:
-    "An introduction to Sigma rules for blue teams: what detections are, how to write them, and how to keep them from firing on benign traffic.",
-  category: "Cybersecurity",
-  level: "advanced",
-  language: "English",
-  price_cents: 199900,
-  estimated_hours: 10,
-});
 
 // Ensure every course has a dedicated final assessment after all modules
 for (const course of MOCK_COURSES) {

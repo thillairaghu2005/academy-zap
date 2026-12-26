@@ -100,6 +100,13 @@ async function parseResponse(response: Response): Promise<unknown> {
   }
 }
 
+/** FastAPI sends validation errors (422) as a list of `{ msg }`. */
+function errorText(detail: unknown): string {
+  return Array.isArray(detail)
+    ? detail.map((item) => (item as { msg?: string }).msg ?? "Invalid value").join(". ")
+    : String(detail);
+}
+
 export async function apiRequest<T>(
   path: string,
   schema: z.ZodType<T>,
@@ -131,7 +138,7 @@ export async function apiRequest<T>(
   if (!response.ok) {
     const detail =
       typeof payload === "object" && payload !== null && "detail" in payload
-        ? String(payload.detail)
+        ? errorText(payload.detail)
         : "The request could not be completed.";
     throw new ApiError(response.status, detail);
   }
@@ -272,14 +279,8 @@ export async function searchCourses(params: CatalogQuery = {}): Promise<Meilisea
     `/courses?${catalogParams(params, pageSize, (page - 1) * pageSize)}`,
     apiCourseListSchema,
   );
-  let items = result.items.map(courseSummary);
-  const query = params.query?.trim().toLowerCase();
-  if (query) items = items.filter((item) => `${item.title} ${item.subtitle} ${item.category}`.toLowerCase().includes(query));
-  if (params.level && params.level !== "all") items = items.filter((item) => item.level === params.level);
-  if (params.price === "free") items = items.filter((item) => item.price_cents === 0);
-  if (params.price === "paid") items = items.filter((item) => item.price_cents > 0);
   return {
-    hits: items,
+    hits: result.items.map(courseSummary),
     query: params.query ?? "",
     processingTimeMs: 0,
     limit: pageSize,

@@ -3,20 +3,25 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Filter, Search, X } from "lucide-react";
 
-import type { MarketplaceCourse } from "@/lib/fixtures/seed/marketplace";
 import {
   MARKETPLACE_COURSES,
 } from "@/lib/fixtures/seed/marketplace";
 import { listLearningPaths } from "@/lib/data/learning-paths";
-import { listMyLearning } from "@/lib/fixtures/services/content";
+import { listMyLearning, searchCatalog } from "@/lib/fixtures/services/content";
+import type { CatalogQuery, CourseSort, CourseSummary } from "@/lib/contracts/content";
+import { apiErrorMessage } from "@/lib/api/client";
+import { AUTH_MODE } from "@/lib/config";
+import { ErrorState } from "@/components/shared/error-state";
+import { SkeletonCourseGrid } from "@/components/shared/skeletons";
 import { useSession } from "@/components/providers/session-provider";
 import { useCartQuery } from "@/components/commerce/cart-query";
 import { CourseCard } from "@/components/courses/marketplace/course-card";
 import { FilterChip } from "@/components/courses/filter-chip";
 import {
+  BACKEND_FORMATS,
   EnterpriseFilterRail,
   type EnterpriseFilterState,
 } from "@/components/courses/marketplace/enterprise-filter-rail";
@@ -57,6 +62,34 @@ type LevelFilter = "all" | "beginner" | "intermediate" | "advanced";
 type PriceFilter = "all" | "free" | "paid";
 
 const COURSES_PER_PAGE = 12;
+
+const IS_BACKEND = AUTH_MODE === "backend";
+/** The only sorts the API can answer; the rest need data it does not have. */
+const BACKEND_SORTS: Partial<Record<SortKey, CourseSort>> = {
+  popular: "popular",
+  newest: "newest",
+  "duration-asc": "shortest",
+};
+const SORTS = IS_BACKEND ? SORT_OPTIONS.filter((s) => s.value in BACKEND_SORTS) : SORT_OPTIONS;
+/** Menu and demo names for categories the studio spells differently. */
+const CATEGORY_ALIASES: Record<string, string> = {
+  "Cloud Computing": "Cloud & DevOps",
+  "Software Development": "Programming",
+};
+
+function toCard(course: CourseSummary, progressPct: number | undefined) {
+  return {
+    id: course.id,
+    title: course.title,
+    description: course.subtitle,
+    category: course.category,
+    level: course.level,
+    durationHours: course.estimated_hours,
+    priceCents: course.price_cents,
+    isFree: course.price_cents === 0,
+    progressPercent: Math.min(progressPct ?? 0, 100) / 100,
+  };
+}
 
 export function MarketplaceClient() {
   const router = useRouter();
@@ -111,25 +144,28 @@ export function MarketplaceClient() {
       .sort((a, b) => b.enrollment.updated_at.localeCompare(a.enrollment.updated_at))
       .slice(0, 4)
       .map((item) => {
-        const course = courses.find((c) => c.id === item.enrollment.course_id);
+        const course = IS_BACKEND ? item.course : courses.find((c) => c.id === item.enrollment.course_id);
         if (!course) return null;
         return { course, progressPct: Math.min(item.enrollment.progress_pct, 100) };
       })
-      .filter((entry): entry is { course: MarketplaceCourse; progressPct: number } => entry !== null);
+      .filter((entry) => entry !== null);
   }, [courses, learningQuery.data]);
 
   /* URL-synced filters --------------------------------------------------- */
 
   const rawQ = searchParams.get("q")?.trim() ?? "";
   const rawCategory = searchParams.get("category");
-  const category = !rawCategory || rawCategory === "All" ? "all" : rawCategory;
-  const learningPath = searchParams.get("path") ?? "all";
+  const namedCategory = !rawCategory || rawCategory === "All" ? "all" : rawCategory;
+  const category = IS_BACKEND ? (CATEGORY_ALIASES[namedCategory] ?? namedCategory) : namedCategory;
+  const learningPath = IS_BACKEND ? "all" : (searchParams.get("path") ?? "all");
   const level = parseLevel(searchParams.get("level"));
   const price = parsePrice(searchParams.get("price"));
   const sort = parseSort(searchParams.get("sort"));
-  const hasBadge = searchParams.get("badge") === "true";
-  const format = searchParams.get("format") ?? "all";
-  const duration = searchParams.get("duration") ?? "all";
+  const hasBadge = !IS_BACKEND && searchParams.get("badge") === "true";
+  const certificate = IS_BACKEND && searchParams.get("certificate") === "true";
+  const rawFormat = searchParams.get("format") ?? "all";
+  const format = !IS_BACKEND || BACKEND_FORMATS.some((f) => f.value === rawFormat) ? rawFormat : "all";
+  const duration = IS_BACKEND ? "all" : (searchParams.get("duration") ?? "all");
   const currentPage = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10) || 1);
 
   const learningPaths = React.useMemo(() => listLearningPaths(false), []);
@@ -260,14 +296,38 @@ export function MarketplaceClient() {
     return counts;
   }, [courses]);
 
+  // Backend mode: the API filters, sorts and pages.
+  const catalogQuery: CatalogQuery = {
+    query: rawQ.slice(0, 200),
+    category: category === "all" ? undefined : category,
+    level,
+    price,
+    format: format as CatalogQuery["format"],
+    certificateIncluded: certificate,
+    sort: BACKEND_SORTS[sort] ?? "popular",
+    page: currentPage,
+    pageSize: COURSES_PER_PAGE,
+  };
+  const remote = useQuery({
+    queryKey: ["catalog", catalogQuery],
+    queryFn: () => searchCatalog(catalogQuery),
+    enabled: IS_BACKEND,
+    placeholderData: keepPreviousData,
+  });
+
   // Pagination calculation
-  const totalCourses = results.length;
+  const totalCourses = IS_BACKEND ? (remote.data?.estimatedTotalHits ?? 0) : results.length;
   const totalPages = Math.max(1, Math.ceil(totalCourses / COURSES_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
-  const pagedCourses = React.useMemo(() => {
-    const start = (safePage - 1) * COURSES_PER_PAGE;
-    return results.slice(start, start + COURSES_PER_PAGE);
-  }, [results, safePage]);
+  const pagedCourses = IS_BACKEND
+    ? (remote.data?.hits ?? []).map((course) => toCard(course, progressPctByCourseId.get(course.id)))
+    : results.slice((safePage - 1) * COURSES_PER_PAGE, safePage * COURSES_PER_PAGE);
+
+  // A page number past the end (stale link) would otherwise show an empty grid.
+  const pastEnd = IS_BACKEND && !remote.isPlaceholderData && totalCourses > 0 && currentPage > totalPages;
+  React.useEffect(() => {
+    if (pastEnd) setParam("page", String(totalPages), "1");
+  }, [pastEnd, setParam, totalPages]);
 
   const hasActiveFilters =
     rawQ !== "" ||
@@ -276,6 +336,7 @@ export function MarketplaceClient() {
     level !== "all" ||
     price !== "all" ||
     hasBadge ||
+    certificate ||
     format !== "all" ||
     duration !== "all";
 
@@ -285,6 +346,7 @@ export function MarketplaceClient() {
     format,
     level,
     hasBadge,
+    certificate,
     duration,
     price,
   };
@@ -293,6 +355,7 @@ export function MarketplaceClient() {
     if (key === "domain") setParam("category", String(val), "all");
     else if (key === "learningPath") setParam("path", String(val), "all");
     else if (key === "hasBadge") setParam("badge", val ? "true" : "", "");
+    else if (key === "certificate") setParam("certificate", val ? "true" : "", "");
     else setParam(key, String(val), "all");
   };
 
@@ -313,6 +376,7 @@ export function MarketplaceClient() {
     format !== "all" && { label: `Format: ${format}`, onRemove: () => setParam("format", "all", "all") },
     duration !== "all" && { label: `Duration: ${duration}`, onRemove: () => setParam("duration", "all", "all") },
     hasBadge && { label: "Awards a badge", onRemove: () => setParam("badge", "", "") },
+    certificate && { label: "Awards a certificate", onRemove: () => setParam("certificate", "", "") },
     price !== "all" && { label: `Price: ${price}`, onRemove: () => setParam("price", "all", "all") },
   ].filter((chip): chip is { label: string; onRemove: () => void } => Boolean(chip));
 
@@ -347,6 +411,7 @@ export function MarketplaceClient() {
             <Input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
+              maxLength={200}
               placeholder="Search courses"
               aria-label="Search courses"
               className="pl-10 pr-12"
@@ -374,7 +439,7 @@ export function MarketplaceClient() {
               {continueLearning.map(({ course, progressPct }) => (
                 <li key={course.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0">
-                    <h3 className="text-sm font-medium text-foreground">{course.title}</h3>
+                    <h3 className="break-words text-sm font-medium text-foreground">{course.title}</h3>
                     <p className="text-xs text-muted-foreground">{progressPct}% completed</p>
                   </div>
                   <Button variant="outline" asChild>
@@ -412,8 +477,8 @@ export function MarketplaceClient() {
                     clearFilters();
                     setMobileFilterOpen(false);
                   }}
-                  totalResults={courses.length}
-                  categoryCounts={categoryCounts}
+                  totalResults={IS_BACKEND ? undefined : courses.length}
+                  categoryCounts={IS_BACKEND ? undefined : categoryCounts}
                 />
               </SheetContent>
             </Sheet>
@@ -423,7 +488,7 @@ export function MarketplaceClient() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end">
-                {SORT_OPTIONS.map((opt) => (
+                {SORTS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value} className="min-h-11">
                     {opt.label}
                   </SelectItem>
@@ -443,19 +508,33 @@ export function MarketplaceClient() {
             </div>
           )}
 
+          {IS_BACKEND && remote.isPending ? (
+            <SkeletonCourseGrid count={6} />
+          ) : IS_BACKEND && remote.isError ? (
+            <ErrorState message={apiErrorMessage(remote.error)} onRetry={() => void remote.refetch()} />
+          ) : (
+          <>
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {totalCourses === 0
               ? "No courses found"
               : `${(safePage - 1) * COURSES_PER_PAGE + 1}–${Math.min(safePage * COURSES_PER_PAGE, totalCourses)} of ${totalCourses} courses`}
           </p>
 
-          {results.length === 0 ? (
+          {totalCourses === 0 ? (
             <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-card px-4 py-16 text-center">
-              <h2 className="font-display text-h3 text-foreground">No courses match</h2>
-              <p className="text-sm text-muted-foreground">Try a different search or fewer filters.</p>
-              <Button variant="outline" onClick={clearFilters}>
-                Clear all filters
-              </Button>
+              <h2 className="font-display text-h3 text-foreground">
+                {IS_BACKEND && !hasActiveFilters ? "No courses yet" : "No courses match"}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {IS_BACKEND && !hasActiveFilters
+                  ? "New courses appear here once they are published."
+                  : "Try a different search or fewer filters."}
+              </p>
+              {hasActiveFilters && (
+                <Button variant="outline" onClick={clearFilters}>
+                  Clear all filters
+                </Button>
+              )}
             </div>
           ) : (
             <>
@@ -499,6 +578,8 @@ export function MarketplaceClient() {
               )}
             </>
           )}
+          </>
+          )}
         </div>
       </div>
     </MarketplaceStateProvider>
@@ -520,5 +601,5 @@ function parsePrice(value: string | null): PriceFilter {
 }
 
 function parseSort(value: string | null): SortKey {
-  return SORT_OPTIONS.some((s) => s.value === value) ? (value as SortKey) : "popular";
+  return SORTS.some((s) => s.value === value) ? (value as SortKey) : "popular";
 }

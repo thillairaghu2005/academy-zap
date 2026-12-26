@@ -15,7 +15,10 @@ export const CourseCard = React.memo(function CourseCard({
   course,
   className,
 }: {
-  course: MarketplaceCourse;
+  course: Pick<
+    MarketplaceCourse,
+    "id" | "title" | "description" | "category" | "level" | "durationHours" | "priceCents" | "isFree" | "progressPercent"
+  >;
   className?: string;
 }) {
   const { enrolledCourseIds } = useMarketplaceState();
@@ -27,7 +30,7 @@ export const CourseCard = React.memo(function CourseCard({
     <article
       data-course-card={course.id}
       className={cn(
-        "relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring",
+        "relative flex h-full min-w-0 flex-col break-words overflow-hidden rounded-lg border border-border bg-card hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring",
         className,
       )}
     >
@@ -35,7 +38,8 @@ export const CourseCard = React.memo(function CourseCard({
 
       <div className="flex flex-1 flex-col gap-2 p-5">
         <p className="text-xs text-muted-foreground">
-          {course.category} · <span className="capitalize">{course.level}</span> · {course.durationHours}h
+          {course.category} · <span className="capitalize">{course.level}</span>
+          {course.durationHours > 0 && ` · ${course.durationHours}h`}
         </p>
         <h3 className="font-display text-base font-semibold leading-snug text-foreground">
           <Link

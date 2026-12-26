@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
 
-import { CourseForm } from "@/components/admin/course-form";
+import { CourseBuilder } from "@/components/instructor/course-builder";
 
-export const metadata: Metadata = {
-  title: "Admin · Edit course",
-  description: "Edit course details.",
-};
+export const metadata: Metadata = { title: "Admin · Edit course" };
 
-export default async function EditCoursePage({
-  params,
-}: {
-  params: Promise<{ courseId: string }>;
-}) {
+export default async function EditCoursePage({ params }: { params: Promise<{ courseId: string }> }) {
   const { courseId } = await params;
-  return <CourseForm courseId={courseId} />;
+  return <CourseBuilder base="/admin/courses" courseId={courseId} />;
 }

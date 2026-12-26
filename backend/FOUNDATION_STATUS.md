@@ -9,7 +9,10 @@ is not implemented must remain an explicit typed 501 response; it must not creat
 |---|---|
 | Platform health | Implemented at `/api/v1/health` |
 | Authentication | Implemented with Argon2id, short-lived access JWTs, httpOnly refresh cookies, Redis denylist, origin checks, and RBAC |
-| Course vertical slice | Published catalog/detail, authenticated enrollment, server-derived lesson progress, and completion events implemented |
+| Course vertical slice | Published catalog/detail with filters, authenticated enrollment, server-derived lesson progress, and completion events implemented |
+| Course authoring | Staff-only studio: create, edit, direct publish/unpublish (audited) |
+| Video | Presigned upload to S3 (MinIO locally); signed playback behind the lesson access check |
+| Certificates | One signed credential per finished course that includes one; public verify |
 | Assessment vertical slice | MCQ attempts, server grading, final results, telemetry, and assessment events implemented |
 | Event bus | Redis Streams producer/consumer and PostgreSQL idempotency markers implemented |
 | Gamification Phase 0 | Course/assessment events flow through Integrity Gate, hash-chained ledger, and ProgressContext |
@@ -25,7 +28,6 @@ is not implemented must remain an explicit typed 501 response; it must not creat
 | Assessment grading beyond MCQ | D | Short-answer and code grading remain deferred; MCQ grading is live |
 | SSE judge/gamification updates | D | No fake stream and no polling substitute is exposed |
 | Leaderboards/projections | D | No public projection is exposed as live data; route returns typed 501 |
-| Credentials/badges | D | Public verify route returns typed 501; no unsigned claims are issued |
 | Leagues/guilds | D | No standings are calculated or exposed before their season model exists |
 | Payments/webhooks | D | Hosted checkout and webhook routes return typed 501; no fulfillment occurs |
 | Search/notifications/analytics | D | Routes return typed 501 until their owned stores and workers exist |

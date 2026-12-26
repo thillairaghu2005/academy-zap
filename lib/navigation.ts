@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Award,
   BookOpen,
   ClipboardList,
   CodeXml,
@@ -53,6 +54,7 @@ export const sideNavGroups: NavGroup[] = [
     label: "Personal",
     items: [
       { href: "/saved", label: "Saved", icon: Bookmark },
+      { href: "/certificates", label: "Certificates", icon: Award },
     ],
   },
   {

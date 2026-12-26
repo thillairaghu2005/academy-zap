@@ -5,124 +5,104 @@ import videojs from "video.js";
 import "video.js/dist/video-js.css";
 import type Player from "video.js/dist/types/player";
 
-/** Narrow control surface the shell uses (keyboard shortcuts, speed, CC). */
-export interface PlayerControl {
-  playbackRate: (rate: number) => void;
-  play: () => void;
-  pause: () => void;
-  currentTime: (seconds: number) => void;
-  getCurrentTime: () => number;
-  paused: () => boolean;
-}
+import { reportPosition, sourceType } from "@/lib/courses/playback";
 
-type PlayerOptions = {
-  autoplay?: boolean;
-  controls?: boolean;
-  fluid?: boolean;
-  playbackRates?: number[];
-  preload?: string;
-  responsive?: boolean;
-  sources?: { src: string; type: string }[];
-};
+const REPORT_EVERY_SECONDS = 10;
 
 interface VideoPlayerProps {
-  /** Changes re-init the player (lesson switch) */
-  lessonKey: string;
-  manifestUrl: string;
+  /** Signed MP4 or HLS URL. A new one is swapped in without losing the position. */
+  src: string;
+  /** Changes when the URL was fetched again, even if it came back identical. */
+  version: number;
   captionsUrl: string | null;
-  /** Resume seek target in seconds (0 = start) */
-  resumeSeconds: number;
-  onTimeUpdate?: (seconds: number) => void;
-  onEnded?: () => void;
-  onReady?: (player: PlayerControl) => void;
+  startSeconds: number;
+  durationSeconds: number;
+  onPosition: (seconds: number) => void;
+  onError: () => void;
 }
 
-/**
- * video.js wrapper (Content §2.3 / F1). The real player uses the signed
- * HLS manifest from SignedManifest; in mock mode the URL is a public HLS
- * test stream with the same shape. Captions come from `captions_url` when
- * present, so the CC toggle only appears for captioned lessons.
- */
-export function VideoPlayer({
-  lessonKey,
-  manifestUrl,
-  captionsUrl,
-  resumeSeconds,
-  onTimeUpdate,
-  onEnded,
-  onReady,
-}: VideoPlayerProps) {
-  const videoRef = React.useRef<HTMLVideoElement>(null);
+/** video.js wrapper. Mount one per lesson (key it by lesson id). */
+export function VideoPlayer(props: VideoPlayerProps) {
+  const { src, version, captionsUrl, startSeconds } = props;
+  const boxRef = React.useRef<HTMLDivElement>(null);
   const playerRef = React.useRef<Player | null>(null);
-  const resumeAppliedRef = React.useRef(false);
+  const trackRef = React.useRef<{ track: TextTrack } | null>(null);
+  const timeRef = React.useRef(startSeconds);
+  const sentRef = React.useRef(startSeconds);
+  const propsRef = React.useRef(props);
+  React.useEffect(() => {
+    propsRef.current = props;
+  });
 
   React.useEffect(() => {
-    const element = videoRef.current;
-    if (!element) return;
-
-    const options: PlayerOptions = {
-      autoplay: false,
+    const box = boxRef.current;
+    if (!box) return;
+    // Created here, not in JSX: dispose() removes the element from the DOM.
+    const video = document.createElement("video");
+    video.className = "video-js vjs-big-play-centered";
+    video.playsInline = true;
+    // A cross-origin <track> only loads in CORS mode. Left off without captions.
+    if (propsRef.current.captionsUrl) video.crossOrigin = "anonymous";
+    box.appendChild(video);
+    const player = videojs(video, {
       controls: true,
       fluid: true,
-      playbackRates: [0.75, 1, 1.25, 1.5, 1.75, 2],
       preload: "auto",
-      responsive: true,
-      sources: [{ src: manifestUrl, type: "application/x-mpegURL" }],
-      // video.js v8 settings menu: playback speed is reachable via the gear.
-      // We also expose an explicit speed control in the strip below the
-      // player so the F1 playback-speed checklist item is visible directly.
-    };
-
-    const player = videojs(element, options, () => {
-      resumeAppliedRef.current = false;
-
-      // Resume position — seek once metadata is available.
-      const tryResume = () => {
-        if (resumeAppliedRef.current) return;
-        const duration = player.duration();
-        if (
-          resumeSeconds > 5 &&
-          typeof duration === "number" &&
-          Number.isFinite(duration) &&
-          resumeSeconds < duration - 5
-        ) {
-          player.currentTime(resumeSeconds);
-          resumeAppliedRef.current = true;
-        }
-      };
-      if (player.readyState() >= 1) tryResume();
-      else player.one("loadedmetadata", tryResume);
-
-      player.on("timeupdate", () => {
-        onTimeUpdate?.(Math.floor(player.currentTime() ?? 0));
-      });
-      player.on("ended", () => onEnded?.());
-      onReady?.({
-        playbackRate: (rate: number) => player.playbackRate(rate),
-        play: () => void player.play(),
-        pause: () => player.pause(),
-        currentTime: (seconds: number) => player.currentTime(seconds),
-        getCurrentTime: () => player.currentTime() ?? 0,
-        paused: () => player.paused(),
-      });
+      playbackRates: [0.75, 1, 1.25, 1.5, 1.75, 2],
     });
-
     playerRef.current = player;
+    trackRef.current = null;
+
+    const report = (ended = false) => {
+      const seconds = reportPosition(timeRef.current, propsRef.current.durationSeconds, ended);
+      if (!ended && seconds <= sentRef.current) return;
+      sentRef.current = seconds;
+      propsRef.current.onPosition(seconds);
+    };
+    const loaded = () => player.readyState() >= 1 && !player.error();
+
+    player.on("loadedmetadata", () => {
+      if (timeRef.current > 0) player.currentTime(timeRef.current);
+    });
+    player.on("timeupdate", () => {
+      if (!loaded()) return;
+      timeRef.current = player.currentTime() ?? 0;
+      const duration = propsRef.current.durationSeconds;
+      const seconds = reportPosition(timeRef.current, duration);
+      if (seconds - sentRef.current >= REPORT_EVERY_SECONDS || seconds === duration) report();
+    });
+    player.on("pause", () => {
+      if (loaded() && !player.ended()) report();
+    });
+    player.on("ended", () => report(true));
+    player.on("error", () => propsRef.current.onError());
 
     return () => {
+      report();
       player.dispose();
       playerRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lessonKey]);
+  }, []);
 
-  return (
-    <div data-vjs-player className="w-full">
-      {/* Captions come from the signed manifest's text track, added in the
-          effect below — the native CC button appears when present. */}
-       <video ref={videoRef} className="video-js vjs-big-play-centered" playsInline>
-         {captionsUrl ? <track kind="captions" src={captionsUrl} srcLang="en" label="English" /> : null}
-       </video>
-    </div>
-  );
+  React.useEffect(() => {
+    const player = playerRef.current;
+    if (!player) return;
+    const playing = !player.paused();
+    const rate = player.playbackRate() ?? 1;
+    player.error(null as unknown as undefined); // null clears it; the types omit that
+    player.src({ src, type: sourceType(src) });
+    if (trackRef.current) player.removeRemoteTextTrack(trackRef.current.track as unknown as Parameters<Player["removeRemoteTextTrack"]>[0]);
+    trackRef.current = captionsUrl
+      ? (player.addRemoteTextTrack(
+          { kind: "captions", src: captionsUrl, srclang: "en", label: "English" },
+          true,
+        ) as unknown as { track: TextTrack })
+      : null;
+    player.one("loadedmetadata", () => {
+      player.playbackRate(rate);
+      if (playing) void player.play()?.catch(() => {});
+    });
+  }, [src, version, captionsUrl]);
+
+  return <div ref={boxRef} className="w-full" />;
 }

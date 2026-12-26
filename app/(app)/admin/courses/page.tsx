@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
-import { AdminCoursesClient } from "@/components/admin/courses-client";
+import { CourseList } from "@/components/instructor/course-list";
 
 export const metadata: Metadata = {
   title: "Admin · Courses",
-  description: "Author, review and publish courses.",
+  description: "Create, edit and publish courses.",
 };
 
 export default function AdminCoursesPage() {
-  return <AdminCoursesClient />;
+  return <CourseList base="/admin/courses" />;
 }

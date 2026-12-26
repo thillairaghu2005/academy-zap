@@ -66,31 +66,8 @@
  *     Webhook delivery is idempotent by idempotency_key (§8.2/§8.3). B2B
  *     seat actions (invite/suspend/reassign) are left open by the docs — the
  *     billing surface renders the read model only.
- *   - content.ts : ContentStatus gained `in_review` (F7) as a provisional
- *     intermediate state for the submit-for-review / publish workflow; §4.4
- *     names draft vs published. Course.submitted_by / reviewed_by (F7 Task 2)
- *     drive the two-person rule (publisher must differ from the submitter) —
- *     snake_case per the codebase convention, where the task brief named them
- *     `reviewedBy?`. The review workflow APIs (saveDraft / submitForReview /
- *     publishCourse / unpublishCourse / getCourseReviewDiff) live in
-  *     lib/fixtures/services/admin.ts, NOT lib/fixtures/services/content.ts: content.ts is the public
- *     read surface (get_course / manifest / catalog), and F7 established
- *     admin.ts as the authoring surface — splitting authoring writes across
- *     the two would break that separation. Draft autosave (saveDraft) is
- *     silent by design — no audit row per keystroke-save; the explicit
- *     "Save changes" (updateCourse) logs to the audit trail.
- *   - admin (F7 Task 2/3 follow-up) : the published-version snapshot map in
- *     lib/fixtures/seed/courses.ts stands in for the CMS's versioned `courses`
- *     rows, so the review diff has a "last published version" to compare
-  *     against. The diff is computed by the local demo service; the client renders
- *     it. Audit rows that changed XP/economy state carry an optional
- *     `ledger_entry_id` (resolved at read time against the real chained
- *     demo ledger — ids are random per mock build, so fixture links point
- *     at actual entries, never hardcoded ids). LedgerEntryDetail's
- *     balance_before/balance_after is a read projection (the §5.3 schema
- *     has no balance fields — the hash chain is the integrity anchor). The
- *     reconciliation fixture for Ravi Kapoor uses a cached-balance
- *     constant standing in for his ProgressContext.
+ *   - content.ts : courses are published directly (Phase 3). `in_review`, submitted_by and
+ *     reviewed_by are unused leftovers; authoring lives in lib/fixtures/services/studio.ts.
  *   - admin (F7) : build.md F7 scopes the admin surface to COURSE authoring
  *     + the two-person review flow + audit. Orders / Users / Labs / Problems
  *     are manage-style read lists here, not authoring CRUD. The role gate is

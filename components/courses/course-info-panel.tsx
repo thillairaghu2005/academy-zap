@@ -13,13 +13,13 @@ export function CourseInfoPanel({ course, onStartTopic }: CourseInfoPanelProps) 
     <div className="space-y-6">
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          {course.category} · <span className="capitalize">{course.level}</span> · {course.estimated_hours} hours ·{" "}
+          {course.category} · <span className="capitalize">{course.level}</span> · {course.estimated_hours} {course.estimated_hours === 1 ? "hour" : "hours"} ·{" "}
           {course.language}
         </p>
         <h2 className="break-words font-display text-h2 text-foreground">{course.title}</h2>
         <p className="text-muted-foreground">{course.subtitle}</p>
         <p className="text-sm text-muted-foreground">
-          {course.instructor.display_name}, {course.instructor.title}
+          {[course.instructor.display_name, course.instructor.title].filter(Boolean).join(", ")}
           {course.review_count > 0 && ` · ${course.rating.toFixed(1)} from ${course.review_count.toLocaleString()} reviews`}
         </p>
         <p className="text-sm text-muted-foreground">{course.description}</p>
