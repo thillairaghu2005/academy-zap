@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ShieldX } from "lucide-react";
 
 import { useSession } from "@/components/providers/session-provider";
@@ -18,7 +19,10 @@ import { AdminSidebar } from "@/components/admin/admin-sidebar";
  * boundary.
  */
 export function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { user, isLoading, isAdmin } = useSession();
+  const { user, isLoading, isAdmin, isInstructor } = useSession();
+  const pathname = usePathname();
+  // Any staff member (authors too) can mentor, so the internship pages are open to all staff.
+  const allowed = isAdmin || (isInstructor && /^\/admin\/internships(\/|$)/.test(pathname));
 
   if (isLoading) {
     return (
@@ -32,7 +36,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!user || !isAdmin) {
+  if (!user || !allowed) {
     return (
       <PageContainer narrow>
         <EmptyState

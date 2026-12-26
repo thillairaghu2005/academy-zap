@@ -15,6 +15,8 @@ function isPublicRoute(pathname: string): boolean {
   if (/^\/mentors\/[^/]+$/.test(pathname)) return true;
   // Public credential verification — anyone with the link can verify a certificate.
   if (/^\/rank\/verify\/.+$/.test(pathname)) return true;
+  // Open internships are public; applying asks you to sign in.
+  if (pathname === "/internships" || /^\/internships\/(?!applications$)[^/]+$/.test(pathname)) return true;
   // Dedicated FAQ page lives in (marketing) but guard defensively here too.
   if (pathname === "/faq") return true;
   return false;

@@ -31,6 +31,7 @@ import {
   getPublicLeaderboardPreview as getDemoPublicLeaderboardPreview,
   verifyBadge as getDemoVerifyBadge,
 } from "./engines/gamification";
+import { verifyCertificate as verifyDemoInternship } from "./engines/internships";
 
 /**
  * Gamification data boundary (slice 04 §12-§14, slice 05 §8).
@@ -140,7 +141,7 @@ export async function getBadges(userId: string): Promise<Badge[]> {
  * The verify page is public, so this must work without a session in both modes. */
 export async function verifyBadge(credentialId: string): Promise<BadgeVerifyResult> {
   if (AUTH_MODE === "backend") return verifyCredentialFromApi(credentialId);
-  return getDemoVerifyBadge(credentialId);
+  return verifyDemoInternship(credentialId) ?? getDemoVerifyBadge(credentialId);
 }
 
 export {

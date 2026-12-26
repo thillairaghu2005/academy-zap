@@ -5,9 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { m as motion, useReducedMotion } from "framer-motion";
 
-import { Menu, Search, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Briefcase, Menu, Search, X } from "lucide-react";
 
 import { cn, getInitials } from "@/lib/utils";
+import { listMyInternships } from "@/lib/fixtures/services/internships";
 import { sideNavGroups } from "@/lib/navigation";
 import { useSession } from "@/components/providers/session-provider";
 import { Logo } from "@/components/layout/logo";
@@ -75,10 +77,23 @@ function NavLink({
 
 export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { user } = useSession();
+  // Workspaces follow the placement, not the role.
+  const { data: placements = [] } = useQuery({
+    queryKey: ["internships", user?.id, "mine"],
+    queryFn: () => listMyInternships(user!),
+    enabled: Boolean(user),
+  });
+  const workspaces = placements.map((p) => ({
+    href: `/internship/${p.program_id}`,
+    label: placements.length > 1 ? p.title : "My internship",
+    icon: Briefcase,
+  }));
+  const groups = workspaces.length ? [{ label: "Internship", items: workspaces }, ...sideNavGroups] : sideNavGroups;
 
   return (
     <nav className="flex flex-col gap-1">
-      {sideNavGroups.map((group) => (
+      {groups.map((group) => (
         <div key={group.label}>
             <p className="px-3 pb-1.5 pt-5 text-caption font-semibold uppercase tracking-widest text-muted-foreground">
             {group.label}
@@ -118,7 +133,7 @@ export function SideNav() {
   }
 
   return (
-    <aside className="frosted-heavy sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r border-border/70 px-3 py-5 lg:flex">
+    <aside className="no-print frosted-heavy sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r border-border/70 px-3 py-5 lg:flex">
       <div className="mb-2 rounded-lg border border-border bg-surface-2 px-3 py-2.5 text-xs text-muted-foreground">
         <span className="font-medium text-foreground">Your workspace</span>
         <span className="mt-0.5 block">Learn, practice, and track progress.</span>
@@ -138,6 +153,8 @@ export function MobileNav({ variant = "top" }: { variant?: "top" | "bottom" }) {
     "/guilds",
     "/cart",
     "/profile",
+    "/internship",
+    "/internships",
   ].some((href) => pathname === href || pathname.startsWith(`${href}/`));
 
   if (variant === "bottom") {

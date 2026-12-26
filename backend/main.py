@@ -20,6 +20,7 @@ import assessments.router  # noqa: F401
 import commerce.router  # noqa: F401
 import content.router  # noqa: F401
 import gamification.router  # noqa: F401
+import internships.router  # noqa: F401
 import judge.router  # noqa: F401
 import labs.router  # noqa: F401
 import notifications.router  # noqa: F401

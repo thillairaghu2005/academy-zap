@@ -30,6 +30,8 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from content.read_api import get_course
+from gamification.context.rank import resolve_rank
+from gamification.context.resolver import _aggregate_xp
 from gamification.context.schema import ProgressContext
 from gamification.integrity.credentials import build_vc, sign_vc
 from gamification.models import BadgeDefinition, Credential, UserBadge
@@ -39,6 +41,7 @@ from gamification.repositories.badges import (
     UserBadgeRepository,
     generate_public_id,
 )
+from gamification.repositories.ledger import LedgerRepository
 from platform_core.core.repositories.user import UserRepository
 from platform_core.events.schema import (
     AssessmentSubmittedEvent,
@@ -253,3 +256,39 @@ class BadgeEvaluator:
                 }
             )
         return badges
+
+
+async def issue_internship_certificate(
+    session: AsyncSession, *, user_id: uuid.UUID, source_id: uuid.UUID, program_id: uuid.UUID,
+    name: str,
+) -> Credential:
+    """A signed certificate that verifies like any other credential. Its own `credential_type`,
+    so it is never mistaken for a course certificate. The caller makes it once (it holds a lock on
+    the application row) and commits."""
+    user = await UserRepository(session).get_by_id(user_id)
+    entries = await LedgerRepository(session).list_for_user(user_id)
+    completion_xp, mastery_xp = _aggregate_xp(entries)
+    level, rank_name = resolve_rank(completion_xp=completion_xp, mastery_xp=mastery_xp)
+    public_id = generate_public_id()
+    badge_id = f"internship:{program_id}"
+    vc = build_vc(
+        public_id=public_id,
+        user_id=str(user_id),
+        display_name=user.display_name if user else "Intern",
+        badge_id=badge_id,
+        badge_name=name,
+        category="internship",
+        level=int(level),
+        rank_name=rank_name,
+        earned_at=datetime.now(UTC),
+        verify_path=f"{VERIFY_PATH_PREFIX}/{public_id}",
+    )
+    return await CredentialRepository(session).issue(
+        public_id=public_id,
+        user_id=user_id,
+        badge_id=badge_id,
+        claim=vc,
+        signature=sign_vc(vc),
+        source_event_id=source_id,
+        credential_type="internship",
+    )

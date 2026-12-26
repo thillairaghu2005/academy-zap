@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Award,
   BookOpen,
+  Briefcase,
   ClipboardList,
   CodeXml,
   FlaskConical,
@@ -46,6 +47,7 @@ export const sideNavGroups: NavGroup[] = [
   {
     label: "Career",
     items: [
+      { href: "/internships", label: "Internships", icon: Briefcase },
       { href: "/assessments", label: "Assessments", icon: ClipboardList },
       { href: "/interviews", label: "Mock Interviews", icon: Users },
     ],

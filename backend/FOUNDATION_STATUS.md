@@ -13,6 +13,8 @@ is not implemented must remain an explicit typed 501 response; it must not creat
 | Course authoring | Staff-only studio: create, edit, direct publish/unpublish (audited) |
 | Video | Presigned upload to S3 (MinIO locally); signed playback behind the lesson access check |
 | Certificates | One signed credential per finished course that includes one; public verify |
+| Support and customers | Tickets with staff-only internal notes; customer record, tags, segments, CSV import with one-time set-password links. No email is sent |
+| Internships | Programs, applications with private résumé upload, offers, tasks and submissions, staff review, resources, check-ins, rubric evaluations, and a signed certificate issued when the completion rules are met. No emails or reports |
 | Assessment vertical slice | MCQ attempts, server grading, final results, telemetry, and assessment events implemented |
 | Event bus | Redis Streams producer/consumer and PostgreSQL idempotency markers implemented |
 | Gamification Phase 0 | Course/assessment events flow through Integrity Gate, hash-chained ledger, and ProgressContext |

@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Briefcase,
   ChevronDown,
   LifeBuoy,
   LogOut,
@@ -111,6 +112,12 @@ export function UserMenu() {
               <Link href="/instructor">
                 <Users />
                 Instructor portal
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/internships">
+                <Briefcase />
+                Manage internships
               </Link>
             </DropdownMenuItem>
           </>

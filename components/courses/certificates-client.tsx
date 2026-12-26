@@ -28,7 +28,7 @@ export function CertificatesClient() {
   return (
     <PageContainer narrow>
       <h1 className="font-display text-h1 text-foreground">Certificates</h1>
-      <p className="mb-8 mt-2 text-muted-foreground">Earned by finishing a course.</p>
+      <p className="mb-8 mt-2 text-muted-foreground">Earned by finishing a course or an internship.</p>
 
       {query.isPending ? (
         <div role="status" aria-label="Loading certificates">
@@ -40,7 +40,7 @@ export function CertificatesClient() {
         <EmptyState
           icon={Award}
           title="No certificates yet"
-          description="Finish a course that includes a certificate and it appears here."
+          description="Finish an internship, or a course that includes a certificate, and it appears here."
           action={
             <Button asChild>
               <Link href="/courses">Browse courses</Link>
@@ -59,8 +59,8 @@ export function CertificatesClient() {
                   {certificate.status === "revoked" && " · Revoked"}
                 </p>
               </div>
-              {/* Demo ids have no signed credential, so there is nothing to verify. */}
-              {AUTH_MODE === "backend" && (
+              {/* Demo course ids have no signed credential, so there is nothing to verify. */}
+              {(AUTH_MODE === "backend" || certificate.course_id === null) && (
                 <Button variant="outline" asChild>
                   <Link
                     href={`/rank/verify/${encodeURIComponent(certificate.credential_id)}`}

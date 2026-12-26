@@ -163,7 +163,7 @@ function videoDuration(file: File): Promise<number> {
 }
 
 /** fetch() cannot report upload progress, so this is XHR. */
-function postFile(
+export function postFile(
   url: string,
   fields: Record<string, string>,
   file: File,

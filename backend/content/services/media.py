@@ -105,6 +105,61 @@ def _sign_url(key: str, expires_at: datetime) -> str:
     return signed
 
 
+async def presign_post(key: str, content_type: str, max_bytes: int) -> UploadTicket:
+    """A browser upload ticket. S3 itself enforces the type and size."""
+    await _ensure_dev_bucket()
+    post = await asyncio.to_thread(
+        lambda: _s3().generate_presigned_post(
+            settings.S3_BUCKET,
+            key,
+            Fields={"Content-Type": content_type},
+            Conditions=[
+                {"Content-Type": content_type},
+                ["content-length-range", 1, max_bytes],
+            ],
+            ExpiresIn=UPLOAD_TTL_SECONDS,
+        )
+    )
+    return UploadTicket(url=post["url"], fields=post["fields"], key=key)
+
+
+async def head_upload(key: str) -> dict[str, Any] | None:
+    """The stored object's metadata, or None when nothing was uploaded."""
+    try:
+        head: dict[str, Any] = await _s3_call("head_object", Bucket=settings.S3_BUCKET, Key=key)
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] != "404":
+            raise
+        return None
+    return head
+
+
+async def read_start(key: str, length: int) -> bytes:
+    """The first bytes of an object, to check that a file is what its content type says."""
+    found = await _s3_call(
+        "get_object", Bucket=settings.S3_BUCKET, Key=key, Range=f"bytes=0-{length - 1}"
+    )
+    data: bytes = await asyncio.to_thread(found["Body"].read)
+    return data
+
+
+async def private_download_url(key: str, filename: str) -> str:
+    """A short-lived link to a private file, always downloaded, never rendered."""
+    safe = re.sub(r"[^A-Za-z0-9._ -]", "_", filename)[:120] or "file"
+    url: str = await asyncio.to_thread(
+        lambda: _s3().generate_presigned_url(
+            "get_object",
+            Params={
+                "Bucket": settings.S3_BUCKET,
+                "Key": key,
+                "ResponseContentDisposition": f'attachment; filename="{safe}"',
+            },
+            ExpiresIn=PLAYBACK_TTL_SECONDS,
+        )
+    )
+    return url
+
+
 def _key_prefix(lesson_id: uuid.UUID, kind: UploadKind) -> str:
     return f"lessons/{lesson_id}/{kind}/"
 
@@ -139,22 +194,8 @@ class MediaService:
         if data.size_bytes > _max_bytes(data.kind):
             raise UnprocessableEntity(f"The {data.kind} file is too large.")
 
-        await _ensure_dev_bucket()
         key = f"{_key_prefix(lesson_id, data.kind)}{uuid.uuid4().hex}.{extension}"
-        # S3 itself enforces these, so a client that lied above is still refused.
-        post = await asyncio.to_thread(
-            lambda: _s3().generate_presigned_post(
-                settings.S3_BUCKET,
-                key,
-                Fields={"Content-Type": content_type},
-                Conditions=[
-                    {"Content-Type": content_type},
-                    ["content-length-range", 1, _max_bytes(data.kind)],
-                ],
-                ExpiresIn=UPLOAD_TTL_SECONDS,
-            )
-        )
-        return UploadTicket(url=post["url"], fields=post["fields"], key=key)
+        return await presign_post(key, content_type, _max_bytes(data.kind))
 
     async def confirm_upload(self, lesson_id: uuid.UUID, data: UploadConfirm) -> LessonMedia:
         lesson = await self._draft_video_lesson(lesson_id)
@@ -165,12 +206,9 @@ class MediaService:
             raise UnprocessableEntity("That file was not uploaded for this lesson.")
         if data.kind == "video" and data.duration_seconds is None:
             raise UnprocessableEntity("A video needs its duration.")
-        try:
-            head = await _s3_call("head_object", Bucket=settings.S3_BUCKET, Key=data.key)
-        except ClientError as exc:
-            if exc.response["Error"]["Code"] != "404":
-                raise
-            raise UnprocessableEntity("The file has not been uploaded.") from exc
+        head = await head_upload(data.key)
+        if head is None:
+            raise UnprocessableEntity("The file has not been uploaded.")
         if (
             head["ContentType"] != content_type
             or not 0 < head["ContentLength"] <= _max_bytes(data.kind)

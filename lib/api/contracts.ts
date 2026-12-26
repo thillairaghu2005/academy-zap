@@ -533,7 +533,7 @@ export const apiSignedManifestSchema = z.object({
 export const apiCertificatesSchema = z.array(
   z.object({
     credential_id: z.string(),
-    course_id: z.string().uuid(),
+    course_id: z.string().uuid().nullable(),
     course_title: z.string(),
     issued_at: z.string(),
     status: z.string(),
@@ -616,7 +616,7 @@ export const apiCustomerRecordSchema = z.object({
   certificates: z.array(
     z.object({
       credential_id: z.string(),
-      course_id: z.string(),
+      course_id: z.string().nullable(),
       course_title: z.string(),
       issued_at: z.string(),
       status: z.string(),

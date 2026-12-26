@@ -1,5 +1,5 @@
-"""`GET /me/certificates`: the current user's course certificates. Issued only by the event
-pipeline (`BadgeEvaluator.issue_certificate`); each one verifies at `/verify/{credential_id}`.
+"""`GET /me/certificates`: the current user's certificates: courses (issued by the event pipeline,
+`BadgeEvaluator.issue_certificate`) and internships. Each verifies at `/verify/{credential_id}`.
 """
 
 import uuid
@@ -20,7 +20,11 @@ async def certificate_summaries(
     return [
         CertificateSummary(
             credential_id=credential.public_id,
-            course_id=uuid.UUID(credential.badge_id.removeprefix("course:")),
+            course_id=(
+                uuid.UUID(credential.badge_id.removeprefix("course:"))
+                if credential.credential_type == "certificate"
+                else None
+            ),
             # The title that was signed, so a later rename never disagrees with /verify.
             course_title=credential.claim["credentialSubject"]["name"],
             issued_at=credential.issued_at,

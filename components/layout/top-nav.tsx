@@ -63,7 +63,7 @@ function TopNavBreadcrumbs({ pathname }: { pathname: string }) {
         return (
           <span key={href} className="flex min-w-0 shrink-0 items-center gap-1.5">
             {index > 0 ? <ChevronRight className="size-3.5" aria-hidden="true" /> : null}
-            {current || href === "/rank/verify" /* no index page */ ? (
+            {current || href === "/rank/verify" || href === "/internship" /* no index page */ ? (
               <span
                 className={current ? "max-w-36 truncate font-medium text-foreground" : "max-w-36 truncate"}
                 aria-current={current ? "page" : undefined}

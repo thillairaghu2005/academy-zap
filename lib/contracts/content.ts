@@ -247,7 +247,8 @@ export interface LessonMedia {
 
 export interface CertificateSummary {
   credential_id: string;
-  course_id: string;
+  /** null for an internship certificate. */
+  course_id: string | null;
   course_title: string;
   issued_at: string;
   status: string;

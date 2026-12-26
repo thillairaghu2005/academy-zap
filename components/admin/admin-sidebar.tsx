@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  Briefcase,
   BarChart3,
   BadgeCheck,
   CodeXml,
@@ -17,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { useSession } from "@/components/providers/session-provider";
 import { cn } from "@/lib/utils";
 
 const ADMIN_NAV = [
@@ -31,6 +33,7 @@ const ADMIN_NAV = [
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/reviews", label: "Credential reviews", icon: BadgeCheck },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
+  { href: "/admin/internships", label: "Internships", icon: Briefcase },
   { href: "/admin/support", label: "Support", icon: LifeBuoy },
 ] as const;
 
@@ -68,6 +71,8 @@ function AdminNavLink({
  */
 export function AdminSidebar() {
   const pathname = usePathname();
+  const { isAdmin } = useSession();
+  const items = isAdmin ? ADMIN_NAV : ADMIN_NAV.filter((i) => i.href === "/admin/internships");
   return (
     <nav
       aria-label="Admin sections"
@@ -76,7 +81,7 @@ export function AdminSidebar() {
       <p className="hidden px-3 pb-1.5 pt-1 text-caption text-muted-foreground lg:block">
         Admin
       </p>
-      {ADMIN_NAV.map((item) => {
+      {items.map((item) => {
         const active =
           item.href === "/admin"
             ? pathname === "/admin"

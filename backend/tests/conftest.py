@@ -43,6 +43,7 @@ import assessments.models  # noqa: E402, F401
 import commerce.models  # noqa: E402, F401
 import content.models  # noqa: E402, F401
 import gamification.models  # noqa: E402, F401
+import internships.models  # noqa: E402, F401
 import judge.models  # noqa: E402, F401
 import labs.models  # noqa: E402, F401
 import platform_core.core.models  # noqa: E402, F401

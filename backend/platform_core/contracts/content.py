@@ -231,7 +231,8 @@ class LessonMedia(BaseModel):
 
 class CertificateSummary(BaseModel):
     credential_id: str
-    course_id: UUID
+    # None for an internship certificate; `course_title` is then the internship's name.
+    course_id: UUID | None
     course_title: str
     issued_at: datetime
     status: str

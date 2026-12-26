@@ -3,9 +3,9 @@
 The 113 pages in the Zapsters blueprint. Batch is the Phase 1 design batch the page belongs to.
 A row can cover more than one route.
 
-- **built** (35): the route exists today; its UI is replaced in Phase 1.
-- **extend** (7): the route exists but is missing planned features.
-- **new** (71): no route yet.
+- **built** (56): the route exists today; its UI is replaced in Phase 1.
+- **extend** (6): the route exists but is missing planned features.
+- **new** (51): no route yet.
 
 Courses are published by Zapsters staff only: no outside instructors, seller flows or revenue share.
 
@@ -26,7 +26,7 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 | Privacy & terms | `/legal/*` | built | MVP | Existing pages. |
 | Blog | `/blog`, `/blog/[slug]` | new | Next | SEO articles managed in the CMS, each linking to a related course. |
 | Help center | `/help` | new | Next | Searchable how-to articles that answer billing and access questions before a ticket is raised. |
-| Internships | `/internships` | new | Next | Open programs with role, duration, stipend or unpaid, skills needed, the courses that prepare you, and an apply button. |
+| Internships | `/internships` | built | Next | Open programs with role, duration, stipend or unpaid, skills needed, the courses that prepare you, and an apply button. |
 | Thank you / offline | `/thank-you`, `/offline` | built | MVP | Post-purchase page and offline fallback. |
 
 ## Sign-up & onboarding (batch 2)
@@ -85,15 +85,15 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 
 | Page | Route | Status | Priority | What it must do |
 |---|---|---|---|---|
-| Internship detail & apply | `/internships/[id]` | new | Next | Role, weekly hours, start date, what you'll build. The application form takes a résumé, links and a short screening task, which can be a judge problem or lab, scored automatically. |
-| My applications | `/internships/applications` | new | Next | Status of each one (applied, shortlisted, interview, offer, rejected), with next steps and dates. |
-| Internship workspace | `/internship/[id]` | new | Next | Home for an active intern: this week's tasks, deadlines, announcements, mentor, progress toward completion. |
-| Task board | `/internship/[id]/tasks` | new | Next | Assigned tasks as To do, In progress, In review, Done, each with a due date and priority. Filter by week or milestone. |
-| Task detail & submission | `/internship/[id]/tasks/[taskId]` | new | Next | Brief, attached resources, acceptance criteria, then submit a repo link, file, URL or write-up. Automated checks run first. Then mentor review with comments; resubmit until approved. |
-| Resources | `/internship/[id]/resources` | new | Next | Docs, files, links, recordings and required courses shared by the mentor, grouped by week. Pinned items come first. |
-| Check-ins | `/internship/[id]/checkins` | new | Next | Weekly update: what I did, what's next, blockers. The mentor replies in the thread. Doubles as an attendance record. |
-| Feedback & evaluation | `/internship/[id]/feedback` | new | Next | Mid-term and final evaluations by rubric, mentor comments, and the intern's self-review. |
-| Completion letter | `/internship/[id]/certificate` | new | Next | Signed completion certificate and letter, issued only when every required task is approved. Verifiable at the same public link as course credentials. |
+| Internship detail & apply | `/internships/[id]` | built | Next | Role, weekly hours, start date, what you'll build. The application form takes a résumé, links and a short screening task, which can be a judge problem or lab, scored automatically. Built: résumé, links and a judge screening problem (no lab screening). |
+| My applications | `/internships/applications` | built | Next | Status of each one (applied, shortlisted, interview, offer, rejected), with next steps and dates. |
+| Internship workspace | `/internship/[id]` | built | Next | Home for an active intern: this week's tasks, deadlines, announcements, mentor, progress toward completion. |
+| Task board | `/internship/[id]/tasks` | built | Next | Assigned tasks as To do, In progress, In review, Done, each with a due date and priority. Filter by week or milestone. |
+| Task detail & submission | `/internship/[id]/tasks/[taskId]` | built | Next | Brief, attached resources, acceptance criteria, then submit a repo link, file, URL or write-up. Automated checks run first. Then mentor review with comments; resubmit until approved. |
+| Resources | `/internship/[id]/resources` | built | Next | Docs, files, links, recordings and required courses shared by the mentor, grouped by week. Pinned items come first. |
+| Check-ins | `/internship/[id]/checkins` | built | Next | Weekly update: what I did, what's next, blockers. The mentor replies in the thread. Doubles as an attendance record. |
+| Feedback & evaluation | `/internship/[id]/feedback` | built | Next | Mid-term and final evaluations by rubric, mentor comments, and the intern's self-review. |
+| Completion letter | `/internship/[id]/certificate` | built | Next | Signed completion certificate and letter, issued only when every required task is approved. Verifiable at the same public link as course credentials. |
 
 ## Checkout & billing (batch 5)
 
@@ -146,24 +146,24 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 
 | Page | Route | Status | Priority | What it must do |
 |---|---|---|---|---|
-| Programs | `/admin/internships` | new | Next | Create a program: role, cohort dates, seats, stipend, mentors, required courses, milestones. Duplicate last term's program. |
-| Applications pipeline | `/admin/internships/[id]/applications` | new | Next | Kanban of applicants with screening-task scores, notes and ratings. Bulk shortlist, reject or invite to interview, with emails sent automatically. |
-| Interns & cohorts | `/admin/internships/[id]/interns` | new | Next | Everyone in a cohort with % tasks approved, overdue count, last check-in and an at-risk flag. |
-| Task templates & assignment | `/admin/internships/[id]/tasks` | new | Next | Reusable task library with brief, resources, checks, rubric and due-date offset. Assign to one intern, a group or the whole cohort, staggered by week. |
-| Review queue | `/admin/internships/review` | new | Next | Submissions waiting for review, oldest first, with auto-check results next to the work. Approve, request changes, or score against the rubric. |
-| Completion rules | `/admin/internships/[id]/completion` | new | Next | What counts as done: required tasks approved, minimum check-ins, final evaluation score, required courses finished. Certificates issue automatically when all are met. |
-| Resource library | `/admin/internships/[id]/resources` | new | Next | Upload once, share with a program, cohort or single intern, and control visibility by week. |
+| Programs | `/admin/internships` | built | Next | Create a program: role, cohort dates, seats, stipend, mentors, required courses, milestones. Duplicate last term's program. |
+| Applications pipeline | `/admin/internships/[id]/applications` | built | Next | Kanban of applicants with screening-task scores, notes and ratings. Bulk shortlist, reject or invite to interview, with emails sent automatically. Built without emails. |
+| Interns & cohorts | `/admin/internships/[id]/interns` | built | Next | Everyone in a cohort with % tasks approved, overdue count, last check-in and an at-risk flag. |
+| Task templates & assignment | `/admin/internships/[id]/tasks` | built | Next | Reusable task library with brief, resources, checks, rubric and due-date offset. Assign to one intern, a group or the whole cohort, staggered by week. |
+| Review queue | `/admin/internships/review` | built | Next | Submissions waiting for review, oldest first, with auto-check results next to the work. Approve, request changes, or score against the rubric. |
+| Completion rules | `/admin/internships/[id]/completion` | built | Next | What counts as done: required tasks approved, minimum check-ins, final evaluation score, required courses finished. Certificates issue automatically when all are met. |
+| Resource library | `/admin/internships/[id]/resources` | built | Next | Upload once, share with a program, cohort or single intern, and control visibility by week. |
 | Internship reports | `/admin/internships/[id]/reports` | new | Later | Completion rate, average review turnaround, task difficulty, intern-to-hire conversion. Export for colleges asking for proof. |
 
 ## Admin: customers (batch 8)
 
 | Page | Route | Status | Priority | What it must do |
 |---|---|---|---|---|
-| Users | `/admin/users` | extend | MVP | Filters (plan, status, last active, spend), bulk enrol, tag and export. |
-| Customer record | `/admin/users/[id]` | new | MVP | Profile, enrolments and progress, orders, payments, refunds, tickets, XP ledger and staff notes. Grant access manually and log in as the user, with every action audited. |
+| Users | `/admin/users` | built | MVP | Filters (plan, status, last active, spend), bulk enrol, tag and export. Built: filters by role, status, last active and tag; plan and spend wait for Payments. |
+| Customer record | `/admin/users/[id]` | built | MVP | Profile, enrolments and progress, orders, payments, refunds, tickets, XP ledger and staff notes. Grant access manually and log in as the user, with every action audited. Built without orders, payments, refunds and log in as the user. |
 | Support queue | `/admin/support`, `/admin/support/[ticketId]` | built | MVP | Tickets with internal notes. Link each one to the customer record. |
-| Segments & tags | `/admin/segments` | new | Next | Saved filters, such as "paid, inactive 14 days", for emails and offers. |
-| Bulk import | `/admin/users/import` | new | Next | CSV import with enrolment and group assignment. |
+| Segments & tags | `/admin/segments` | built | Next | Saved filters, such as "paid, inactive 14 days", for emails and offers. |
+| Bulk import | `/admin/users/import` | built | Next | CSV import with enrolment and group assignment. Built without group assignment. |
 
 ## Admin: payments (batch 8)
 

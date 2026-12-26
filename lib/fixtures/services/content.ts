@@ -10,6 +10,7 @@ import {
   recordLessonProgressFromApi,
   searchCourses,
 } from "@/lib/api/client";
+import { listCertificates as listInternshipCertificates } from "@/lib/fixtures/services/engines/internships";
 import type { CatalogQuery, CertificateSummary, Course, CourseProgress as ApiCourseProgress, Enrollment, LessonPreview, MeilisearchCatalogResponse, SignedManifest } from "@/lib/contracts/content";
 import { MOCK_COURSES, MOCK_COURSES_BY_ID, courseToSummary } from "@/lib/fixtures/seed/courses";
 import { mockCompletedLessons, mockEnrollments, persistProgressStore } from "@/lib/fixtures/seed/store";
@@ -250,8 +251,8 @@ export async function getPlaybackManifest(lessonId: string, userId: string): Pro
 
 export async function listCertificates(userId: string): Promise<CertificateSummary[]> {
   if (AUTH_MODE === "backend") return listCertificatesFromApi();
-  // Demo: a completed enrollment in a course that includes a certificate.
-  return (await listDemoMyLearning(userId))
+  // Demo: internship certificates, plus completed courses that include one.
+  const courses = (await listDemoMyLearning(userId))
     .filter((item) => item.enrollment.status === "completed" && item.course.certificate_included)
     .map((item) => ({
       credential_id: `demo-${item.course.id}`,
@@ -260,6 +261,7 @@ export async function listCertificates(userId: string): Promise<CertificateSumma
       issued_at: item.enrollment.updated_at,
       status: "verified",
     }));
+  return [...listInternshipCertificates(userId), ...courses];
 }
 
 export function getEnrollment(courseId: string, userId: string): Promise<Enrollment | null> {

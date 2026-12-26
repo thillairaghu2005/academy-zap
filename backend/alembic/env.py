@@ -34,6 +34,7 @@ import assessments.models  # noqa: F401
 import commerce.models  # noqa: F401
 import content.models  # noqa: F401
 import gamification.models  # noqa: F401
+import internships.models  # noqa: F401
 import judge.models  # noqa: F401
 import labs.models  # noqa: F401
 import platform_core.core.models  # noqa: F401
@@ -65,6 +66,14 @@ TABLE_SUBSYSTEM: dict[str, str] = {
     "segment": "core",
     "support_ticket": "core",
     "support_message": "core",
+    "internship_program": "core",
+    "internship_application": "core",
+    "internship_template": "core",
+    "internship_task": "core",
+    "internship_submission": "core",
+    "internship_resource": "core",
+    "internship_checkin": "core",
+    "internship_evaluation": "core",
     "processed_event": "platform_events",
     "course": "content",
     "module": "content",

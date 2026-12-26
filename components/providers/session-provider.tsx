@@ -33,6 +33,7 @@ import {
   MOCK_LEARNER,
   MOCK_SUPER_ADMIN,
 } from "@/lib/fixtures/seed/users";
+import { MOCK_ADMIN_USERS } from "@/lib/fixtures/seed/admin";
 
 interface MockAccount {
   user: SessionUser;
@@ -51,6 +52,8 @@ interface SessionContextValue {
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
+  /** Re-read the signed-in user, after something changed their role. */
+  refresh: () => Promise<void>;
 }
 
 const SessionContext = React.createContext<SessionContextValue | null>(null);
@@ -194,6 +197,19 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     toast.info("Signed out.");
   }, []);
 
+  const refresh = React.useCallback(async () => {
+    if (AUTH_MODE === "backend") {
+      const user = toSessionUser(await getCurrentUser());
+      setSession({ status: "authenticated", user });
+      return;
+    }
+    const user = readDemoStorage<SessionUser | null>(DEMO_STORAGE_KEYS.authSession, null);
+    const role = MOCK_ADMIN_USERS.find((u) => u.id === user?.id)?.role;
+    if (!user || !role) return;
+    persistSession({ ...user, role });
+    setSession({ status: "authenticated", user: { ...user, role } });
+  }, []);
+
   const value = React.useMemo<SessionContextValue>(
     () => ({
       session: session ?? { status: "loading", user: null },
@@ -205,8 +221,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       login,
       register,
       logout,
+      refresh,
     }),
-    [session, login, register, logout],
+    [session, login, register, logout, refresh],
   );
 
   return (

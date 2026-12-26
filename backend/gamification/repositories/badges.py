@@ -131,10 +131,13 @@ class CredentialRepository:
     async def list_certificates(
         self, user_id: uuid.UUID, *, badge_id: str | None = None
     ) -> list[Credential]:
-        """One user's course certificates, newest first."""
+        """One user's course and internship certificates, newest first."""
         statement = (
             select(Credential)
-            .where(Credential.user_id == user_id, Credential.credential_type == "certificate")
+            .where(
+                Credential.user_id == user_id,
+                Credential.credential_type.in_(("certificate", "internship")),
+            )
             .order_by(Credential.issued_at.desc(), Credential.id)
         )
         if badge_id is not None:

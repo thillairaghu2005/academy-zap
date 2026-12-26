@@ -102,6 +102,11 @@ async def verify_credential(credential_id: str, session: DbSession) -> Credentia
             "adjustment). This credential no longer certifies anything."
         ),
     }
+    if credential.credential_type == "internship" and credential.status == "verified":
+        notes["verified"] = (
+            "Signature valid — Zapsters issued this certificate after the internship's "
+            "completion rules were met."
+        )
     return CredentialVerifyRead(
         credential_id=credential.public_id,
         badge_name=str(subject.get("name", credential.badge_id)),

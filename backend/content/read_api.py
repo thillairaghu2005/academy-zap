@@ -34,3 +34,10 @@ async def is_enrolled(
     return (
         await EnrollmentRepository(session).get(course_id, user_id)
     ) is not None
+
+
+async def is_course_completed(
+    session: AsyncSession, course_id: uuid.UUID, user_id: uuid.UUID
+) -> bool:
+    enrollment = await EnrollmentRepository(session).get(course_id, user_id)
+    return enrollment is not None and enrollment.status == "completed"

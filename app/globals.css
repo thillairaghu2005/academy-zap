@@ -375,7 +375,7 @@
       background: white !important;
       color: black !important;
     }
-    header, nav, footer, .no-print, [role="navigation"], [role="dialog"] {
+    header, nav, footer, .no-print, [role="navigation"], [role="dialog"], [data-sonner-toaster] {
       display: none !important;
     }
     * {

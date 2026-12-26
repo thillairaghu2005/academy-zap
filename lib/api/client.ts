@@ -93,6 +93,7 @@ import type {
   MeilisearchCatalogResponse,
   ProgressContext,
 } from "@/lib/contracts/index";
+import * as intern from "@/lib/contracts/internships";
 import type { LoginInput, RegisterInput } from "@/lib/contracts/session";
 import { hueForId } from "@/lib/visual";
 
@@ -725,3 +726,214 @@ export function setStudioProblemPublishedFromApi(
     send("POST"),
   );
 }
+
+/* ------------------------------------------------------------------ */
+/*  Internships                                                         */
+/* ------------------------------------------------------------------ */
+
+const me = (programId: string, rest = "") => `/me/internships/${programId}${rest}`;
+const staffPath = (rest = "") => `/admin/internships${rest}`;
+const downloadUrl = async (path: string) => (await apiRequest(path, intern.downloadSchema)).url;
+
+export const listOpenInternshipsFromApi = () =>
+  apiRequest("/internships", intern.publicProgramSchema.array());
+export const getInternshipFromApi = (programId: string) =>
+  apiRequest(`/internships/${programId}`, intern.publicProgramSchema);
+
+export const requestResumeUploadFromApi = (
+  programId: string,
+  input: { content_type: string; size_bytes: number },
+) =>
+  apiRequest(
+    `/internships/${programId}/resume-upload`,
+    intern.uploadTicketSchema,
+    send("POST", input),
+  );
+export const applyToInternshipFromApi = (programId: string, input: intern.ApplyInput) =>
+  apiRequest(`/internships/${programId}/apply`, intern.myApplicationSchema, send("POST", input));
+export const listMyApplicationsFromApi = () =>
+  apiRequest("/me/internship-applications", intern.myApplicationSchema.array());
+export const getMyResumeUrlFromApi = (applicationId: string) =>
+  downloadUrl(`/me/internship-applications/${applicationId}/resume`);
+export const acceptOfferFromApi = (applicationId: string) =>
+  apiRequest(
+    `/me/internship-applications/${applicationId}/accept`,
+    intern.myApplicationSchema,
+    send("POST"),
+  );
+
+export const listMyInternshipsFromApi = () =>
+  apiRequest("/me/internships", intern.placementSchema.array());
+export const getWorkspaceFromApi = (programId: string) =>
+  apiRequest(me(programId), intern.workspaceSchema);
+export const getTaskFromApi = (programId: string, taskId: string) =>
+  apiRequest(me(programId, `/tasks/${taskId}`), intern.taskDetailSchema);
+export const moveTaskFromApi = (
+  programId: string,
+  taskId: string,
+  status: "todo" | "in_progress",
+) =>
+  apiRequest(
+    me(programId, `/tasks/${taskId}`),
+    intern.taskDetailSchema,
+    send("PATCH", { status }),
+  );
+export const requestWorkUploadFromApi = (
+  programId: string,
+  taskId: string,
+  input: { content_type: string; size_bytes: number },
+) =>
+  apiRequest(
+    me(programId, `/tasks/${taskId}/upload`),
+    intern.uploadTicketSchema,
+    send("POST", input),
+  );
+export const submitTaskFromApi = (
+  programId: string,
+  taskId: string,
+  input: intern.SubmissionInput,
+) =>
+  apiRequest(
+    me(programId, `/tasks/${taskId}/submissions`),
+    intern.taskDetailSchema,
+    send("POST", input),
+  );
+export const getMyWorkFileUrlFromApi = (programId: string, taskId: string, submissionId: string) =>
+  downloadUrl(me(programId, `/tasks/${taskId}/submissions/${submissionId}/file`));
+export const listMyResourcesFromApi = (programId: string) =>
+  apiRequest(me(programId, "/resources"), intern.resourceSchema.array());
+export const getMyResourceFileUrlFromApi = (programId: string, resourceId: string) =>
+  downloadUrl(me(programId, `/resources/${resourceId}/file`));
+export const listMyCheckinsFromApi = (programId: string) =>
+  apiRequest(me(programId, "/checkins"), intern.checkinSchema.array());
+export const addCheckinFromApi = (programId: string, input: intern.CheckinInput) =>
+  apiRequest(me(programId, "/checkins"), intern.checkinSchema.array(), send("POST", input));
+export const replyToMyCheckinFromApi = (programId: string, checkinId: string, body: string) =>
+  apiRequest(
+    me(programId, `/checkins/${checkinId}/replies`),
+    intern.checkinSchema.array(),
+    send("POST", { body }),
+  );
+export const getMyEvaluationsFromApi = (programId: string) =>
+  apiRequest(me(programId, "/evaluations"), intern.evaluationsSchema);
+export const saveSelfReviewFromApi = (programId: string, input: intern.EvaluationInput) =>
+  apiRequest(me(programId, "/self-review"), intern.evaluationsSchema, send("PUT", input));
+export const getMyCompletionFromApi = (programId: string) =>
+  apiRequest(me(programId, "/completion"), intern.completionSchema);
+
+export const listStaffMembersFromApi = () =>
+  apiRequest(staffPath("/staff"), intern.personSchema.array());
+export const listProgramsFromApi = () => apiRequest(staffPath(), intern.programSchema.array());
+export const getProgramFromApi = (programId: string) =>
+  apiRequest(staffPath(`/${programId}`), intern.programSchema);
+export const saveProgramFromApi = (input: intern.ProgramInput, programId?: string) =>
+  apiRequest(
+    staffPath(programId ? `/${programId}` : ""),
+    intern.programSchema,
+    send(programId ? "PUT" : "POST", input),
+  );
+export const duplicateProgramFromApi = (programId: string, input: intern.DuplicateInput) =>
+  apiRequest(staffPath(`/${programId}/duplicate`), intern.programSchema, send("POST", input));
+export const listApplicationsFromApi = (programId: string) =>
+  apiRequest(staffPath(`/${programId}/applications`), intern.staffApplicationSchema.array());
+export const updateApplicationFromApi = (applicationId: string, patch: intern.ApplicationPatch) =>
+  apiRequest(
+    staffPath(`/applications/${applicationId}`),
+    intern.staffApplicationSchema,
+    send("PATCH", patch),
+  );
+export const addApplicationNoteFromApi = (applicationId: string, body: string) =>
+  apiRequest(
+    staffPath(`/applications/${applicationId}/notes`),
+    intern.staffApplicationSchema,
+    send("POST", { body }),
+  );
+export const bulkMoveApplicationsFromApi = (
+  programId: string,
+  applicationIds: string[],
+  stage: intern.StaffStage,
+) =>
+  apiRequest(
+    staffPath(`/${programId}/applications/bulk`),
+    intern.bulkMovedSchema,
+    send("POST", { application_ids: applicationIds, stage }),
+  );
+export const getResumeUrlFromApi = (applicationId: string) =>
+  downloadUrl(staffPath(`/applications/${applicationId}/resume`));
+export const listInternsFromApi = (programId: string) =>
+  apiRequest(staffPath(`/${programId}/interns`), intern.internRowSchema.array());
+export const getInternFromApi = (applicationId: string) =>
+  apiRequest(staffPath(`/interns/${applicationId}`), intern.internDetailSchema);
+export const listTemplatesFromApi = (programId: string) =>
+  apiRequest(staffPath(`/${programId}/tasks`), intern.templateSchema.array());
+export const saveTemplateFromApi = (
+  programId: string,
+  input: intern.TemplateInput,
+  templateId?: string,
+) =>
+  apiRequest(
+    staffPath(templateId ? `/templates/${templateId}` : `/${programId}/tasks`),
+    intern.templateSchema,
+    send(templateId ? "PUT" : "POST", input),
+  );
+export async function deleteTemplateFromApi(templateId: string): Promise<void> {
+  await apiRequest(staffPath(`/templates/${templateId}`), z.undefined(), send("DELETE"));
+}
+export const assignTasksFromApi = (programId: string, input: intern.AssignInput) =>
+  apiRequest(
+    staffPath(`/${programId}/assignments`),
+    intern.assignResultSchema,
+    send("POST", input),
+  );
+export const listReviewQueueFromApi = () =>
+  apiRequest(staffPath("/review"), intern.reviewItemSchema.array());
+export const getWorkFileUrlFromApi = (submissionId: string) =>
+  downloadUrl(staffPath(`/submissions/${submissionId}/file`));
+export const reviewSubmissionFromApi = (submissionId: string, input: intern.ReviewInput) =>
+  apiRequest(
+    staffPath(`/submissions/${submissionId}/review`),
+    intern.taskDetailSchema,
+    send("POST", input),
+  );
+export const replyToCheckinFromApi = (checkinId: string, body: string) =>
+  apiRequest(
+    staffPath(`/checkins/${checkinId}/replies`),
+    intern.checkinSchema,
+    send("POST", { body }),
+  );
+export const evaluateInternFromApi = (
+  applicationId: string,
+  kind: "midterm" | "final",
+  input: intern.EvaluationInput,
+) =>
+  apiRequest(
+    staffPath(`/interns/${applicationId}/evaluations/${kind}`),
+    intern.evaluationsSchema,
+    send("PUT", input),
+  );
+export const listResourcesFromApi = (programId: string) =>
+  apiRequest(staffPath(`/${programId}/resources`), intern.resourceSchema.array());
+export const saveResourceFromApi = (
+  programId: string,
+  input: intern.ResourceInput,
+  resourceId?: string,
+) =>
+  apiRequest(
+    staffPath(resourceId ? `/resources/${resourceId}` : `/${programId}/resources`),
+    intern.resourceSchema,
+    send(resourceId ? "PUT" : "POST", input),
+  );
+export async function deleteResourceFromApi(resourceId: string): Promise<void> {
+  await apiRequest(staffPath(`/resources/${resourceId}`), z.undefined(), send("DELETE"));
+}
+export const getResourceFileUrlFromApi = (resourceId: string) =>
+  downloadUrl(staffPath(`/resources/${resourceId}/file`));
+export const requestResourceUploadFromApi = (
+  programId: string,
+  input: { content_type: string; size_bytes: number },
+) =>
+  apiRequest(
+    staffPath(`/${programId}/resources/upload`),
+    intern.uploadTicketSchema,
+    send("POST", input),
+  );
