@@ -98,6 +98,8 @@ def _write_sources(temp_dir: str, source_code: str, input_data: str) -> tuple[st
         f.write(source_code)
     with open(input_path, "w", encoding="utf-8") as f:
         f.write(input_data)
+    # The container runs as `nobody`, which cannot enter mkdtemp's 0700 directory.
+    os.chmod(temp_dir, 0o755)  # nosec B103 - dev-only adapter, holds one submission briefly
     return source_path, input_path
 
 
