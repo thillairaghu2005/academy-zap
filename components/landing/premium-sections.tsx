@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
+import { BlockGround, ColorBlocks } from "@/components/shared/color-blocks";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/seo/json-ld";
 
@@ -52,7 +53,10 @@ export function FaqSection({ headingAs: Heading = "h2" }: { headingAs?: "h1" | "
 
 export function FinalCta() {
   return (
-    <section className="border-t border-border bg-card">
+    <section className="relative isolate overflow-hidden border-t border-border bg-card">
+      <BlockGround />
+      <ColorBlocks shape="brick" className="left-[6%] top-10" />
+      <ColorBlocks shape="post" className="bottom-10 right-[6%]" />
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-8 sm:py-20">
         <h2 className="font-display text-h2">Start with a free course.</h2>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
@@ -87,7 +91,10 @@ const plans = [
 
 export function DetailedPricingSection({ headingAs: Heading = "h2" }: { headingAs?: "h1" | "h2" }) {
   return (
-    <section id="pricing">
+    <section id="pricing" className="relative isolate overflow-hidden">
+      <BlockGround />
+      <ColorBlocks shape="stepped" className="left-[4%] top-10" />
+      <ColorBlocks shape="bar" className="right-[4%] top-12" />
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-8 sm:py-20">
         <Heading className="font-display text-h1">Pricing</Heading>
         <p className="mt-3 text-muted-foreground">Start free. All courses are made by Zapsters.</p>

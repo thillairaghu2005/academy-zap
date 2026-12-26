@@ -7,6 +7,7 @@ import { Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BlockGround, ColorBlocks } from "@/components/shared/color-blocks";
 import { PageContainer } from "@/components/shared/page-container";
 
 export default function NotFound() {
@@ -20,7 +21,12 @@ export default function NotFound() {
   };
 
   return (
-    <PageContainer className="flex min-h-[70vh] flex-col items-center justify-center text-center" as="main" id="main-content">
+    <PageContainer className="relative isolate flex min-h-[70vh] flex-col items-center justify-center text-center" as="main" id="main-content">
+      <BlockGround />
+      <ColorBlocks shape="stepped" className="left-[5%] top-10" />
+      <ColorBlocks shape="bar" className="right-[5%] top-10" />
+      <ColorBlocks shape="zigzag" className="bottom-10 left-[8%]" />
+      <ColorBlocks shape="ell" className="bottom-10 right-[6%]" />
       <p className="font-mono text-sm font-medium tracking-widest text-muted-foreground">
         404
       </p>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 
 import { useSession } from "@/components/providers/session-provider";
+import { BlockGround, ColorBlocks } from "@/components/shared/color-blocks";
 import { Button } from "@/components/ui/button";
 import { listMyLearning } from "@/lib/fixtures/services/content";
 
@@ -19,7 +20,11 @@ export function PersonalizedHero() {
   const resumeHref = resumeItem ? `/courses/${resumeItem.course.id}/learn` : "/courses";
 
   return (
-    <section className="flex flex-col items-center gap-6 px-4 py-16 text-center sm:py-24">
+    <section className="relative isolate flex flex-col items-center gap-6 overflow-hidden px-4 py-16 text-center sm:py-24">
+      <BlockGround />
+      <ColorBlocks shape="stepped" className="left-[5%] top-8" />
+      <ColorBlocks shape="hook" className="right-[5%] top-10" />
+      <ColorBlocks shape="ell" className="bottom-8 right-[8%]" />
       <h1 className="max-w-2xl break-words font-display text-3xl font-semibold">
         Welcome back, {user.display_name.split(" ")[0]}.
       </h1>

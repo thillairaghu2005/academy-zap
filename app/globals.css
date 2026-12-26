@@ -37,8 +37,10 @@
   --color-block-teal: #45dccb;
   --color-block-pine: #2f8577;
   --color-block-ink: #34424a;
+  --color-lattice: #d3dde1;
 
-  /* Flat only: every shadow utility resolves to nothing. */
+  /* Flat UI: every shadow utility resolves to nothing. Only the decorative
+     colour blocks are raised (components/shared/color-blocks.tsx). */
   --shadow-2xs: 0 0 #0000;
   --shadow-xs: 0 0 #0000;
   --shadow-sm: 0 0 #0000;
@@ -410,6 +412,11 @@
   }
   .rail-scroll::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Dot patches behind colour blocks (BlockGround). */
+  .dot-grid {
+    background: radial-gradient(circle, var(--color-lattice) 1.5px, transparent 2px) 0 0 / 16px 16px;
   }
 
   .no-scrollbar {
