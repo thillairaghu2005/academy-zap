@@ -20,10 +20,11 @@ from platform_core.core.schemas.auth import (
     LoginInput,
     RegisterInput,
     SessionState,
+    SetPasswordInput,
     TokenPair,
 )
 from platform_core.core.schemas.user import UserRead
-from platform_core.core.services import oauth
+from platform_core.core.services import oauth, password_links
 from platform_core.core.services.auth import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -62,6 +63,12 @@ async def login(
     tokens, refresh_token = service.issue_tokens(user)
     _set_refresh_cookie(response, refresh_token)
     return SessionState(user=UserRead.model_validate(user), tokens=tokens)
+
+
+@router.post("/set-password", status_code=204, dependencies=[Depends(_auth_rate_limit)])
+async def set_password(data: SetPasswordInput, session: DbSession) -> None:
+    """Public: consumes the one-time link an admin copied for an imported user."""
+    await password_links.consume(session, data.token, data.password)
 
 
 @router.post("/refresh", response_model=TokenPair, dependencies=[Depends(_refresh_rate_limit)])
@@ -177,7 +184,9 @@ async def oauth_callback(
         return failed
 
     # The page that loads next trades this cookie for an access token.
-    _, refresh_token = AuthService(session, redis).issue_tokens(user)
+    service = AuthService(session, redis)
+    await service.touch(user)
+    _, refresh_token = service.issue_tokens(user)
     target = f"/login?{next_query}" if next_query else "/dashboard"
     response = RedirectResponse(f"{settings.FRONTEND_URL}{target}", status_code=302)
     response.delete_cookie(OAUTH_COOKIE_NAME, path=REFRESH_COOKIE_PATH)

@@ -31,6 +31,8 @@ class User(Base):
     )
     role: Mapped[Role] = mapped_column(String(20), nullable=False, default=Role.STUDENT)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # Set on sign-in and on token refresh (every page load).
+    last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

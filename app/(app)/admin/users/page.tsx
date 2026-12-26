@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { AdminUsersClient } from "@/components/admin/users-client";
 
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function AdminUsersPage() {
-  return <AdminUsersClient />;
+  return (
+    // The client reads segment filters from the query string.
+    <Suspense>
+      <AdminUsersClient />
+    </Suspense>
+  );
 }

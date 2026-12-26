@@ -92,7 +92,7 @@ function MessageBubble({
         >
           <span className="text-xs font-semibold">{message.author_name}</span>
           <span className="text-caption text-muted-foreground">
-            {message.author_role === "agent" ? "You" : "Learner"}
+            {message.author_role === "agent" ? "Agent" : "Learner"}
           </span>
           <span className="text-caption text-muted-foreground">
             {formatSupportDateTime(message.created_at)}
@@ -227,6 +227,12 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
             Opened by <span className="font-medium text-foreground">{ticket.created_by_name}</span> on{" "}
             {formatLongEnglishDate(ticket.created_at)}
           </p>
+          <Link
+            href={`/admin/users/${ticket.created_by}`}
+            className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+          >
+            Customer record
+          </Link>
         </div>
 
         {/* Assignee */}

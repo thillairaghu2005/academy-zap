@@ -539,3 +539,134 @@ export const apiCertificatesSchema = z.array(
     status: z.string(),
   }),
 );
+
+/* Support and customers (phase 5). */
+
+const apiRoleSchema = apiUserSchema.shape.role;
+
+export const apiTicketSchema = z.object({
+  id: z.string(),
+  subject: z.string(),
+  category: z.enum(["billing", "courses", "judge", "labs", "assessments", "account", "other"]),
+  priority: z.enum(["low", "medium", "high", "urgent"]),
+  status: z.enum(["open", "pending", "resolved", "closed"]),
+  created_by: z.string(),
+  created_by_name: z.string(),
+  assignee_id: z.string().nullable(),
+  assignee_name: z.string().nullable(),
+  messages: z.array(
+    z.object({
+      id: z.string(),
+      author_id: z.string(),
+      author_name: z.string(),
+      author_role: z.enum(["learner", "agent"]),
+      body: z.string(),
+      internal_note: z.boolean(),
+      created_at: z.string(),
+    }),
+  ),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const apiSupportAgentsSchema = z.array(
+  z.object({ id: z.string(), display_name: z.string() }),
+);
+
+const apiCustomerRowSchema = apiUserSchema.extend({
+  last_active_at: z.string().nullable(),
+  tags: z.array(z.string()),
+});
+
+export const apiCustomerPageSchema = z.object({
+  items: z.array(apiCustomerRowSchema),
+  total: z.number(),
+});
+
+export const apiStaffNoteSchema = z.object({
+  id: z.string(),
+  author_name: z.string(),
+  body: z.string(),
+  created_at: z.string(),
+});
+
+export const apiCustomerRecordSchema = z.object({
+  user: apiCustomerRowSchema.extend({ has_password: z.boolean() }),
+  enrollments: z.array(
+    z.object({
+      course_id: z.string(),
+      course_title: z.string(),
+      status: z.enum(["active", "completed"]),
+      progress_pct: z.number(),
+      completed_lessons: z.number(),
+      total_lessons: z.number(),
+      enrolled_at: z.string(),
+      updated_at: z.string(),
+    }),
+  ),
+  entitlements: z.array(
+    z.object({
+      product_id: z.string(),
+      kind: z.string(),
+      active: z.boolean(),
+      granted_at: z.string(),
+      expires_at: z.string().nullable(),
+    }),
+  ),
+  certificates: z.array(
+    z.object({
+      credential_id: z.string(),
+      course_id: z.string(),
+      course_title: z.string(),
+      issued_at: z.string(),
+      status: z.string(),
+    }),
+  ),
+  tickets: z.array(apiTicketSchema),
+  notes: z.array(apiStaffNoteSchema),
+});
+
+export const apiBulkResultSchema = z.object({
+  updated: z.number(),
+  skipped: z.array(z.object({ user_id: z.string(), reason: z.string() })),
+});
+
+export const apiSegmentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  // The backend sends every filter, unset ones as null or "".
+  filters: z
+    .object({
+      search: z.string(),
+      role: apiRoleSchema.nullable(),
+      status: z.enum(["active", "inactive"]).nullable(),
+      tag: z.string().nullable(),
+      active_within_days: z.number().nullable(),
+      inactive_for_days: z.number().nullable(),
+    })
+    .transform((filters) => ({
+      search: filters.search || undefined,
+      role: filters.role ?? undefined,
+      status: filters.status ?? undefined,
+      tag: filters.tag ?? undefined,
+      active_within_days: filters.active_within_days ?? undefined,
+      inactive_for_days: filters.inactive_for_days ?? undefined,
+    })),
+  user_count: z.number(),
+  created_at: z.string(),
+});
+
+export const apiPasswordLinkSchema = z.object({ url: z.string(), expires_at: z.string() });
+
+export const apiImportResultSchema = z.object({
+  rows: z.array(
+    z.object({
+      line: z.number(),
+      email: z.string(),
+      status: z.enum(["created", "existing", "error"]),
+      detail: z.string().nullable(),
+      user_id: z.string().nullable(),
+      password_link: apiPasswordLinkSchema.nullable(),
+    }),
+  ),
+});

@@ -76,6 +76,17 @@ export interface SupportTicket {
   updated_at: string;
 }
 
+export interface SupportAgent {
+  id: string;
+  display_name: string;
+}
+
+export interface ReplyInput {
+  body: string;
+  /** Agents only — learners posting internal notes is refused. */
+  internal_note?: boolean;
+}
+
 /** Learner-facing create payload (the form's contract). */
 export interface CreateTicketInput {
   subject: string;

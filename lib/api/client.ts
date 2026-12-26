@@ -4,6 +4,15 @@ import {
   apiAssessmentResultSchema,
   apiAssessmentSchema,
   apiAssessmentsSchema,
+  apiBulkResultSchema,
+  apiCustomerPageSchema,
+  apiCustomerRecordSchema,
+  apiImportResultSchema,
+  apiPasswordLinkSchema,
+  apiSegmentSchema,
+  apiStaffNoteSchema,
+  apiSupportAgentsSchema,
+  apiTicketSchema,
   apiAttemptSchema,
   apiAttemptSummariesSchema,
   apiCertificatesSchema,
@@ -43,6 +52,26 @@ import type {
   SignedManifest,
   UploadKind,
 } from "@/lib/contracts/content";
+import type {
+  BulkResult,
+  CustomerPage,
+  CustomerRecord,
+  EntitlementGrant,
+  ImportInput,
+  ImportResult,
+  PasswordLink,
+  Segment,
+  StaffNote,
+  UserFilters,
+  UserListQuery,
+} from "@/lib/contracts/customers";
+import type {
+  CreateTicketInput,
+  ReplyInput,
+  SupportAgent,
+  SupportTicket,
+  TicketStatus,
+} from "@/lib/contracts/support";
 import type {
   Assessment,
   AssessmentAttempt,
@@ -536,4 +565,131 @@ export function getPlaybackManifestFromApi(lessonId: string): Promise<SignedMani
 
 export function listCertificatesFromApi(): Promise<CertificateSummary[]> {
   return apiRequest("/me/certificates", apiCertificatesSchema);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Support and customers                                               */
+/* ------------------------------------------------------------------ */
+
+const send = (method: string, body?: unknown): RequestInit => ({
+  method,
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+
+/** `staff` picks the admin routes, which include internal notes. */
+const ticketPath = (staff: boolean, id?: string) =>
+  `${staff ? "/admin" : ""}/support/tickets${id ? `/${encodeURIComponent(id)}` : ""}`;
+
+export function listTicketsFromApi(staff: boolean): Promise<SupportTicket[]> {
+  return apiRequest(ticketPath(staff), apiTicketSchema.array());
+}
+
+export function getTicketFromApi(staff: boolean, id: string): Promise<SupportTicket> {
+  return apiRequest(ticketPath(staff, id), apiTicketSchema);
+}
+
+export function createTicketFromApi(input: CreateTicketInput): Promise<SupportTicket> {
+  return apiRequest(ticketPath(false), apiTicketSchema, send("POST", input));
+}
+
+export function replyToTicketFromApi(
+  staff: boolean,
+  id: string,
+  input: ReplyInput,
+): Promise<SupportTicket> {
+  return apiRequest(`${ticketPath(staff, id)}/replies`, apiTicketSchema, send("POST", input));
+}
+
+export function updateTicketFromApi(
+  id: string,
+  patch: { status?: TicketStatus; assignee_id?: string | null },
+): Promise<SupportTicket> {
+  return apiRequest(ticketPath(true, id), apiTicketSchema, send("PATCH", patch));
+}
+
+export function listSupportAgentsFromApi(): Promise<SupportAgent[]> {
+  return apiRequest("/admin/support/agents", apiSupportAgentsSchema);
+}
+
+function userParams(query: UserListQuery): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  }
+  return params.toString();
+}
+
+export function listCustomersFromApi(query: UserListQuery): Promise<CustomerPage> {
+  return apiRequest(`/admin/users?${userParams(query)}`, apiCustomerPageSchema);
+}
+
+export function getCustomerFromApi(userId: string): Promise<CustomerRecord> {
+  return apiRequest(`/admin/users/${userId}`, apiCustomerRecordSchema);
+}
+
+export function addStaffNoteFromApi(userId: string, body: string): Promise<StaffNote> {
+  return apiRequest(`/admin/users/${userId}/notes`, apiStaffNoteSchema, send("POST", { body }));
+}
+
+export async function grantAccessFromApi(userId: string, grant: EntitlementGrant): Promise<void> {
+  await apiRequest(`/admin/users/${userId}/entitlements`, z.undefined(), send("POST", grant));
+}
+
+export async function revokeAccessFromApi(userId: string, productId: string): Promise<void> {
+  await apiRequest(
+    `/admin/users/${userId}/entitlements?product_id=${encodeURIComponent(productId)}`,
+    z.undefined(),
+    send("DELETE"),
+  );
+}
+
+export function listUserTagsFromApi(): Promise<string[]> {
+  return apiRequest("/admin/users/tags", z.array(z.string()));
+}
+
+export function bulkTagUsersFromApi(input: {
+  user_ids: string[];
+  add?: string[];
+  remove?: string[];
+}): Promise<BulkResult> {
+  return apiRequest("/admin/users/bulk/tags", apiBulkResultSchema, send("POST", input));
+}
+
+export function bulkEnrolUsersFromApi(input: {
+  user_ids: string[];
+  course_id: string;
+}): Promise<BulkResult> {
+  return apiRequest("/admin/users/bulk/enrol", apiBulkResultSchema, send("POST", input));
+}
+
+export async function exportUsersCsvFromApi(filters: UserFilters): Promise<string> {
+  const result = await apiRequest(
+    `/admin/users/export?${userParams(filters)}`,
+    z.object({ csv: z.string() }),
+  );
+  return result.csv;
+}
+
+export function importUsersFromApi(input: ImportInput): Promise<ImportResult> {
+  return apiRequest("/admin/users/import", apiImportResultSchema, send("POST", input));
+}
+
+export function createPasswordLinkFromApi(userId: string): Promise<PasswordLink> {
+  return apiRequest(`/admin/users/${userId}/password-link`, apiPasswordLinkSchema, send("POST"));
+}
+
+export async function setPasswordFromApi(token: string, password: string): Promise<void> {
+  await apiRequest("/auth/set-password", z.undefined(), send("POST", { token, password }), false);
+}
+
+export function listSegmentsFromApi(): Promise<Segment[]> {
+  return apiRequest("/admin/segments", apiSegmentSchema.array());
+}
+
+export function createSegmentFromApi(name: string, filters: UserFilters): Promise<Segment> {
+  return apiRequest("/admin/segments", apiSegmentSchema, send("POST", { name, filters }));
+}
+
+export async function deleteSegmentFromApi(segmentId: string): Promise<void> {
+  await apiRequest(`/admin/segments/${segmentId}`, z.undefined(), send("DELETE"));
 }

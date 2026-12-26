@@ -21,6 +21,11 @@ class RegisterInput(BaseModel):
     password: str = Field(min_length=8, max_length=256)
 
 
+class SetPasswordInput(BaseModel):
+    token: str = Field(min_length=1, max_length=200)
+    password: str = Field(min_length=8, max_length=256)
+
+
 class TokenPair(BaseModel):
     access_token: str
     token_type: str = "bearer"

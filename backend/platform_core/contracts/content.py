@@ -140,7 +140,9 @@ class MeilisearchCatalogResponse(BaseModel):
 # -- Studio (authoring) ------------------------------------------------------
 
 
-class _StudioInput(BaseModel):
+class CleanInput(BaseModel):
+    """Base for request bodies with free text."""
+
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     @field_validator("*")
@@ -152,7 +154,7 @@ class _StudioInput(BaseModel):
         return value
 
 
-class CourseInput(_StudioInput):
+class CourseInput(CleanInput):
 
     title: str = Field(min_length=3, max_length=200)
     subtitle: str = Field(default="", max_length=300)
@@ -168,7 +170,7 @@ class CourseInput(_StudioInput):
     certificate_included: bool = False
 
 
-class LessonInput(_StudioInput):
+class LessonInput(CleanInput):
     """`id` omitted means a new lesson. Video duration and files are set by upload, not here."""
 
     id: UUID | None = None
@@ -178,7 +180,7 @@ class LessonInput(_StudioInput):
     body: str | None = Field(default=None, max_length=200_000)
 
 
-class SectionInput(_StudioInput):
+class SectionInput(CleanInput):
 
     id: UUID | None = None
     title: str = Field(min_length=1, max_length=200)

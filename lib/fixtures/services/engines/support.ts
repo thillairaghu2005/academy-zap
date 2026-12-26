@@ -26,6 +26,7 @@
 
 import type {
   CreateTicketInput,
+  ReplyInput,
   SupportTicket,
   TicketStatus,
 } from "@/lib/contracts/support";
@@ -224,12 +225,6 @@ export async function createTicket(
   };
   mockTickets.set(ticket.id, ticket);
   return snapshot(ticket);
-}
-
-export interface ReplyInput {
-  body: string;
-  /** Agents only — learners posting internal notes is a 403. */
-  internal_note?: boolean;
 }
 
 export async function replyToTicket(

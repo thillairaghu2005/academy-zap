@@ -2,6 +2,7 @@
 
 import asyncio
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -45,6 +46,7 @@ class AuthService:
             display_name=data.display_name,
             hashed_password=await asyncio.to_thread(hash_password, data.password),
             role=Role.STUDENT,
+            last_active_at=datetime.now(UTC),
         )
         await self._users.create(user)
         await self._session.commit()
@@ -63,8 +65,12 @@ class AuthService:
         await self._redis.delete(f"login:email:{email.lower()}")
         if new_hash:
             user.hashed_password = new_hash
-            await self._session.commit()
+        await self.touch(user)
         return user
+
+    async def touch(self, user: User) -> None:
+        user.last_active_at = datetime.now(UTC)
+        await self._session.commit()
 
     async def _throttle_email(self, email: str) -> None:
         """Per-account limit on failures (a success clears it), so rotating source IPs does not
@@ -89,6 +95,7 @@ class AuthService:
         user = await self._users.get_by_id(uuid.UUID(str(payload["sub"])))
         if user is None or not user.is_active or payload.get("ver") != user.token_version:
             raise InvalidCredentials()
+        await self.touch(user)
         return self.issue_tokens(user, str(payload["sid"]))
 
     async def logout(self, *tokens: str | None) -> None:

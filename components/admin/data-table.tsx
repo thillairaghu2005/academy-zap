@@ -68,6 +68,12 @@ interface DataTableProps<T> {
   emptyDescription?: string;
   /** Extra toolbar content (e.g. a "New course" button). */
   toolbar?: React.ReactNode;
+  /** Adds a checkbox column; the header one covers the rows on screen. */
+  selection?: {
+    selected: ReadonlySet<string>;
+    label: (row: T) => string;
+    onChange: (rows: T[], checked: boolean) => void;
+  };
   /** Row-level action buttons rendered in a right-aligned column. */
   actions?: (row: T) => React.ReactNode;
   /**
@@ -114,6 +120,7 @@ export function DataTable<T>({
   emptyDescription,
   toolbar,
   actions,
+  selection,
   expandable,
   expandedRow,
   caption,
@@ -293,6 +300,19 @@ export function DataTable<T>({
               <thead>
                 <tr className="border-b border-border text-caption text-muted-foreground">
                   {expandable ? <th className="w-14 px-1.5" /> : null}
+                  {selection ? (
+                    <th className="w-12 pl-2">
+                      <label className="grid size-11 place-items-center">
+                        <input
+                          type="checkbox"
+                          className="size-5 accent-primary"
+                          aria-label="Select all rows on this page"
+                          checked={pageRows.every((row) => selection.selected.has(rowKey(row)))}
+                          onChange={(e) => selection.onChange(pageRows, e.target.checked)}
+                        />
+                      </label>
+                    </th>
+                  ) : null}
                   {columns.map((column) => (
                     <th
                       key={column.key}
@@ -357,7 +377,7 @@ export function DataTable<T>({
                   const isExpandable = expandable?.(row) ?? false;
                   const isExpanded = expandedKeys.has(key);
                   const colSpan =
-                    (expandable ? 1 : 0) + columns.length + (actions ? 1 : 0);
+                    (expandable ? 1 : 0) + (selection ? 1 : 0) + columns.length + (actions ? 1 : 0);
                   return (
                     <React.Fragment key={key}>
                       <tr
@@ -384,6 +404,19 @@ export function DataTable<T>({
                                 )}
                               </button>
                             ) : null}
+                          </td>
+                        ) : null}
+                        {selection ? (
+                          <td className="w-12 pl-2 align-middle">
+                            <label className="grid size-11 place-items-center">
+                              <input
+                                type="checkbox"
+                                className="size-5 accent-primary"
+                                aria-label={selection.label(row)}
+                                checked={selection.selected.has(key)}
+                                onChange={(e) => selection.onChange([row], e.target.checked)}
+                              />
+                            </label>
                           </td>
                         ) : null}
                         {columns.map((column) => (

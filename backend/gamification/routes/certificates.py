@@ -5,6 +5,7 @@ pipeline (`BadgeEvaluator.issue_certificate`); each one verifies at `/verify/{cr
 import uuid
 
 from fastapi import APIRouter
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from gamification.repositories.badges import CredentialRepository
 from platform_core.contracts.content import CertificateSummary
@@ -13,9 +14,8 @@ from platform_core.core.deps import CurrentUser, DbSession
 router = APIRouter(tags=["gamification"])
 
 
-@router.get("/me/certificates", response_model=list[CertificateSummary])
-async def get_my_certificates(
-    session: DbSession, current_user: CurrentUser
+async def certificate_summaries(
+    session: AsyncSession, user_id: uuid.UUID
 ) -> list[CertificateSummary]:
     return [
         CertificateSummary(
@@ -26,5 +26,12 @@ async def get_my_certificates(
             issued_at=credential.issued_at,
             status=credential.status,
         )
-        for credential in await CredentialRepository(session).list_certificates(current_user.id)
+        for credential in await CredentialRepository(session).list_certificates(user_id)
     ]
+
+
+@router.get("/me/certificates", response_model=list[CertificateSummary])
+async def get_my_certificates(
+    session: DbSession, current_user: CurrentUser
+) -> list[CertificateSummary]:
+    return await certificate_summaries(session, current_user.id)

@@ -44,7 +44,8 @@ export function AdminSupportQueueClient() {
       sortable: true,
       sortValue: (t) => t.id,
       cell: (t) => (
-        <code className="font-mono text-xs text-foreground">{t.id}</code>
+        // Backend ids are UUIDs; the first block is enough to tell tickets apart.
+        <code className="whitespace-nowrap font-mono text-xs text-foreground">{t.id.slice(0, 8)}</code>
       ),
     },
     {

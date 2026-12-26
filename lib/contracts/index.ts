@@ -99,6 +99,7 @@
   *     the local demo data service.
  */
 
+export * from "./customers";
 export * from "./session";
 export * from "./content";
 export * from "./judge";

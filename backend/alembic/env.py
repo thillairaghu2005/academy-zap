@@ -28,7 +28,8 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 # Import every subsystem's models so Base.metadata is fully populated before autogenerate runs.
-# (admin, search, notifications own no tables of their own this round — nothing to import.)
+# (search and notifications own no tables of their own — nothing to import.)
+import admin.models  # noqa: F401
 import assessments.models  # noqa: F401
 import commerce.models  # noqa: F401
 import content.models  # noqa: F401
@@ -37,6 +38,7 @@ import judge.models  # noqa: F401
 import labs.models  # noqa: F401
 import platform_core.core.models  # noqa: F401
 import platform_core.events.models  # noqa: F401
+import support.models  # noqa: F401
 from alembic import context
 from platform_core.core.config import settings
 from platform_core.core.db.base import Base
@@ -57,6 +59,12 @@ TABLE_SUBSYSTEM: dict[str, str] = {
     "user": "core",
     "oauth_account": "core",
     "audit_log": "core",
+    "password_set_token": "core",
+    "user_tag": "core",
+    "staff_note": "core",
+    "segment": "core",
+    "support_ticket": "core",
+    "support_message": "core",
     "processed_event": "platform_events",
     "course": "content",
     "module": "content",
