@@ -47,7 +47,7 @@ export function InstructorDashboard() {
         <EmptyState
           icon={ShieldX}
           title="Instructor access required"
-          description="Sign in with an instructor or administrator account to manage authored courses and curriculum analytics."
+          description="Sign in with an author or admin account."
           primaryAction={
             <Button asChild>
               <Link href="/login?next=/instructor">Sign in</Link>
@@ -77,86 +77,86 @@ export function InstructorDashboard() {
   const activePathsCount = listLearningPaths(false).length;
 
   return (
-    <PageContainer className="space-y-8 py-6 sm:py-8">
+    <PageContainer className="space-y-10">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            Faculty Workspace
-          </p>
-          <h1 className="mt-1 font-display text-h1">Instructor Portal</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage your curriculum, track real learner enrollments, and submit revisions for review.
+          <h1 className="font-display text-h1">Instructor Portal</h1>
+          <p className="mt-2 text-muted-foreground">
+            Your courses and learners.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {isAdmin && (
-            <Button variant="outline" size="sm" asChild>
+            <Button variant="outline" asChild>
               <Link href="/admin/courses/new">
                 <Plus className="size-4" />
                 Author new course
               </Link>
             </Button>
           )}
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" asChild>
             <Link href="/courses">View live catalog</Link>
           </Button>
         </div>
       </div>
 
       {/* Real Catalog Overview */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Card className="flex flex-col gap-2 p-5">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Courses</span>
+            <span className="text-small font-medium">Courses</span>
             <BookOpen className="size-4" />
           </div>
           <p className="font-display text-2xl font-semibold tabular-nums">
             {displayCourses.length}
           </p>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-small text-muted-foreground">
             {draftOrReview} in draft or review
           </span>
         </Card>
 
         <Card className="flex flex-col gap-2 p-5">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Learners</span>
+            <span className="text-small font-medium">Total Learners</span>
             <Users className="size-4" />
           </div>
           <p className="font-display text-2xl font-semibold tabular-nums">
             {totalEnrolled.toLocaleString()}
           </p>
-          <span className="text-xs text-muted-foreground">Across active courses</span>
+          <span className="text-small text-muted-foreground">Across active courses</span>
         </Card>
 
         <Card className="flex flex-col gap-2 p-5">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Average Rating</span>
+            <span className="text-small font-medium">Average Rating</span>
             <Star className="size-4" />
           </div>
           <p className="font-display text-2xl font-semibold tabular-nums">{avgRating}</p>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-small text-muted-foreground">
             From {rated.reduce((s, c) => s + c.review_count, 0).toLocaleString()} reviews
           </span>
         </Card>
 
         <Card className="flex flex-col gap-2 p-5">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Learning Paths</span>
+            <span className="text-small font-medium">Learning Paths</span>
             <Layers className="size-4" />
           </div>
           <p className="font-display text-2xl font-semibold tabular-nums">
             {activePathsCount}
           </p>
-          <Link href="/learning-paths" className="text-xs font-medium text-foreground hover:underline">
-            Explore active pathways
+          <Link
+            href="/learning-paths"
+            className="-my-3 inline-flex min-h-11 items-center rounded-md text-small font-medium underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Explore paths
           </Link>
         </Card>
       </div>
 
       {/* Course Portfolio */}
       <div>
-        <h2 className="mb-4 font-display text-lg font-semibold">Curriculum Portfolio</h2>
+        <h2 className="mb-5 font-display text-lg font-semibold">Curriculum Portfolio</h2>
         {coursesQuery.isLoading ? (
           <SkeletonGrid count={3} />
         ) : (
@@ -165,17 +165,17 @@ export function InstructorDashboard() {
               <Card key={course.id} className="flex flex-col justify-between p-5">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    <span className="text-small text-muted-foreground">
                       {course.category}
                     </span>
-                    <Badge variant="outline" className="text-xs capitalize">
+                    <Badge variant="outline" className="capitalize">
                       {course.status.replace("_", " ")}
                     </Badge>
                   </div>
                   <h3 className="mt-2 font-display text-base font-semibold leading-snug">
                     {course.title}
                   </h3>
-                  <div className="mt-4 flex flex-col gap-2 text-xs text-muted-foreground">
+                  <div className="mt-4 flex flex-col gap-2 text-small text-muted-foreground">
                     <div className="flex items-center justify-between">
                       <span>Enrolled learners</span>
                       <span className="font-medium text-foreground">
@@ -198,14 +198,14 @@ export function InstructorDashboard() {
                 </div>
 
                 <div className="mt-5 flex gap-2">
-                  <Button variant="outline" size="sm" className="flex-1 text-xs" asChild>
+                  <Button variant="outline" className="flex-1" asChild>
                     <Link href={`/courses/${course.id}`}>
                       <ExternalLink className="size-3.5" />
                       Preview
                     </Link>
                   </Button>
                   {isAdmin && (
-                    <Button size="sm" className="flex-1 text-xs" asChild>
+                    <Button className="flex-1" asChild>
                       <Link href={`/admin/courses/${course.id}/edit`}>
                         <Pencil className="size-3.5" />
                         Edit
