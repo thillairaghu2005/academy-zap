@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Clock3, Gauge, ShieldCheck, Sparkles, Terminal, Users } from "lucide-react";
 
+import { AUTH_MODE } from "@/lib/config";
 import type { Problem } from "@/lib/contracts/judge";
 import { GatedSection } from "./GatedSection";
 import { countMatches } from "./markdown-utils";
@@ -162,23 +163,28 @@ export const StatementPane = React.memo(function StatementPane({ problem, colori
             </div>
           </section>
 
-          <GatedSection id="hints" title="Hints" revealLabel="Reveal hint 1 of 3" consequence="Hints expose one step of the intended approach.">
-            <p>Start by identifying the information that must be remembered while scanning the input once.</p>
-          </GatedSection>
-          <GatedSection id="editorial" title="Editorial" revealLabel="Unlock the editorial" consequence="The editorial reveals the full intended approach.">
-            <p>Try to write down the invariant before reading the full solution.</p>
-          </GatedSection>
+          {/* Placeholder hints, editorial and discussion: demo only. */}
+          {AUTH_MODE === "backend" ? null : (
+            <>
+              <GatedSection id="hints" title="Hints" revealLabel="Reveal hint 1 of 3" consequence="Hints expose one step of the intended approach.">
+                <p>Start by identifying the information that must be remembered while scanning the input once.</p>
+              </GatedSection>
+              <GatedSection id="editorial" title="Editorial" revealLabel="Unlock the editorial" consequence="The editorial reveals the full intended approach.">
+                <p>Try to write down the invariant before reading the full solution.</p>
+              </GatedSection>
 
-          <div className={styles.trustRow} aria-label="Judge trust signals">
-            <span><ShieldCheck size={13} /> Secure sandbox</span>
-            <span><Sparkles size={13} /> Deterministic grading</span>
-            <span><Users size={13} /> Anti-plagiarism review</span>
-          </div>
+              <div className={styles.trustRow} aria-label="Judge trust signals">
+                <span><ShieldCheck size={13} /> Secure sandbox</span>
+                <span><Sparkles size={13} /> Deterministic grading</span>
+                <span><Users size={13} /> Anti-plagiarism review</span>
+              </div>
 
-          <section className={styles.statementSection} id="discussion">
-            <h2>Discussion</h2>
-            <p className={styles.discussionCopy}>Compare approaches with other learners after you have submitted a solution.</p>
-          </section>
+              <section className={styles.statementSection} id="discussion">
+                <h2>Discussion</h2>
+                <p className={styles.discussionCopy}>Compare approaches with other learners after you have submitted a solution.</p>
+              </section>
+            </>
+          )}
         </div>
       </div>
     </aside>

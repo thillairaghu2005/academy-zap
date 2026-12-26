@@ -4,7 +4,7 @@ import { AdminProblemsClient } from "@/components/admin/problems-client";
 
 export const metadata: Metadata = {
   title: "Admin · Problems",
-  description: "Judge catalog read view.",
+  description: "Write and publish judge problems.",
 };
 
 export default function AdminProblemsPage() {

@@ -19,6 +19,8 @@ select the Docker adapter (enforced both at Settings construction and here).
 
 import asyncio
 import os
+import re
+import shlex
 import tempfile
 import uuid
 from typing import Protocol, TypedDict
@@ -50,6 +52,51 @@ class SandboxOrchestrator(Protocol):
     ) -> SandboxResult: ...
 
 
+# Runs inside the sandbox and times the program there, so container start-up is not counted.
+# Forging the report: PR_SET_DUMPABLE=0 stops the program (same uid) from reading or writing this
+# process through /proc or ptrace, a killed wrapper exits non-zero (report ignored), and every
+# other process is dead before the report is written.
+_RUNNER = """
+import ctypes, os, resource, signal, subprocess, sys, time
+ctypes.CDLL(None).prctl(4, 0)
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+with open("/workspace/input.txt", "rb") as stdin:
+    start = time.monotonic()
+    child = subprocess.Popen([sys.executable, "/workspace/solution.py"], stdin=stdin)
+    try:
+        code = child.wait(float(sys.argv[1]))
+    except subprocess.TimeoutExpired:
+        code = 137
+elapsed = int((time.monotonic() - start) * 1000)
+try:
+    os.kill(-1, signal.SIGKILL)
+except ProcessLookupError:
+    pass
+child.wait()
+code = 128 - code if code < 0 else code
+peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+os.write(2, f"\\n@@zapsters-run {elapsed} {code} {peak}\\n".encode())
+"""
+
+_REPORT = re.compile(rb"\n?@@zapsters-run (\d{1,9}) (\d{1,3}) (\d{1,12})\n")
+_TAIL_BYTES = 4096
+
+
+def _runner_args(time_limit_ms: int) -> list[str]:
+    # A little past the limit, so an overrun is measured as one rather than cut off at it.
+    return ["python", "-I", "-c", _RUNNER, str(time_limit_ms / 1000 + 0.1)]
+
+
+def _read_report(tail: bytes) -> tuple[int, int, int] | None:
+    """(runtime_ms, exit_code, peak_memory_kb). Highest value wins: the program can print
+    look-alike lines, but it can never lower what the runner measured."""
+    reports = [tuple(map(int, match)) for match in _REPORT.findall(tail)]
+    if not reports:
+        return None
+    runtime_ms, exit_code, memory_kb = (max(column) for column in zip(*reports, strict=True))
+    return runtime_ms, exit_code, memory_kb
+
+
 class SandboxInfrastructureError(RuntimeError):
     """The execution environment (kubectl/cluster/Docker daemon) is unavailable or failed.
 
@@ -58,7 +105,9 @@ class SandboxInfrastructureError(RuntimeError):
     """
 
 
-async def _read_bounded(stream: asyncio.StreamReader, max_bytes: int) -> tuple[bytes, bool]:
+async def _read_bounded(
+    stream: asyncio.StreamReader, max_bytes: int, tail: bytearray | None = None
+) -> tuple[bytes, bool]:
     """Read `stream` to EOF, retaining at most `max_bytes` and DISCARDING the remainder.
 
     Memory stays bounded no matter how much the child writes; the wall-clock budget is the
@@ -70,6 +119,9 @@ async def _read_bounded(stream: asyncio.StreamReader, max_bytes: int) -> tuple[b
         chunk = await stream.read(8192)
         if not chunk:
             break
+        if tail is not None:  # the runner's report comes last, past any truncation
+            tail += chunk
+            del tail[:-_TAIL_BYTES]
         if not truncated and len(retained) < max_bytes:
             room = max_bytes - len(retained)
             retained += chunk[:room]
@@ -135,7 +187,8 @@ class DevelopmentOnlyDockerSandbox:
         max_output = settings.JUDGE_SANDBOX_MAX_OUTPUT_BYTES
         max_procs = settings.JUDGE_SANDBOX_MAX_PROCESSES
         max_disk_mb = settings.JUDGE_SANDBOX_MAX_DISK_MB
-        # Hard timeout is time limit + grace for image/container startup overhead.
+        # Outer kill only: the runner inside enforces the time limit, so the grace can be
+        # generous about slow container start-up.
         timeout_s = (time_limit_ms / 1000.0) + settings.JUDGE_SANDBOX_WALL_GRACE_SECONDS
         memory_bytes = memory_limit_kb * 1024
 
@@ -165,10 +218,9 @@ class DevelopmentOnlyDockerSandbox:
                 "-v", f"{temp_dir}:/workspace:ro",
                 "-w", "/tmp",  # nosec B108 - container working dir, not a host temp path
                 settings.JUDGE_SANDBOX_IMAGE,
-                "sh", "-c", "python /workspace/solution.py < /workspace/input.txt",
+                *_runner_args(time_limit_ms),
             ]
 
-            start_time = asyncio.get_event_loop().time()
             proc = await asyncio.create_subprocess_exec(
                 *cmd,
                 stdout=asyncio.subprocess.PIPE,
@@ -177,7 +229,8 @@ class DevelopmentOnlyDockerSandbox:
             if proc.stdout is None or proc.stderr is None:
                 raise SandboxInfrastructureError("docker run did not expose output pipes")
             stdout_task = asyncio.create_task(_read_bounded(proc.stdout, max_output))
-            stderr_task = asyncio.create_task(_read_bounded(proc.stderr, max_output))
+            tail = bytearray()
+            stderr_task = asyncio.create_task(_read_bounded(proc.stderr, max_output, tail))
 
             timed_out = False
             try:
@@ -193,30 +246,32 @@ class DevelopmentOnlyDockerSandbox:
 
             stdout_bytes, stdout_trunc = await stdout_task
             stderr_bytes, stderr_trunc = await stderr_task
-            end_time = asyncio.get_event_loop().time()
 
-            exit_code = proc.returncode if proc.returncode is not None else -1
-            if timed_out:
-                exit_code = -1  # grader convention for time_limit_exceeded
-            elif exit_code in (137,) and await self._was_oom_killed(container_name):
-                exit_code = 137  # memory-limit kill; grader classifies as runtime_error
+        # A killed or broken runner exits non-zero; then nothing it "reported" can be trusted.
+        report = _read_report(bytes(tail)) if proc.returncode == 0 else None
+        if report is not None:
+            runtime_ms, exit_code, memory_kb = report
+            timed_out = timed_out or runtime_ms > time_limit_ms
+        else:
+            if not timed_out and proc.returncode in (125, 126, 127):  # docker itself failed
+                raise SandboxInfrastructureError(
+                    f"docker run failed: {stderr_bytes.decode(errors='replace')[:500]}"
+                )
+            runtime_ms, exit_code, memory_kb = 0, proc.returncode or 1, 0
 
-            stdout_str = _decode_capped(stdout_bytes, stdout_trunc, max_output)
-            stderr_str = _decode_capped(stderr_bytes, stderr_trunc, max_output)
-            if timed_out:
-                stderr_str = "TimeoutExpired\n" + stderr_str
+        stdout_str = _decode_capped(stdout_bytes, stdout_trunc, max_output)
+        stderr_str = _decode_capped(_REPORT.sub(b"", stderr_bytes), stderr_trunc, max_output)
+        if timed_out:
+            exit_code = -1  # grader convention for time_limit_exceeded
+            stderr_str = "TimeoutExpired\n" + stderr_str
 
-            memory_kb = 0
-            if not timed_out:
-                memory_kb = await self._docker_memory_kb(container_name)
-
-            return {
-                "stdout": stdout_str,
-                "stderr": stderr_str,
-                "exit_code": exit_code,
-                "runtime_ms": int((end_time - start_time) * 1000),
-                "memory_kb": memory_kb,
-            }
+        return {
+            "stdout": stdout_str,
+            "stderr": stderr_str,
+            "exit_code": exit_code,
+            "runtime_ms": runtime_ms,
+            "memory_kb": memory_kb,
+        }
 
     @staticmethod
     async def _kill_container(container_name: str) -> None:
@@ -229,42 +284,6 @@ class DevelopmentOnlyDockerSandbox:
             await asyncio.wait_for(kill_proc.wait(), timeout=10.0)
         except (FileNotFoundError, TimeoutError):
             logger.exception("docker kill failed", container=container_name)
-
-    @staticmethod
-    async def _docker_memory_kb(container_name: str) -> int:
-        """Best-effort peak memory via one-shot `docker stats` (requires the daemon)."""
-        try:
-            proc = await asyncio.create_subprocess_exec(
-                "docker", "stats", "--no-stream", "--format", "{{.MemUsage}}", container_name,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.DEVNULL,
-            )
-            out, _ = await asyncio.wait_for(proc.communicate(), timeout=5.0)
-            text = out.decode("utf-8", errors="replace").strip()
-            # Format: "12.34MiB / 256MiB"
-            usage = text.split(" / ")[0].strip()
-            if usage.endswith("MiB"):
-                return int(float(usage[:-3]) * 1024)
-            if usage.endswith("KiB"):
-                return int(float(usage[:-3]))
-            if usage.endswith("GiB"):
-                return int(float(usage[:-3]) * 1024 * 1024)
-            return 0
-        except (FileNotFoundError, TimeoutError, ValueError, IndexError):
-            return 0
-
-    @staticmethod
-    async def _was_oom_killed(container_name: str) -> bool:
-        try:
-            proc = await asyncio.create_subprocess_exec(
-                "docker", "inspect", "--format", "{{.State.OOMKilled}}", container_name,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.DEVNULL,
-            )
-            out, _ = await asyncio.wait_for(proc.communicate(), timeout=5.0)
-            return out.decode("utf-8", errors="replace").strip().lower() == "true"
-        except (FileNotFoundError, TimeoutError):
-            return False
 
 
 class GVisorKubernetesSandbox:
@@ -310,7 +329,7 @@ class GVisorKubernetesSandbox:
 
         netpol_yaml = self._network_policy_manifest(pod_name)
         configmap_yaml = self._configmap_manifest(pod_name, source_code, input_data)
-        pod_yaml = self._pod_manifest(pod_name, deadline_s)
+        pod_yaml = self._pod_manifest(pod_name, deadline_s, time_limit_ms)
 
         start_time = asyncio.get_event_loop().time()
         try:
@@ -343,12 +362,23 @@ class GVisorKubernetesSandbox:
 
                 # `kubectl logs` merges stdout+stderr; the merged stream is surfaced in both
                 # channels so the grader can find compile errors (stderr) and diff stdout.
-                log_bytes, log_trunc = await self._pod_logs(pod_name)
-                stdout_str = _decode_capped(log_bytes, log_trunc, self._max_output)
-                stderr_str = stdout_str
+                tail = bytearray()
+                log_bytes, log_trunc = await self._pod_logs(pod_name, tail=tail)
+                stdout_str = _decode_capped(
+                    _REPORT.sub(b"", log_bytes), log_trunc, self._max_output
+                )
 
-                runtime_ms = int((asyncio.get_event_loop().time() - start_time) * 1000)
-                memory_kb = await self._pod_memory_kb(pod_name)
+                # Only a runner that finished (pod Succeeded) is believed.
+                report = _read_report(bytes(tail)) if exit_code == 0 else None
+                if report is not None:
+                    runtime_ms, exit_code, memory_kb = report
+                    if runtime_ms > time_limit_ms:
+                        exit_code = -1
+                        stdout_str = "TimeoutExpired\n" + stdout_str
+                else:
+                    runtime_ms = int((asyncio.get_event_loop().time() - start_time) * 1000)
+                    memory_kb = await self._pod_memory_kb(pod_name)
+                stderr_str = stdout_str
                 return {
                     "stdout": stdout_str,
                     "stderr": stderr_str,
@@ -400,7 +430,9 @@ class GVisorKubernetesSandbox:
             "data": {"solution.py": source_code, "input.txt": input_data},
         }
 
-    def _pod_manifest(self, pod_name: str, deadline_s: int) -> dict[str, object]:
+    def _pod_manifest(
+        self, pod_name: str, deadline_s: int, time_limit_ms: int = 2000
+    ) -> dict[str, object]:
         return {
             "apiVersion": "v1",
             "kind": "Pod",
@@ -422,7 +454,7 @@ class GVisorKubernetesSandbox:
                         "command": [
                             "sh", "-c",
                             f"ulimit -u {self._max_procs} 2>/dev/null || true; "
-                            "exec python /workspace/solution.py < /workspace/input.txt",
+                            f"exec {shlex.join(_runner_args(time_limit_ms))}",
                         ],
                         "workingDir": "/tmp",  # nosec B108 - container working dir, not a host temp path
                         "resources": {
@@ -519,7 +551,9 @@ class GVisorKubernetesSandbox:
         except ValueError:
             return None
 
-    async def _pod_logs(self, pod_name: str, *, stderr: bool = False) -> tuple[bytes, bool]:
+    async def _pod_logs(
+        self, pod_name: str, *, stderr: bool = False, tail: bytearray | None = None
+    ) -> tuple[bytes, bool]:
         # `kubectl logs` merges stdout+stderr; a container that wrote to stderr only is still
         # captured (both streams end up in the same reader), so the `stderr` flag is accepted
         # for symmetry with the Docker adapter but both calls read the merged log.
@@ -539,7 +573,7 @@ class GVisorKubernetesSandbox:
             raise SandboxInfrastructureError("kubectl logs did not expose an output pipe")
         try:
             return await asyncio.wait_for(
-                _read_bounded(proc.stdout, self._max_output), timeout=10.0
+                _read_bounded(proc.stdout, self._max_output, tail), timeout=10.0
             )
         finally:
             if proc.returncode is None:

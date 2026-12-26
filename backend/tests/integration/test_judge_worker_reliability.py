@@ -31,6 +31,7 @@ def _problem(**overrides: object) -> Problem:
     base = dict(
         id=uuid.uuid4(),
         slug=f"p-{uuid.uuid4().hex[:8]}",
+        published=True,
         title="Test problem",
         difficulty="easy",
         estimated_minutes=10,

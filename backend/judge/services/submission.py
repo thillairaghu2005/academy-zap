@@ -35,6 +35,26 @@ MAX_SOURCE_BYTES = 65536
 SUPPORTED_LANGUAGES = ("python",)
 
 
+def _to_result(row: Submission) -> JudgeResult:
+    """The program's stdout/stderr stay in the database: it ran on hidden inputs, so printing
+    them would hand the test cases to the learner. `compile_output` comes from the grader's own
+    compile step and never saw an input."""
+    return JudgeResult(
+        submission_id=row.id,
+        problem_id=row.problem_id,
+        verdict=row.verdict or "accepted",
+        runtime_ms=row.runtime_ms or 0,
+        memory_kb=row.memory_kb or 0,
+        test_cases_passed=row.test_cases_passed,
+        test_cases_total=row.test_cases_total,
+        stdout="",
+        stderr=None,
+        compile_output=row.compile_output,
+        cases=[JudgeResultCase.model_validate(c) for c in row.cases] if row.cases else None,
+        graded_at=row.graded_at or datetime.now(UTC),
+    )
+
+
 class SubmissionService:
     def __init__(self, session: AsyncSession, redis: AsyncRedis | None = None) -> None:
         self._session = session
@@ -60,7 +80,7 @@ class SubmissionService:
             raise UnprocessableEntity("Source code exceeds maximum size of 64KB")
 
         # The problem must exist.
-        problem = await self._problems.get_by_id(submission.problem_id)
+        problem = await self._problems.get_published(submission.problem_id)
         if problem is None:
             raise ResourceNotFound("Problem not found")
         await require_access(self._session, user.id, free=problem.is_free)
@@ -74,6 +94,10 @@ class SubmissionService:
             test_cases_passed=0,
             test_cases_total=0,
         )
+
+        # Commit first: the worker reads on its own connection and drops a message whose row it
+        # cannot see.
+        await self._session.commit()
 
         await self._redis.xadd(
             JUDGE_QUEUE_STREAM,
@@ -96,24 +120,14 @@ class SubmissionService:
         if row.status != "graded":
             raise ResourceNotFound("Submission not graded yet")
 
-        cases = None
-        if row.cases:
-            cases = [JudgeResultCase(**c) for c in row.cases]
+        return _to_result(row)
 
-        return JudgeResult(
-            submission_id=row.id,
-            problem_id=row.problem_id,
-            verdict=row.verdict or "accepted",
-            runtime_ms=row.runtime_ms or 0,
-            memory_kb=row.memory_kb or 0,
-            test_cases_passed=row.test_cases_passed,
-            test_cases_total=row.test_cases_total,
-            stdout=row.stdout or "",
-            stderr=row.stderr,
-            compile_output=row.compile_output,
-            cases=cases,
-            graded_at=row.graded_at or datetime.now(UTC),
-        )
+    async def list_results(self, problem_id: uuid.UUID, *, user: User) -> list[JudgeResult]:
+        rows = await self._repo.list_graded(problem_id, user_id=user.id)
+        return [_to_result(row) for row in rows]
+
+    async def solved_problem_ids(self, *, user: User) -> list[uuid.UUID]:
+        return await self._repo.solved_problem_ids(user_id=user.id)
 
     async def get_owned_row(
         self, submission_id: uuid.UUID, *, user: User

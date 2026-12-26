@@ -78,7 +78,7 @@ function ProblemRow({ problem, solved }: { problem: Problem; solved: boolean }) 
             </span>
           ) : null}
           <span className="capitalize text-foreground">{problem.difficulty}</span>
-          <span>{problem.success_rate_pct}% accepted</span>
+          {problem.success_rate_pct > 0 ? <span>{problem.success_rate_pct}% accepted</span> : null}
           <span>{problem.estimated_minutes} min</span>
         </p>
       </Link>
@@ -212,7 +212,7 @@ export function ProblemListClient() {
         ) : isError ? (
           <ErrorState
             title="Judge unavailable"
-            message={error instanceof Error ? error.message : "The judge demo data is unavailable."}
+            message={error instanceof Error ? error.message : "Could not load the problems."}
             onRetry={() => refetch()}
           />
         ) : filtered.length === 0 ? (

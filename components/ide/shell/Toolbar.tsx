@@ -15,6 +15,7 @@ import {
 
 import type { IDESettings, IDETheme } from "@/types/ide";
 import type { JudgeLanguage, ProblemDifficulty } from "@/lib/contracts/judge";
+import { AUTH_MODE } from "@/lib/config";
 import { JUDGE_LANGUAGE_OPTIONS } from "@/lib/judge-language-config";
 import styles from "../ide.module.css";
 
@@ -24,6 +25,12 @@ const THEME_OPTIONS: Array<{ value: IDETheme; label: string }> = [
   { value: "solarized-light", label: "Solarized Light" },
   { value: "material-light", label: "Material Light" },
 ];
+
+// The real judge grades Python only and has no "run without submitting".
+const BACKEND = AUTH_MODE === "backend";
+const LANGUAGE_OPTIONS = BACKEND
+  ? JUDGE_LANGUAGE_OPTIONS.filter((option) => option.value === "python")
+  : JUDGE_LANGUAGE_OPTIONS;
 
 function optionLabel<T extends string>(options: Array<{ value: T; label: string }>, value: T): string {
   return options.find((option) => option.value === value)?.label ?? value;
@@ -149,7 +156,7 @@ export function Toolbar({
         <MenuSelect
           className={styles.toolbarLanguage}
           value={language}
-          options={JUDGE_LANGUAGE_OPTIONS}
+          options={LANGUAGE_OPTIONS}
           label="Programming language"
             onChange={onLanguageChange}
         />
@@ -173,10 +180,12 @@ export function Toolbar({
           <Settings2 size={15} aria-hidden="true" />
         </button>
         <div className={styles.primaryActions}>
-          <button type="button" className={`${styles.ideButton} ${styles.runButton}`} onClick={onRun} disabled={!canRun || runBusy} aria-keyshortcuts="Control+Enter">
-            {runBusy ? <span className={styles.spinner} aria-hidden="true" /> : <Play size={14} fill="currentColor" aria-hidden="true" />}
-            {runBusy ? "Running" : "Run"}
-          </button>
+          {BACKEND ? null : (
+            <button type="button" className={`${styles.ideButton} ${styles.runButton}`} onClick={onRun} disabled={!canRun || runBusy} aria-keyshortcuts="Control+Enter">
+              {runBusy ? <span className={styles.spinner} aria-hidden="true" /> : <Play size={14} fill="currentColor" aria-hidden="true" />}
+              {runBusy ? "Running" : "Run"}
+            </button>
+          )}
           {primaryAction ? (
             <button type="button" className={`${styles.ideButton} ${styles.submitButton}`} onClick={primaryAction.onClick} disabled={primaryAction.disabled} aria-keyshortcuts="Control+Shift+Enter">
               <Send size={14} aria-hidden="true" />

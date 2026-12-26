@@ -3,12 +3,22 @@
 import * as React from "react";
 import { BookOpen, Users, FileText } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AUTH_MODE } from "@/lib/config";
 import type { Problem } from "@/lib/contracts/judge";
 import { StatementPane } from "./statement/StatementPane";
 import { EditorialTab } from "./editorial-tab";
 import { PeerSolutionsTab } from "./peer-solutions-tab";
 export function ProblemTabsPane({ problem, colorizeCode }: { problem: Problem; colorizeCode?: (code: string, language: string) => Promise<string> }) {
   const [activeTab, setActiveTab] = React.useState("statement");
+
+  // Editorials and peer solutions have no backend yet.
+  if (AUTH_MODE === "backend") {
+    return (
+      <div className="flex h-full flex-col overflow-hidden bg-background">
+        <StatementPane problem={problem} colorizeCode={colorizeCode} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-full overflow-hidden bg-background">

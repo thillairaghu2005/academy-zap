@@ -5,6 +5,7 @@ built on top of `EventConsumer` directly or via a future dedicated worker task p
 """
 
 import json
+import shutil
 from typing import Any
 
 import structlog
@@ -224,6 +225,12 @@ class WorkerSettings:
         cron(poll_events, second=set(range(0, 60, 5))),  # type: ignore[arg-type]
         cron(poll_gamification_events, second=set(range(0, 60, 5))),  # type: ignore[arg-type]
         cron(poll_outbox_events, second=set(range(0, 60, 5))),
-        cron(poll_judge_queue, second=set(range(0, 60, 5))),
+        # Only where code can actually be run: a worker without the sandbox CLI (the compose
+        # container) would otherwise take submissions and fail them.
+        *(
+            [cron(poll_judge_queue, second=set(range(0, 60, 5)))]
+            if shutil.which("docker" if settings.JUDGE_SANDBOX_TYPE == "docker" else "kubectl")
+            else []
+        ),
         cron(poll_labs_queue, second=set(range(0, 60, 5))),
     ]

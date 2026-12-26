@@ -52,6 +52,9 @@ export const VERDICTS = [
   "compile_error",
 ] as const;
 
+/** Ids of unpublished demo problems; learners don't see them. */
+export const demoDrafts = new Set<string>();
+
 /** Per-problem metadata used by the scripted grader (stand-in for test_cases). */
 export const MOCK_PROBLEMS: Problem[] = [
   {

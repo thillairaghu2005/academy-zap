@@ -21,7 +21,12 @@ async def test_paid_problem_follows_the_entitlement(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     problem = Problem(
-        id=uuid.uuid4(), slug="paid", title="Paid", difficulty="easy", statement="Secret."
+        id=uuid.uuid4(),
+        slug="paid",
+        title="Paid",
+        difficulty="easy",
+        statement="Secret.",
+        published=True,
     )
     db_session.add(problem)
     await db_session.commit()
@@ -62,7 +67,14 @@ async def test_admin_cannot_manage_admins_and_guests_get_no_content(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     db_session.add(
-        Problem(id=uuid.uuid4(), slug="hid", title="Hid", difficulty="easy", statement="Secret.")
+        Problem(
+            id=uuid.uuid4(),
+            slug="hid",
+            title="Hid",
+            difficulty="easy",
+            statement="Secret.",
+            published=True,
+        )
     )
     admin_token = await register_and_login(client, "plain-admin@example.com")
     await register_and_login(client, "boss@example.com")

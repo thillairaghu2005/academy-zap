@@ -5,10 +5,10 @@ locked by the `JudgeEngine` Protocol.
 """
 
 from datetime import datetime
-from typing import Literal, Protocol
+from typing import Annotated, Literal, Protocol
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 Verdict = Literal[
     "accepted", "wrong_answer", "time_limit_exceeded", "runtime_error", "compile_error"
@@ -83,6 +83,37 @@ class Problem(BaseModel):
     time_limit_ms: int
     memory_limit_kb: int
     expected_solution: str | None = None
+
+
+CaseText = Annotated[str, Field(max_length=65536)]
+
+
+class HiddenCase(BaseModel):
+    """Grading case. Staff only: never part of a learner-facing response."""
+
+    input: CaseText
+    expected_output: CaseText
+
+
+class ProblemInput(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    difficulty: ProblemDifficulty
+    estimated_minutes: int = Field(ge=1, le=600)
+    topics: list[Annotated[str, Field(min_length=1, max_length=60)]] = Field(max_length=10)
+    is_free: bool = False
+    statement: str = Field(min_length=1, max_length=20000)
+    constraints: list[Annotated[str, Field(min_length=1, max_length=500)]] = Field(max_length=20)
+    starter_code: CaseText = ""
+    time_limit_ms: int = Field(ge=100, le=10000)
+    memory_limit_kb: int = Field(ge=32768, le=262144)
+    sample_cases: list[SampleCase] = Field(max_length=10)
+    hidden_cases: list[HiddenCase] = Field(max_length=50)
+
+
+class AdminProblem(ProblemInput):
+    id: UUID
+    slug: str
+    published: bool
 
 
 class JudgeEngine(Protocol):

@@ -5,6 +5,7 @@ import type { OnMount } from "@monaco-editor/react";
 
 import type { JudgeLanguage, Verdict } from "@/lib/contracts/judge";
 import type { IDETheme } from "@/types/ide";
+import { AUTH_MODE } from "@/lib/config";
 import { getJudgeLanguageConfig, isJudgeLanguage } from "@/lib/judge-language-config";
 import { getMonacoThemeName } from "@/lib/monaco";
 import { useEditor } from "@/hooks/useEditor";
@@ -72,7 +73,7 @@ export function useIDEWorkspace({ initialFiles, storageKey = "ide:files", proble
 
   React.useEffect(() => {
     activeRef.current = active;
-    if (active?.path !== currentPathRef.current) {
+    if (active?.path !== currentPathRef.current || (persistTimer.current === null && active && active.content !== contentRef.current)) {
       currentPathRef.current = active?.path ?? "";
       contentRef.current = active?.content ?? "";
       const pathTimer = window.setTimeout(() => setLocalDirty(false), 0);
@@ -124,13 +125,13 @@ export function useIDEWorkspace({ initialFiles, storageKey = "ide:files", proble
     if (parentChangeTimer.current) window.clearTimeout(parentChangeTimer.current);
     if (persistTimer.current) window.clearTimeout(persistTimer.current);
     parentChangeTimer.current = window.setTimeout(() => onActiveContentChange?.(contentRef.current, { ...file, content: contentRef.current, dirty: true }), 300);
-    persistTimer.current = window.setTimeout(() => { filesState.updateContent(file.path, contentRef.current); setLocalDirty(false); }, 600);
+    persistTimer.current = window.setTimeout(() => { persistTimer.current = null; filesState.updateContent(file.path, contentRef.current); setLocalDirty(false); }, 600);
     if (execution.status === "idle") setRunExecution(IDLE_EXECUTION);
   }, [execution.status, filesState, onActiveContentChange]);
 
   const handleRun = React.useCallback(() => {
     const file = activeRef.current;
-    if (!file || runBusy) return;
+    if (!file || runBusy || AUTH_MODE === "backend") return;
     setRunBusy(true);
     const language = getJudgeLanguageConfig(file.language);
     setRunExecution({ status: "running", detail: language.value === "javascript" ? `Executing ${language.label} in the browser sandbox` : `Running ${language.label} solution` });

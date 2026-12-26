@@ -50,6 +50,29 @@ class SubmissionRepository:
         )
         return result.scalars().first()
 
+    async def list_graded(
+        self, problem_id: uuid.UUID, *, user_id: uuid.UUID
+    ) -> Sequence[Submission]:
+        result = await self._session.execute(
+            select(Submission)
+            .where(
+                Submission.problem_id == problem_id,
+                Submission.user_id == user_id,
+                Submission.status == "graded",
+            )
+            .order_by(Submission.created_at.desc())
+            .limit(50)
+        )
+        return result.scalars().all()
+
+    async def solved_problem_ids(self, *, user_id: uuid.UUID) -> list[uuid.UUID]:
+        result = await self._session.execute(
+            select(Submission.problem_id)
+            .where(Submission.user_id == user_id, Submission.verdict == "accepted")
+            .distinct()
+        )
+        return list(result.scalars().all())
+
     async def claim_processing(self, submission_id: uuid.UUID) -> bool:
         """Atomically claim a queued submission. True only for the worker that won."""
         result = await self._session.execute(

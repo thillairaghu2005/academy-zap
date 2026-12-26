@@ -35,6 +35,7 @@ async def _make_problem(db_session: AsyncSession) -> uuid.UUID:
         is_free=True,
         id=uuid.uuid4(),
         slug=f"sec-p-{uuid.uuid4().hex[:8]}",
+        published=True,
         title="Security problem",
         difficulty="easy",
         estimated_minutes=5,

@@ -77,7 +77,7 @@ class Settings(BaseSettings):
     JUDGE_SANDBOX_MEMORY_LIMIT_MB: int = 256  # pod resources.limits.memory / docker --memory
     # Wall-clock grace added on top of the per-case time limit (sandbox setup/teardown
     # overhead); the pod's activeDeadlineSeconds is time_limit + this grace.
-    JUDGE_SANDBOX_WALL_GRACE_SECONDS: int = 5
+    JUDGE_SANDBOX_WALL_GRACE_SECONDS: int = 15
     # Worker reliability (slice 10 remediation F-10): reclaim idle pending messages, retry cap
     # before a submission is failed and moved to the dead-letter stream.
     JUDGE_RECLAIM_IDLE_MS: int = 60_000

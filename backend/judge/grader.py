@@ -1,3 +1,4 @@
+import traceback
 from typing import Any, TypedDict
 
 from judge.models import Problem, TestCase
@@ -37,6 +38,16 @@ class Grader:
         test_cases_total = len(self._test_cases)
         if test_cases_total == 0:
             return self._build_result("accepted", 0, 0, 0, 0, "", None, cases=[])
+
+        # Checked here, not by reading the run's stderr: a program could raise its own
+        # "SyntaxError" carrying a hidden input, and compile_output is shown to the learner.
+        try:
+            compile(source_code, "solution.py", "exec")
+        except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
+            message = "".join(traceback.format_exception_only(exc))
+            return self._build_result(
+                "compile_error", 0, 0, 0, test_cases_total, "", message, cases=[]
+            )
 
         test_cases_passed = 0
         total_runtime_ms = 0
@@ -111,12 +122,6 @@ class Grader:
             return "time_limit_exceeded"
 
         if sandbox_result["exit_code"] != 0:
-            # Python compile errors (SyntaxError) exit with non-zero and appear in stderr
-            if (
-                "SyntaxError" in sandbox_result["stderr"]
-                or "IndentationError" in sandbox_result["stderr"]
-            ):
-                return "compile_error"
             return "runtime_error"
 
         # Exact match (with trailing whitespace stripped)

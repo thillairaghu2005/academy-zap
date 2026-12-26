@@ -15,7 +15,7 @@ class ProblemService:
         self._repo = ProblemRepository(session)
 
     async def list_problems(self, *, limit: int = 50, offset: int = 0) -> list[Problem]:
-        rows = await self._repo.list_all(limit=limit, offset=offset)
+        rows = await self._repo.list_published(limit=limit, offset=offset)
         # Guests see the list, so it carries no problem content.
         return [
             (await self._to_contract(row, include_samples=False)).model_copy(
@@ -25,7 +25,7 @@ class ProblemService:
         ]
 
     async def get_problem(self, problem_id: uuid.UUID, *, user_id: uuid.UUID) -> Problem:
-        row = await self._repo.get_by_id(problem_id)
+        row = await self._repo.get_published(problem_id)
         if row is None:
             raise ResourceNotFound("Problem not found.")
         await require_access(self._session, user_id, free=row.is_free)

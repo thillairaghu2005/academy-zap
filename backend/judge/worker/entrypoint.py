@@ -111,8 +111,9 @@ def main() -> None:
         logger.info(
             "judge worker started", health_port=args.health_port, pid=__import__("os").getpid()
         )
+        stop_task = asyncio.create_task(stop_event.wait())
         done, _ = await asyncio.wait(
-            {worker_task, health_task}, return_when=asyncio.FIRST_COMPLETED
+            {worker_task, health_task, stop_task}, return_when=asyncio.FIRST_COMPLETED
         )
         if worker_task in done and not stop_event.is_set():
             logger.error("worker exited unexpectedly")

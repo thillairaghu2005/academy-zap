@@ -10,6 +10,7 @@ import {
   apiImportResultSchema,
   apiPasswordLinkSchema,
   apiSegmentSchema,
+  apiAdminProblemSchema,
   apiStaffNoteSchema,
   apiSupportAgentsSchema,
   apiTicketSchema,
@@ -65,6 +66,7 @@ import type {
   UserFilters,
   UserListQuery,
 } from "@/lib/contracts/customers";
+import type { AdminProblem, ProblemInput } from "@/lib/contracts/judge";
 import type {
   CreateTicketInput,
   ReplyInput,
@@ -692,4 +694,34 @@ export function createSegmentFromApi(name: string, filters: UserFilters): Promis
 
 export async function deleteSegmentFromApi(segmentId: string): Promise<void> {
   await apiRequest(`/admin/segments/${segmentId}`, z.undefined(), send("DELETE"));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Judge problem authoring                                             */
+/* ------------------------------------------------------------------ */
+
+export function listStudioProblemsFromApi(): Promise<AdminProblem[]> {
+  return apiRequest("/studio/problems", apiAdminProblemSchema.array());
+}
+
+export function saveStudioProblemFromApi(
+  input: ProblemInput,
+  problemId?: string,
+): Promise<AdminProblem> {
+  return apiRequest(
+    problemId ? `/studio/problems/${problemId}` : "/studio/problems",
+    apiAdminProblemSchema,
+    send(problemId ? "PUT" : "POST", input),
+  );
+}
+
+export function setStudioProblemPublishedFromApi(
+  problemId: string,
+  published: boolean,
+): Promise<AdminProblem> {
+  return apiRequest(
+    `/studio/problems/${problemId}/${published ? "publish" : "unpublish"}`,
+    apiAdminProblemSchema,
+    send("POST"),
+  );
 }

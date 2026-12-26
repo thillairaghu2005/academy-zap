@@ -61,6 +61,7 @@ async def _seed_problem_and_submission(
                 is_free=True,
                 id=uuid.uuid4(),
                 slug=f"pipeline-{uuid.uuid4().hex[:8]}",
+                published=True,
                 title="Pipeline problem",
                 difficulty="easy",
                 estimated_minutes=5,

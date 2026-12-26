@@ -631,6 +631,30 @@ export const apiBulkResultSchema = z.object({
   skipped: z.array(z.object({ user_id: z.string(), reason: z.string() })),
 });
 
+export const apiAdminProblemSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  published: z.boolean(),
+  title: z.string(),
+  difficulty: z.enum(["easy", "medium", "hard"]),
+  estimated_minutes: z.number(),
+  topics: z.array(z.string()),
+  is_free: z.boolean(),
+  statement: z.string(),
+  constraints: z.array(z.string()),
+  starter_code: z.string(),
+  time_limit_ms: z.number(),
+  memory_limit_kb: z.number(),
+  sample_cases: z.array(
+    z.object({
+      input: z.string(),
+      output: z.string(),
+      explanation: z.string().nullish().transform((value) => value ?? undefined),
+    }),
+  ),
+  hidden_cases: z.array(z.object({ input: z.string(), expected_output: z.string() })),
+});
+
 export const apiSegmentSchema = z.object({
   id: z.string(),
   name: z.string(),

@@ -74,6 +74,9 @@ services:
       POSTGRES_USER: zapsters
       POSTGRES_PASSWORD: zapsters
       POSTGRES_DB: zapsters
+    # For the judge worker on the host (README, "Judging code locally").
+    ports:
+      - "127.0.0.1:${PG_PORT:-5434}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -84,6 +87,8 @@ services:
 
   redis:
     image: redis:7-alpine
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6381}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s

@@ -5,6 +5,7 @@ import type {
   SubmissionAccepted,
 } from "@/lib/contracts/judge";
 import {
+  demoDrafts,
   gradeSubmission,
   MOCK_BOOM_PROBLEM_ID,
   MOCK_PROBLEMS,
@@ -46,7 +47,7 @@ function ensureSeeded() {
 export async function listProblems(): Promise<Problem[]> {
   await delay(jitter(280));
   ensureSeeded();
-  return MOCK_PROBLEMS.map(publicProblem);
+  return MOCK_PROBLEMS.filter((problem) => !demoDrafts.has(problem.id)).map(publicProblem);
 }
 
 /** Server-owned solved projection used by the Judge catalog filter. */
@@ -62,7 +63,7 @@ export async function listSolvedProblemIds(userId: string): Promise<string[]> {
 export async function getProblem(problemId: string): Promise<Problem> {
   await delay(jitter(240));
   const problem = MOCK_PROBLEMS_BY_ID.get(problemId);
-  if (!problem) {
+  if (!problem || demoDrafts.has(problemId)) {
     throw new MockDataError(
       "problem_not_found",
       `Problem ${problemId} was not found.`,
@@ -86,7 +87,7 @@ export async function submit(
       503,
     );
   }
-  if (!MOCK_PROBLEMS_BY_ID.has(submission.problem_id)) {
+  if (!MOCK_PROBLEMS_BY_ID.has(submission.problem_id) || demoDrafts.has(submission.problem_id)) {
     throw new MockDataError("problem_not_found", "Problem was not found.", 404);
   }
 

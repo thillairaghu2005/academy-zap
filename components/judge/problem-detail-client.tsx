@@ -8,7 +8,8 @@ import { History, ShieldQuestion, WandSparkles } from "lucide-react";
 import type { JudgeLanguage, Problem, Verdict } from "@/lib/contracts/judge";
 import { getProblem, getResult, listSubmissions, submit, subscribeToJudgeResult } from "@/lib/data/judge-facade";
 import { JUDGE_LANGUAGE_CONFIG, isJudgeLanguage } from "@/lib/judge-language-config";
-import { DEMO_MODE } from "@/lib/config";
+import { apiErrorMessage } from "@/lib/api/client";
+import { AUTH_MODE, DEMO_MODE } from "@/lib/config";
 import { useSession } from "@/components/providers/session-provider";
 import { IDE, type IDEExecution } from "@/components/ide/IDE";
 import { createIDEFile } from "@/hooks/useFiles";
@@ -20,7 +21,9 @@ import { ErrorState } from "@/components/shared/error-state";
 import { CodeEditorSkeleton, SkeletonLines } from "@/components/shared/skeletons";
 
 const POLL_INTERVAL_MS = 1100;
-const QUEUE_TIMEOUT_S = 15;
+const BACKEND = AUTH_MODE === "backend";
+// Real grading starts one container per hidden case.
+const QUEUE_TIMEOUT_S = BACKEND ? 90 : 15;
 
 function timeAgo(iso: string): string {
   const seconds = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
@@ -119,7 +122,7 @@ export function ProblemDetailClient({
     
     let unsubscribeSse: (() => void) | undefined;
     let cancelled = false;
-    if (!DEMO_MODE) {
+    if (BACKEND) {
       // F-7: ticket exchange (async) before the EventSource opens; polling stays
       // authoritative, SSE is freshness only.
       void subscribeToJudgeResult(submissionId, () => {
@@ -127,7 +130,7 @@ export function ProblemDetailClient({
       }).then((cleanup) => {
         if (cancelled) { cleanup(); return; }
         unsubscribeSse = cleanup;
-      });
+      }).catch(() => { /* polling still delivers the result */ });
     }
     
     return () => {
@@ -157,9 +160,9 @@ export function ProblemDetailClient({
       };
       return { status: result.verdict, passed: result.test_cases_passed, total: result.test_cases_total, runtimeMs: result.runtime_ms, memoryMb: result.memory_kb / 1024, detail: details[result.verdict], result };
     }
-    if (submitMutation.isError || resultQuery.isError) return { status: "runtime_error", detail: "The judge could not finish this attempt" };
+    if (submitMutation.isError || resultQuery.isError) return { status: "runtime_error", detail: apiErrorMessage(submitMutation.error ?? resultQuery.error, "The judge could not finish this attempt") };
     return { status: "idle" };
-  }, [elapsed, judging, resultQuery.data, resultQuery.isError, submitMutation.isError, submitMutation.isPending, timedOut]);
+  }, [elapsed, judging, resultQuery.data, resultQuery.error, resultQuery.isError, submitMutation.error, submitMutation.isError, submitMutation.isPending, timedOut]);
 
   const canSubmit = !submitMutation.isPending && !judging && !problemQuery.isLoading && !problemQuery.isError;
   const handleSubmit = () => {
@@ -174,7 +177,7 @@ export function ProblemDetailClient({
   if (problemQuery.isError || !problemQuery.data) {
     const error = problemQuery.error;
     const is404 = error instanceof Error && "status" in error && (error as { status: number }).status === 404;
-    return <PageContainer>{is404 ? <EmptyState icon={ShieldQuestion} title="Problem not found" description={`No problem exists with the id "${problemId}". It may have been removed or the URL is wrong.`} /> : <ErrorState title="Problem unavailable" message={error instanceof Error ? error.message : "The judge demo data is unavailable."} code="JUDGE_ERR" onRetry={() => problemQuery.refetch()} />}</PageContainer>;
+    return <PageContainer>{is404 ? <EmptyState icon={ShieldQuestion} title="Problem not found" description={`No problem exists with the id "${problemId}". It may have been removed or the URL is wrong.`} /> : <ErrorState title="Problem unavailable" message={error instanceof Error ? error.message : "Could not load this problem."} code="JUDGE_ERR" onRetry={() => problemQuery.refetch()} />}</PageContainer>;
   }
 
   const problem = problemQuery.data;
@@ -184,7 +187,7 @@ export function ProblemDetailClient({
         <IDE initialFiles={ideFiles} storageKey={`ide:judge:${problemId}`} problem={problem} problemTitle={problem.title} resetKey={resetKey} resetContent={problem.starter_code} onActiveContentChange={handleIDEContentChange} onReset={resetCode} execution={ideExecution} primaryAction={{ label: submitMutation.isPending ? "Submitting..." : userId ? "Submit" : "Sign in to submit", onClick: handleSubmit, disabled: !canSubmit }} />
         <div className="flex flex-col gap-6">
           {DEMO_MODE ? <div className="rounded-lg border border-dashed border-border bg-muted/30 px-4 py-3"><p className="flex items-center gap-1.5 text-xs font-semibold text-foreground"><WandSparkles className="size-3.5" />Verdict demo markers</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Markers, in precedence order: <code className="rounded bg-muted px-1">compile_error</code> → compile error · <code className="rounded bg-muted px-1">sleep(</code> → time limit exceeded · <code className="rounded bg-muted px-1">raise </code> → runtime error · <code className="rounded bg-muted px-1">wrong_answer</code> → wrong answer · <code className="rounded bg-muted px-1">queue_hang</code> → queue timeout.</p></div> : null}
-          <SubmissionHistory problemId={problemId} userId={userId ?? "demo-user"} />
+          {userId || !BACKEND ? <SubmissionHistory problemId={problemId} userId={userId ?? "demo-user"} /> : null}
         </div>
       </div>
     </PageContainer>

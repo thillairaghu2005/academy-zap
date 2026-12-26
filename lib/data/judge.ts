@@ -9,17 +9,12 @@ import type {
 import { apiRequest } from "@/lib/api/client";
 import { z } from "zod";
 
-export const API_PREFIX =
-  typeof window === "undefined"
-    ? `${process.env.ZAPSTERS_API_URL ?? "http://127.0.0.1:8000"}/api/v1`
-    : `${process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"}/api/v1`;
-
 export async function listProblems(): Promise<Problem[]> {
   return await apiRequest<Problem[]>("/problems", z.any(), { method: "GET" });
 }
 
 export async function listSolvedProblemIds(_userId: string): Promise<string[]> {
-  return [];
+  return apiRequest("/judge/solved", z.array(z.string()));
 }
 
 export async function getProblem(problemId: string): Promise<Problem> {
@@ -56,11 +51,13 @@ export async function getResult(
 }
 
 export async function listSubmissions(
-  _problemId: string,
+  problemId: string,
   _userId: string,
 ): Promise<JudgeResult[]> {
-// The backend might not have this endpoint implemented yet. We'll return an empty array for now.
-  return [];
+  return apiRequest<JudgeResult[]>(
+    `/judge/submissions?problem_id=${encodeURIComponent(problemId)}`,
+    z.any(),
+  );
 }
 
 export async function getEditorial(problemId: string): Promise<Editorial> {
@@ -85,7 +82,7 @@ export async function subscribeToJudgeResult(
     { method: "POST" },
   );
 
-  const url = `${API_PREFIX}/judge/submissions/${submissionId}/stream?ticket=${encodeURIComponent(ticketResponse.ticket)}`;
+  const url = `/api/backend/judge/submissions/${submissionId}/stream?ticket=${encodeURIComponent(ticketResponse.ticket)}`;
   const es = new EventSource(url);
 
   es.addEventListener("result_ready", () => {

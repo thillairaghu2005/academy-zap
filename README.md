@@ -205,6 +205,22 @@ docker compose up
 
 Open [http://localhost:3000](http://localhost:3000); API docs are at [http://localhost:8000/docs](http://localhost:8000/docs). The frontend uses demo auth by default; run `AUTH_MODE=backend docker compose up` to use the real API (its database starts empty). Ports taken? Set `WEB_PORT` / `API_PORT`. Reset all data with `docker compose down -v`.
 
+### Judging code locally
+
+The compose containers have no Docker access, so they never judge submissions. Run the judge worker on the host (needs Docker and [uv](https://docs.astral.sh/uv/)) beside `AUTH_MODE=backend docker compose up`:
+
+```bash
+docker pull python:3.12-alpine@sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31
+cd backend
+ENV=development SECRET_KEY=dev-only-secret-key-never-use-in-production \
+DATABASE_URL=postgresql+asyncpg://zapsters:zapsters@localhost:5434/zapsters \
+REDIS_URL=redis://localhost:6381/0 \
+JUDGE_SANDBOX_TYPE=docker JUDGE_SANDBOX_WALL_GRACE_SECONDS=15 \
+uv run python -m judge.worker.entrypoint
+```
+
+Never mount the Docker socket into a container. The Docker sandbox is for development only, not a security boundary. If you changed `PG_PORT` or `REDIS_PORT`, use the same ports here.
+
 ### Prerequisites
 
 - **Node.js:** `>= 20.18.0` (LTS recommended)
@@ -289,7 +305,7 @@ The backend infrastructure architecture enforces explicit status transparency be
 | **B2: Content Engine**         | Courses & Lessons         | **Production Live** (Catalog, lesson progress, completion events)             |
 | **B3: Ledger & Integrity**     | Gamification Ledger       | **Production Live** (Append-only SHA-256 chain, Integrity Gate, review queue) |
 | **B4: Progress Context**       | Ranks, Streaks, Leagues   | **Production Live** (Dual XP tracks, Redis projections, Ed25519 credentials)  |
-| **B5: Code Judge**             | Sandbox Execution         | Typed HTTP 501 Stubs (Browser simulation active in frontend)                  |
+| **B5: Code Judge**             | Sandbox Execution         | **Python only** (authoring, queue, grading; gVisor sandbox not yet verified)  |
 | **B6: Virtual Labs**           | Cloud Runtime             | Typed HTTP 501 Stubs (Browser terminal active in frontend)                    |
 | **B7: Assessments**            | Exams & Knowledge Checks  | **Production Live** (MCQ deterministic server grading, telemetry pipeline)    |
 | **B8: Commerce**               | Orders & Billing          | Typed HTTP 501 Stubs (Simulated checkout flow active in frontend)             |

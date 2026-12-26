@@ -1,24 +1,49 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import * as React from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
-import type { Problem } from "@/lib/contracts/judge";
-import { listProblems } from "@/lib/fixtures/services/judge";
+import type { AdminProblem } from "@/lib/contracts/judge";
+import {
+  listStudioProblems,
+  setStudioProblemPublished,
+} from "@/lib/fixtures/services/problem-studio";
 import { useSession } from "@/components/providers/session-provider";
 import { PageContainer } from "@/components/shared/page-container";
 import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
-import { DifficultyBadge } from "@/components/admin/status-badges";
+import { CourseStatusBadge, DifficultyBadge } from "@/components/admin/status-badges";
+import { ProblemEditor } from "@/components/admin/problem-editor";
+import { Button } from "@/components/ui/button";
 
 export function AdminProblemsClient() {
   const { user } = useSession();
 
+  const queryClient = useQueryClient();
+  // "new" is the blank editor, null the table.
+  const [editing, setEditing] = React.useState<AdminProblem | "new" | null>(null);
+
   const problemsQuery = useQuery({
     queryKey: ["admin-problems"],
-    queryFn: () => listProblems(),
+    queryFn: () => listStudioProblems(),
     enabled: Boolean(user),
   });
 
-  const columns: DataTableColumn<Problem>[] = [
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ["admin-problems"] });
+    void queryClient.invalidateQueries({ queryKey: ["judge-problems"] });
+    void queryClient.invalidateQueries({ queryKey: ["judge-problem"] });
+  };
+  const publish = useMutation({
+    mutationFn: (p: AdminProblem) => setStudioProblemPublished(p.id, !p.published),
+    onSuccess: (p) => {
+      toast.success(p.published ? "Published." : "Unpublished.");
+      refresh();
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Please try again."),
+  });
+
+  const columns: DataTableColumn<AdminProblem>[] = [
     {
       key: "title",
       header: "Problem",
@@ -39,6 +64,11 @@ export function AdminProblemsClient() {
       cell: (p) => <DifficultyBadge difficulty={p.difficulty} />,
     },
     {
+      key: "published",
+      header: "Status",
+      cell: (p) => <CourseStatusBadge status={p.published ? "published" : "draft"} />,
+    },
+    {
       key: "topics",
       header: "Topics",
       cell: (p) => (
@@ -48,11 +78,11 @@ export function AdminProblemsClient() {
       ),
     },
     {
-      key: "hidden_test_count",
+      key: "hidden_cases",
       header: "Hidden tests",
       sortable: true,
-      sortValue: (p) => p.hidden_test_count,
-      cell: (p) => <span className="tabular-nums">{p.hidden_test_count}</span>,
+      sortValue: (p) => p.hidden_cases.length,
+      cell: (p) => <span className="tabular-nums">{p.hidden_cases.length}</span>,
     },
     {
       key: "time_limit_ms",
@@ -67,6 +97,19 @@ export function AdminProblemsClient() {
     },
   ];
 
+  if (editing) {
+    return (
+      <ProblemEditor
+        problem={editing === "new" ? undefined : editing}
+        onClose={() => setEditing(null)}
+        onSaved={() => {
+          refresh();
+          setEditing(null);
+        }}
+      />
+    );
+  }
+
   return (
     <PageContainer>
       <div>
@@ -74,7 +117,7 @@ export function AdminProblemsClient() {
           Problems
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Read-only judge catalog.
+          Judge problems. Drafts are hidden from learners.
         </p>
       </div>
 
@@ -105,8 +148,25 @@ export function AdminProblemsClient() {
               match: (p, value) => p.difficulty === value,
             },
           ]}
+          toolbar={<Button onClick={() => setEditing("new")}>New problem</Button>}
+          actions={(p) => (
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" size="sm" aria-label={`Edit ${p.title}`} onClick={() => setEditing(p)}>
+                Edit
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label={`${p.published ? "Unpublish" : "Publish"} ${p.title}`}
+                disabled={publish.isPending}
+                onClick={() => publish.mutate(p)}
+              >
+                {p.published ? "Unpublish" : "Publish"}
+              </Button>
+            </div>
+          )}
           emptyTitle="No problems"
-          emptyDescription="The judge catalog is empty."
+          emptyDescription="Create the first one."
         />
       </div>
     </PageContainer>

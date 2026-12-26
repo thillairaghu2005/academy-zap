@@ -63,6 +63,18 @@ async def submit(
     return await SubmissionService(session, redis).submit(submission, user=_current_user)
 
 
+@router.get("/submissions", response_model=list[JudgeResult])
+async def list_results(
+    problem_id: uuid.UUID, _current_user: CurrentUser, session: DbSession
+) -> list[JudgeResult]:
+    return await SubmissionService(session).list_results(problem_id, user=_current_user)
+
+
+@router.get("/solved", response_model=list[uuid.UUID])
+async def solved(_current_user: CurrentUser, session: DbSession) -> list[uuid.UUID]:
+    return await SubmissionService(session).solved_problem_ids(user=_current_user)
+
+
 @router.get("/submissions/{submission_id}", response_model=JudgeResult)
 async def get_result(
     submission_id: uuid.UUID,

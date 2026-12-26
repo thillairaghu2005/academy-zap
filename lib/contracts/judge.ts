@@ -108,6 +108,33 @@ export interface Problem {
   expected_solution?: string;
 }
 
+/** Grading case. Staff only: learners get a count, never the content. */
+export interface HiddenCase {
+  input: string;
+  expected_output: string;
+}
+
+export interface ProblemInput {
+  title: string;
+  difficulty: ProblemDifficulty;
+  estimated_minutes: number;
+  topics: string[];
+  is_free: boolean;
+  statement: string;
+  constraints: string[];
+  starter_code: string;
+  time_limit_ms: number;
+  memory_limit_kb: number;
+  sample_cases: SampleCase[];
+  hidden_cases: HiddenCase[];
+}
+
+export interface AdminProblem extends ProblemInput {
+  id: string;
+  slug: string;
+  published: boolean;
+}
+
 export interface Editorial {
   problem_id: string;
   markdown_content: string;
