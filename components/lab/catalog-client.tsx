@@ -13,7 +13,6 @@ import {
   Monitor,
   Search,
   ShieldCheck,
-  X,
 } from "lucide-react";
 
 import type { Lab, LabDifficulty } from "@/lib/contracts/lab";
@@ -100,12 +99,12 @@ function LabCard({
     >
       <Card className="relative flex h-full flex-col overflow-hidden border border-border bg-card transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-border-strong group-hover:shadow-md">
         {/* Accreditation header */}
-        <div className="bg-surface-1/60 px-4 py-2 flex items-center justify-between">
-          <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-            Interactive Cloud Sandbox
+        <div className="bg-surface-1 px-4 py-2.5 flex items-center justify-between">
+          <span className="text-xs font-medium text-foreground flex items-center gap-1.5">
+            Interactive cloud sandbox
           </span>
-          <span className="text-[10px] text-muted-foreground font-mono">
-            TTL: ~{lab.estimated_minutes}m
+          <span className="text-xs tabular-nums text-muted-foreground">
+            ~{lab.estimated_minutes}m
           </span>
         </div>
 
@@ -120,7 +119,7 @@ function LabCard({
               </h3>
               <span
                 className={cn(
-                  "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase font-mono tracking-wide",
+                  "shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium",
                   diff.className,
                 )}
               >
@@ -251,25 +250,17 @@ export function LabCatalogClient({ initialData }: { initialData?: Lab[] }) {
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             name="q"
             aria-label="Search labs"
             placeholder="Search labs by title, topic, or category…"
             value={query}
             onChange={(e) => applyQuery(e.target.value)}
-            className="pl-9 pr-9"
+            onClear={() => applyQuery("")}
+            clearLabel="Clear search"
+            className="pl-9"
           />
-          {query ? (
-              <button
-                type="button"
-                onClick={() => applyQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Clear search"
-            >
-              <X className="size-4" />
-            </button>
-          ) : null}
         </div>
 
         <Select

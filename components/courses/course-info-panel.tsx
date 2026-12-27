@@ -39,7 +39,7 @@ export function CourseInfoPanel({
   return (
     <div className="space-y-8 animate-in fade-in-50 duration-200">
       {/* Course Hero & Executive Summary Card */}
-      <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
+      <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-6 shadow-xs">
         {/* Top Badges */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold bg-secondary text-foreground border border-border">
@@ -112,7 +112,7 @@ export function CourseInfoPanel({
       </div>
 
       {/* Learning Objectives Grid */}
-      <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
+      <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
         <div className="flex items-center gap-2">
           <CheckCircle2 className="size-5 text-foreground" />
           <h3 className="font-display text-lg font-bold text-foreground">
@@ -138,7 +138,7 @@ export function CourseInfoPanel({
       </div>
 
       {/* Skills Validated Matrix */}
-      <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
+      <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-5 text-foreground" />
           <h3 className="font-display text-lg font-bold text-foreground">
@@ -160,7 +160,7 @@ export function CourseInfoPanel({
       {/* Target Audience & Prerequisites */}
       <div className="grid md:grid-cols-2 gap-6">
         {/* Target Audience */}
-        <div className="rounded-2xl border border-border bg-card p-6 space-y-3 shadow-xs">
+        <div className="rounded-xl border border-border bg-card p-6 space-y-3 shadow-xs">
           <div className="flex items-center gap-2">
             <Users className="size-4 text-foreground" />
             <h3 className="font-display text-base font-bold text-foreground">
@@ -178,7 +178,7 @@ export function CourseInfoPanel({
         </div>
 
         {/* Prerequisites */}
-        <div className="rounded-2xl border border-border bg-card p-6 space-y-3 shadow-xs">
+        <div className="rounded-xl border border-border bg-card p-6 space-y-3 shadow-xs">
           <div className="flex items-center gap-2">
             <Lightbulb className="size-4 text-foreground" />
             <h3 className="font-display text-base font-bold text-foreground">
@@ -197,7 +197,7 @@ export function CourseInfoPanel({
       </div>
 
       {/* Syllabus Breakdown */}
-      <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
+      <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BookOpen className="size-5 text-foreground" />
@@ -273,7 +273,7 @@ export function CourseInfoPanel({
       </div>
 
       {/* Instructor Profile */}
-      <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
+      <div className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-4 shadow-xs">
         <h3 className="font-display text-lg font-bold text-foreground">
           Course Instructor
         </h3>

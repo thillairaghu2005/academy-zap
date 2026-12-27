@@ -52,7 +52,7 @@ import {
 
 function PlayerSkeleton() {
   return (
-    <div className="flex aspect-video w-full items-center justify-center rounded-2xl border border-border bg-secondary/30">
+    <div className="flex aspect-video w-full items-center justify-center rounded-xl border border-border bg-secondary/30">
       <LoaderCircle className="size-6 animate-spin text-muted-foreground" />
     </div>
   );
@@ -729,7 +729,7 @@ export function PlayerClient({ course }: { course: Course }) {
 
                   {activeTab === "resources" && (
                     <div className="space-y-6">
-                      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+                      <div className="rounded-xl border border-border bg-card p-6 shadow-sm space-y-4">
                         <div className="flex items-center gap-2 text-foreground font-bold text-base">
                           <Download className="size-5 text-foreground" />
                           <h3>Course Resources, Whitepapers & Cheatsheets</h3>

@@ -283,7 +283,7 @@ export function ProblemListClient() {
         <h1 className="font-display text-h1 text-foreground mb-2">
           Ready to level up, {user?.display_name?.split(' ')[0] || "Student"}?
         </h1>
-        <p className="text-base text-muted-foreground font-medium">
+        <p className="text-base text-muted-foreground">
           Your next breakthrough is just one problem away.
         </p>
       </header>
@@ -335,17 +335,17 @@ export function ProblemListClient() {
         <div className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-4 px-2">
           <div className="flex items-center gap-2.5">
             <CheckCircle2 className="size-5 text-muted-foreground" />
-            <span className="font-semibold text-foreground text-base">{solvedCount}</span>
+            <span className="font-semibold tabular-nums text-foreground text-base">{solvedCount}</span>
             <span className="text-sm font-medium text-muted-foreground">Solved</span>
           </div>
           <div className="flex items-center gap-2.5">
             <Flame className="size-5 text-muted-foreground" />
-            <span className="font-semibold text-foreground text-base">{streak} days</span>
+            <span className="font-semibold tabular-nums text-foreground text-base">{streak} days</span>
             <span className="text-sm font-medium text-muted-foreground">Streak</span>
           </div>
           <div className="flex items-center gap-2.5">
             <Trophy className="size-5 text-muted-foreground" aria-hidden="true" />
-            <span className="font-semibold text-foreground text-base">{formatNumber(totalXp)}</span>
+            <span className="font-semibold tabular-nums text-foreground text-base">{formatNumber(totalXp)}</span>
             <span className="text-sm font-medium text-muted-foreground">XP</span>
           </div>
         </div>
@@ -375,12 +375,15 @@ export function ProblemListClient() {
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3 w-full max-w-3xl">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-5 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                onClear={() => setSearch("")}
+                clearLabel="Clear problem search"
                 placeholder="Search problems, topics..."
-                className="pl-11 h-12 rounded-xl border-border bg-card shadow-sm focus-visible:ring-primary text-[15px]"
+                aria-label="Search coding problems"
+                className="pl-11 h-12 rounded-xl border-border bg-card shadow-sm text-[15px]"
               />
             </div>
             <Button

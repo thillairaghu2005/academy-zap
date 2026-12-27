@@ -78,7 +78,7 @@ export function SkillBuildArticleBody({ lesson, course }: { lesson: CourseLesson
   const body = content.body || lesson.preview_body?.trim();
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-xs space-y-6">
+    <div className="rounded-xl border border-border bg-card p-6 sm:p-10 shadow-xs space-y-6">
       {/* Lesson Header */}
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
@@ -236,7 +236,7 @@ export function SkillBuildLabSandbox({
       </div>
 
       {/* Lab Overview Card */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+      <div className="rounded-xl border border-border bg-card p-6 shadow-sm space-y-4">
         <div>
           <Badge variant="outline" className="text-[10px] uppercase border-border bg-secondary text-foreground mb-2">
             Hands-on Lab Exercise
@@ -440,7 +440,7 @@ export function SkillBuildKnowledgeCheck({
   return (
     <div className="space-y-6">
       {/* Assessment Header Card */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+      <div className="rounded-xl border border-border bg-card p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {isFinal ? <Award className="size-7 text-primary shrink-0" aria-hidden="true" /> : <Lightbulb className="size-7 text-primary shrink-0" aria-hidden="true" />}
@@ -497,7 +497,7 @@ export function SkillBuildKnowledgeCheck({
           const isCorrect = selected === q.correctIndex;
 
           return (
-            <div key={q.id} className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+            <div key={q.id} className="rounded-xl border border-border bg-card p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span className="font-semibold text-primary uppercase tracking-wider">
                   Question {qIndex + 1} of {questions.length} · {q.domain}
@@ -603,7 +603,7 @@ export function SkillBuildKnowledgeCheck({
       </div>
 
       {/* Assessment Action Strip */}
-      <div className="p-5 rounded-2xl border border-border bg-card flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div className="p-5 rounded-xl border border-border bg-card flex flex-wrap items-center justify-between gap-4 shadow-sm">
         <div>
           {revealed ? (
             <div className="space-y-0.5">

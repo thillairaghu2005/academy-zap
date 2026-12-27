@@ -78,7 +78,7 @@ export function FeaturedCourseCard({ course, visualClass, index: _index }: Featu
           <span className="text-[11px] text-muted-foreground">Self-paced</span>
         </div>
         <div className="inline-flex items-center gap-1 text-xs font-semibold text-foreground transition-colors">
-          <span>View Course</span>
+          <span className="group-hover:underline underline-offset-4">View course</span>
           <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
         </div>
       </div>

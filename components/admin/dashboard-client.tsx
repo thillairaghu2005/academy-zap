@@ -137,7 +137,7 @@ export function AdminDashboardClient() {
                           {entry.detail}
                         </p>
                       </div>
-                        <span className="shrink-0 font-mono text-caption text-muted-foreground/60">
+                        <span className="shrink-0 tabular-nums text-caption text-muted-foreground">
                         {formatDate(entry.created_at)}
                       </span>
                     </li>

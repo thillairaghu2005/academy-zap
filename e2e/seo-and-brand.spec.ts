@@ -91,3 +91,17 @@ for (const [width, height] of [
     });
   }
 }
+
+test("interactive micro-interactions: clearable search and login validation feedback", async ({ page }) => {
+  await page.goto("/courses");
+  const search = page.getByRole("textbox", { name: "Search courses", exact: true });
+  await search.fill("Cloud");
+  const clearBtn = page.getByRole("button", { name: "Clear search input" });
+  await expect(clearBtn).toBeVisible();
+  await clearBtn.click();
+  await expect(search).toHaveValue("");
+
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+});

@@ -24,7 +24,7 @@ export function DigitalBadgeMedallion({
   credentialId: _credentialId,
   issuer = "Zapsters Academy",
   className,
-  showShadow = false,
+  showShadow: _showShadow = false,
 }: DigitalBadgeMedallionProps) {
   const uniqueId = React.useId().replace(/:/g, "_");
   const topCurveId = `topCurve_${uniqueId}`;
@@ -50,10 +50,7 @@ export function DigitalBadgeMedallion({
     >
       <svg
         viewBox="0 0 220 250"
-        className={cn(
-          "h-full w-full",
-          showShadow && "drop-shadow-sm",
-        )}
+        className="h-full w-full"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>

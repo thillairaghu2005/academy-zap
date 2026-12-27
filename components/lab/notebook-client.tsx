@@ -107,8 +107,8 @@ function CellOutput({ state }: { state: CellExecutionState | undefined }) {
           <p className="px-4 py-3 text-xs text-muted-foreground">No output.</p>
         )}
         <div className="flex items-center gap-3 border-t border-white/10 px-4 py-1.5 text-[11px] text-zinc-400">
-          <span className="flex items-center gap-1 font-medium text-emerald-400">
-            <CheckCircle2 className="size-3 text-emerald-400" aria-hidden="true" /> exit 0
+          <span className="flex items-center gap-1 font-medium text-zinc-200">
+            <CheckCircle2 className="size-3 text-zinc-200" aria-hidden="true" /> exit 0
           </span>
           {typeof state.runtime_ms === "number" ? <span>{formatRuntime(state.runtime_ms)}</span> : null}
           {typeof state.memory_kb === "number" ? <span>{formatBytes(state.memory_kb)}</span> : null}
@@ -129,7 +129,7 @@ function CellOutput({ state }: { state: CellExecutionState | undefined }) {
           <p className="px-4 py-3 text-xs text-muted-foreground">The program exited with a non-zero code.</p>
         )}
         <div className="flex items-center gap-3 border-t border-white/10 px-4 py-1.5 text-[11px] text-zinc-400">
-          <span className="font-medium text-rose-400">exit {state.exit_code ?? "?"}</span>
+          <span className="font-medium text-zinc-200">exit {state.exit_code ?? "?"}</span>
           {typeof state.runtime_ms === "number" ? <span>{formatRuntime(state.runtime_ms)}</span> : null}
         </div>
       </div>

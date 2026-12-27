@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { m as motion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import {
   Cpu,
   Lock,
@@ -20,6 +20,7 @@ import {
  * a component-body change; the chrome stays.
  */
 export function GuacamoleStub({ sessionId }: { sessionId: string }) {
+  const reducedMotion = useReducedMotion() ?? false;
   const [phase, setPhase] = React.useState<"connecting" | "desktop">(
     "connecting",
   );
@@ -34,7 +35,7 @@ export function GuacamoleStub({ sessionId }: { sessionId: string }) {
       {/* Connection bar */}
       <div className="flex items-center justify-between border-b border-white/5 bg-zinc-900 px-3 py-1.5 text-caption text-zinc-400">
         <span className="flex items-center gap-1.5">
-          <Signal className="size-3 text-rose-400" />
+          <Signal className="size-3 text-primary" />
           guacamole · rdp-over-ws
         </span>
         <span className="flex items-center gap-1.5 font-mono">
@@ -46,10 +47,10 @@ export function GuacamoleStub({ sessionId }: { sessionId: string }) {
       {phase === "connecting" ? (
         <div className="flex h-[calc(100%-29px)] flex-col items-center justify-center gap-3">
           <motion.div
-            animate={{ scale: [1, 1.08, 1] }}
-            transition={{ duration: 1.4, repeat: Infinity }}
+            animate={reducedMotion ? undefined : { scale: [1, 1.06, 1] }}
+            transition={reducedMotion ? undefined : { duration: 1.4, repeat: Infinity }}
           >
-            <Monitor className="size-10 text-rose-400" />
+            <Monitor className="size-10 text-primary" />
           </motion.div>
           <div className="flex items-center gap-2 text-sm text-zinc-300">
             Connecting via Guacamole…
@@ -80,16 +81,16 @@ export function GuacamoleStub({ sessionId }: { sessionId: string }) {
                 <span className="text-xs text-zinc-100">
                   SIEM · alert queue
                 </span>
-                <span className="rounded-full border border-rose-400/30 bg-rose-500/15 px-2 py-0.5 text-caption font-semibold text-rose-300">
-                  3 CRITICAL
+                <span className="rounded-full border border-primary/40 bg-primary/15 px-2 py-0.5 text-caption font-semibold text-primary-foreground">
+                  3 critical
                 </span>
               </div>
               <div className="grid flex-1 grid-cols-2 gap-2">
                 {[
-                  { label: "Auth failures", value: "1,204", tone: "text-rose-400" },
+                  { label: "Auth failures", value: "1,204", tone: "text-zinc-100" },
                   { label: "Egress attempts", value: "37", tone: "text-zinc-100" },
                   { label: "Active sessions", value: "12", tone: "text-zinc-100" },
-                  { label: "Flagged hosts", value: "2", tone: "text-rose-400" },
+                  { label: "Flagged hosts", value: "2", tone: "text-zinc-100" },
                 ].map((s) => (
                   <div
                     key={s.label}

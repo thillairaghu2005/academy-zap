@@ -56,6 +56,7 @@ export function RegisterForm({ next, plan }: { next?: string; plan?: string }) {
   const router = useRouter();
   const { register, session, isLoading } = useSession();
   const [pending, setPending] = React.useState(false);
+  const [shakeCount, setShakeCount] = React.useState(0);
   const normalizedPlan = plan === "pro" || plan === "teams" ? plan : undefined;
   // A valid `next` returns the learner to their intended surface; a selected
   // paid plan routes to billing; otherwise a confirmation step precedes the dashboard.
@@ -79,6 +80,7 @@ export function RegisterForm({ next, plan }: { next?: string; plan?: string }) {
       trackConversion("signup_success", next ? "register_next" : "register_direct");
       router.push(destination);
     } catch (err) {
+      setShakeCount((c) => c + 1);
       form.setError("email", {
         message: err instanceof Error ? err.message : "Sign up failed. Please try again later.",
       });
@@ -98,19 +100,25 @@ export function RegisterForm({ next, plan }: { next?: string; plan?: string }) {
   const strengthLabel = strength <= 1 ? "Weak" : strength === 2 ? "Fair" : strength === 3 ? "Good" : "Strong";
 
   return (
-    <Card className="w-full max-w-md border-border bg-card shadow-sm">
+    <Card
+      key={shakeCount > 0 ? `shake-${shakeCount}` : "idle"}
+      className={cn(
+        "w-full max-w-md border-border bg-card shadow-sm",
+        shakeCount > 0 && "animate-error-shake",
+      )}
+    >
       <CardHeader className="items-center gap-2 pb-6 pt-8 text-center">
         <Logo size="lg" linkTo={null} />
-        <CardTitle as="h1" className="mt-2 text-xl">Join the climb</CardTitle>
+        <CardTitle as="h1" className="mt-2 text-xl">Create your account</CardTitle>
           <CardDescription>
             {normalizedPlan
               ? `Create your account to continue with the ${normalizedPlan === "pro" ? "Pro" : "Teams"} plan.`
-              : "Start with a guided path, then make your progress visible through practice."}
+              : "Start with a structured learning path, then prove your skill through hands-on practice."}
           </CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit, () => setShakeCount((c) => c + 1))} className="flex flex-col gap-4">
             <div className="grid gap-2 sm:grid-cols-2">
               <Button type="button" variant="outline" disabled>
                 <Globe2 /> Google sign-in (coming soon)
@@ -147,7 +155,7 @@ export function RegisterForm({ next, plan }: { next?: string; plan?: string }) {
                   <FormControl>
                     <Input
                       type="email"
-                      placeholder="you@zapsters.dev"
+                      placeholder="you@example.com"
                       autoComplete="email"
                       className="h-10"
                       {...field}
@@ -210,7 +218,7 @@ export function RegisterForm({ next, plan }: { next?: string; plan?: string }) {
                 </FormItem>
               )}
             />
-            <Button type="submit" variant="gradient" className="mt-1 h-10 w-full" disabled={pending}>
+            <Button type="submit" variant="default" className="mt-1 h-10 w-full" disabled={pending}>
               {pending && <LoaderCircle className="animate-spin" />}
               {pending ? "Creating account…" : "Create account"}
             </Button>

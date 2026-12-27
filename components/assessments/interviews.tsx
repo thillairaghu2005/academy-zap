@@ -41,9 +41,9 @@ export function Interviews() {
     <PageContainer className="pt-8 sm:pt-10">
       <div className="mb-10 max-w-2xl">
         <div className="flex items-center gap-2 mb-3">
-          <span className="flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground">
             <Users className="size-3.5" aria-hidden="true" />
-            1-on-1 Sessions
+            1-on-1 sessions
           </span>
         </div>
         <h1 className="font-display text-h1">
@@ -54,7 +54,7 @@ export function Interviews() {
         </p>
       </div>
 
-      <div className="mb-12 rounded-2xl border border-border bg-surface-1 p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="mb-12 rounded-xl border border-border bg-surface-1 p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="max-w-xl">
           <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
             <CalendarClock className="size-3.5" aria-hidden="true" />

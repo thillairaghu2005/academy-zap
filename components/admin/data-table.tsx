@@ -8,7 +8,6 @@ import {
   ChevronDown,
   ChevronRight,
   Search,
-  X,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -188,25 +187,17 @@ export function DataTable<T>({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           {searchable ? (
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 name="search"
                 placeholder={searchPlaceholder}
                 value={query}
                 onChange={(e) => setQueryAndReset(e.target.value)}
-                className="pl-9 pr-9"
+                onClear={() => setQueryAndReset("")}
+                clearLabel="Clear search"
+                className="pl-9"
                 aria-label={searchPlaceholder}
               />
-              {query ? (
-                <button
-                  type="button"
-                  onClick={() => setQueryAndReset("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label="Clear search"
-                >
-                  <X className="size-4" aria-hidden="true" />
-                </button>
-              ) : null}
             </div>
           ) : null}
 
@@ -280,7 +271,7 @@ export function DataTable<T>({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-border bg-muted/40 text-caption uppercase tracking-widest text-muted-foreground/70">
+                <tr className="border-b border-border bg-surface-2 text-xs font-medium text-muted-foreground">
                   {expandable ? <th className="w-9 px-2" /> : null}
                   {columns.map((column) => (
                     <th

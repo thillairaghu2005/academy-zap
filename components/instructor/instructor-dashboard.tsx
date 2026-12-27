@@ -98,8 +98,8 @@ export function InstructorDashboard() {
     <PageContainer className="space-y-8 py-6 sm:py-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            Faculty Workspace
+          <p className="text-xs font-medium text-muted-foreground">
+            Faculty workspace
           </p>
           <h1 className="mt-1 font-display text-h1">Instructor Portal</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -125,7 +125,7 @@ export function InstructorDashboard() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="flex flex-col gap-2 p-5">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Courses</span>
+            <span className="text-xs font-medium">Courses</span>
             <BookOpen className="size-4" />
           </div>
           <p className="font-display text-2xl font-semibold tabular-nums">
@@ -138,7 +138,7 @@ export function InstructorDashboard() {
 
         <Card className="flex flex-col gap-2 p-5">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Learners</span>
+            <span className="text-xs font-medium">Total learners</span>
             <Users className="size-4" />
           </div>
           <p className="font-display text-2xl font-semibold tabular-nums">
@@ -149,7 +149,7 @@ export function InstructorDashboard() {
 
         <Card className="flex flex-col gap-2 p-5">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Average Rating</span>
+            <span className="text-xs font-medium">Average rating</span>
             <Star className="size-4" />
           </div>
           <p className="font-display text-2xl font-semibold tabular-nums">{avgRating}</p>

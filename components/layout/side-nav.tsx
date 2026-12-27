@@ -80,7 +80,7 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="flex flex-col gap-1">
       {sideNavGroups.map((group) => (
         <div key={group.label}>
-            <p className="px-3 pb-1.5 pt-5 text-caption font-semibold uppercase tracking-widest text-muted-foreground/60">
+          <p className="px-3 pb-1.5 pt-5 text-xs font-medium text-muted-foreground">
             {group.label}
           </p>
           {group.items.map((item) => {
@@ -118,7 +118,7 @@ export function SideNav() {
   }
 
   return (
-    <aside className="frosted-heavy sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r border-border/70 px-3 py-5 lg:flex">
+    <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-background px-3 py-5 lg:flex">
       <div className="mb-2 rounded-lg border border-border bg-surface-2 px-3 py-2.5 text-xs text-muted-foreground">
         <span className="font-medium text-foreground">Your workspace</span>
         <span className="mt-0.5 block">Learn, practice, and track progress.</span>
@@ -243,7 +243,7 @@ export function MobileNav({ variant = "top" }: { variant?: "top" | "bottom" }) {
                 </div>
               </div>
             ) : (
-              <Button asChild variant="gradient" size="sm" className="w-full">
+              <Button asChild variant="default" size="sm" className="w-full">
                 <Link href="/login" onClick={() => setOpen(false)}>
                   Sign in
                 </Link>

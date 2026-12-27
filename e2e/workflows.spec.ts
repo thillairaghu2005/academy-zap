@@ -36,9 +36,14 @@ async function dismissDialogs(page: Page) {
   if (await skipTour.isVisible({ timeout: 500 }).catch(() => false)) {
     await skipTour.click().catch(() => {});
   }
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  if (await skip.isVisible({ timeout: 2000 }).catch(() => false)) {
+    await skip.click().catch(() => {});
+  }
   const dialog = page.getByRole("dialog");
   if (await dialog.isVisible({ timeout: 500 }).catch(() => false)) {
     await page.keyboard.press("Escape").catch(() => {});
+    await dialog.waitFor({ state: "hidden", timeout: 2000 }).catch(() => {});
   }
 }
 
@@ -104,8 +109,8 @@ test("demo auth persists sessions and supports registration and logout", async (
   await expect(page).toHaveURL(/\/dashboard/);
 
   await page.reload();
-  await dismissCookieBanner(page);
   await dismissDialogs(page);
+  await dismissCookieBanner(page);
   await expect(page.getByRole("heading", { name: /Welcome back/ })).toBeVisible({ timeout: 10_000 });
 
   await page.getByRole("button", { name: "Account menu" }).click();

@@ -50,7 +50,7 @@ export function AuthPromptDialog({
         </DialogHeader>
 
         <div className="mt-2 flex flex-col gap-3">
-          <Button variant="gradient" asChild className="w-full">
+          <Button variant="default" asChild className="w-full">
             <Link href={`/register${nextParam}`}>
               <UserPlus className="size-4" />
               Create a free account

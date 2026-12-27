@@ -303,19 +303,19 @@ export function CourseDetailClient({
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start">
         <div className="flex flex-col gap-6">
           {/* Zapsters Enterprise Hero Banner (Minimalist AWS Skill Builder & IBM SkillsBuild style) */}
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-8 shadow-xs">
+          <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 sm:p-8 shadow-xs">
             <div className="relative z-10 flex flex-col gap-4">
               {/* Partner Badges */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex w-fit max-w-full basis-full flex-wrap items-center gap-1.5 rounded-md bg-secondary border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground font-mono break-words sm:basis-auto">
+                <span className="inline-flex w-fit max-w-full basis-full flex-wrap items-center gap-1.5 rounded-md bg-secondary border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground tabular-nums break-words sm:basis-auto">
                   <ShieldCheck className="size-3.5 text-foreground" />
                   {meta.courseCode} · Enterprise Standard
                 </span>
-                <Badge variant="outline" className="uppercase tracking-wider text-[11px]">
+                <Badge variant="outline" className="text-[11px]">
                   {course.category}
                 </Badge>
-                <Badge variant="outline" className="uppercase tracking-wider text-[11px]">
-                  {course.level} Level
+                <Badge variant="outline" className="text-[11px] capitalize">
+                  {course.level} level
                 </Badge>
                 <span className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground sm:ml-auto">
                   <Globe className="size-3" />
@@ -436,7 +436,7 @@ export function CourseDetailClient({
               </section>
 
               {/* What you will learn */}
-              <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+              <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
                   <Compass className="size-5 text-foreground" />
                   <h3 className="font-display text-lg font-bold text-foreground">
@@ -715,7 +715,7 @@ export function CourseDetailClient({
 
         {/* Sticky Enterprise Enrollment Box (Right Column) */}
         <div className="static lg:sticky lg:top-24 z-20 self-start">
-          <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-6 shadow-md">
+          <div className="flex flex-col gap-6 rounded-xl border border-border bg-card p-6 shadow-md">
             {/* Enrollment progress banner if already enrolled */}
             {enrollment ? (
               <div className="rounded-xl bg-surface-1 p-4 border border-border">

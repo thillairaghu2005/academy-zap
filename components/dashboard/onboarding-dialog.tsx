@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AnimatePresence, m as motion } from "framer-motion";
+import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, Clock3, Compass, GraduationCap, Sparkles, Users } from "lucide-react";
 
 import { getProfile } from "@/lib/data/demo/profile";
@@ -30,6 +30,7 @@ const ROLES: Array<{ value: Role; label: string; description: string; icon: type
 const HOURS = [2, 5, 8, 12];
 
 export function OnboardingDialog() {
+  const reducedMotion = useReducedMotion() ?? false;
   const { user } = useSession();
   const [step, setStep] = React.useState(0);
   const [dismissed, setDismissed] = React.useState(false);
@@ -68,15 +69,15 @@ export function OnboardingDialog() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={step}
-          initial={{ opacity: 0, x: 24 }}
+          initial={reducedMotion ? false : { opacity: 0, x: 16 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -24 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
+          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
+          transition={reducedMotion ? { duration: 0 } : { duration: 0.2, ease: "easeOut" }}
         >
       {step === 0 ? <fieldset className="grid gap-2"><legend className="mb-2 text-sm font-semibold">What would make the next month feel useful?</legend>{GOALS.map((goal) => <button key={goal} type="button" onClick={() => update("goal", goal)} aria-pressed={draft.goal === goal} className={cn("flex items-center justify-between rounded-xl border px-4 py-3.5 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", draft.goal === goal ? "border-primary bg-primary/10 font-semibold text-primary" : "border-border hover:bg-primary/5")}>{goal}{draft.goal === goal ? <Check className="size-4" /> : null}</button>)}</fieldset> : null}
       {step === 1 ? <fieldset className="grid gap-2"><legend className="mb-2 text-sm font-semibold">Where are you starting?</legend>{(["beginner", "intermediate", "advanced"] as ExperienceLevel[]).map((level) => <button key={level} type="button" onClick={() => update("level", level)} aria-pressed={draft.level === level} className={cn("rounded-xl border px-4 py-4 text-left capitalize outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", draft.level === level ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-primary/5")}><span className="font-semibold">{level}</span><span className="mt-1 block text-xs text-muted-foreground">{level === "beginner" ? "I am building the fundamentals." : level === "intermediate" ? "I know the basics and want depth." : "I want advanced patterns and challenge."}</span></button>)}</fieldset> : null}
       {step === 2 ? <fieldset className="grid gap-4"><legend className="text-sm font-semibold">How much time can you protect each week?</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{HOURS.map((hours) => <button key={hours} type="button" onClick={() => update("weeklyHours", hours)} aria-pressed={draft.weeklyHours === hours} className={cn("grid place-items-center rounded-xl border px-3 py-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", draft.weeklyHours === hours ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-primary/5")}><Clock3 className="mb-2 size-5" /><span className="font-semibold">{hours}h</span><span className="mt-1 text-[11px] text-muted-foreground">per week</span></button>)}</div><div className="grid gap-2"><p className="text-sm font-semibold">What is your role?</p>{ROLES.map((role) => { const Icon = role.icon; return <button key={role.value} type="button" onClick={() => update("role", role.value)} aria-pressed={draft.role === role.value} className={cn("flex items-center gap-3 rounded-xl border px-3 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", draft.role === role.value ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-primary/5")}><Icon className="size-4" /><span><span className="block text-sm font-semibold">{role.label}</span><span className="block text-xs text-muted-foreground">{role.description}</span></span></button>; })}</div></fieldset> : null}
-      {step === 3 ? <div className="grid gap-5"><div className="rounded-2xl border border-primary/20 bg-primary/5 p-5"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Your recommended path</p><h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.04em]">{draft.goal}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">A {draft.level} path for a {ROLES.find((role) => role.value === draft.role)?.label.toLowerCase()} with {draft.weeklyHours} focused hours each week.</p></div><div className="grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-border p-3"><Compass className="size-4 text-primary" /><p className="mt-3 text-sm font-semibold">Learn</p><p className="mt-1 text-xs text-muted-foreground">A focused lesson shelf</p></div><div className="rounded-xl border border-border p-3"><Check className="size-4 text-primary" /><p className="mt-3 text-sm font-semibold">Practice</p><p className="mt-1 text-xs text-muted-foreground">Judge and lab prompts</p></div><div className="rounded-xl border border-border p-3"><Sparkles className="size-4 text-primary" /><p className="mt-3 text-sm font-semibold">Climb</p><p className="mt-1 text-xs text-muted-foreground">XP, streak, and rank</p></div></div></div> : null}
+      {step === 3 ? <div className="grid gap-5"><div className="rounded-xl border border-primary/20 bg-primary/5 p-5"><p className="text-xs font-medium text-primary">Your recommended path</p><h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.04em]">{draft.goal}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">A {draft.level} path for a {ROLES.find((role) => role.value === draft.role)?.label.toLowerCase()} with {draft.weeklyHours} focused hours each week.</p></div><div className="grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-border p-3"><Compass className="size-4 text-primary" /><p className="mt-3 text-sm font-semibold">Learn</p><p className="mt-1 text-xs text-muted-foreground">Structured lessons &amp; paths</p></div><div className="rounded-xl border border-border p-3"><Check className="size-4 text-primary" /><p className="mt-3 text-sm font-semibold">Build</p><p className="mt-1 text-xs text-muted-foreground">Labs &amp; code judge practice</p></div><div className="rounded-xl border border-border p-3"><Sparkles className="size-4 text-primary" /><p className="mt-3 text-sm font-semibold">Prove</p><p className="mt-1 text-xs text-muted-foreground">Verified skills &amp; credentials</p></div></div></div> : null}
         </motion.div>
       </AnimatePresence>
     </div>

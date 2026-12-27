@@ -29,7 +29,7 @@ export function CourseStatusBadge({ status }: { status: ContentStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-caption font-semibold uppercase tracking-wide",
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-caption font-medium",
          COURSE_STATUS_STYLES[status],
       )}
     >
@@ -42,7 +42,7 @@ export function OrderStatusBadge({ status }: { status: Order["status"] }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-caption font-semibold uppercase tracking-wide",
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-caption font-medium capitalize",
          ORDER_STATUS_STYLES[status],
       )}
     >
@@ -71,7 +71,7 @@ export function RoleBadge({ role }: { role: SessionUser["role"] }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border border-border bg-secondary px-2 py-0.5 text-caption uppercase tracking-wide",
+        "inline-flex items-center rounded-full border border-border bg-secondary px-2.5 py-0.5 text-caption",
         elevated ? "font-semibold text-foreground" : "font-medium text-muted-foreground",
       )}
     >
@@ -88,7 +88,7 @@ export function DifficultyBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-caption font-semibold uppercase tracking-wide",
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-caption font-medium capitalize",
          DIFFICULTY_STYLES[difficulty] ?? "border-border bg-secondary text-muted-foreground",
       )}
     >

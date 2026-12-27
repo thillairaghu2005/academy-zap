@@ -173,10 +173,12 @@ export function LearningPaths() {
         </div>
 
         <div className="relative w-full md:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onClear={() => setSearchQuery("")}
+            clearLabel="Clear learning path search"
             placeholder="Search paths, roles, or skills…"
             aria-label="Search learning paths"
             className="h-9 rounded-lg bg-card pl-9 text-xs"

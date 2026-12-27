@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ConfettiBurst } from "@/components/motion/confetti-burst";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -42,9 +43,9 @@ export function CertificateDialog({
 
   const shareCertificate = () => {
     announce("Certificate share copied");
-    const shareText = `I completed "${course.title}" on Zapsters — ${credentialId}`;
+    const shareText = `I completed "${course.title}" on Zapsters Academy — ${credentialId}`;
     if (typeof navigator !== "undefined" && navigator.share) {
-      void navigator.share({ title: "Zapsters certificate", text: shareText });
+      void navigator.share({ title: "Zapsters Academy certificate", text: shareText });
     } else {
       void navigator.clipboard.writeText(shareText);
       toast.success("Share text copied to clipboard");
@@ -98,9 +99,10 @@ export function CertificateDialog({
         <div
           ref={certificateRef}
           className={cn(
-            "relative overflow-hidden rounded-2xl border border-border bg-surface-2 p-6 text-center",
+            "relative overflow-hidden rounded-xl border border-border bg-surface-2 p-6 text-center",
           )}
         >
+          <ConfettiBurst active={open} />
           <div className="relative z-10">
             <BadgeCheck className="mx-auto size-9 text-foreground" />
             {/* Animated seal — the ring + check line-draw on open (UI §4.5). */}
@@ -167,7 +169,7 @@ export function CertificateDialog({
             <Share2 className="size-3.5" />
             Share
           </Button>
-          <Button variant="gradient" size="sm" onClick={downloadCertificate}>
+          <Button variant="default" size="sm" onClick={downloadCertificate}>
             <Download className="size-3.5" />
             Download certificate
           </Button>

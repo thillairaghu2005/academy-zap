@@ -61,7 +61,7 @@ export function CookieBanner() {
           <div
             role="region"
             aria-label="Cookie consent"
-            className="pointer-events-auto relative mx-auto max-w-4xl rounded-2xl border border-border bg-card p-4 shadow-lg sm:flex sm:items-center sm:justify-between sm:p-5"
+            className="pointer-events-auto relative mx-auto max-w-4xl rounded-xl border border-border bg-card p-4 shadow-md sm:flex sm:items-center sm:justify-between sm:p-5"
           >
             <div className="pr-8">
               <h2 className="text-sm font-semibold">We value your privacy</h2>

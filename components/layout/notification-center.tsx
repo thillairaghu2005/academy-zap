@@ -96,7 +96,7 @@ function NotificationRow({
           <span className={cn("text-sm", !notification.read && "font-semibold text-foreground")}>{notification.title}</span>
         </span>
         <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{notification.body}</span>
-        <span className="mt-2 block text-caption text-muted-foreground/70">{formatNotificationTime(notification.created_at)}</span>
+        <span className="mt-2 block text-caption text-muted-foreground">{formatNotificationTime(notification.created_at)}</span>
       </span>
       {notification.href ? <ChevronRight className="mt-2 size-4 shrink-0 text-muted-foreground" /> : null}
     </span>
@@ -346,7 +346,7 @@ export function NotificationCenter() {
               aria-labelledby="notification-panel-title"
               role="dialog"
               aria-modal="true"
-              className="frosted-heavy flex max-h-[min(640px,calc(100dvh-5rem))] w-[calc(100vw-1.5rem)] max-w-sm sm:w-[360px] flex-col overflow-hidden rounded-2xl border border-border/70 text-foreground shadow-[0_14px_36px_rgb(23_23_23_/_11%)]"
+              className="flex max-h-[min(640px,calc(100dvh-5rem))] w-[calc(100vw-1.5rem)] max-w-sm sm:w-[360px] flex-col overflow-hidden rounded-xl border border-border bg-popover text-foreground shadow-[0_12px_32px_rgb(23_23_23_/_10%)]"
             >
               <div className="shrink-0 px-4 pb-3 pt-3.5">
                 <div className="flex items-center justify-between gap-3">

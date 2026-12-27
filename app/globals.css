@@ -150,10 +150,34 @@
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring-momentum: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Enter/exit keyframes */
+  /* Enter/exit & micro-interaction keyframes */
   --animate-materialize: materialize 0.32s var(--ease-spring) both;
   --animate-fade-up: fade-up 0.6s var(--ease-zap-out) both;
   --animate-notification-panel: notification-panel 0.24s var(--ease-zap-out) both;
+  --animate-error-shake: error-shake 0.32s var(--ease-zap-out) both;
+  --animate-success-pop: success-pop 0.28s var(--ease-spring) both;
+
+  @keyframes error-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
+  }
+  @keyframes success-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.84);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes organic-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
 
   @keyframes materialize {
     from {
@@ -229,6 +253,17 @@
   border: 1px solid var(--color-border);
 }
 
+@utility shimmer-surface {
+  background: linear-gradient(
+    90deg,
+    var(--color-muted) 25%,
+    var(--color-surface-1) 50%,
+    var(--color-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: organic-shimmer 1.8s ease-in-out infinite;
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -267,6 +302,10 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+    }
+    .shimmer-surface {
+      animation: none !important;
+      background: var(--color-muted) !important;
     }
   }
 

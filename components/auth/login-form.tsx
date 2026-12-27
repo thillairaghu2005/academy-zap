@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoaderCircle, Sparkles } from "lucide-react";
+import { LoaderCircle, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +28,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Logo } from "@/components/layout/logo";
 import { useSession } from "@/components/providers/session-provider";
+import { cn } from "@/lib/utils";
 import { safeNext } from "./safe-redirect";
 
 // safeNext lives in ./safe-redirect.ts so this file is a pure component
@@ -53,6 +54,7 @@ export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
   const { login, session, isLoading } = useSession();
   const [pending, setPending] = React.useState(false);
+  const [shakeCount, setShakeCount] = React.useState(0);
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -75,6 +77,7 @@ export function LoginForm({ next }: { next?: string }) {
       await login(values);
       router.replace(safeNext(next));
     } catch (err) {
+      setShakeCount((c) => c + 1);
       form.setError("password", {
         message:
           err instanceof Error ? err.message : "Sign in failed. Please try again later.",
@@ -85,17 +88,23 @@ export function LoginForm({ next }: { next?: string }) {
   };
 
   return (
-    <Card className="w-full max-w-md border-border bg-card shadow-sm">
+    <Card
+      key={shakeCount > 0 ? `shake-${shakeCount}` : "idle"}
+      className={cn(
+        "w-full max-w-md border-border bg-card shadow-sm",
+        shakeCount > 0 && "animate-error-shake",
+      )}
+    >
       <CardHeader className="items-center gap-2 pb-6 pt-8 text-center">
         <Logo size="lg" linkTo={null} />
          <CardTitle as="h1" className="mt-2 text-xl">Welcome back</CardTitle>
         <CardDescription>
-          Sign in to continue climbing the ladder.
+          Sign in to continue your engineering progression.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit, () => setShakeCount((c) => c + 1))} className="flex flex-col gap-4">
             <FormField
               control={form.control}
               name="email"
@@ -105,7 +114,7 @@ export function LoginForm({ next }: { next?: string }) {
                   <FormControl>
                     <Input
                       type="email"
-                      placeholder="you@zapsters.dev"
+                      placeholder="you@example.com"
                       autoComplete="email"
                       className="h-10"
                       {...field}
@@ -143,7 +152,7 @@ export function LoginForm({ next }: { next?: string }) {
             />
             <div className="rounded-lg border border-border bg-surface-2 p-3.5">
               <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-                <Sparkles className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" />
                 <span>
                   <span className="font-medium text-foreground">Secure session</span>
                   <br />
@@ -151,7 +160,7 @@ export function LoginForm({ next }: { next?: string }) {
                 </span>
               </p>
             </div>
-            <Button type="submit" variant="gradient" className="mt-1 h-10 w-full" disabled={pending}>
+            <Button type="submit" variant="default" className="mt-1 h-10 w-full" disabled={pending}>
               {pending && <LoaderCircle className="animate-spin" />}
               {pending ? "Signing in…" : "Sign in"}
             </Button>

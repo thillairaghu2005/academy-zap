@@ -164,7 +164,7 @@ export function CodeEditorSkeleton({ className }: { className?: string }) {
       role="status"
       aria-label="Loading code editor"
       className={cn(
-        "flex h-full min-h-64 flex-col overflow-hidden rounded-2xl border border-border bg-surface-1 p-4",
+        "flex h-full min-h-64 flex-col overflow-hidden rounded-xl border border-border bg-surface-1 p-4",
         className,
       )}
     >

@@ -664,7 +664,7 @@ export function CourseForm({ courseId }: { courseId?: string }) {
                 {!locked ? (
                   <Button
                     type="submit"
-                    variant="gradient"
+                    variant="default"
                     disabled={saveMutation.isPending || !actor}
                   >
                     {saveMutation.isPending ? (
