@@ -39,6 +39,9 @@ DEFAULT_HEALTH_PORT = 9099
 
 def build_judge_worker(*, burst: bool = False) -> Worker:
     return Worker(
+        # Its own arq queue: on the shared default one, this worker and the event worker take
+        # each other's cron jobs and fail them with "function not found".
+        queue_name="arq:judge",
         cron_jobs=[
             cron(poll_judge_queue, second=set(range(0, 60, 5))),
             cron(poll_outbox_events, second=set(range(0, 60, 5))),

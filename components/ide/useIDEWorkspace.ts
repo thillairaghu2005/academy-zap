@@ -117,6 +117,12 @@ export function useIDEWorkspace({ initialFiles, storageKey = "ide:files", proble
     onActiveContentChange?.(contentRef.current, { ...file, content: contentRef.current, dirty: false });
   }, [filesState, onActiveContentChange]);
 
+  // The parent hears about edits after a short delay, so hand it the latest code before it submits.
+  const submit = React.useCallback(() => {
+    flushSave();
+    primaryAction?.onClick();
+  }, [flushSave, primaryAction]);
+
   const handleChange = React.useCallback((content: string) => {
     const file = activeRef.current;
     if (!file) return;
@@ -166,8 +172,8 @@ export function useIDEWorkspace({ initialFiles, storageKey = "ide:files", proble
   }, [chrome.theme]);
 
   React.useEffect(() => {
-    actionRef.current = { run: handleRun, submit: () => primaryAction?.onClick(), save: flushSave };
-  }, [flushSave, handleRun, primaryAction]);
+    actionRef.current = { run: handleRun, submit, save: flushSave };
+  }, [flushSave, handleRun, submit]);
 
   const handleUndo = React.useCallback(() => { void editorRef.current?.getAction("undo")?.run(); }, []);
   const handleRedo = React.useCallback(() => { void editorRef.current?.getAction("redo")?.run(); }, []);
@@ -217,7 +223,7 @@ export function useIDEWorkspace({ initialFiles, storageKey = "ide:files", proble
 
   const actions: CommandPaletteAction[] = [
     { id: "run", label: "Run solution", shortcut: "⌘Enter", icon: COMMAND_ICONS.run, onSelect: handleRun },
-    { id: "submit", label: "Submit solution", shortcut: "⌘⇧Enter", icon: COMMAND_ICONS.submit, onSelect: () => primaryAction?.onClick() },
+    { id: "submit", label: "Submit solution", shortcut: "⌘⇧Enter", icon: COMMAND_ICONS.submit, onSelect: submit },
     { id: "save", label: "Save editor", shortcut: "⌘S", icon: COMMAND_ICONS.settings, onSelect: flushSave },
     { id: "reset", label: "Reset solution", icon: COMMAND_ICONS.reset, onSelect: handleReset },
     { id: "wrap", label: "Toggle word wrap", icon: COMMAND_ICONS.settings, onSelect: () => updateSettings({ wordWrap: !settings.wordWrap }) },
@@ -243,7 +249,7 @@ export function useIDEWorkspace({ initialFiles, storageKey = "ide:files", proble
     split, setSplit, dragging, setDragging, localDirty, runBusy, mobileView, setMobileView, statementVisible, setStatementVisible,
     logs, cursor, effectiveExecution: execution.status !== "idle" ? execution : runExecution, isFrontend,
     style: { "--statement-width": `${split}%` } as React.CSSProperties, actions, handleRun, handleReset, handleMount, handleChange,
-    handleUndo, handleRedo, handleFormat, handleCursorChange, layoutEditor, colorizeCode, flushSave, toggleFullscreen, togglePanel,
+    handleUndo, handleRedo, submit, handleFormat, handleCursorChange, layoutEditor, colorizeCode, flushSave, toggleFullscreen, togglePanel,
     changeLanguage,
     changeTheme: (theme: IDETheme) => chrome.setTheme(theme),
     stepFont: (delta: number) => updateSettings({ fontSize: settings.fontSize + delta }),

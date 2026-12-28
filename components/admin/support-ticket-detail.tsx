@@ -139,8 +139,10 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
     try {
       await fn();
       await invalidate();
+      return true;
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Action failed.");
+      return false;
     } finally {
       setSubmitting(false);
     }
@@ -157,7 +159,9 @@ export function AdminSupportTicketDetail({ ticketId }: { ticketId: string }) {
   const submitReply = async () => {
     const text = body.trim();
     if (!text || submitting) return;
-    await runAction(() => replyToTicket(ticketId, { body: text, internal_note: internalNote }, user!));
+    const sent = await runAction(() => replyToTicket(ticketId, { body: text, internal_note: internalNote }, user!));
+    // A failed send keeps the typed text and the public/internal choice.
+    if (!sent) return;
     setBody("");
     setInternalNote(false);
   };

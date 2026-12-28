@@ -47,7 +47,8 @@ function ApplicationPanel({ application: a }: { application: StaffApplication })
                 ...(a.stage === "accepted" ? {} : { stage: str(data, "stage") as StaffStage }),
                 rating: str(data, "rating") ? Number(str(data, "rating")) : null,
                 next_step: str(data, "next_step"),
-                next_step_at: str(data, "next_step_at") || null,
+                // Noon UTC: a bare date is read as server-local midnight and moves back a day on each save.
+                next_step_at: str(data, "next_step_at") ? `${str(data, "next_step_at")}T12:00:00Z` : null,
                 group: str(data, "group"),
               }),
             "Application saved.",
