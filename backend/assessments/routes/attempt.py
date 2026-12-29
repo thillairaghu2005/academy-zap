@@ -1,5 +1,5 @@
-"""Attempt/grade — 501 stubs. Grading is deterministic (never AI), and code questions delegate
-to the Judge Engine (one grading truth per platform §2.6) — neither exists yet this round.
+"""Attempt/grade. Grading is deterministic (never AI), and code questions delegate to the Judge
+Engine (one grading truth per platform §2.6).
 """
 
 import uuid
@@ -11,10 +11,11 @@ from assessments.schemas.attempt import (
     AssessmentAttemptSummary,
     AssessmentResult,
     GradeResult,
-    SubmitMcqAnswer,
+    SubmitAnswer,
     TelemetryInput,
 )
 from assessments.services.attempt import AttemptService
+from platform_core.contracts.assessments import AttemptResult
 from platform_core.core.deps import CurrentUser, DbSession, RedisClient
 
 router = APIRouter(prefix="/assessments", tags=["assessments"])
@@ -32,11 +33,13 @@ async def start_attempt(
 @router.post("/attempts/{attempt_id}/submit", response_model=GradeResult)
 async def submit_answer(
     attempt_id: uuid.UUID,
-    submission: SubmitMcqAnswer,
+    submission: SubmitAnswer,
     session: DbSession,
+    redis: RedisClient,
     current_user: CurrentUser,
 ) -> GradeResult:
-    return await AttemptService(session).submit_answer(attempt_id, current_user.id, submission)
+    service = AttemptService(session, redis)
+    return await service.submit_answer(attempt_id, current_user.id, submission)
 
 
 @router.get("/attempts/{attempt_id}", response_model=AssessmentAttempt)
@@ -44,6 +47,13 @@ async def get_attempt(
     attempt_id: uuid.UUID, session: DbSession, current_user: CurrentUser
 ) -> AssessmentAttempt:
     return await AttemptService(session).get(attempt_id, current_user.id)
+
+
+@router.get("/attempts/{attempt_id}/result", response_model=AttemptResult)
+async def get_attempt_result(
+    attempt_id: uuid.UUID, session: DbSession, current_user: CurrentUser
+) -> AttemptResult:
+    return await AttemptService(session).result(attempt_id, current_user.id)
 
 
 @router.get("/{assessment_id}/attempts", response_model=list[AssessmentAttemptSummary])

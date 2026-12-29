@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BookOpen,
   Briefcase,
+  ClipboardList,
   BarChart3,
   BadgeCheck,
   CodeXml,
@@ -27,6 +28,7 @@ const ADMIN_NAV = [
   { href: "/admin/curriculum", label: "Paths & Categories", icon: GitBranch },
   { href: "/admin/labs", label: "Labs", icon: FlaskConical },
   { href: "/admin/problems", label: "Problems", icon: CodeXml },
+  { href: "/admin/assessments", label: "Assessments", icon: ClipboardList },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/segments", label: "Segments", icon: Filter },

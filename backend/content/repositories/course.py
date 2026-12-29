@@ -5,7 +5,7 @@ from sqlalchemy import ColumnElement, UnaryExpression, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from content.models import Course, Enrollment, Module
+from content.models import Course, CourseReview, Enrollment, Module
 
 DEFAULT_FORMAT = "video"
 DEFAULT_CAREER_TRACK = "web_development"
@@ -92,6 +92,15 @@ class CourseRepository:
             .group_by(Enrollment.course_id)
         )
         return {course_id: count for course_id, count in result.tuples()}
+
+    async def ratings(self, course_ids: list[uuid.UUID]) -> dict[uuid.UUID, tuple[float, int]]:
+        """(average, count) over visible reviews. Unreviewed courses are absent."""
+        result = await self._session.execute(
+            select(CourseReview.course_id, func.avg(CourseReview.rating), func.count())
+            .where(CourseReview.course_id.in_(course_ids), CourseReview.hidden.is_(False))
+            .group_by(CourseReview.course_id)
+        )
+        return {cid: (round(float(avg), 2), count) for cid, avg, count in result.tuples()}
 
     async def get_by_id(self, course_id: uuid.UUID) -> Course | None:
         return await self._get_by_id(course_id, published_only=False)

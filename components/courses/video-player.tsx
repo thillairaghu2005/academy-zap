@@ -22,11 +22,13 @@ interface VideoPlayerProps {
   captionsOn: boolean;
   onPosition: (seconds: number) => void;
   onError: () => void;
+  /** Jump to a moment and play; a new object jumps again. */
+  seek?: { seconds: number } | null;
 }
 
 /** video.js wrapper. Mount one per lesson (key it by lesson id). */
 export function VideoPlayer(props: VideoPlayerProps) {
-  const { src, version, captionsUrl, startSeconds } = props;
+  const { src, version, captionsUrl, startSeconds, seek } = props;
   const boxRef = React.useRef<HTMLDivElement>(null);
   const playerRef = React.useRef<Player | null>(null);
   const trackRef = React.useRef<{ track: TextTrack } | null>(null);
@@ -117,6 +119,14 @@ export function VideoPlayer(props: VideoPlayerProps) {
       if (playing) void player.play()?.catch(() => {});
     });
   }, [src, version, captionsUrl]);
+
+  React.useEffect(() => {
+    const player = playerRef.current;
+    if (!player || !seek) return;
+    player.currentTime(seek.seconds);
+    void player.play()?.catch(() => {});
+    boxRef.current?.scrollIntoView({ block: "nearest" });
+  }, [seek]);
 
   return <div ref={boxRef} className="w-full" />;
 }

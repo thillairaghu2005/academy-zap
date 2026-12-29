@@ -42,7 +42,9 @@ import { ErrorState } from "@/components/shared/error-state";
 import { isUnpaid, LockedState } from "@/components/shared/locked-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { cn } from "@/lib/utils";
+import { DiscussionsPanel } from "@/components/courses/discussions";
 import { LessonSkeleton, LessonView } from "@/components/courses/player-lesson";
+import { TranscriptPanel } from "@/components/courses/transcript-panel";
 import { PlayerNotes } from "@/components/courses/player-notes";
 import { Markdown } from "@/components/courses/player-markdown";
 import { CertificateDialog } from "@/components/courses/certificate-dialog";
@@ -61,6 +63,10 @@ import { AUTH_MODE } from "@/lib/config";
 const REAL = AUTH_MODE === "backend";
 
 function getLessonActivityDetails(lesson: CourseLesson) {
+  // An authored quiz, not the demo's title-based knowledge check.
+  if (lesson.kind === "quiz") {
+    return { type: "authored-quiz", label: "Quiz", icon: <Lightbulb className="size-4 text-foreground" />, badgeClass: "" };
+  }
   // A backend lesson is only what its kind says: a title containing "quiz" does not make one.
   const title = REAL ? "" : lesson.title.toLowerCase();
   if (title.includes("lab") || title.includes("hands-on")) {
@@ -844,7 +850,8 @@ export function PlayerClient({ course }: { course: Course }) {
 
   // Track scroll depth and automatically update progress when scrolling down content
   React.useEffect(() => {
-    if (REAL || !activeLesson || completedSet.has(activeLesson.id)) return;
+    // A quiz completes by passing it, never by scrolling.
+    if (REAL || !activeLesson || activeLesson.kind === "quiz" || completedSet.has(activeLesson.id)) return;
 
     const computeProgress = () => {
       const contentEl = contentContainerRef.current;
@@ -1260,7 +1267,7 @@ export function PlayerClient({ course }: { course: Course }) {
                 <>
                   {showInfo ? (
                     <CourseInfoPanel course={course} onStartTopic={openLesson} />
-                  ) : REAL ? (
+                  ) : REAL || activeLesson.kind === "quiz" ? (
                     <div className="space-y-6">
                       <LessonView
                         key={activeLesson.id}
@@ -1285,7 +1292,11 @@ export function PlayerClient({ course }: { course: Course }) {
                       onCompleteLab={completeCurrentLesson}
                     />
                   ) : (
-                    <SkillBuildArticleBody lesson={activeLesson} course={course} />
+                    <>
+                      <SkillBuildArticleBody lesson={activeLesson} course={course} />
+                      {/* The demo has no player for authored videos, so nothing to seek. */}
+                      <TranscriptPanel transcript={activeLesson.transcript} chapters={activeLesson.chapters} />
+                    </>
                   )}
                   {!showInfo && userId && (
                     <PlayerNotes
@@ -1295,6 +1306,7 @@ export function PlayerClient({ course }: { course: Course }) {
                       userId={userId}
                     />
                   )}
+                  {!showInfo && userId && <DiscussionsPanel key={`qa-${activeLesson.id}`} lessonId={activeLesson.id} />}
                 </>
               )}
 
@@ -1394,6 +1406,8 @@ export function PlayerClient({ course }: { course: Course }) {
                       <Lightbulb className="size-3.5" />
                       <span>Pass quiz (&ge; 80%) to complete</span>
                     </div>
+                  ) : activeLesson.kind === "quiz" ? (
+                    <span className="text-xs text-muted-foreground">Pass the quiz to complete</span>
                   ) : REAL ? (
                     enrollment && (
                       <span className="text-xs text-muted-foreground">

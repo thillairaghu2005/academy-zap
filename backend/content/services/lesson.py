@@ -5,6 +5,7 @@ course the learner is enrolled in. Everything is derived from
 the authenticated user — `user_id` never comes from the client (slice 02 §2).
 """
 
+import random
 import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,7 +15,32 @@ from content.models import Course, Lesson
 from content.repositories.enrollment import EnrollmentRepository
 from content.repositories.progress import ProgressRepository
 from content.schemas.lesson import LessonContent
+from platform_core.contracts.content import (
+    QUIZ_PASS_PCT,
+    Quiz,
+    QuizView,
+    QuizViewOption,
+    QuizViewQuestion,
+)
 from platform_core.core.exceptions import PermissionDenied, ResourceNotFound
+
+
+def quiz_view(quiz: Quiz) -> QuizView:
+    """Answers stripped. Ids are the authored positions, so grading survives the shuffle."""
+    questions = [
+        QuizViewQuestion(
+            id=i,
+            prompt=question.prompt,
+            multiple=question.multiple,
+            options=[QuizViewOption(id=j, text=o.text) for j, o in enumerate(question.options)],
+        )
+        for i, question in enumerate(quiz.questions)
+    ]
+    if quiz.shuffle:
+        random.shuffle(questions)
+        for question in questions:
+            random.shuffle(question.options)
+    return QuizView(pass_pct=QUIZ_PASS_PCT, questions=questions)
 
 
 class LessonService:
@@ -56,4 +82,7 @@ class LessonService:
             position=lesson.position,
             is_preview=lesson.is_preview,
             body=lesson.preview_body if lesson.kind == "article" else None,
+            transcript=lesson.transcript,
+            chapters=lesson.chapters,
+            quiz=quiz_view(Quiz.model_validate(lesson.quiz)) if lesson.quiz else None,
         )

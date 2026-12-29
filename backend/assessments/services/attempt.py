@@ -4,38 +4,37 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from assessments.grading import finalize_if_graded, matches, points
 from assessments.models import Assessment as AssessmentModel
-from assessments.models import AssessmentSubmission
+from assessments.models import AssessmentSubmission, Question
 from assessments.repositories.assessment import AssessmentRepository
 from assessments.repositories.attempt import AttemptRepository
-from assessments.rules import QUESTION_POINTS
 from assessments.schemas.attempt import (
     AssessmentResult,
-    SubmitMcqAnswer,
+    SubmitAnswer,
     TelemetryInput,
 )
 from assessments.services.access import get_accessible_assessment
+from judge import hooks as judge
 from platform_core.contracts.assessments import (
     AssessmentAttempt,
     AssessmentAttemptSummary,
     AttemptAnswer,
+    AttemptResult,
     ComboState,
+    DomainScore,
     GradeResult,
+    ResultQuestion,
 )
 from platform_core.core.exceptions import ConflictError, ResourceNotFound
 from platform_core.core.redis import AsyncRedis
-from platform_core.events.schema import AssessmentSubmittedEvent
-
-
-def _points(difficulty: str) -> int:
-    return QUESTION_POINTS.get(difficulty, 0)
 
 
 def _answers(row: AssessmentSubmission) -> list[AttemptAnswer]:
     return [
         AttemptAnswer(
             question_id=uuid.UUID(str(answer["question_id"])),
-            correct=bool(answer["correct"]),
+            correct=None if answer["correct"] is None else bool(answer["correct"]),
             score=float(str(answer["score"])),
             submitted_at=datetime.fromisoformat(str(answer["submitted_at"])),
         )
@@ -44,7 +43,7 @@ def _answers(row: AssessmentSubmission) -> list[AttemptAnswer]:
 
 
 def _attempt_contract(row: AssessmentSubmission, assessment: AssessmentModel) -> AssessmentAttempt:
-    total_score = sum(_points(question.difficulty) for question in assessment.questions)
+    total_score = sum(points(question.difficulty) for question in assessment.questions)
     return AssessmentAttempt(
         attempt_id=row.attempt_id,
         assessment_id=row.assessment_id,
@@ -124,7 +123,7 @@ class AttemptService:
         if assessment is None:
             raise ResourceNotFound("Assessment not found.")
         rows = await self._attempts.list_for_user(assessment_id, user_id)
-        total_score = sum(_points(question.difficulty) for question in assessment.questions)
+        total_score = sum(points(question.difficulty) for question in assessment.questions)
         return [
             AssessmentAttemptSummary(
                 attempt_id=row.attempt_id,
@@ -145,7 +144,7 @@ class AttemptService:
         ]
 
     async def submit_answer(
-        self, attempt_id: uuid.UUID, user_id: uuid.UUID, data: SubmitMcqAnswer
+        self, attempt_id: uuid.UUID, user_id: uuid.UUID, data: SubmitAnswer
     ) -> GradeResult:
         row = await self._attempts.get(attempt_id, for_update=True)
         if row is None or row.user_id != user_id:
@@ -160,41 +159,81 @@ class AttemptService:
         if assessment is None:
             raise ResourceNotFound("Assessment not found.")
         question = next((q for q in assessment.questions if q.id == data.question_id), None)
-        if question is None or question.type != "mcq":
-            raise ResourceNotFound("MCQ question not found.")
-        if question.options is None or data.option_index >= len(question.options):
-            raise ConflictError("The selected option is invalid.")
-        correct = str(data.option_index) in (question.accepted_answers or [])
-        score = _points(question.difficulty) if correct else 0
-        now = datetime.now(UTC)
-        time_spent_ms = data.time_spent_ms
+        if question is None:
+            raise ResourceNotFound("Question not found.")
 
-        answer = {
+        given, correct, submission_id = await self._grade(question, data, user_id)
+        score = points(question.difficulty) if correct else 0
+        answer: dict[str, object] = {
             "question_id": str(question.id),
-            "option_index": data.option_index,
-            "time_spent_ms": time_spent_ms,
+            **given,
+            "time_spent_ms": data.time_spent_ms,
             "correct": correct,
             "score": score,
-            "submitted_at": now.isoformat(),
+            "submitted_at": datetime.now(UTC).isoformat(),
         }
         row.question_level_answers = [*row.question_level_answers, answer]
         row.score = float(row.score) + score
         await self._session.commit()
+        if submission_id is not None:
+            assert self._redis is not None
+            await judge.enqueue(self._session, self._redis, submission_id)
         combo_count = self._current_combo(row)
+        if correct is None:
+            feedback = (
+                "Submitted to the judge. The verdict appears on your result."
+                if question.type == "code"
+                else "Saved. Staff will grade this answer."
+            )
+        else:
+            feedback = (
+                "Correct — your answer passed the server check."
+                if correct
+                else "Incorrect — review the lesson material."
+            )
         return GradeResult(
             attempt_id=attempt_id,
             question_id=question.id,
             correct=correct,
             score=score,
-            feedback="Correct — your answer passed the server check."
-            if correct
-            else "Incorrect — review the lesson material.",
+            feedback=feedback,
             combo=ComboState(
                 count=combo_count,
                 multiplier=min(3.0, 1 + combo_count * 0.25),
                 best=self._best_combo(row),
             ),
         )
+
+    async def _grade(
+        self, question: Question, data: SubmitAnswer, user_id: uuid.UUID
+    ) -> tuple[dict[str, object], bool | None, uuid.UUID | None]:
+        """(what was answered, verdict or None while pending, judge submission to queue)."""
+        if question.type == "mcq" and data.option_index is not None:
+            if question.options is None or data.option_index >= len(question.options):
+                raise ConflictError("The selected option is invalid.")
+            correct = str(data.option_index) in (question.accepted_answers or [])
+            return {"option_index": data.option_index}, correct, None
+        if question.type == "short_answer" and data.text is not None:
+            # A miss is never marked wrong by the machine: staff decide.
+            matched = matches(data.text, question.accepted_answers or [])
+            return {"text": data.text}, True if matched else None, None
+        if question.type == "code" and data.source_code is not None:
+            if question.problem_id is None or not await judge.has_hidden_cases(
+                self._session, question.problem_id
+            ):
+                raise ConflictError("This coding question cannot be graded yet.")
+            submission = await judge.create_submission(
+                self._session,
+                problem_id=question.problem_id,
+                user_id=user_id,
+                source_code=data.source_code,
+            )
+            given: dict[str, object] = {
+                "source_code": data.source_code,
+                "judge_submission_id": str(submission.id),
+            }
+            return given, None, submission.id
+        raise ConflictError("That answer does not fit this question type.")
 
     async def submit(
         self, attempt_id: uuid.UUID, user_id: uuid.UUID
@@ -210,44 +249,90 @@ class AttemptService:
         if len(row.question_level_answers) < len(assessment.questions):
             raise ConflictError("Answer every question before submitting.")
         now = datetime.now(UTC)
-        row.status = "submitted"
+        row.status = "pending"
         row.submitted_at = now
-        total_score = sum(_points(question.difficulty) for question in assessment.questions)
-        score_pct = float(row.score) / total_score * 100 if total_score else 0
+        finalize_if_graded(self._session, row, assessment)
+        attempt = _attempt_contract(row, assessment)
         result = AssessmentResult(
             attempt_id=row.attempt_id,
             assessment_id=row.assessment_id,
             score=float(row.score),
-            total_score=total_score,
-            correct_count=sum(1 for answer in row.question_level_answers if answer["correct"]),
+            total_score=attempt.total_score,
+            correct_count=sum(1 for a in row.question_level_answers if a["correct"]),
             question_count=len(assessment.questions),
             time_taken_seconds=max(0, round((now - row.started_at).total_seconds())),
             max_combo=self._best_combo(row),
             integrity_flags=row.integrity_flags,
-            passed=score_pct >= float(assessment.passing_percent),
-        )
-        event = AssessmentSubmittedEvent(
-            user_id=user_id,
-            idempotency_key=f"assessment.submitted:{attempt_id}",
-            session_fingerprint=f"auth:{user_id}",
-            assessment_id=assessment.id,
-            assessment_kind="main",
-            score_pct=score_pct,
-            max_score=float(total_score),
-            time_taken_seconds=result.time_taken_seconds,
-            attempt_number=row.attempt_number,
-            question_level_answers=row.question_level_answers,
-        )
-        from platform_core.events.models import OutboxEvent
-        self._session.add(
-            OutboxEvent(
-                event_type=event.event_type,
-                payload=event.model_dump(mode="json"),
-                idempotency_key=event.idempotency_key,
-            )
+            passed=attempt.passed,
+            status=row.status,
         )
         await self._session.commit()
         return result
+
+    async def result(self, attempt_id: uuid.UUID, user_id: uuid.UUID) -> AttemptResult:
+        row = await self._attempts.get(attempt_id)
+        if row is None or row.user_id != user_id:
+            raise ResourceNotFound("Assessment attempt not found.")
+        assessment = await get_accessible_assessment(self._session, row.assessment_id, user_id)
+        expired = row.status == "expired" or (
+            row.status == "in_progress" and datetime.now(UTC) >= row.expires_at
+        )
+        if row.status == "in_progress" and not expired:
+            raise ConflictError("Submit the attempt to see its result.")
+        answers = {str(a["question_id"]): a for a in row.question_level_answers}
+        questions: list[ResultQuestion] = []
+        domains: dict[str, DomainScore] = {}
+        for q in assessment.questions:
+            answer = answers.get(str(q.id), {})
+            correct = answer.get("correct", False)
+            option = answer.get("option_index")
+            if isinstance(option, int) and q.options and option < len(q.options):
+                given = q.options[option]
+            else:
+                given = str(answer.get("text") or answer.get("source_code") or "")
+            score = float(str(answer.get("score", 0)))
+            worth = points(q.difficulty)
+            questions.append(
+                ResultQuestion(
+                    question_id=q.id,
+                    type=q.type,
+                    prompt=q.prompt,
+                    domain=q.domain,
+                    your_answer=given,
+                    correct=None if correct is None else bool(correct),
+                    score=score,
+                    points=worth,
+                    # An attempt that ran out of time was never submitted.
+                    explanation="" if expired or correct is None else q.explanation,
+                    verdict=answer.get("verdict"),
+                    tests_passed=answer.get("tests_passed"),
+                    tests_total=answer.get("tests_total"),
+                )
+            )
+            entry = domains.setdefault(
+                q.domain or "General",
+                DomainScore(domain=q.domain or "General", score=0, total=0, pending=0),
+            )
+            entry.score += score
+            entry.total += worth
+            entry.pending += correct is None
+        attempt = _attempt_contract(row, assessment)
+        return AttemptResult(
+            attempt_id=row.attempt_id,
+            assessment_id=assessment.id,
+            title=assessment.title,
+            status="expired" if expired else row.status,
+            attempt_number=row.attempt_number,
+            attempts_used=await self._attempts.count_for_user(assessment.id, user_id),
+            attempts_allowed=assessment.attempts_allowed,
+            passing_percent=float(assessment.passing_percent),
+            score=attempt.score,
+            total_score=attempt.total_score,
+            passed=attempt.passed,
+            # A single unnamed group says nothing a total does not.
+            domains=list(domains.values()) if any(q.domain for q in assessment.questions) else [],
+            questions=questions,
+        )
 
     async def record_telemetry(
         self, attempt_id: uuid.UUID, user_id: uuid.UUID, data: TelemetryInput

@@ -30,10 +30,33 @@ const apiCareerTrackSchema = z.enum([
   "interview_prep",
 ]);
 
+const apiQuizSchema = z.object({
+  shuffle: z.boolean(),
+  questions: z.array(
+    z.object({
+      prompt: z.string(),
+      multiple: z.boolean(),
+      options: z.array(z.object({ text: z.string(), correct: z.boolean(), explanation: z.string() })),
+    }),
+  ),
+});
+
+const apiQuizViewSchema = z.object({
+  pass_pct: z.number(),
+  questions: z.array(
+    z.object({
+      id: z.number(),
+      prompt: z.string(),
+      multiple: z.boolean(),
+      options: z.array(z.object({ id: z.number(), text: z.string() })),
+    }),
+  ),
+});
+
 const apiLessonSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
-  kind: z.enum(["video", "article"]),
+  kind: z.enum(["video", "article", "quiz"]),
   duration_seconds: z.number(),
   position: z.number(),
   isPreview: z.boolean().optional(),
@@ -41,6 +64,9 @@ const apiLessonSchema = z.object({
   preview_body: z.string().nullable().optional(),
   has_video: z.boolean().optional(),
   has_captions: z.boolean().optional(),
+  quiz: apiQuizSchema.nullable().optional(),
+  transcript: z.string().nullable().optional(),
+  chapters: z.string().nullable().optional(),
 });
 
 const apiSectionSchema = z.object({
@@ -115,12 +141,15 @@ export const apiEnrollmentSchema = z.object({
 export const apiLessonContentSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
-  kind: z.enum(["video", "article"]),
+  kind: z.enum(["video", "article", "quiz"]),
   duration_seconds: z.number(),
   position: z.number(),
   is_preview: z.boolean(),
   /** Article body — `null` for video lessons (playback is a signed manifest). */
   body: z.string().nullable(),
+  transcript: z.string().nullable().optional(),
+  chapters: z.string().nullable().optional(),
+  quiz: apiQuizViewSchema.nullable().optional(),
 });
 
 export const apiCourseProgressSchema = z.object({
@@ -138,6 +167,7 @@ const apiQuestionSchema = z.object({
   prompt: z.string(),
   options: z.array(z.string()).nullable().optional(),
   starter_code: z.string().nullable().optional(),
+  domain: z.string().optional(),
 });
 
 export const apiAssessmentSchema = z.object({
@@ -158,14 +188,14 @@ export const apiAttemptSchema = z.object({
   attempt_id: z.string().uuid(),
   assessment_id: z.string().uuid(),
   user_id: z.string().uuid(),
-  status: z.enum(["in_progress", "submitted", "expired", "abandoned"]),
+  status: z.enum(["in_progress", "pending", "submitted", "expired", "abandoned"]),
   attempt_number: z.number(),
   started_at: z.string(),
   expires_at: z.string(),
   answers: z.array(
     z.object({
       question_id: z.string().uuid(),
-      correct: z.boolean(),
+      correct: z.boolean().nullable(),
       score: z.number(),
       submitted_at: z.string(),
     }),
@@ -180,7 +210,7 @@ export const apiAttemptSummariesSchema = z.array(
   z.object({
     attempt_id: z.string().uuid(),
     attempt_number: z.number(),
-    status: z.enum(["in_progress", "submitted", "expired", "abandoned"]),
+    status: z.enum(["in_progress", "pending", "submitted", "expired", "abandoned"]),
     score: z.number(),
     passed: z.boolean(),
     correct_count: z.number(),
@@ -192,7 +222,7 @@ export const apiAttemptSummariesSchema = z.array(
 export const apiGradeResultSchema = z.object({
   attempt_id: z.string().uuid(),
   question_id: z.string().uuid(),
-  correct: z.boolean(),
+  correct: z.boolean().nullable(),
   score: z.number(),
   feedback: z.string(),
   combo: z.object({ count: z.number(), multiplier: z.number(), best: z.number() }),

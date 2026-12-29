@@ -76,7 +76,8 @@ describe("assessment data boundary", () => {
     expect(event.total_score).toBeGreaterThan(0);
 
     const attempt = await assessment.getAttempt(started.attempt_id);
-    expect(attempt.status).toBe("submitted");
+    // "9" does not match the umask question, so that one waits for staff.
+    expect(attempt.status).toBe("pending");
     expect(attempt.answers.length).toBe(target.questions.length);
   });
 
@@ -144,5 +145,40 @@ describe("assessment data boundary", () => {
       "https://api.example.test/api/v1/assessments",
       expect.objectContaining({ credentials: "include", cache: "no-store" }),
     );
+  });
+});
+
+describe("demo manual grading", () => {
+  it("holds an unmatched short answer as pending until staff grade it", async () => {
+    const assessment = await import("@/lib/fixtures/services/assessment");
+    const target = (await assessment.listAssessments()).find(
+      (item) => item.slug === "linux-operations-quiz",
+    )!;
+    const { attempt_id } = await assessment.startAttempt(target.id, "pending-learner", 1);
+    for (const q of target.questions) {
+      await assessment.submitAnswer({
+        attempt_id,
+        question_id: q.id,
+        user_id: "pending-learner",
+        type: q.type,
+        answer:
+          q.type === "mcq"
+            ? { option_index: 0 }
+            : q.type === "code"
+              ? { source_code: "pass" }
+              : { text: "no idea" },
+        time_spent_ms: 1,
+      });
+    }
+    await assessment.submitAssessment(attempt_id);
+
+    const before = await assessment.getAttemptResult(attempt_id);
+    expect(before.status).toBe("pending");
+    expect(before.questions.filter((q) => q.correct === null).every((q) => !q.explanation)).toBe(true);
+
+    for (const item of await assessment.listPendingReviews()) {
+      await assessment.gradeReview(item.attempt_id, item.question_id, true);
+    }
+    expect((await assessment.getAttemptResult(attempt_id)).status).toBe("submitted");
   });
 });

@@ -13,7 +13,7 @@ from commerce.access import has_grants
 from content.models import Course, Enrollment, Lesson, Module
 from content.services.course import course_contract
 from platform_core.contracts.content import Course as CourseContract
-from platform_core.contracts.content import CourseInput, SyllabusInput
+from platform_core.contracts.content import CourseInput, Quiz, SyllabusInput
 from platform_core.core.exceptions import ConflictError, ResourceNotFound, UnprocessableEntity
 from platform_core.core.services.audit_log import AuditLogService
 from platform_core.core.services.identity import IdentityService
@@ -76,7 +76,14 @@ class AuthoringService:
                 lesson = lessons[spec.id] if spec.id else Lesson(duration_seconds=0)
                 lesson.title, lesson.kind, lesson.position = spec.title, spec.kind, index
                 lesson.is_preview, lesson.preview_body = spec.is_preview, spec.body
-                if spec.kind == "article":
+                video = spec.kind == "video"
+                lesson.transcript = spec.transcript if video else None
+                lesson.chapters = spec.chapters if video else None
+                is_quiz = spec.kind == "quiz"
+                lesson.quiz = spec.quiz.model_dump() if is_quiz and spec.quiz else None
+                if is_quiz:
+                    lesson.preview_body = None
+                if not video:
                     lesson.duration_seconds = 0
                     lesson.video_key = lesson.captions_key = None
                 ordered.append(lesson)
@@ -167,3 +174,22 @@ def _check_publishable(row: Course) -> None:
             raise UnprocessableEntity(f'Article lesson "{lesson.title}" has no text.')
         if lesson.kind == "video" and not lesson.video_key:
             raise UnprocessableEntity(f'Video lesson "{lesson.title}" has no video.')
+        if lesson.kind == "quiz":
+            _check_quiz(lesson)
+
+
+def _check_quiz(lesson: Lesson) -> None:
+    quiz = Quiz.model_validate(lesson.quiz or {})
+    problem = None
+    if not quiz.questions:
+        problem = "has no questions"
+    for number, question in enumerate(quiz.questions, 1):
+        right = sum(option.correct for option in question.options)
+        if not question.prompt:
+            problem = f"question {number} has no text"
+        elif len(question.options) < 2 or not all(o.text for o in question.options):
+            problem = f"question {number} needs at least two filled-in answers"
+        elif right == 0 or (not question.multiple and right != 1):
+            problem = f"question {number} has the wrong number of correct answers"
+    if problem:
+        raise UnprocessableEntity(f'Quiz lesson "{lesson.title}": {problem}.')

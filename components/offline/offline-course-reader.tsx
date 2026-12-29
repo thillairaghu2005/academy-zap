@@ -181,7 +181,7 @@ export function OfflineCourseReader({ courseId }: { courseId: string }) {
                             <span className="min-w-0 flex-1 truncate">
                               {lesson.title}
                             </span>
-                            {lesson.kind === "article" ? null : (
+                            {lesson.kind !== "video" ? null : (
                               <span className="text-caption">{formatClock(lesson.duration_seconds)}</span>
                             )}
                           </button>

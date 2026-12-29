@@ -11,7 +11,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 CourseLevel = Literal["beginner", "intermediate", "advanced"]
-LessonKind = Literal["video", "article"]
+LessonKind = Literal["video", "article", "quiz"]
 CourseFormat = Literal["video", "interactive", "lab", "project", "judge"]
 CareerTrack = Literal[
     "cyber_security",
@@ -32,6 +32,93 @@ class CourseInstructor(BaseModel):
     title: str
 
 
+class CleanInput(BaseModel):
+    """Base for request bodies with free text."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    @field_validator("*")
+    @classmethod
+    def _no_nul(cls, value: object) -> object:
+        # Postgres text columns cannot hold NUL; without this it is a 500.
+        if isinstance(value, str) and "\x00" in value:
+            raise ValueError("must not contain NUL characters")
+        return value
+
+
+# -- Quiz --------------------------------------------------------------------
+
+# Percent of questions that must be exactly right.
+QUIZ_PASS_PCT = 80
+
+
+class QuizOption(CleanInput):
+    """Text may be empty in a draft; publishing checks the quiz is complete."""
+
+    text: str = Field(default="", max_length=1000)
+    correct: bool = False
+    explanation: str = Field(default="", max_length=2000)
+
+
+class QuizQuestion(CleanInput):
+    prompt: str = Field(default="", max_length=2000)
+    multiple: bool = False
+    options: list[QuizOption] = Field(default_factory=list, max_length=10)
+
+
+class Quiz(CleanInput):
+    """Authored quiz, answers included: studio responses and storage only."""
+
+    shuffle: bool = False
+    questions: list[QuizQuestion] = Field(default_factory=list, max_length=50)
+
+
+class QuizViewOption(BaseModel):
+    id: int
+    text: str
+
+
+class QuizViewQuestion(BaseModel):
+    id: int
+    prompt: str
+    multiple: bool
+    options: list[QuizViewOption]
+
+
+class QuizView(BaseModel):
+    """What a learner sees before submitting: no answers, no explanations."""
+
+    pass_pct: int
+    questions: list[QuizViewQuestion]
+
+
+class QuizSubmission(BaseModel):
+    """Chosen option ids per question id (`answers[question_id]`)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    answers: list[list[int]] = Field(max_length=50)
+
+
+class QuizOptionResult(BaseModel):
+    id: int
+    correct: bool
+    explanation: str
+
+
+class QuizQuestionResult(BaseModel):
+    id: int
+    correct: bool
+    # Every option after a pass; only the chosen ones after a fail.
+    options: list[QuizOptionResult]
+
+
+class QuizResult(BaseModel):
+    passed: bool
+    score_pct: int
+    questions: list[QuizQuestionResult]
+
+
 class CourseLesson(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -47,6 +134,10 @@ class CourseLesson(BaseModel):
     preview_body: str | None = None
     has_video: bool = False
     has_captions: bool = False
+    # Studio responses only; learners get these from GET /lessons/{id}.
+    quiz: Quiz | None = None
+    transcript: str | None = None
+    chapters: str | None = None
 
 
 class CourseSection(BaseModel):
@@ -140,20 +231,6 @@ class MeilisearchCatalogResponse(BaseModel):
 # -- Studio (authoring) ------------------------------------------------------
 
 
-class CleanInput(BaseModel):
-    """Base for request bodies with free text."""
-
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    @field_validator("*")
-    @classmethod
-    def _no_nul(cls, value: object) -> object:
-        # Postgres text columns cannot hold NUL; without this it is a 500.
-        if isinstance(value, str) and "\x00" in value:
-            raise ValueError("must not contain NUL characters")
-        return value
-
-
 class CourseInput(CleanInput):
 
     title: str = Field(min_length=3, max_length=200)
@@ -178,6 +255,10 @@ class LessonInput(CleanInput):
     kind: LessonKind
     is_preview: bool = False
     body: str | None = Field(default=None, max_length=200_000)
+    quiz: Quiz | None = None
+    # One "0:00 text" line per cue (or a pasted .vtt/.srt); parsed by the player.
+    transcript: str | None = Field(default=None, max_length=200_000)
+    chapters: str | None = Field(default=None, max_length=10_000)
 
 
 class SectionInput(CleanInput):
@@ -236,6 +317,65 @@ class CertificateSummary(BaseModel):
     course_title: str
     issued_at: datetime
     status: str
+
+
+# -- Ratings and lesson Q&A --------------------------------------------------
+
+
+class ReviewInput(CleanInput):
+    rating: int = Field(ge=1, le=5)
+    comment: str = Field(min_length=1, max_length=4000)
+
+
+class ReviewHidden(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    hidden: bool
+
+
+class Review(BaseModel):
+    id: UUID
+    author_name: str
+    rating: int
+    comment: str
+    date: datetime
+    hidden: bool
+
+
+class ReviewPage(BaseModel):
+    rating: float
+    review_count: int
+    # Rows the caller can list; staff also see hidden ones.
+    total: int
+    offset: int
+    reviews: list[Review]
+    mine: Review | None
+    can_review: bool
+
+
+class ThreadInput(CleanInput):
+    title: str = Field(min_length=3, max_length=200)
+    body: str = Field(min_length=1, max_length=4000)
+
+
+class ReplyInput(CleanInput):
+    body: str = Field(min_length=1, max_length=4000)
+
+
+class Reply(BaseModel):
+    id: UUID
+    author_name: str
+    instructor: bool
+    body: str
+    created_at: datetime
+    upvotes: int
+    voted: bool
+
+
+class Thread(Reply):
+    title: str
+    instructor_answered: bool
+    replies: list[Reply]
 
 
 class ContentProvider(Protocol):

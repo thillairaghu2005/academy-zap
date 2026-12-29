@@ -25,7 +25,6 @@ import {
 
 import type { Assessment, QuestionType } from "@/lib/contracts/assessment";
 import { getAssessment, startAttempt } from "@/lib/fixtures/services/assessment";
-import { AUTH_MODE } from "@/lib/config";
 import { useSession } from "@/components/providers/session-provider";
 import { ComboCurveTeaser } from "@/components/assessments/combo-curve-teaser";
 import { AttemptsTracker } from "@/components/assessments/attempts-tracker";
@@ -130,14 +129,14 @@ export function AssessmentDetailClient({
   }
 
   const assessment = assessmentQuery.data;
-  // The backend slice grades MCQ only; the demo service also grades short-answer and code
-  // questions deterministically (slice 03 §6), so the gate applies to backend mode alone.
-  const mcqOnly = assessment.questions.every((question) => question.type === "mcq");
-  const startDisabledByFormat = AUTH_MODE === "backend" && !mcqOnly;
   const totalPoints = assessment.questions.reduce(
     (sum, q) => sum + DIFF_POINTS[q.difficulty],
     0,
   );
+  const domains = new Map<string, number>();
+  for (const q of assessment.questions) {
+    if (q.domain) domains.set(q.domain, (domains.get(q.domain) ?? 0) + DIFF_POINTS[q.difficulty]);
+  }
 
   return (
     <PageContainer>
@@ -168,34 +167,25 @@ export function AssessmentDetailClient({
             </p>
           </div>
 
-          {/* Exam Blueprint Weighting Table */}
-          <div className="space-y-3 rounded-xl border border-border bg-card p-5">
-            <div className="flex items-center justify-between pb-2">
-              <h2 className="flex items-center gap-1.5 font-display text-h3">
+          {/* Exam blueprint: share of points per domain */}
+          {domains.size > 0 ? (
+            <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+              <h2 className="flex items-center gap-1.5 pb-2 font-display text-h3">
                 <ShieldCheck className="size-4 text-muted-foreground" />
                 Competency blueprint
               </h2>
-              <span className="text-caption text-muted-foreground">Total 100%</span>
-            </div>
-            <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 text-xs text-muted-foreground">
-              <div className="flex items-center justify-between gap-3 border-t border-border py-2">
-                <span>Domain 1: Resilient Systems Architecture</span>
-                <span className="font-semibold tabular-nums text-foreground">30%</span>
-              </div>
-              <div className="flex items-center justify-between gap-3 border-t border-border py-2">
-                <span>Domain 2: Event Pipelines &amp; Async Consensus</span>
-                <span className="font-semibold tabular-nums text-foreground">28%</span>
-              </div>
-              <div className="flex items-center justify-between gap-3 border-t border-border py-2">
-                <span>Domain 3: Zero-Trust Security &amp; Identity</span>
-                <span className="font-semibold tabular-nums text-foreground">24%</span>
-              </div>
-              <div className="flex items-center justify-between gap-3 border-t border-border py-2">
-                <span>Domain 4: Performance, DB Sharding &amp; SRE</span>
-                <span className="font-semibold tabular-nums text-foreground">18%</span>
+              <div className="grid grid-cols-1 gap-x-6 text-xs text-muted-foreground sm:grid-cols-2">
+                {[...domains].map(([domain, pts]) => (
+                  <div key={domain} className="flex items-center justify-between gap-3 border-t border-border py-2">
+                    <span>{domain}</span>
+                    <span className="font-semibold tabular-nums text-foreground">
+                      {Math.round((pts / totalPoints) * 100)}%
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
+          ) : null}
 
           <div className="flex flex-wrap gap-4 py-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
@@ -298,7 +288,7 @@ export function AssessmentDetailClient({
 
             <Button
               onClick={() => start.mutate()}
-              disabled={!user || start.isPending || startDisabledByFormat}
+              disabled={!user || start.isPending}
               className="w-full gap-2"
             >
               {start.isPending ? (
@@ -332,12 +322,6 @@ export function AssessmentDetailClient({
               </p>
             ) : null}
 
-            {startDisabledByFormat ? (
-              <p className="text-xs text-muted-foreground">
-                Only MCQ assessments are enabled in this production slice.
-              </p>
-            ) : null}
-
             {start.isError ? (
               <div className="flex items-start gap-2 rounded-lg border border-destructive/25 bg-destructive/5 p-3 text-xs text-destructive">
                 <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
@@ -352,7 +336,7 @@ export function AssessmentDetailClient({
 
           <p className="mt-3 flex items-start gap-1.5 text-caption leading-relaxed text-muted-foreground">
             <Code2 className="mt-0.5 size-3 shrink-0" />
-             MCQ questions are graded deterministically by the Assessment Engine.
+             Code is graded by hidden tests; other written answers that do not match go to staff.
           </p>
 
           <div className="mt-4 flex flex-col gap-4">

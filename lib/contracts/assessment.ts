@@ -37,6 +37,8 @@ export type QuestionDifficulty = "easy" | "medium" | "hard";
 
 export type AttemptStatus =
   | "in_progress"
+  /** Submitted, waiting for code or manual grading. */
+  | "pending"
   | "submitted"
   | "expired"
   | "abandoned";
@@ -54,6 +56,8 @@ export interface AssessmentQuestion {
   starter_code?: string;
   /** Deterministic reference for code grading (mock judge delegation). */
   reference_solution?: string;
+  /** Blueprint domain, when the author set one. */
+  domain?: string;
 }
 
 export interface Assessment {
@@ -94,7 +98,8 @@ export interface AssessmentSubmission {
 export interface GradeResult {
   attempt_id: string;
   question_id: string;
-  correct: boolean;
+  /** null while the answer waits for grading. */
+  correct: boolean | null;
   /** Points awarded for this question (0 on wrong). */
   score: number;
   /** Deterministic feedback shown after grading (never AI). */
@@ -112,7 +117,7 @@ export interface ComboState {
 
 export interface AttemptAnswer {
   question_id: string;
-  correct: boolean;
+  correct: boolean | null;
   score: number;
   submitted_at: string;
 }
@@ -173,4 +178,89 @@ export interface TelemetryEvent {
   type: TelemetryType;
   detail: string;
   occurred_at: string;
+}
+
+export interface ResultQuestion {
+  question_id: string;
+  type: QuestionType;
+  prompt: string;
+  domain: string;
+  your_answer: string;
+  correct: boolean | null;
+  score: number;
+  points: number;
+  /** Empty until the answer is graded on a submitted attempt. */
+  explanation: string;
+  verdict?: string | null;
+  tests_passed?: number | null;
+  tests_total?: number | null;
+}
+
+export interface DomainScore {
+  domain: string;
+  score: number;
+  total: number;
+  pending: number;
+}
+
+export interface AttemptResult {
+  attempt_id: string;
+  assessment_id: string;
+  title: string;
+  status: AttemptStatus;
+  attempt_number: number;
+  attempts_used: number;
+  attempts_allowed: number;
+  passing_percent: number;
+  score: number;
+  total_score: number;
+  passed: boolean;
+  domains: DomainScore[];
+  questions: ResultQuestion[];
+}
+
+/* ------------------------------ staff ------------------------------ */
+
+export interface QuestionInput {
+  id?: string | null;
+  type: QuestionType;
+  difficulty: QuestionDifficulty;
+  prompt: string;
+  domain: string;
+  explanation: string;
+  options: string[];
+  correct_option: number | null;
+  accepted_answers: string[];
+  /** The judge problem whose hidden tests grade a code question. */
+  problem_id: string | null;
+  starter_code: string;
+}
+
+export interface AssessmentInput {
+  title: string;
+  category: string;
+  description: string;
+  course_id: string | null;
+  estimated_minutes: number;
+  attempts_allowed: number;
+  passing_percent: number;
+  questions: QuestionInput[];
+}
+
+export interface AdminAssessment extends AssessmentInput {
+  id: string;
+  slug: string;
+  status: "draft" | "published";
+}
+
+export interface PendingReview {
+  attempt_id: string;
+  question_id: string;
+  assessment_title: string;
+  learner_name: string;
+  type: QuestionType;
+  prompt: string;
+  answer: string;
+  accepted_answers: string[];
+  submitted_at: string;
 }

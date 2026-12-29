@@ -9,7 +9,7 @@
  */
 
 export type CourseLevel = "beginner" | "intermediate" | "advanced";
-export type LessonKind = "video" | "article";
+export type LessonKind = "video" | "article" | "quiz";
 export type CourseFormat = "video" | "interactive" | "lab" | "project" | "judge";
 export type CareerTrack = "cyber_security" | "web_development" | "ai_ml" | "cloud" | "data_science" | "game_dev" | "interview_prep";
 export type DurationFilter = "under_2" | "2_to_5" | "5_to_10" | "over_10";
@@ -40,6 +40,57 @@ export interface CourseLesson {
   preview_body?: string | null;
   has_video?: boolean;
   has_captions?: boolean;
+  /** Studio only, answers included. Learners get `LessonDetail`. */
+  quiz?: Quiz | null;
+  transcript?: string | null;
+  chapters?: string | null;
+}
+
+export interface QuizOption {
+  text: string;
+  correct: boolean;
+  explanation: string;
+}
+
+export interface QuizQuestion {
+  prompt: string;
+  multiple: boolean;
+  options: QuizOption[];
+}
+
+export interface Quiz {
+  shuffle: boolean;
+  questions: QuizQuestion[];
+}
+
+/** A quiz before submission: no answers. Ids are the authored positions. */
+export interface QuizView {
+  pass_pct: number;
+  questions: {
+    id: number;
+    prompt: string;
+    multiple: boolean;
+    options: { id: number; text: string }[];
+  }[];
+}
+
+export interface QuizResult {
+  passed: boolean;
+  score_pct: number;
+  questions: {
+    id: number;
+    correct: boolean;
+    /** Every option after a pass; only the chosen ones after a fail. */
+    options: { id: number; correct: boolean; explanation: string }[];
+  }[];
+}
+
+/** What GET /lessons/{id} returns to someone who may open the lesson. */
+export interface LessonDetail {
+  body: string | null;
+  transcript?: string | null;
+  chapters?: string | null;
+  quiz?: QuizView | null;
 }
 
 export interface LessonPreview {
@@ -51,27 +102,24 @@ export interface LessonPreview {
   manifest_url: string | null;
 }
 
-/** Content Engine review projection (build.md F1 course reviews). */
 export interface Review {
   id: string;
-  course_id: string;
-  author: {
-    id: string;
-    name: string;
-    avatar_url: string | null;
-  };
+  author_name: string;
   rating: number;
-  date: string;
   comment: string;
-  helpful_count: number;
+  date: string;
+  hidden: boolean;
 }
 
 export interface ReviewPage {
-  course_id: string;
-  offset: number;
+  rating: number;
+  review_count: number;
+  /** Rows the caller can list; staff also see hidden ones. */
   total: number;
+  offset: number;
   reviews: Review[];
-  has_more: boolean;
+  mine: Review | null;
+  can_review: boolean;
 }
 
 export interface CourseSection {
@@ -229,6 +277,9 @@ export interface LessonInput {
   kind: LessonKind;
   is_preview: boolean;
   body: string | null;
+  quiz?: Quiz | null;
+  transcript?: string | null;
+  chapters?: string | null;
 }
 
 export interface SectionInput {

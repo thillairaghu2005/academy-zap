@@ -69,6 +69,7 @@ class AssessmentService:
                     accepted_answers=None,  # never exposed over the API regardless of DB value
                     starter_code=q.starter_code,
                     reference_solution=None,  # never exposed over the API regardless of DB value
+                    domain=q.domain or "",
                 )
                 for q in row.questions
             ],

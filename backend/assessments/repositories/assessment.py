@@ -35,3 +35,11 @@ class AssessmentRepository:
             .options(selectinload(Assessment.questions))
         )
         return result.scalar_one_or_none()
+
+    async def list_all(self) -> list[Assessment]:
+        result = await self._session.execute(
+            select(Assessment)
+            .order_by(Assessment.title)
+            .options(selectinload(Assessment.questions))
+        )
+        return list(result.scalars().all())

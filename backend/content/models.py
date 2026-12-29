@@ -6,9 +6,21 @@ subsystem's tables (platform §4.2, §8.1) — cross-boundary references are by 
 
 import uuid
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text, func
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from platform_core.core.db.base import Base
@@ -77,6 +89,10 @@ class Lesson(Base):
     preview_body: Mapped[str | None] = mapped_column(Text, nullable=True)
     video_key: Mapped[str | None] = mapped_column(String(500), nullable=True)
     captions_key: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # `contracts.content.Quiz`, answers included.
+    quiz: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    transcript: Mapped[str | None] = mapped_column(Text, nullable=True)
+    chapters: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     module: Mapped[Module] = relationship(back_populates="lessons")
 
@@ -114,4 +130,88 @@ class LessonProgress(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+def _id() -> Mapped[uuid.UUID]:
+    return mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+
+
+def _created() -> Mapped[datetime]:
+    return mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class CourseReview(Base):
+    __tablename__ = "course_review"
+    __table_args__ = (
+        UniqueConstraint("course_id", "user_id", name="uq_course_review_user"),
+        CheckConstraint("rating BETWEEN 1 AND 5", name="ck_course_review_rating"),
+    )
+
+    id: Mapped[uuid.UUID] = _id()
+    course_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("course.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    rating: Mapped[int] = mapped_column(Integer, nullable=False)
+    comment: Mapped[str] = mapped_column(Text, nullable=False)
+    hidden: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[datetime] = _created()
+
+
+class LessonThread(Base):
+    __tablename__ = "lesson_thread"
+
+    id: Mapped[uuid.UUID] = _id()
+    lesson_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("lesson.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = _created()
+
+
+class LessonReply(Base):
+    __tablename__ = "lesson_reply"
+
+    id: Mapped[uuid.UUID] = _id()
+    thread_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("lesson_thread.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = _created()
+
+
+class LessonVote(Base):
+    """An upvote on a thread (`reply_id` null) or on one of its replies."""
+
+    __tablename__ = "lesson_vote"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "thread_id",
+            "reply_id",
+            name="uq_lesson_vote",
+            postgresql_nulls_not_distinct=True,
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = _id()
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    thread_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("lesson_thread.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    reply_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("lesson_reply.id", ondelete="CASCADE"), nullable=True
     )

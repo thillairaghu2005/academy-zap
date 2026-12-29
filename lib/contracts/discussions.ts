@@ -1,29 +1,21 @@
-export interface Author {
-  id: string;
-  name: string;
-  avatar_url?: string;
-  role: "super_admin" | "admin" | "author" | "intern" | "student" | "mentor";
-}
+/** Lesson Q&A, mirrors `Reply` and `Thread` in backend/platform_core/contracts/content.py. */
+import { z } from "zod";
 
-export interface Reply {
-  id: string;
-  thread_id: string;
-  author: Author;
-  content: string;
-  upvotes: number;
-  created_at: string;
-  is_accepted_answer: boolean;
-}
+export const replySchema = z.object({
+  id: z.string(),
+  author_name: z.string(),
+  instructor: z.boolean(),
+  body: z.string(),
+  created_at: z.string(),
+  upvotes: z.number(),
+  voted: z.boolean(),
+});
 
-export interface Thread {
-  id: string;
-  lesson_id: string;
-  author: Author;
-  title: string;
-  content: string;
-  upvotes: number;
-  created_at: string;
-  tags: string[];
-  replies: Reply[];
-  is_resolved: boolean;
-}
+export const threadSchema = replySchema.extend({
+  title: z.string(),
+  instructor_answered: z.boolean(),
+  replies: z.array(replySchema),
+});
+
+export type Reply = z.infer<typeof replySchema>;
+export type Thread = z.infer<typeof threadSchema>;

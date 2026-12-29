@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { CourseLesson, LessonKind, UploadKind } from "@/lib/contracts/content";
 import { moved, type DraftLesson, type DraftSection } from "./draft";
 import { Checkbox, Field, NativeSelect } from "./fields";
+import { QuizEditor } from "./quiz-editor";
 
 export type Upload = { file: File; percent: number; error?: string };
 /** Keyed by `lessonId:kind`. */
@@ -113,6 +114,7 @@ export function SyllabusEditor({ sections, onChange, saved, uploads, onUpload, r
                         >
                           <option value="article">Article</option>
                           <option value="video">Video</option>
+                          <option value="quiz">Quiz</option>
                         </NativeSelect>
                       </Field>
                     </div>
@@ -131,19 +133,35 @@ export function SyllabusEditor({ sections, onChange, saved, uploads, onUpload, r
                           <p className="text-small text-destructive">Saving removes the uploaded video.</p>
                         ) : null}
                       </>
-                    ) : before?.kind !== "video" ? (
-                      <p className="text-small text-muted-foreground">Save to upload the video.</p>
+                    ) : lesson.kind === "quiz" ? (
+                      <QuizEditor
+                        name={label}
+                        quiz={lesson.quiz ?? { shuffle: false, questions: [] }}
+                        onChange={(quiz) => set({ quiz })}
+                      />
                     ) : (
-                      (["video", "captions"] as const).map((kind) => (
-                        <FileUpload
-                          key={kind}
-                          kind={kind}
-                          lesson={before}
-                          title={label}
-                          upload={uploads[`${before.id}:${kind}`]}
-                          onFile={(file) => onUpload(before.id, kind, file)}
+                      <>
+                        {before?.kind !== "video" ? (
+                          <p className="text-small text-muted-foreground">Save to upload the video.</p>
+                        ) : (
+                          (["video", "captions"] as const).map((kind) => (
+                            <FileUpload
+                              key={kind}
+                              kind={kind}
+                              lesson={before}
+                              title={label}
+                              upload={uploads[`${before.id}:${kind}`]}
+                              onFile={(file) => onUpload(before.id, kind, file)}
+                            />
+                          ))
+                        )}
+                        <TranscriptFields
+                          name={label}
+                          transcript={lesson.transcript ?? ""}
+                          chapters={lesson.chapters ?? ""}
+                          onChange={set}
                         />
-                      ))
+                      </>
                     )}
 
                     <Checkbox
@@ -244,6 +262,50 @@ export function SyllabusEditor({ sections, onChange, saved, uploads, onUpload, r
         }}
       />
     </section>
+  );
+}
+
+function TranscriptFields({
+  name,
+  transcript,
+  chapters,
+  onChange,
+}: {
+  name: string;
+  transcript: string;
+  chapters: string;
+  onChange: (patch: { transcript?: string; chapters?: string }) => void;
+}) {
+  return (
+    <>
+      <Field label="Chapters (one per line: 0:00 Title)">
+        <Textarea
+          className="min-h-24 resize-y font-normal"
+          maxLength={10_000}
+          value={chapters}
+          onChange={(e) => onChange({ chapters: e.target.value })}
+        />
+      </Field>
+      <Field label="Transcript (0:00 text per line, or a .vtt or .srt file)">
+        <Textarea
+          className="max-h-80 min-h-32 resize-y font-normal"
+          maxLength={200_000}
+          value={transcript}
+          onChange={(e) => onChange({ transcript: e.target.value })}
+        />
+      </Field>
+      <input
+        type="file"
+        accept=".vtt,.srt,.txt,text/vtt,text/plain"
+        aria-label={`Transcript file for ${name}`}
+        className="min-h-11 w-full text-small file:mr-3 file:h-11 file:cursor-pointer file:rounded-md file:border file:border-border-strong file:bg-background file:px-4 file:font-medium"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) onChange({ transcript: (await file.text()).slice(0, 200_000) });
+        }}
+      />
+    </>
   );
 }
 

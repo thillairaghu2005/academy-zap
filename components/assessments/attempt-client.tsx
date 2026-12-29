@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, m as motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -21,9 +22,7 @@ import {
   LoaderCircle,
   Lock,
   PenLine,
-  RotateCcw,
   Send,
-  ShieldAlert,
   TimerReset,
   XCircle,
 } from "lucide-react";
@@ -90,82 +89,6 @@ function QuestionTypeBadge({ type }: { type: Assessment["questions"][number]["ty
   );
 }
 
-/* ---------- Summary screen (assessment.submitted) ---------- */
-
-function AttemptSummary({
-  event,
-  passed,
-}: {
-  event: {
-    score: number;
-    total_score: number;
-    correct_count: number;
-    question_count: number;
-    time_taken_seconds: number;
-    max_combo: number;
-    integrity_flags: string[];
-    passed?: boolean;
-  };
-  passed: boolean;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="mx-auto flex max-w-lg flex-col items-center gap-5 py-10 text-center"
-    >
-      {passed ? (
-        <CheckCircle2 className="size-12 text-foreground" />
-      ) : (
-        <RotateCcw className="size-12 text-muted-foreground" />
-      )}
-      <div>
-         <h2 className="font-display text-h2">
-          {passed ? "Assessment passed" : "Keep at it"}
-        </h2>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          {passed
-            ? "Your result has been recorded — the assessment.submitted event is on its way to the gamification engine."
-            : "You didn't hit the passing threshold this attempt. Review the feedback and try again."}
-        </p>
-      </div>
-
-      <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
-        <SummaryStat label="Score" value={`${event.score}/${event.total_score}`} />
-        <SummaryStat label="Correct" value={`${event.correct_count}/${event.question_count}`} />
-        <SummaryStat label="Time" value={`${Math.floor(event.time_taken_seconds / 60)}m ${event.time_taken_seconds % 60}s`} />
-        <SummaryStat label="Max combo" value={`${event.max_combo}×`} />
-        <SummaryStat label="Flags" value={String(event.integrity_flags.length)} />
-        <SummaryStat label="Status" value={passed ? "passed" : "attempted"} />
-      </div>
-
-      {event.integrity_flags.length > 0 ? (
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <ShieldAlert className="size-3.5 text-foreground" />
-          {event.integrity_flags.length} anti-cheat{" "}
-          {event.integrity_flags.length === 1 ? "event" : "events"} captured this
-          attempt (reviewed by the Integrity Gate in prod).
-        </p>
-      ) : null}
-
-      <Button asChild>
-        <Link href="/assessments">Back to assessments</Link>
-      </Button>
-    </motion.div>
-  );
-}
-
-function SummaryStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-xl border border-border bg-card px-3 py-2.5">
-       <span className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </span>
-      <span className="font-mono text-sm font-medium">{value}</span>
-    </div>
-  );
-}
-
 /* ---------- Attempt ---------- */
 
 export function AssessmentAttemptClient({
@@ -178,6 +101,8 @@ export function AssessmentAttemptClient({
   const { user } = useSession();
   const userId = user?.id ?? "";
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const resultHref = `/assessments/${assessmentId}/attempt/${attemptId}/result`;
 
   // Light polling while the attempt is live — keeps the answered counter and
   // expiry state in sync with the server (same pattern as the lab client).
@@ -219,17 +144,6 @@ export function AssessmentAttemptClient({
     () => new Set(),
   );
   const [confidence, setConfidence] = React.useState<Record<string, "low" | "medium" | "high">>({});
-
-  const [summary, setSummary] = React.useState<{
-    score: number;
-    total_score: number;
-    correct_count: number;
-    question_count: number;
-    time_taken_seconds: number;
-    max_combo: number;
-    integrity_flags: string[];
-    passed?: boolean;
-  } | null>(null);
 
   // Server-derived combo polling (SSE-shaped preview, §7.6).
   React.useEffect(() => {
@@ -312,14 +226,20 @@ export function AssessmentAttemptClient({
 
   const finalizeMutation = useMutation({
     mutationFn: () => submitAssessment(attemptId),
-    onSuccess: (event) => {
-      setSummary(event);
-      void attemptQuery.refetch();
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["attempts-for", assessmentId] });
+      router.push(resultHref);
     },
   });
 
+  // A submitted attempt lives on its result page.
+  const done = attempt?.status === "submitted" || attempt?.status === "pending";
+  React.useEffect(() => {
+    if (done) router.replace(resultHref);
+  }, [done, resultHref, router]);
+
   /* ---------- Loading ---------- */
-  if (attemptQuery.isLoading || (attempt && assessmentQuery.isLoading)) {
+  if (attemptQuery.isLoading || done || (attempt && assessmentQuery.isLoading)) {
     return (
       <PageContainer>
         <SkeletonLines count={2} className="max-w-md" />
@@ -371,36 +291,6 @@ export function AssessmentAttemptClient({
     );
   }
 
-  /* ---------- Summary (submitted) ---------- */
-  if (summary || attempt.status === "submitted") {
-    const totalScore = attempt.total_score ?? 0;
-    const event = summary ?? {
-      score: attempt.score,
-      total_score: totalScore,
-      correct_count: attempt.answers.filter((a) => a.correct).length,
-      question_count: assessment.questions.length,
-      time_taken_seconds: Math.max(
-        0,
-        Math.round(
-          (new Date(attempt.submitted_at ?? attempt.expires_at).getTime() -
-            new Date(attempt.started_at).getTime()) /
-            1000,
-        ),
-      ),
-      max_combo: 0,
-      integrity_flags: attempt.integrity_flags,
-      passed: attempt.passed,
-    };
-    return (
-      <PageContainer>
-        <AttemptSummary
-          event={event}
-           passed={event.passed ?? attempt.passed ?? false}
-        />
-      </PageContainer>
-    );
-  }
-
   /* ---------- Expired ---------- */
   if (attempt.status === "expired") {
     return (
@@ -419,7 +309,7 @@ export function AssessmentAttemptClient({
             </p>
           </div>
           <Button asChild variant="outline">
-            <Link href={`/assessments/${assessment.id}`}>Review assessment</Link>
+            <Link href={resultHref}>See result</Link>
           </Button>
         </motion.div>
       </PageContainer>
@@ -448,7 +338,9 @@ export function AssessmentAttemptClient({
   const answeredCount = attempt.answers.length;
   const allAnswered = answeredCount >= assessment.questions.length;
   const flaggedCount = flaggedQuestionIds.size;
+  const answered = attempt.answers.some((a) => a.question_id === question.id);
   const canSubmitAnswer =
+    !answered &&
     !!draft &&
     !gradeMutation.isPending &&
     attempt.status === "in_progress" &&
@@ -462,6 +354,7 @@ export function AssessmentAttemptClient({
 
   const goNext = () => {
     setLastResult(null);
+    setDraft(null);
     setIndex((i) => Math.min(assessment.questions.length - 1, i + 1));
   };
 
@@ -695,16 +588,20 @@ export function AssessmentAttemptClient({
                        : "border-border bg-secondary/30",
                   )}
                 >
-                  {lastResult.correct ? (
+                  {lastResult.correct === null ? (
+                    <Clock className="mt-0.5 size-5 shrink-0 text-foreground" />
+                  ) : lastResult.correct ? (
                     <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-foreground" />
                   ) : (
                     <XCircle className="mt-0.5 size-5 shrink-0 text-foreground" />
                   )}
                   <div className="flex min-w-48 flex-1 flex-col gap-1">
                     <p className="text-sm font-semibold text-foreground">
-                      {lastResult.correct
-                        ? `Correct! +${lastResult.score} pts`
-                        : "Incorrect"}
+                      {lastResult.correct === null
+                        ? "Waiting for grading"
+                        : lastResult.correct
+                          ? `Correct! +${lastResult.score} pts`
+                          : "Incorrect"}
                     </p>
                     <p className="text-xs leading-relaxed text-muted-foreground">
                       {lastResult.feedback}
@@ -731,7 +628,9 @@ export function AssessmentAttemptClient({
                   className="mt-4 flex flex-wrap items-center justify-between gap-3"
                 >
                   <p className="text-caption text-muted-foreground">
-                     {lastResult ? "" : "Your answer is graded deterministically by the server."}
+                     {answered
+                       ? "You have already answered this question."
+                       : "Your answer is graded by the server or by staff, never by AI."}
                   </p>
                   <Button
                     onClick={handleSubmitAnswer}
@@ -768,6 +667,7 @@ export function AssessmentAttemptClient({
                     key={q.id}
                     onClick={() => {
                       setLastResult(null);
+                      setDraft(null);
                       setIndex(i);
                     }}
                     aria-label={`Go to question ${i + 1}`}

@@ -12,6 +12,7 @@ import structlog
 from arq import cron
 from arq.connections import RedisSettings
 
+import assessments.grading  # noqa: F401 - registers the graded-code hook
 from gamification.projections.leaderboard import LeaderboardProjection
 from gamification.services.event_processor import GamificationEventProcessor
 from judge.worker.queue import poll_judge_queue

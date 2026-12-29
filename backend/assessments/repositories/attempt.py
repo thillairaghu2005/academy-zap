@@ -46,3 +46,28 @@ class AttemptRepository:
             .order_by(AssessmentSubmission.attempt_number.desc())
         )
         return list(result.scalars().all())
+
+    async def find_by_judge_submission(
+        self, submission_id: uuid.UUID
+    ) -> AssessmentSubmission | None:
+        """The attempt (row-locked) holding this code answer, if any."""
+        # ponytail: containment scan over attempts; GIN index on question_level_answers if slow.
+        result = await self._session.execute(
+            select(AssessmentSubmission)
+            .where(
+                AssessmentSubmission.question_level_answers.contains(
+                    [{"judge_submission_id": str(submission_id)}]
+                )
+            )
+            .with_for_update()
+        )
+        return result.scalar_one_or_none()
+
+    async def list_pending(self) -> list[AssessmentSubmission]:
+        result = await self._session.execute(
+            select(AssessmentSubmission)
+            .where(AssessmentSubmission.status == "pending")
+            .order_by(AssessmentSubmission.submitted_at)
+            .limit(200)
+        )
+        return list(result.scalars().all())

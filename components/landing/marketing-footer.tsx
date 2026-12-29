@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Logo } from "@/components/layout/logo";
 import { CookieSettingsButton } from "@/components/shared/cookie-settings-button";
+import { business } from "@/lib/business";
 
 const columns = [
   {
@@ -30,16 +31,16 @@ const columns = [
     ],
   },
   {
-    title: "Legal",
+    title: "Company",
     links: [
+      ["About", "/about"],
+      ["Contact", "/contact"],
       ["Privacy Policy", "/legal/privacy"],
       ["Terms of Service", "/legal/terms"],
+      ["Refund Policy", "/legal/refunds"],
     ],
   },
 ] as const;
-
-/** Set NEXT_PUBLIC_CONTACT_EMAIL to publish a real support address here. */
-const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
 /** Marketing footer intentionally uses only routes and support surfaces present in the app. */
 export function MarketingFooter() {
@@ -48,14 +49,7 @@ export function MarketingFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.3fr_2fr] lg:px-8 lg:py-16">
         <div>
           <Logo size="sm" />
-          {CONTACT_EMAIL ? (
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="mt-4 inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium text-foreground underline"
-            >
-              {CONTACT_EMAIL}
-            </a>
-          ) : null}
+          <p className="mt-4 break-words text-sm text-muted-foreground">Support email: {business.supportEmail}</p>
           <p className="mt-6 text-xs text-muted-foreground">© 2026 Zapsters Academy</p>
           <CookieSettingsButton className="inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm text-muted-foreground hover:text-foreground" />
         </div>

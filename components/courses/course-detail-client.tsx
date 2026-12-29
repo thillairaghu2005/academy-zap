@@ -19,6 +19,7 @@ import {
   type CourseProgress,
 } from "@/lib/fixtures/services/content";
 import { hasEntitlement } from "@/lib/fixtures/services/commerce";
+import { CourseReviews } from "@/components/courses/course-reviews";
 import { AddToCartButton } from "@/components/commerce/add-to-cart-button";
 import { BuyNowButton } from "@/components/commerce/buy-now-button";
 import { useSession } from "@/components/providers/session-provider";
@@ -39,6 +40,7 @@ function getLessonActivityLabel(lesson: CourseLesson): string {
   if (title.includes("lab") || title.includes("hands-on")) return "Lab";
   if (title.includes("assessment") || title.includes("capstone")) return "Assessment";
   if (title.includes("quiz") || title.includes("knowledge check")) return "Quiz";
+  if (lesson.kind === "quiz") return "Quiz";
   return lesson.kind === "article" ? "Article" : "Video";
 }
 
@@ -299,6 +301,8 @@ export function CourseDetailClient({
               <h2 className="font-display text-h3 text-foreground">About this course</h2>
               <p className="whitespace-pre-line break-words text-base text-muted-foreground">{course.description}</p>
             </section>
+
+            {!isPreview && <CourseReviews courseId={course.id} />}
 
             {relatedCourses.length > 0 && (
               <section className="space-y-3">

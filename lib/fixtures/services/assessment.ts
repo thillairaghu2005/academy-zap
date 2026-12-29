@@ -7,11 +7,23 @@ import {
   reportAssessmentTelemetryFromApi,
   startAssessmentFromApi,
   submitAssessmentFromApi,
-  submitMcqAnswerFromApi,
   ApiError,
 } from "@/lib/api/client";
+import {
+  getAttemptResultFromApi,
+  gradeReviewInApi,
+  listAdminAssessmentsFromApi,
+  listPendingReviewsFromApi,
+  saveAssessmentInApi,
+  setAssessmentPublishedInApi,
+  submitAnswerToApi,
+} from "@/lib/api/assessments";
 import type {
+  AdminAssessment,
   Assessment,
+  AssessmentInput,
+  AttemptResult,
+  PendingReview,
   AssessmentAttempt,
   AssessmentAttemptSummary,
   AssessmentSubmission,
@@ -23,6 +35,8 @@ import type {
 import { AUTH_MODE } from "@/lib/config";
 import { trackDemoEvent } from "@/lib/fixtures/store/analytics";
 import {
+  ANSWER_KEYS,
+  EXPLANATIONS,
   MOCK_ASSESSMENTS,
   MOCK_ASSESSMENTS_BY_ID,
   MOCK_BOOM_ASSESSMENT_ID,
@@ -30,10 +44,12 @@ import {
   bestCombo,
   comboFor,
   enforceAttemptTimeout,
+  finalizeIfGraded,
   gradeAnswerServerSide,
   mockAttempts,
   persistAttempts,
   pointsFor,
+  type StoredAttempt,
 } from "@/lib/fixtures/seed/assessment";
 
 /* ------------------------------------------------------------------ */
@@ -48,8 +64,11 @@ import {
 
 /* ------------------------------ demo ------------------------------ */
 
+/** Unpublished in this tab: demo authoring is in memory and lost on reload. */
+const demoDrafts = new Set<string>();
+
 async function listDemoAssessments(): Promise<Assessment[]> {
-  return MOCK_ASSESSMENTS;
+  return MOCK_ASSESSMENTS.filter((a) => !demoDrafts.has(a.id));
 }
 
 async function getDemoAssessment(assessmentId: string): Promise<Assessment> {
@@ -57,7 +76,9 @@ async function getDemoAssessment(assessmentId: string): Promise<Assessment> {
     throw new ApiError(404, "Assessment not found.");
   }
   const assessment = MOCK_ASSESSMENTS_BY_ID.get(assessmentId);
-  if (!assessment) throw new ApiError(404, "Assessment not found.");
+  if (!assessment || demoDrafts.has(assessmentId)) {
+    throw new ApiError(404, "Assessment not found.");
+  }
   return assessment;
 }
 
@@ -157,8 +178,9 @@ async function submitDemoAssessment(
   if (attempt.answers.length < assessment.questions.length) {
     throw new ApiError(409, "Answer every question before submitting.");
   }
-  attempt.status = "submitted";
+  attempt.status = "pending";
   attempt.submitted_at = new Date().toISOString();
+  finalizeIfGraded(attempt);
   persistAttempts();
   const totalScore = assessment.questions.reduce((sum, q) => sum + pointsFor(q.difficulty), 0);
   const scorePct = totalScore > 0 ? (attempt.score / totalScore) * 100 : 0;
@@ -201,7 +223,211 @@ async function reportDemoTelemetry(event: TelemetryEvent, _userId?: string): Pro
   }
 }
 
+async function getDemoResult(attemptId: string): Promise<AttemptResult> {
+  const attempt: StoredAttempt = await getDemoAttempt(attemptId);
+  const assessment = MOCK_ASSESSMENTS_BY_ID.get(attempt.assessment_id);
+  if (!assessment) throw new ApiError(404, "Assessment not found.");
+  if (attempt.status === "in_progress") {
+    throw new ApiError(409, "Submit the attempt to see its result.");
+  }
+  const questions = assessment.questions.map((q) => {
+    const answer = attempt.answers.find((a) => a.question_id === q.id);
+    const correct = answer ? answer.correct : false;
+    return {
+      question_id: q.id,
+      type: q.type,
+      prompt: q.prompt,
+      domain: q.domain ?? "",
+      your_answer: attempt.given?.[q.id] ?? "",
+      correct,
+      score: answer?.score ?? 0,
+      points: pointsFor(q.difficulty),
+      explanation:
+        attempt.status === "expired" || correct === null ? "" : (EXPLANATIONS[q.id] ?? ""),
+    };
+  });
+  const domains = new Map<string, AttemptResult["domains"][number]>();
+  for (const q of questions) {
+    const name = q.domain || "General";
+    const entry = domains.get(name) ?? { domain: name, score: 0, total: 0, pending: 0 };
+    entry.score += q.score;
+    entry.total += q.points;
+    entry.pending += q.correct === null ? 1 : 0;
+    domains.set(name, entry);
+  }
+  return {
+    attempt_id: attempt.attempt_id,
+    assessment_id: assessment.id,
+    title: assessment.title,
+    status: attempt.status,
+    attempt_number: attempt.attempt_number,
+    attempts_used: [...mockAttempts.values()].filter(
+      (a) => a.assessment_id === assessment.id && a.user_id === attempt.user_id,
+    ).length,
+    attempts_allowed: assessment.attempts_allowed,
+    passing_percent: assessment.passing_percent,
+    score: attempt.score,
+    total_score: questions.reduce((sum, q) => sum + q.points, 0),
+    passed: attempt.passed ?? false,
+    domains: assessment.questions.some((q) => q.domain) ? [...domains.values()] : [],
+    questions,
+  };
+}
+
+/* --------------------------- demo staff --------------------------- */
+
+const demoCourse = new Map<string, string>();
+const demoProblem = new Map<string, string>();
+
+function toAdmin(a: Assessment): AdminAssessment {
+  return {
+    id: a.id,
+    slug: a.slug,
+    status: demoDrafts.has(a.id) ? "draft" : "published",
+    title: a.title,
+    category: a.category,
+    description: a.description,
+    course_id: demoCourse.get(a.id) ?? null,
+    estimated_minutes: a.estimated_minutes,
+    attempts_allowed: a.attempts_allowed,
+    passing_percent: a.passing_percent,
+    questions: a.questions.map((q) => ({
+      id: q.id,
+      type: q.type,
+      difficulty: q.difficulty,
+      prompt: q.prompt,
+      domain: q.domain ?? "",
+      explanation: EXPLANATIONS[q.id] ?? "",
+      options: q.options ?? [],
+      correct_option: ANSWER_KEYS[q.id]?.option ?? null,
+      accepted_answers: ANSWER_KEYS[q.id]?.accepted ?? [],
+      problem_id: demoProblem.get(q.id) ?? null,
+      starter_code: q.starter_code ?? "",
+    })),
+  };
+}
+
+function saveDemoAssessment(id: string | null, input: AssessmentInput): AdminAssessment {
+  const existing = id ? MOCK_ASSESSMENTS_BY_ID.get(id) : undefined;
+  const assessmentId = existing?.id ?? `assess-demo-${crypto.randomUUID()}`;
+  const { questions, course_id, ...fields } = input;
+  const assessment: Assessment = {
+    ...fields,
+    id: assessmentId,
+    slug: existing?.slug ?? assessmentId,
+    version: (existing?.version ?? 0) + 1,
+    questions: questions.map((q) => {
+      const questionId = q.id ?? `q-demo-${crypto.randomUUID()}`;
+      EXPLANATIONS[questionId] = q.explanation;
+      ANSWER_KEYS[questionId] = {
+        option: q.correct_option ?? undefined,
+        accepted: q.accepted_answers,
+      };
+      if (q.problem_id) demoProblem.set(questionId, q.problem_id);
+      return {
+        id: questionId,
+        type: q.type,
+        difficulty: q.difficulty,
+        prompt: q.prompt,
+        domain: q.domain,
+        options: q.type === "mcq" ? q.options : undefined,
+        starter_code: q.type === "code" ? q.starter_code : undefined,
+      };
+    }),
+  };
+  if (existing) MOCK_ASSESSMENTS[MOCK_ASSESSMENTS.indexOf(existing)] = assessment;
+  else {
+    MOCK_ASSESSMENTS.push(assessment);
+    demoDrafts.add(assessmentId);
+  }
+  MOCK_ASSESSMENTS_BY_ID.set(assessmentId, assessment);
+  if (course_id) demoCourse.set(assessmentId, course_id);
+  return toAdmin(assessment);
+}
+
+function listDemoReviews(): PendingReview[] {
+  return [...mockAttempts.values()]
+    .filter((attempt: StoredAttempt) => attempt.status === "pending")
+    .flatMap((attempt: StoredAttempt) => {
+      const assessment = MOCK_ASSESSMENTS_BY_ID.get(attempt.assessment_id);
+      return attempt.answers
+        .filter((a) => a.correct === null)
+        .flatMap((a) => {
+          const question = assessment?.questions.find((q) => q.id === a.question_id);
+          if (!assessment || !question) return [];
+          return [
+            {
+              attempt_id: attempt.attempt_id,
+              question_id: question.id,
+              assessment_title: assessment.title,
+              learner_name: attempt.user_id,
+              type: question.type,
+              prompt: question.prompt,
+              answer: attempt.given?.[question.id] ?? "",
+              accepted_answers: ANSWER_KEYS[question.id]?.accepted ?? [],
+              submitted_at: attempt.submitted_at ?? attempt.started_at,
+            },
+          ];
+        });
+    });
+}
+
+function gradeDemoReview(attemptId: string, questionId: string, correct: boolean): void {
+  const attempt = mockAttempts.get(attemptId);
+  const question = MOCK_ASSESSMENTS_BY_ID.get(attempt?.assessment_id ?? "")?.questions.find(
+    (q) => q.id === questionId,
+  );
+  const answer = attempt?.answers.find((a) => a.question_id === questionId && a.correct === null);
+  if (!attempt || !question || !answer || attempt.status !== "pending") {
+    throw new ApiError(409, "This answer is not waiting for manual grading.");
+  }
+  answer.correct = correct;
+  answer.score = correct ? pointsFor(question.difficulty) : 0;
+  attempt.score += answer.score;
+  finalizeIfGraded(attempt);
+  persistAttempts();
+}
+
 /* ----------------------------- boundary --------------------------- */
+
+export const getAttemptResult = (attemptId: string): Promise<AttemptResult> =>
+  AUTH_MODE === "backend" ? getAttemptResultFromApi(attemptId) : getDemoResult(attemptId);
+
+export const listAdminAssessments = async (): Promise<AdminAssessment[]> =>
+  AUTH_MODE === "backend" ? listAdminAssessmentsFromApi() : MOCK_ASSESSMENTS.map(toAdmin);
+
+export const saveAssessment = async (
+  id: string | null,
+  input: AssessmentInput,
+): Promise<AdminAssessment> =>
+  AUTH_MODE === "backend" ? saveAssessmentInApi(id, input) : saveDemoAssessment(id, input);
+
+export const setAssessmentPublished = async (
+  id: string,
+  published: boolean,
+): Promise<AdminAssessment> => {
+  if (AUTH_MODE === "backend") return setAssessmentPublishedInApi(id, published);
+  const assessment = MOCK_ASSESSMENTS_BY_ID.get(id);
+  if (!assessment) throw new ApiError(404, "Assessment not found.");
+  if (published && assessment.questions.length === 0) {
+    throw new ApiError(422, "Add at least one question before publishing.");
+  }
+  if (published) demoDrafts.delete(id);
+  else demoDrafts.add(id);
+  return toAdmin(assessment);
+};
+
+export const listPendingReviews = async (): Promise<PendingReview[]> =>
+  AUTH_MODE === "backend" ? listPendingReviewsFromApi() : listDemoReviews();
+
+export const gradeReview = async (
+  attemptId: string,
+  questionId: string,
+  correct: boolean,
+): Promise<void> =>
+  AUTH_MODE === "backend"
+    ? gradeReviewInApi(attemptId, questionId, correct)
+    : gradeDemoReview(attemptId, questionId, correct);
 
 export const listAssessments = (): Promise<Assessment[]> =>
   AUTH_MODE === "backend" ? listAssessmentsFromApi() : listDemoAssessments();
@@ -239,7 +465,7 @@ export const submitAnswer = (
   userId?: string,
 ): Promise<GradeResult> =>
   AUTH_MODE === "backend"
-    ? submitMcqAnswerFromApi(submission.attempt_id, submission)
+    ? submitAnswerToApi(submission)
     : submitDemoAnswer(submission, userId);
 
 export const submitAssessment = (

@@ -1,4 +1,12 @@
-import type { Review } from "@/lib/contracts/content";
+interface Review {
+  id: string;
+  course_id: string;
+  author: { id: string; name: string; avatar_url: string | null };
+  rating: number;
+  date: string;
+  comment: string;
+  helpful_count: number;
+}
 
 /** Mock Content Engine review projection; the component never owns this shape. */
 export const MOCK_REVIEWS: Review[] = [

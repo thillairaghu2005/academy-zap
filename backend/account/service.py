@@ -34,6 +34,9 @@ PURGED = (
     "staff_note",
     "account_profile",
     "learning_path_start",
+    # Opinions go. Q&A posts stay (others replied to them), shown as "Deleted user".
+    "course_review",
+    "lesson_vote",
 )
 
 

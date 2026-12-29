@@ -37,6 +37,7 @@ class CourseService:
         """`filters` are `CourseRepository.list_published`'s."""
         rows, total = await self._courses.list_published(limit=limit, offset=offset, **filters)
         enrolled = await self._courses.enrollment_counts([row.id for row in rows])
+        ratings = await self._courses.ratings([row.id for row in rows])
         items = []
         for row in rows:
             instructor = await self._identity.get_public_identity(row.instructor_user_id)
@@ -45,6 +46,7 @@ class CourseService:
                     row,
                     instructor.display_name if instructor else "",
                     enrolled.get(row.id, 0),
+                    ratings.get(row.id, NO_RATING),
                 )
             )
         return CourseListResponse(items=items, total=total)
@@ -57,18 +59,33 @@ class CourseService:
         instructor = await self._identity.get_public_identity(row.instructor_user_id)
         enrolled = await self._courses.enrollment_counts([row.id])
         course = course_contract(row, instructor.display_name if instructor else "")
-        return course.model_copy(update={"enrolled_count": enrolled.get(row.id, 0)})
+        rating, count = (await self._courses.ratings([row.id])).get(row.id, NO_RATING)
+        return course.model_copy(
+            update={
+                "enrolled_count": enrolled.get(row.id, 0),
+                "rating": rating,
+                "review_count": count,
+            }
+        )
 
 
-def course_summary(row: CourseRow, instructor_name: str, enrolled_count: int) -> CourseSummary:
+NO_RATING = (0.0, 0)
+
+
+def course_summary(
+    row: CourseRow,
+    instructor_name: str,
+    enrolled_count: int,
+    rating: tuple[float, int] = NO_RATING,
+) -> CourseSummary:
     return CourseSummary(
         id=row.id,
         title=row.title,
         subtitle=row.subtitle,
         category=row.category,
         level=row.level,
-        rating=0.0,  # aggregate rating is a future read-model (build.md §11), not AVG()
-        review_count=0,
+        rating=rating[0],
+        review_count=rating[1],
         price_cents=row.price_cents,
         enrolled_count=enrolled_count,
         estimated_hours=float(row.estimated_hours),
@@ -108,6 +125,9 @@ def course_contract(
                     ),
                     has_video=lesson.video_key is not None,
                     has_captions=lesson.captions_key is not None,
+                    quiz=lesson.quiz if all_bodies else None,
+                    transcript=lesson.transcript if all_bodies else None,
+                    chapters=lesson.chapters if all_bodies else None,
                 )
                 for lesson in sorted(module.lessons, key=lambda item: item.position)
             ],

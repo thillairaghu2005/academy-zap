@@ -50,6 +50,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
     questions: [
       question({
         id: "q-mcq-ping",
+        domain: "Networking",
         type: "mcq",
         difficulty: "easy",
         prompt:
@@ -63,6 +64,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
       }),
       question({
         id: "q-mcq-symmetric",
+        domain: "Cryptography",
         type: "mcq",
         difficulty: "medium",
         prompt:
@@ -76,6 +78,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
       }),
       question({
         id: "q-sa-port",
+        domain: "Networking",
         type: "short_answer",
         difficulty: "easy",
         prompt:
@@ -84,6 +87,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
       }),
       question({
         id: "q-sa-triad",
+        domain: "Security principles",
         type: "short_answer",
         difficulty: "medium",
         prompt:
@@ -92,6 +96,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
       }),
       question({
         id: "q-code-reverse",
+        domain: "Programming",
         type: "code",
         difficulty: "hard",
         prompt:
@@ -117,6 +122,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
     questions: [
       question({
         id: "q-mcq-chmod",
+        domain: "Permissions",
         type: "mcq",
         difficulty: "easy",
         prompt: "What does `chmod 755` grant to the file's group?",
@@ -124,6 +130,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
       }),
       question({
         id: "q-mcq-pipe",
+        domain: "Shell",
         type: "mcq",
         difficulty: "medium",
         prompt: "Which command prints only the number of lines in a file?",
@@ -131,6 +138,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
       }),
       question({
         id: "q-sa-kill",
+        domain: "Processes",
         type: "short_answer",
         difficulty: "easy",
         prompt: "Which signal number is SIGKILL?",
@@ -138,6 +146,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
       }),
       question({
         id: "q-sa-umask",
+        domain: "Permissions",
         type: "short_answer",
         difficulty: "hard",
         prompt: "A umask of 022 results in what default file permission mode (three digits)?",
@@ -145,6 +154,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
       }),
       question({
         id: "q-code-dup",
+        domain: "Programming",
         type: "code",
         difficulty: "medium",
         prompt:
@@ -169,6 +179,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
     questions: [
       question({
         id: "q-mcq-xss",
+        domain: "Injection",
         type: "mcq",
         difficulty: "easy",
         prompt: "Reflected XSS occurs when…",
@@ -181,6 +192,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
       }),
       question({
         id: "q-mcq-csrf",
+        domain: "Sessions",
         type: "mcq",
         difficulty: "medium",
         prompt: "Which defense best mitigates CSRF attacks?",
@@ -193,6 +205,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
       }),
       question({
         id: "q-sa-owasp",
+        domain: "Access control",
         type: "short_answer",
         difficulty: "medium",
         prompt:
@@ -201,6 +214,7 @@ export const MOCK_ASSESSMENTS: Assessment[] = [
       }),
       question({
         id: "q-code-sanitize",
+        domain: "Injection",
         type: "code",
         difficulty: "hard",
         prompt:
@@ -254,8 +268,26 @@ export function persistAttempts(): void {
 
 hydrateAttempts();
 
+/** Rationales, shown only on the result of a submitted attempt. */
+export const EXPLANATIONS: Record<string, string> = {
+  "q-mcq-ping": "ping sends ICMP echo requests and waits for echo replies.",
+  "q-mcq-symmetric": "One shared secret does both jobs, so both sides need it before they can talk.",
+  "q-sa-port": "HTTPS listens on TCP 443 unless configured otherwise.",
+  "q-sa-triad": "Integrity means data has not been changed without authorisation.",
+  "q-code-reverse": "A slice with a step of -1 walks the string backwards.",
+  "q-mcq-chmod": "The middle digit is the group: 5 is read (4) plus execute (1).",
+  "q-mcq-pipe": "wc -l counts newline characters.",
+  "q-sa-kill": "SIGKILL is signal 9 and cannot be caught or ignored.",
+  "q-sa-umask": "New files start at 666; a umask of 022 removes write for group and others.",
+  "q-code-dup": "Dictionary keys are unique and keep insertion order.",
+  "q-mcq-xss": "Reflected XSS echoes the request's input straight into the response.",
+  "q-mcq-csrf": "SameSite cookies and tokens stop another site from riding the session.",
+  "q-sa-owasp": "Broken Access Control moved to first place in the 2021 list.",
+  "q-code-sanitize": "Replace the ampersand first, or later entities get escaped twice.",
+};
+
 /** Question answer keys used by the local grading reference. */
-const ANSWER_KEYS: Record<string, { option?: number; accepted?: string[] }> = {
+export const ANSWER_KEYS: Record<string, { option?: number; accepted?: string[] }> = {
   "q-mcq-ping": { option: 2 }, // ICMP
   "q-mcq-symmetric": { option: 1 },
   "q-mcq-chmod": { option: 1 },
@@ -269,41 +301,56 @@ const ANSWER_KEYS: Record<string, { option?: number; accepted?: string[] }> = {
   "q-sa-owasp": { accepted: ["broken access control"] },
 };
 
-/** Normalized fuzzy match for short answers (§2.6 exact/fuzzy rules). */
-function fuzzyMatch(text: string, accepted: string[]): boolean {
+/** Same rule as the backend: case, spacing and a final full stop do not matter. */
+export function matchesAccepted(text: string, accepted: string[]): boolean {
   const norm = (s: string) =>
-    s.toLowerCase().replace(/[^a-z0-9]/g, "").trim();
+    s.normalize("NFKC").toLowerCase().trim().replace(/\s+/g, " ").replace(/\.+$/, "").trim();
   const t = norm(text);
-  return accepted.some((a) => norm(a) === t);
+  return t !== "" && accepted.some((a) => norm(a) === t);
 }
+
+/** A demo attempt also keeps what was typed, for the result page and the grading queue. */
+export type StoredAttempt = AssessmentAttempt & { given?: Record<string, string> };
 
 /** Deterministic grading — NEVER AI (§2.6). Code delegates to the judge. */
 export function gradeAnswerServerSide(
   submission: AssessmentSubmission,
 ): GradeResult {
-  const attempt = mockAttempts.get(submission.attempt_id);
+  const attempt: StoredAttempt | undefined = mockAttempts.get(submission.attempt_id);
   const result = gradeSingle(submission);
-  if (attempt && result.correct) {
-    attempt.score += result.score;
-    attempt.answers.push({
-      question_id: submission.question_id,
-      correct: true,
-      score: result.score,
-      submitted_at: new Date().toISOString(),
-    });
-    result.combo = comboFor(attempt); // after increment
-    persistAttempts();
-  } else if (attempt && !result.correct) {
-    attempt.answers.push({
-      question_id: submission.question_id,
-      correct: false,
-      score: 0,
-      submitted_at: new Date().toISOString(),
-    });
-    result.combo = { count: 0, multiplier: 1, best: attempt ? bestCombo(attempt) : 0 };
-    persistAttempts();
-  }
+  if (!attempt) return result;
+  const { answer } = submission;
+  const assessment = MOCK_ASSESSMENTS_BY_ID.get(attempt.assessment_id);
+  const options = assessment?.questions.find((q) => q.id === submission.question_id)?.options;
+  attempt.given = {
+    ...attempt.given,
+    [submission.question_id]:
+      "text" in answer
+        ? answer.text
+        : "source_code" in answer
+          ? answer.source_code
+          : (options?.[answer.option_index] ?? ""),
+  };
+  attempt.score += result.score;
+  attempt.answers.push({
+    question_id: submission.question_id,
+    correct: result.correct,
+    score: result.score,
+    submitted_at: new Date().toISOString(),
+  });
+  result.combo = comboFor(attempt);
+  persistAttempts();
   return result;
+}
+
+/** pending -> submitted once nothing is left to grade. */
+export function finalizeIfGraded(attempt: AssessmentAttempt): void {
+  const assessment = MOCK_ASSESSMENTS_BY_ID.get(attempt.assessment_id);
+  if (!assessment || attempt.status !== "pending") return;
+  if (attempt.answers.some((a) => a.correct === null)) return;
+  const total = assessment.questions.reduce((sum, q) => sum + pointsFor(q.difficulty), 0);
+  attempt.status = "submitted";
+  attempt.passed = total > 0 && (attempt.score / total) * 100 >= assessment.passing_percent;
 }
 
 function gradeSingle(submission: AssessmentSubmission): GradeResult {
@@ -338,22 +385,23 @@ function gradeSingle(submission: AssessmentSubmission): GradeResult {
         score: correct ? base : 0,
         feedback: correct
           ? "Correct — deterministic key match."
-          : `Incorrect. The correct answer was "${q.options?.[key?.option ?? 0] ?? "—"}".`,
+          : "Incorrect — review the lesson material.",
         combo: { count: 0, multiplier: 1, best: 0 },
       };
     }
     case "short_answer": {
       const key = ANSWER_KEYS[submission.question_id];
       const text = (submission.answer as { text: string }).text;
-      const correct = !!key?.accepted && fuzzyMatch(text, key.accepted);
+      // A miss is never marked wrong by the machine: staff decide.
+      const correct = matchesAccepted(text, key?.accepted ?? []) ? true : null;
       return {
         attempt_id: submission.attempt_id,
         question_id: submission.question_id,
         correct,
         score: correct ? base : 0,
         feedback: correct
-          ? "Correct — fuzzy match passed."
-          : `Incorrect. Expected one of: ${key?.accepted?.join(", ")}.`,
+          ? "Correct — your answer matched."
+          : "Saved. Staff will grade this answer.",
         combo: { count: 0, multiplier: 1, best: 0 },
       };
     }

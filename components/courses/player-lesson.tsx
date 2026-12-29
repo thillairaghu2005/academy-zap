@@ -6,6 +6,8 @@ import { FileText, LoaderCircle, PlayCircle, SearchX, UserPlus } from "lucide-re
 import { toast } from "sonner";
 
 import { Markdown } from "@/components/courses/player-markdown";
+import { Quiz } from "@/components/courses/quiz";
+import { TranscriptPanel } from "@/components/courses/transcript-panel";
 import { VideoPlayer } from "@/components/courses/video-player";
 import { usePreferences } from "@/components/providers/preferences-provider";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -15,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { ApiError, apiErrorMessage } from "@/lib/api/client";
 import type { Course, CourseLesson } from "@/lib/contracts/content";
 import { resumePosition } from "@/lib/courses/playback";
-import { enroll, getLessonContent, getPlaybackManifest } from "@/lib/fixtures/services/content";
+import { enroll, getLessonContent, getPlaybackManifest, submitQuiz } from "@/lib/fixtures/services/content";
 
 interface LessonViewProps {
   course: Course;
@@ -29,6 +31,7 @@ interface LessonViewProps {
 
 /** A real (backend) lesson: the authored article or the uploaded video, nothing generated. */
 export function LessonView(props: LessonViewProps) {
+  if (props.lesson.kind === "quiz") return <QuizLesson {...props} />;
   return props.lesson.kind === "video" ? <VideoLesson {...props} /> : <ArticleLesson {...props} />;
 }
 
@@ -90,12 +93,47 @@ function NotEnrolledNotice({ course, userId }: LessonViewProps) {
   );
 }
 
-function ArticleLesson(props: LessonViewProps) {
-  const { lesson, userId, enrolled, onPosition } = props;
-  const { data, error, refetch } = useQuery({
+function useLessonContent({ lesson, userId, enrolled }: LessonViewProps) {
+  return useQuery({
     queryKey: ["lesson-content", lesson.id, userId, enrolled],
     queryFn: () => getLessonContent(lesson.id, userId),
+    // A refetch reshuffles a quiz under the learner's hands.
+    staleTime: lesson.kind === "quiz" ? Infinity : 0,
   });
+}
+
+function QuizLesson(props: LessonViewProps) {
+  const { course, lesson, userId, enrolled } = props;
+  const queryClient = useQueryClient();
+  const { data, error, refetch } = useLessonContent(props);
+
+  if (error && (!data || isUnpaid(error))) return <Unavailable {...props} error={error} onRetry={() => void refetch()} />;
+  if (!data) return <LessonSkeleton />;
+  if (!data.quiz) {
+    return <EmptyState icon={FileText} title="No questions yet" description="This quiz has not been written." />;
+  }
+  return (
+    <>
+      {!enrolled && <NotEnrolledNotice {...props} />}
+      <h2 className="break-words font-display text-2xl font-bold text-foreground">{lesson.title}</h2>
+      <Quiz
+        quiz={data.quiz}
+        onSubmit={async (answers) => {
+          const result = await submitQuiz(lesson.id, userId, answers);
+          if (result.passed) {
+            await queryClient.invalidateQueries({ queryKey: ["course-progress", course.id, userId] });
+          }
+          return result;
+        }}
+        onRetry={() => void refetch()}
+      />
+    </>
+  );
+}
+
+function ArticleLesson(props: LessonViewProps) {
+  const { lesson, enrolled, onPosition } = props;
+  const { data, error, refetch } = useLessonContent(props);
 
   // Cached text stays on screen through a failed refetch, but not through a revoked purchase.
   if (error && (!data || isUnpaid(error))) return <Unavailable {...props} error={error} onRetry={() => void refetch()} />;
@@ -149,6 +187,8 @@ function VideoLesson(props: LessonViewProps) {
   const { preferences, isLoading: preferencesLoading } = usePreferences();
   const refreshedAt = React.useRef(0);
   const [failed, setFailed] = React.useState(false);
+  const [seek, setSeek] = React.useState<{ seconds: number } | null>(null);
+  const content = useLessonContent(props);
 
   if (!lesson.has_video) {
     return <EmptyState icon={PlayCircle} title="No video yet" description="The video for this lesson has not been uploaded." />;
@@ -181,10 +221,16 @@ function VideoLesson(props: LessonViewProps) {
         captionsOn={preferences.captions}
         onPosition={onPosition}
         onError={onError}
+        seek={seek}
       />
       {(failed || error) && (
         <ErrorState title="The video stopped loading" message="Check your connection and try again. Your place is kept." onRetry={retry} />
       )}
+      <TranscriptPanel
+        transcript={content.data?.transcript}
+        chapters={content.data?.chapters}
+        onSeek={(seconds) => setSeek({ seconds })}
+      />
     </>
   );
 }

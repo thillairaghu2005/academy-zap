@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from platform_core.contracts.assessments import (
     AssessmentAttempt,
@@ -10,11 +10,19 @@ from platform_core.contracts.assessments import (
 )
 
 
-class SubmitMcqAnswer(BaseModel):
+class SubmitAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question_id: uuid.UUID
-    option_index: int = Field(ge=0, le=100)
+    option_index: int | None = Field(default=None, ge=0, le=100)
+    text: str | None = Field(default=None, min_length=1, max_length=2000)
+    source_code: str | None = Field(default=None, min_length=1, max_length=65536)
     time_spent_ms: int = Field(ge=0, le=86_400_000)
+
+    @model_validator(mode="after")
+    def _one_answer(self) -> "SubmitAnswer":
+        if sum(v is not None for v in (self.option_index, self.text, self.source_code)) != 1:
+            raise ValueError("Send exactly one of option_index, text or source_code.")
+        return self
 
 
 class TelemetryInput(BaseModel):
@@ -35,6 +43,7 @@ class AssessmentResult(BaseModel):
     max_combo: int
     integrity_flags: list[str]
     passed: bool
+    status: str
 
 
 __all__ = [
@@ -42,6 +51,6 @@ __all__ = [
     "AssessmentAttemptSummary",
     "AssessmentResult",
     "GradeResult",
-    "SubmitMcqAnswer",
+    "SubmitAnswer",
     "TelemetryInput",
 ]

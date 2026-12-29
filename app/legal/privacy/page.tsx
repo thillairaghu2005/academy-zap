@@ -1,3 +1,4 @@
+import { business } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -93,7 +94,7 @@ export default function PrivacyPage() {
             <Link href="/support" className="font-medium text-foreground underline">
               Support
             </Link>
-            , or email our team at <span className="font-mono text-xs">[support email — to be configured]</span>.
+            , or email our team at <span className="font-mono text-xs">{business.supportEmail}</span>.
           </p>
         </Section>
       </div>

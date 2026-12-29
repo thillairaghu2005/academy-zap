@@ -3,9 +3,9 @@
 The 113 pages in the Zapsters blueprint. Batch is the Phase 1 design batch the page belongs to.
 A row can cover more than one route.
 
-- **built** (66): the route exists today; its UI is replaced in Phase 1.
+- **built** (71): the route exists today; its UI is replaced in Phase 1.
 - **extend** (6): the route exists but is missing planned features.
-- **new** (38): no route yet.
+- **new** (33): no route yet.
 
 Courses are published by Zapsters staff only: no outside instructors, seller flows or revenue share.
 
@@ -21,8 +21,8 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 | Pricing | `/pricing` | built | MVP | Monthly/annual toggle, INR or USD by region, GST shown and a plain refund promise. |
 | FAQ | `/faq` | built | MVP | Editable from the CMS. |
 | Credential verify (public) | `/rank/verify/[id]` | built | MVP | Anyone can check a signed credential. Add a share-to-LinkedIn link. |
-| About & contact | `/about`, `/contact` | new | MVP | Who runs this, a business address, and a support email shown as text. Payment gateway onboarding usually checks for these pages. |
-| Refund & cancellation policy | `/legal/refunds` | new | MVP | Refund window, pro-rating and how to request one. Sits next to the existing privacy and terms pages. |
+| About & contact | `/about`, `/contact` | built | MVP | Who runs this, a business address, and a support email shown as text. Payment gateway onboarding usually checks for these pages. |
+| Refund & cancellation policy | `/legal/refunds` | built | MVP | Refund window, pro-rating and how to request one. Sits next to the existing privacy and terms pages. |
 | Privacy & terms | `/legal/*` | built | MVP | Existing pages. |
 | Blog | `/blog`, `/blog/[slug]` | new | Next | SEO articles managed in the CMS, each linking to a related course. |
 | Help center | `/help` | new | Next | Searchable how-to articles that answer billing and access questions before a ticket is raised. |
@@ -59,10 +59,10 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 |---|---|---|---|---|
 | Lesson player | `/courses/[id]/learn` | extend | MVP | One player for every lesson type. Video: speed, captions, clickable transcript, chapters, resume. Reading: progress and time left. A video/reading switch on the same lesson, notes at the timestamp, keyboard shortcuts, next lesson. |
 | AI tutor panel | inside player | new | Next | Answers grounded in this course's content, a quiz-me mode that asks questions back, and hand-off to a mentor when it's unsure. |
-| Lesson Q&A | inside player | new | Next | Threads per lesson, an instructor-answered badge, and upvotes. |
+| Lesson Q&A | inside player | built | Next | Threads per lesson, an instructor-answered badge, and upvotes. |
 | Assessments | `/assessments`, `/assessments/[id]` | built | MVP | Exam blueprints with domain weighting. |
 | Assessment attempt | `/assessments/[id]/attempt/[attemptId]` | built | MVP | Timed attempt, autosave, flag for review. |
-| Results & review | `/assessments/[id]/attempt/[attemptId]/result` | new | MVP | Score by domain, wrong answers with rationale, a retake rule, and what to study next. |
+| Results & review | `/assessments/[id]/attempt/[attemptId]/result` | built | MVP | Score by domain, wrong answers with rationale, a retake rule, and what to study next. |
 | Labs | `/labs`, `/labs/[id]` | built | MVP | Browser terminal labs with automatic checks. |
 | Lab session & notebook | `/labs/[id]/session/[sessionId]`, `/labs/[id]/notebook` | built | MVP | Live lab with saved progress. |
 | Code judge | `/judge`, `/judge/[id]` | built | MVP | Problems with a Monaco editor and test verdicts. |
@@ -123,7 +123,7 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 | Studio home | `/instructor` | extend | MVP | Staff only: my courses and drafts (built); unanswered questions later. Learners never see a create-course button. |
 | Course builder | `/instructor/courses/[id]` | new | MVP | Built: video and reading lessons, reorder, video and caption upload, direct publish (no review step; published courses are read-only). Later: quiz, lab, judge problem, assignment and live lessons, drag to reorder, bulk upload, preview as a learner. Only staff accounts can open it. |
 | Video upload | inside builder | new | MVP | Upload with processing status, auto captions, chapter markers and thumbnail. |
-| Quiz & assessment builder | inside builder | new | MVP | Question bank, explanations per answer, domain tags, randomisation. |
+| Quiz & assessment builder | inside builder | built | MVP | Question bank, explanations per answer, domain tags, randomisation. |
 | Learner Q&A inbox | `/instructor/questions` | new | Next | Every unanswered question across courses, oldest first. |
 | Course analytics | `/instructor/analytics` | new | Next | Enrolments, completion funnel, the lesson where people drop off, video retention, quiz items most often wrong. |
 | Announcements | `/instructor/announcements` | new | Next | Message everyone enrolled in a course. |

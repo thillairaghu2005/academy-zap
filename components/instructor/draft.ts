@@ -53,6 +53,9 @@ export function draftSections(course: Course, previous?: DraftSection[]): DraftS
       kind: lesson.kind,
       is_preview: lesson.isPreview,
       body: lesson.preview_body ?? null,
+      quiz: lesson.quiz ?? null,
+      transcript: lesson.transcript ?? null,
+      chapters: lesson.chapters ?? null,
     })),
   }));
 }
@@ -61,12 +64,15 @@ export function toSectionInputs(sections: DraftSection[]): SectionInput[] {
   return sections.map((section) => ({
     id: section.id,
     title: section.title,
-    lessons: section.lessons.map(({ id, title, kind, is_preview, body }) => ({
+    lessons: section.lessons.map(({ id, title, kind, is_preview, body, quiz, transcript, chapters }) => ({
       id,
       title,
       kind,
       is_preview,
       body: body || null,
+      quiz: quiz ?? null,
+      transcript: transcript || null,
+      chapters: chapters || null,
     })),
   }));
 }

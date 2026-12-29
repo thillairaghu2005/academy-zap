@@ -9,6 +9,8 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
+from platform_core.contracts.content import QuizView
+
 
 class LessonContent(BaseModel):
     id: UUID
@@ -20,3 +22,6 @@ class LessonContent(BaseModel):
     # Article body. `None` for video lessons — playback moves through the signed-manifest
     # endpoint (deferred beyond this slice).
     body: str | None
+    transcript: str | None = None
+    chapters: str | None = None
+    quiz: QuizView | None = None

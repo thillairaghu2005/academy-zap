@@ -64,6 +64,11 @@ class Question(Base):
     starter_code: Mapped[str | None] = mapped_column(Text, nullable=True)
     reference_solution: Mapped[str | None] = mapped_column(Text, nullable=True)
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    domain: Mapped[str] = mapped_column(String(80), nullable=False, default="", server_default="")
+    # Shown only on the result of a submitted attempt.
+    explanation: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    # Code questions: the judge problem whose hidden cases grade the answer (id only, no FK).
+    problem_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
 
     assessment: Mapped[Assessment] = relationship(back_populates="questions")
 

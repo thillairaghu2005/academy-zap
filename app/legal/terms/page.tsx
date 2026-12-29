@@ -1,3 +1,4 @@
+import { business } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -98,7 +99,7 @@ export default function TermsPage() {
             <Link href="/support" className="font-medium text-foreground underline">
               Support
             </Link>{" "}
-            or write to <span className="font-mono text-xs">[contact email — to be configured]</span>.
+            or write to <span className="font-mono text-xs">{business.supportEmail}</span>.
           </p>
         </Section>
       </div>

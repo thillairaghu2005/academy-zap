@@ -23,6 +23,7 @@ from sqlalchemy import func, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from judge.grader import Grader
+from judge.hooks import graded_hooks
 from judge.models import Submission
 from judge.orchestrator.sandbox import SandboxOrchestrator, get_sandbox
 from judge.repositories.problem import ProblemRepository
@@ -126,6 +127,8 @@ async def grade_submission(session: AsyncSession, submission_id_str: str) -> str
             idempotency_key=event.idempotency_key,
         )
     )
+    for hook in graded_hooks:
+        await hook(session, submission)
     await session.commit()
 
     # Best-effort SSE freshness notification AFTER commit (the authoritative delivery is the

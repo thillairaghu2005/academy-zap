@@ -10,8 +10,10 @@ import {
   recordLessonProgressFromApi,
   searchCourses,
 } from "@/lib/api/client";
+import { submitQuizFromApi } from "@/lib/api/course-features";
+import { gradeQuiz, quizView } from "@/lib/courses/quiz";
 import { listCertificates as listInternshipCertificates } from "@/lib/fixtures/services/engines/internships";
-import type { CatalogQuery, CertificateSummary, Course, CourseProgress as ApiCourseProgress, Enrollment, LessonPreview, MeilisearchCatalogResponse, SignedManifest } from "@/lib/contracts/content";
+import type { CatalogQuery, CertificateSummary, Course, CourseProgress as ApiCourseProgress, Enrollment, LessonDetail, LessonPreview, MeilisearchCatalogResponse, QuizResult, SignedManifest } from "@/lib/contracts/content";
 import { MOCK_COURSES, MOCK_COURSES_BY_ID, courseToSummary } from "@/lib/fixtures/seed/courses";
 import { mockCompletedLessons, mockEnrollments, persistProgressStore } from "@/lib/fixtures/seed/store";
 import { hueForId } from "@/lib/visual";
@@ -143,12 +145,32 @@ export async function getCourseForAdmin(_courseId: string): Promise<Course> {
   throw new ApiError(501, "Course authoring is not part of this production slice.");
 }
 
-async function getDemoLessonContent(lessonId: string): Promise<{ body: string | null }> {
+function demoLesson(lessonId: string) {
   for (const course of MOCK_COURSES) {
     const lesson = course.syllabus.flatMap((section) => section.lessons).find((item) => item.id === lessonId);
-    if (lesson) return { body: lesson.preview_body ?? null };
+    if (lesson) return { course, lesson };
   }
   throw new ApiError(404, "Lesson was not found.");
+}
+
+async function getDemoLessonContent(lessonId: string): Promise<LessonDetail> {
+  const { lesson } = demoLesson(lessonId);
+  return {
+    body: lesson.preview_body ?? null,
+    transcript: lesson.transcript,
+    chapters: lesson.chapters,
+    quiz: lesson.quiz ? quizView(lesson.quiz) : null,
+  };
+}
+
+async function submitDemoQuiz(lessonId: string, userId: string, answers: number[][]): Promise<QuizResult> {
+  const { course, lesson } = demoLesson(lessonId);
+  if (!lesson.quiz) throw new ApiError(404, "This lesson has no quiz.");
+  const result = gradeQuiz(lesson.quiz, answers);
+  if (result.passed && mockEnrollments.has(`${userId}:${course.id}`)) {
+    await recordDemoProgress({ courseId: course.id, lessonId, userId, position_seconds: 1, completed: true });
+  }
+  return result;
 }
 
 async function getDemoLessonPreview(_lessonId: string): Promise<LessonPreview> {
@@ -233,14 +255,19 @@ export async function getLessonPreview(lessonId: string): Promise<LessonPreview>
 export async function getLessonContent(
   lessonId: string,
   _userId: string,
-): Promise<{ body: string | null }> {
+): Promise<LessonDetail> {
   // Backend mode: enrollment-gated GET /lessons/{id} — the server derives the user from the
   // access token, never from `_userId`. Demo mode: the mock fixture's own local lesson body.
   if (AUTH_MODE === "backend") {
-    const lesson = await getLessonFromApi(lessonId);
-    return { body: lesson.body };
+    const { body, transcript, chapters, quiz } = await getLessonFromApi(lessonId);
+    return { body, transcript, chapters, quiz };
   }
   return getDemoLessonContent(lessonId);
+}
+
+/** Graded on the server; a pass completes the lesson there. `userId` is for the demo only. */
+export function submitQuiz(lessonId: string, userId: string, answers: number[][]): Promise<QuizResult> {
+  return AUTH_MODE === "backend" ? submitQuizFromApi(lessonId, answers) : submitDemoQuiz(lessonId, userId, answers);
 }
 
 export async function getPlaybackManifest(lessonId: string, userId: string): Promise<SignedManifest> {

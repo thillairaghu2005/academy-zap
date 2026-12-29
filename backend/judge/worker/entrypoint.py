@@ -25,6 +25,7 @@ from arq import cron
 from arq.connections import RedisSettings
 from arq.worker import Worker
 
+import assessments.grading  # noqa: F401 - registers the graded-code hook
 from judge.worker.executor import reconcile_stuck_judge_submissions
 from judge.worker.queue import JUDGE_CONSUMER_GROUP, JUDGE_QUEUE_STREAM, poll_judge_queue
 from platform_core.bus.worker import poll_outbox_events

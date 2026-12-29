@@ -16,6 +16,7 @@ import {
   updateStudioCourseFromApi,
 } from "@/lib/api/client";
 import { AUTH_MODE } from "@/lib/config";
+import { quizProblem } from "@/lib/courses/quiz";
 import type {
   Course,
   CourseInput,
@@ -110,6 +111,9 @@ export async function saveSyllabus(id: string, sections: SectionInput[]): Promis
           duration_seconds: lesson.kind === "video" ? (before?.duration_seconds ?? 0) : 0,
           has_video: before?.has_video,
           has_captions: before?.has_captions,
+          quiz: lesson.kind === "quiz" ? lesson.quiz : null,
+          transcript: lesson.kind === "video" ? lesson.transcript : null,
+          chapters: lesson.kind === "video" ? lesson.chapters : null,
         };
       }),
     })),
@@ -128,6 +132,8 @@ export async function publishStudioCourse(id: string): Promise<Course> {
     if (lesson.kind === "video" && !lesson.has_video) {
       throw new ApiError(422, `"${lesson.title}" has no video.`);
     }
+    const problem = lesson.kind === "quiz" ? quizProblem(lesson.quiz) : null;
+    if (problem) throw new ApiError(422, `"${lesson.title}": ${problem}.`);
   }
   return save({ ...course, status: "published" });
 }
