@@ -98,20 +98,20 @@
 .toolbarSelectTrigger:hover { background: var(--ide-accent-soft); color: var(--ide-text); }
 .toolbarSelectTrigger span { overflow: hidden; text-overflow: ellipsis; }
 .toolbarSelectMenu { background: var(--ide-raised); border: 1px solid var(--ide-line-strong); border-radius: var(--radius-lg); box-shadow: 0 16px 40px rgb(17 24 39 / 12%); max-height: 280px; min-width: 150px; overflow: auto; padding: 5px; position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; }
-.toolbarSelectOption { align-items: center; background: transparent; border-radius: var(--radius-sm); color: var(--ide-muted); cursor: pointer; display: flex; gap: 12px; justify-content: space-between; padding: 7px 8px; text-align: left; width: 100%; }
+.toolbarSelectOption { align-items: center; background: transparent; border-radius: var(--radius-sm); color: var(--ide-muted); cursor: pointer; display: flex; gap: 12px; justify-content: space-between; padding: 7px 8px; text-align: left; transition: background var(--motion-fast) ease, color var(--motion-fast) ease; width: 100%; }
 .toolbarSelectOption:hover,
 .toolbarSelectOption[aria-selected="true"] { background: var(--ide-accent-soft); color: var(--ide-text); }
 .toolbarSelectOption svg { color: var(--ide-accent-strong); }
 .fontStepper { background: color-mix(in srgb, var(--ide-text) 4%, transparent); border: 1px solid var(--ide-line); border-radius: var(--radius-lg); gap: 4px; height: 30px; padding: 0 4px 0 7px; }
 .fontStepper > span { color: var(--ide-muted); font-size: 11px; }
-.fontStepper button { align-items: center; background: transparent; border-radius: var(--radius-sm); color: var(--ide-muted); cursor: pointer; display: inline-flex; height: 22px; justify-content: center; width: 22px; }
+.fontStepper button { align-items: center; background: transparent; border-radius: var(--radius-sm); color: var(--ide-muted); cursor: pointer; display: inline-flex; height: 22px; justify-content: center; transition: background var(--motion-fast) ease, color var(--motion-fast) ease; width: 22px; }
 .fontStepper button:hover:not(:disabled) { background: var(--ide-accent-soft); color: var(--ide-text); }
 .fontStepper button:disabled { color: var(--ide-faint); cursor: not-allowed; }
 .fontStepper strong { color: var(--ide-text); font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; min-width: 17px; text-align: center; }
-.paletteHint { background: transparent; border: 1px solid var(--ide-line); border-radius: var(--radius-lg); color: var(--ide-muted); cursor: pointer; gap: 4px; height: 30px; padding: 0 7px; }
+.paletteHint { background: transparent; border: 1px solid var(--ide-line); border-radius: var(--radius-lg); color: var(--ide-muted); cursor: pointer; gap: 4px; height: 30px; padding: 0 7px; transition: background var(--motion-fast) ease, color var(--motion-fast) ease; }
 .paletteHint:hover,
 .toolbarIconButton:hover { background: var(--ide-accent-soft); color: var(--ide-text); }
-.toolbarIconButton { align-items: center; background: transparent; border-radius: var(--radius-lg); color: var(--ide-muted); cursor: pointer; display: inline-flex; height: 30px; justify-content: center; padding: 0 7px; }
+.toolbarIconButton { align-items: center; background: transparent; border-radius: var(--radius-lg); color: var(--ide-muted); cursor: pointer; display: inline-flex; height: 30px; justify-content: center; padding: 0 7px; transition: background var(--motion-fast) ease, color var(--motion-fast) ease; }
 .primaryActions { gap: 6px; }
 .ideButton { align-items: center; border-radius: var(--radius-lg); cursor: pointer; display: inline-flex; gap: 6px; height: 30px; justify-content: center; padding: 0 12px; transition: background var(--motion-fast) ease, color var(--motion-fast) ease, transform 80ms ease; white-space: nowrap; }
 .ideButton:active:not(:disabled) { transform: translateY(1px); }
@@ -135,12 +135,12 @@
 
 .mobileTabs { display: none; }
 .splitLayout { display: grid; flex: 1 1 auto; grid-template-columns: minmax(320px, min(var(--statement-width), calc(100% - 608px))) 8px minmax(600px, 1fr); min-height: 0; min-width: 0; }
-.splitDivider { align-items: center; align-self: stretch; background: transparent; color: var(--ide-faint); cursor: col-resize; display: flex; justify-content: center; min-width: 8px; padding: 0; position: relative; transition: color 120ms ease, background 120ms ease; z-index: 2; }
-.splitDivider::before { background: var(--ide-line); content: ""; height: 100%; left: 3px; position: absolute; top: 0; width: 1px; }
+.splitDivider { align-items: center; align-self: stretch; background: transparent; color: var(--ide-faint); cursor: col-resize; display: flex; justify-content: center; min-width: 8px; padding: 0; position: relative; transition: color var(--motion-fast) ease, background var(--motion-fast) ease; z-index: 2; }
+.splitDivider::before { background: var(--ide-line); content: ""; height: 100%; left: 3px; position: absolute; top: 0; transition: background var(--motion-fast) ease; width: 1px; }
 .splitDivider:hover,
 .splitDivider:focus-visible { color: var(--ide-accent); }
 .splitDivider:hover::before,
-.splitDivider:focus-visible::before { background: color-mix(in srgb, var(--ide-accent) 40%, transparent); transition: background 120ms ease; }
+.splitDivider:focus-visible::before { background: color-mix(in srgb, var(--ide-accent) 40%, transparent); }
 .workspaceDragging .splitDivider { color: var(--ide-accent); }
 .workspaceDragging .splitDivider::before { background: color-mix(in srgb, var(--ide-accent) 40%, transparent); }
 .splitLayout[data-dragging="true"] { will-change: grid-template-columns; }
@@ -169,7 +169,7 @@
 .sectionNavScroller { display: flex; flex: 1; gap: 3px; min-width: 0; overflow: auto; scrollbar-width: none; }
 .sectionNavScroller::-webkit-scrollbar { display: none; }
 .sectionNav button,
-.statementSearchButton { background: transparent; border-radius: var(--radius-lg); color: var(--ide-muted); cursor: pointer; flex: 0 0 auto; font-size: 10.5px; font-weight: 400; height: 26px; padding: 0 8px; }
+.statementSearchButton { background: transparent; border-radius: var(--radius-lg); color: var(--ide-muted); cursor: pointer; flex: 0 0 auto; font-size: 10.5px; font-weight: 400; height: 26px; padding: 0 8px; transition: background var(--motion-fast) ease, color var(--motion-fast) ease; }
 .sectionNav button:hover,
 .sectionNav button[aria-selected="true"] { background: var(--ide-accent-soft); color: var(--ide-accent-strong); }
 .statementSearchButton { align-items: center; display: inline-flex; gap: 5px; padding: 0 6px; }
@@ -208,7 +208,7 @@
 .sampleCase:last-child { border-bottom: 0; }
 .sampleCase header { align-items: center; display: flex; justify-content: space-between; margin-bottom: 9px; }
 .sampleCase header > span { color: var(--ide-muted); font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-.sampleCase header button { align-items: center; background: transparent; color: var(--ide-muted); cursor: pointer; display: inline-flex; font-size: 10px; gap: 4px; padding: 3px 0; }
+.sampleCase header button { align-items: center; background: transparent; color: var(--ide-muted); cursor: pointer; display: inline-flex; font-size: 10px; gap: 4px; padding: 3px 0; transition: color var(--motion-fast) ease; }
 .sampleCase header button:hover { color: var(--ide-accent-strong); }
 .sampleGrid { display: grid; gap: 9px; grid-template-columns: 1fr 1fr; }
 .sampleGrid > div { min-width: 0; }
@@ -238,7 +238,7 @@
 .statementSearch input { background: transparent; border: 0; color: var(--ide-text); min-width: 0; outline: 0; width: 100%; }
 .statementSearch input::placeholder { color: var(--ide-faint); }
 .searchCount { color: var(--ide-muted); flex: 0 0 auto; font-family: var(--font-mono); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.statementSearch button { align-items: center; background: transparent; color: var(--ide-muted); cursor: pointer; display: inline-flex; padding: 3px; }
+.statementSearch button { align-items: center; background: transparent; color: var(--ide-muted); cursor: pointer; display: inline-flex; padding: 3px; transition: color var(--motion-fast) ease; }
 .statementSearch button:hover { color: var(--ide-text); }
 .statementLoading { align-items: center; color: var(--ide-muted); display: flex; height: 100%; justify-content: center; }
 
@@ -253,7 +253,7 @@
 .editorUnsaved { color: var(--ide-warning); }
 .editorUnsaved > span { background: var(--ide-warning); }
 .editorHeaderActions { align-items: center; display: flex; gap: 2px; }
-.editorHeaderActions button { align-items: center; background: transparent; border-radius: var(--radius-sm); color: var(--ide-muted); cursor: pointer; display: inline-flex; gap: 5px; height: 27px; justify-content: center; padding: 0 6px; }
+.editorHeaderActions button { align-items: center; background: transparent; border-radius: var(--radius-sm); color: var(--ide-muted); cursor: pointer; display: inline-flex; gap: 5px; height: 27px; justify-content: center; padding: 0 6px; transition: background var(--motion-fast) ease, color var(--motion-fast) ease; }
 .editorHeaderActions button:hover:not(:disabled) { background: var(--ide-accent-soft); color: var(--ide-text); }
 .editorHeaderActions button:disabled { color: var(--ide-faint); cursor: not-allowed; }
 .editorHeaderActions button span { font-size: 10.5px; }
@@ -263,20 +263,20 @@
 .bottomPanel { background: var(--ide-panel); border-top: 1px solid var(--ide-line); display: flex; flex: 0 0 var(--panel-height); flex-direction: column; max-height: 520px; min-height: 140px; min-width: 0; position: relative; }
 .panelDragging { user-select: none; }
 .panelResizeHandle { background: transparent; cursor: row-resize; flex: 0 0 6px; height: 6px; margin-top: -3px; padding: 0; position: absolute; top: 0; width: 100%; z-index: 3; }
-.panelResizeHandle span { background: transparent; display: block; height: 1px; margin: 0 auto; width: 34px; }
+.panelResizeHandle span { background: transparent; display: block; height: 1px; margin: 0 auto; transition: background var(--motion-fast) ease; width: 34px; }
 .panelResizeHandle:hover span { background: var(--ide-accent); }
 .panelTabStrip { align-items: center; border-bottom: 1px solid var(--ide-line); display: flex; flex: 0 0 36px; gap: 2px; min-width: 0; overflow-x: auto; padding: 0 10px; scrollbar-width: none; }
 .panelTabStrip::-webkit-scrollbar { display: none; }
-.panelTabStrip > button:not(.panelCollapseButton) { align-items: center; background: transparent; color: var(--ide-muted); cursor: pointer; display: inline-flex; flex: 0 0 auto; font-size: 11.5px; height: 36px; padding: 0 8px; position: relative; }
+.panelTabStrip > button:not(.panelCollapseButton) { align-items: center; background: transparent; color: var(--ide-muted); cursor: pointer; display: inline-flex; flex: 0 0 auto; font-size: 11.5px; height: 36px; padding: 0 8px; position: relative; transition: color var(--motion-fast) ease; }
 .panelTabStrip > button:not(.panelCollapseButton):hover,
 .panelTabStrip > button[aria-selected="true"] { color: var(--ide-text); }
 .tabUnderline { background: var(--ide-accent); bottom: 0; height: 2px; left: 8px; position: absolute; right: 8px; }
-.panelCollapseButton { align-items: center; background: transparent; color: var(--ide-muted); cursor: pointer; display: inline-flex; height: 28px; justify-content: center; margin-left: auto; padding: 0 5px; }
+.panelCollapseButton { align-items: center; background: transparent; color: var(--ide-muted); cursor: pointer; display: inline-flex; height: 28px; justify-content: center; margin-left: auto; padding: 0 5px; transition: color var(--motion-fast) ease; }
 .panelCollapseButton:hover { color: var(--ide-text); }
 .panelBody { display: flex; flex: 1; min-height: 0; }
 .panelTabBody { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .panelToolbar { align-items: center; color: var(--ide-faint); display: flex; flex: 0 0 29px; font-size: 10px; justify-content: space-between; padding: 0 12px; }
-.panelToolbar button { align-items: center; background: transparent; color: var(--ide-muted); cursor: pointer; display: inline-flex; gap: 5px; }
+.panelToolbar button { align-items: center; background: transparent; color: var(--ide-muted); cursor: pointer; display: inline-flex; gap: 5px; transition: color var(--motion-fast) ease; }
 .panelToolbar button:hover { color: var(--ide-text); }
 .consoleRows { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 9px; }
 .consoleRow { align-items: flex-start; border-bottom: 1px solid var(--ide-line); color: var(--ide-text); display: grid; gap: 8px; grid-template-columns: 15px minmax(0, 1fr) auto; padding: 6px 0; }
@@ -334,7 +334,7 @@
 .logDot { background: var(--ide-accent); border-radius: 50%; height: 5px; width: 5px; }
 .logRow strong { color: var(--ide-text); font-family: var(--font-mono); font-size: 11px; font-weight: 400; }
 .logRow time { color: var(--ide-faint); font-family: var(--font-mono); font-size: 10px; margin-left: auto; }
-.bottomPanelCollapsed { align-items: center; background: var(--ide-panel); border-top: 1px solid var(--ide-line); color: var(--ide-muted); cursor: pointer; display: flex; flex: 0 0 36px; gap: 7px; justify-content: center; }
+.bottomPanelCollapsed { align-items: center; background: var(--ide-panel); border-top: 1px solid var(--ide-line); color: var(--ide-muted); cursor: pointer; display: flex; flex: 0 0 36px; gap: 7px; justify-content: center; transition: color var(--motion-fast) ease; }
 .bottomPanelCollapsed:hover { color: var(--ide-text); }
 .mobileResultsPanel { min-height: 0; }
 .livePreview { background: var(--ide-void); display: flex; flex: 1; flex-direction: column; min-height: 0; }
@@ -347,13 +347,13 @@
 .previewReload,
 .previewExternal { align-items: center; background: transparent; color: var(--ide-muted); display: inline-flex; height: 22px; justify-content: center; width: 20px; }
 .previewReload,
-.previewExternal { cursor: pointer; }
+.previewExternal { cursor: pointer; transition: color var(--motion-fast) ease; }
 .previewReload:hover,
 .previewExternal:hover { color: var(--ide-text); }
 .previewAddress { background: var(--ide-panel); border: 1px solid var(--ide-line); border-radius: var(--radius-lg); color: var(--ide-muted); flex: 1; font-family: var(--font-mono); font-size: 10px; overflow: hidden; padding: 4px 8px; text-overflow: ellipsis; white-space: nowrap; }
 .previewToolbar { align-items: center; border-bottom: 1px solid var(--ide-line); color: var(--ide-muted); display: flex; flex: 0 0 31px; gap: 4px; overflow-x: auto; padding: 0 10px; }
 .previewToolbar > span { align-items: center; display: inline-flex; font-size: 10px; gap: 5px; margin-right: 4px; }
-.previewToolbar button { background: transparent; border-radius: var(--radius-sm); color: var(--ide-muted); cursor: pointer; font-size: 10px; padding: 4px 6px; white-space: nowrap; }
+.previewToolbar button { background: transparent; border-radius: var(--radius-sm); color: var(--ide-muted); cursor: pointer; font-size: 10px; padding: 4px 6px; transition: background var(--motion-fast) ease, color var(--motion-fast) ease; white-space: nowrap; }
 .previewToolbar button:hover,
 .previewViewportActive { background: var(--ide-accent-soft) !important; color: var(--ide-accent-strong) !important; }
 .previewDocument { align-items: flex-start; background: var(--ide-void); display: flex; flex: 1; justify-content: center; min-height: 0; overflow: auto; padding: 14px; }
@@ -380,7 +380,7 @@
 .commandPalette :global([cmdk-item]) kbd { color: var(--ide-faint); font-family: var(--font-mono); font-size: 10px; }
 .commandPalette :global([cmdk-list]) { max-height: 340px; overflow: auto; padding: 7px; }
 .commandPalette :global([cmdk-group-heading]) { color: var(--ide-faint); font-size: 10px; font-weight: 600; letter-spacing: .08em; padding: 8px 9px 5px; text-transform: uppercase; }
-.commandPalette :global([cmdk-item]) { align-items: center; border-radius: var(--radius-sm); color: var(--ide-muted); cursor: pointer; display: flex; gap: 9px; min-height: 34px; padding: 0 9px; }
+.commandPalette :global([cmdk-item]) { align-items: center; border-radius: var(--radius-sm); color: var(--ide-muted); cursor: pointer; display: flex; gap: 9px; min-height: 34px; padding: 0 9px; transition: background var(--motion-fast) ease, color var(--motion-fast) ease; }
 .commandPalette :global([cmdk-item][aria-selected="true"]),
 .commandPalette :global([cmdk-item]:hover) { background: var(--ide-accent-soft); color: var(--ide-text); }
 .commandPalette :global([cmdk-item] span) { flex: 1; }
@@ -400,7 +400,7 @@
 @media (max-width: 959px) {
   :global(.ide-workspace).workspace { border-radius: var(--radius-xl); height: calc(100vh - 108px); min-height: 600px; }
   .mobileTabs { align-items: center; background: var(--ide-chrome); border-bottom: 1px solid var(--ide-line); display: flex; flex: 0 0 36px; gap: 3px; padding: 4px 8px; }
-  .mobileTabs button { background: transparent; border-radius: var(--radius-lg); color: var(--ide-muted); cursor: pointer; font-size: 11.5px; height: 28px; padding: 0 12px; }
+  .mobileTabs button { background: transparent; border-radius: var(--radius-lg); color: var(--ide-muted); cursor: pointer; font-size: 11.5px; height: 28px; padding: 0 12px; transition: background var(--motion-fast) ease, color var(--motion-fast) ease; }
   .mobileTabs button[aria-selected="true"] { background: var(--ide-accent-soft); color: var(--ide-accent-strong); }
   .splitLayout { display: block; position: relative; }
   .splitDivider { display: none; }
