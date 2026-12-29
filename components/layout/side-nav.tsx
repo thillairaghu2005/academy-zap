@@ -11,6 +11,7 @@ import { Briefcase, Menu, Search, X } from "lucide-react";
 import { cn, getInitials } from "@/lib/utils";
 import { listMyInternships } from "@/lib/fixtures/services/internships";
 import { sideNavGroups } from "@/lib/navigation";
+import { isAvailable } from "@/lib/features";
 import { useSession } from "@/components/providers/session-provider";
 import { Logo } from "@/components/layout/logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -89,7 +90,10 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     label: placements.length > 1 ? p.title : "My internship",
     icon: Briefcase,
   }));
-  const groups = workspaces.length ? [{ label: "Internship", items: workspaces }, ...sideNavGroups] : sideNavGroups;
+  const available = sideNavGroups
+    .map((group) => ({ ...group, items: group.items.filter((item) => isAvailable(item.href)) }))
+    .filter((group) => group.items.length > 0);
+  const groups = workspaces.length ? [{ label: "Internship", items: workspaces }, ...available] : available;
 
   return (
     <nav className="flex flex-col gap-1">

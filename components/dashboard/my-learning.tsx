@@ -21,7 +21,8 @@ import {
 
 import { usePathTeasers } from "@/components/learning/use-path-teasers";
 import { AUTH_MODE } from "@/lib/config";
-import { listMyLearning, searchCatalog, type MyLearningItem } from "@/lib/fixtures/services/content";
+import { isAvailable, REAL_BACKEND } from "@/lib/features";
+import { listCertificates, listMyLearning, searchCatalog, type MyLearningItem } from "@/lib/fixtures/services/content";
 import { listAssessments } from "@/lib/fixtures/services/assessment";
 import {
   computePathProgress,
@@ -42,6 +43,36 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { LearningInsights } from "@/components/dashboard/learning-insights";
 import { formatLocalDate } from "@/lib/format";
+
+/** Certificates from the API, or from browser storage in demo mode. */
+function useEarnedCertificates(userId: string) {
+  const [local, setLocal] = React.useState(() => listEarnedCertificates(userId));
+  React.useEffect(() => {
+    const sync = () => setLocal(listEarnedCertificates(userId));
+    sync();
+    return subscribeDemoStorage(sync);
+  }, [userId]);
+  const remote = useQuery({
+    queryKey: ["certificates", userId],
+    queryFn: () => listCertificates(userId),
+    enabled: REAL_BACKEND && Boolean(userId),
+  });
+
+  if (!REAL_BACKEND) {
+    return local.map((cert) => ({
+      id: cert.credentialId,
+      href: cert.verificationUrl,
+      title: cert.courseTitle,
+      detail: `Issued ${formatLocalDate(cert.completedAt)} · ${cert.ceus} CEU`,
+    }));
+  }
+  return (remote.data ?? []).map((cert) => ({
+    id: cert.credential_id,
+    href: "/certificates",
+    title: cert.course_title,
+    detail: `Issued ${formatLocalDate(cert.issued_at)}`,
+  }));
+}
 
 function lessonCount(item: MyLearningItem): number {
   return item.course.total_lessons === 0
@@ -426,11 +457,13 @@ function SkillOverviewSection({ items }: { items: MyLearningItem[] }) {
             Calculated directly from your enrolled and completed courses per technology domain.
           </p>
         </div>
-        <Button variant="ghost" size="sm" asChild>
-          <Link href="/profile">
-            Full competency matrix <ArrowRight className="size-3.5" />
-          </Link>
-        </Button>
+        {isAvailable("/profile") && (
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/profile">
+              Full competency matrix <ArrowRight className="size-3.5" />
+            </Link>
+          </Button>
+        )}
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {domainProgress.map((d) => (
@@ -457,15 +490,7 @@ function UpcomingAssessmentsAndSavedSection({
   userId: string;
   enrolledIds: Set<string>;
 }) {
-  const [certs, setCerts] = React.useState(() => listEarnedCertificates(userId));
-
-  React.useEffect(() => {
-    const sync = () => {
-      setCerts(listEarnedCertificates(userId));
-    };
-    sync();
-    return subscribeDemoStorage(sync);
-  }, [userId]);
+  const certs = useEarnedCertificates(userId);
 
   const assessmentsQuery = useQuery({
     queryKey: ["assessments"],
@@ -512,7 +537,7 @@ function UpcomingAssessmentsAndSavedSection({
           <CardContent className="space-y-2.5">
             {upcomingAssessments.length === 0 ? (
               <p className="text-xs text-muted-foreground">
-                You have passed all currently available assessments.
+                {assessmentsQuery.data?.length ? "You have passed all currently available assessments." : "No assessments yet."}
               </p>
             ) : (
               upcomingAssessments.map((asm) => (
@@ -577,8 +602,8 @@ function UpcomingAssessmentsAndSavedSection({
               <Award className="size-4" />
               Earned certificates
             </CardTitle>
-            <Link href="/profile" className="inline-flex min-h-11 items-center text-xs font-medium text-muted-foreground hover:text-foreground">
-              Profile
+            <Link href={isAvailable("/profile") ? "/profile" : "/certificates"} className="inline-flex min-h-11 items-center text-xs font-medium text-muted-foreground hover:text-foreground">
+              {isAvailable("/profile") ? "Profile" : "View all"}
             </Link>
           </CardHeader>
           <CardContent className="space-y-2.5">
@@ -589,15 +614,13 @@ function UpcomingAssessmentsAndSavedSection({
             ) : (
               certs.slice(0, 3).map((cert) => (
                 <Link
-                  key={cert.credentialId}
-                  href={cert.verificationUrl}
+                  key={cert.id}
+                  href={cert.href}
                   className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-1 p-3 transition-colors hover:border-border-strong"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-foreground">{cert.courseTitle}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Issued {formatLocalDate(cert.completedAt)} · {cert.ceus} CEU
-                    </p>
+                    <p className="truncate text-xs font-semibold text-foreground">{cert.title}</p>
+                    <p className="text-xs text-muted-foreground">{cert.detail}</p>
                   </div>
                   <CheckCircle2 className="size-4 shrink-0 text-foreground" />
                 </Link>
@@ -671,13 +694,7 @@ export function MyLearning() {
   const { user } = useSession();
   const reducedMotion = useReducedMotion() ?? false;
   const userId = user?.id ?? "";
-  const [certsCount, setCertsCount] = React.useState(0);
-
-  React.useEffect(() => {
-    const sync = () => setCertsCount(listEarnedCertificates(userId).length);
-    sync();
-    return subscribeDemoStorage(sync);
-  }, [userId]);
+  const certsCount = useEarnedCertificates(userId).length;
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["my-learning", userId],
@@ -782,7 +799,7 @@ export function MyLearning() {
 
             <ActiveLearningPathsSection userId={userId} items={data} />
             <UpcomingAssessmentsAndSavedSection userId={userId} enrolledIds={enrolledIds} />
-            <LearningInsights items={data} />
+            {REAL_BACKEND ? null : <LearningInsights items={data} />}
           </div>
         ) : null}
       </div>

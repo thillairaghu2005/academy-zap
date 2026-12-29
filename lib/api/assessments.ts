@@ -97,10 +97,12 @@ const adminPath = (id?: string) => `/admin/assessments${id ? `/${encodeURICompon
 
 export function submitAnswerToApi(submission: AssessmentSubmission): Promise<GradeResult> {
   const { attempt_id, question_id, answer, time_spent_ms } = submission;
+  // The attempt screen's draft also carries `type`; the API rejects unknown fields.
+  const { type: _type, ...fields } = answer as AssessmentSubmission["answer"] & { type?: string };
   return apiRequest(
     `${attemptPath(attempt_id)}/submit`,
     apiGradeResultSchema,
-    send("POST", { question_id, time_spent_ms, ...answer }),
+    send("POST", { question_id, time_spent_ms, ...fields }),
   );
 }
 

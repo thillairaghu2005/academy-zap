@@ -1,5 +1,6 @@
 "use client";
 
+import { REAL_BACKEND } from "@/lib/features";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -25,7 +26,11 @@ import { CheckoutOutage } from "@/components/commerce/checkout-outage";
  *  - A simulated 503 (CHECKOUT_DEMO_503) swaps the button for the dedicated
  *    outage state with Retry + Return to cart.
  */
-export function BuyNowButton({
+export function BuyNowButton(props: React.ComponentProps<typeof BuyNowButtonControl>) {
+  return REAL_BACKEND ? null : <BuyNowButtonControl {...props} />;
+}
+
+function BuyNowButtonControl({
   productId,
   quantity = 1,
   size = "default",

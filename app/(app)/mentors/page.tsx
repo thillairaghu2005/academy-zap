@@ -6,6 +6,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { listInstructors } from "@/lib/fixtures/services/instructors";
+import { NotAvailable } from "@/components/shared/not-available";
+import { REAL_BACKEND } from "@/lib/features";
 
 export const metadata: Metadata = {
   title: "Mentors",
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function MentorsPage() {
+  if (REAL_BACKEND) return <NotAvailable />;
   const mentors = await listInstructors();
 
   return (

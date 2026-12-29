@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { Cart } from "@/lib/contracts/commerce";
 import { getCart } from "@/lib/fixtures/services/commerce";
+import { REAL_BACKEND } from "@/lib/features";
 
 export const CART_UPDATED_EVENT = "zapsters:cart-updated";
 
@@ -22,7 +23,7 @@ export function useCartQuery(userId: string) {
   const query = useQuery({
     queryKey: cartQueryKey(userId),
     queryFn: () => getCart(userId),
-    enabled: Boolean(userId),
+    enabled: Boolean(userId) && !REAL_BACKEND,
   });
 
   React.useEffect(() => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { REAL_BACKEND } from "@/lib/features";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -103,7 +104,8 @@ function AssessmentCard({
             </p>
 
             {/* Credential Note */}
-            {isTrackPracticeExam && (
+            {/* No badge is issued for assessments by the API. */}
+            {isTrackPracticeExam && !REAL_BACKEND && (
               <p className="flex items-center gap-2 text-caption text-foreground">
                 <Award className="size-3.5 shrink-0" />
                 Unlocks Verifiable Credly Badge

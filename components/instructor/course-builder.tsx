@@ -212,7 +212,9 @@ function Builder({ base, initial }: { base: StudioBase; initial?: Course }) {
     }
   }
 
-  const busy = save.isPending || publish.isPending || remove.isPending;
+  // A just-created course stays locked until the edit page replaces this one, or typing is lost.
+  const redirecting = !initial && Boolean(course);
+  const busy = redirecting || save.isPending || publish.isPending || remove.isPending;
   const failure = save.error ?? publish.error ?? remove.error;
   const resetErrors = () => {
     save.reset();

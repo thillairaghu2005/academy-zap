@@ -20,6 +20,7 @@ import { NotificationCenter } from "@/components/layout/notification-center";
 import { OfflineIndicator } from "@/components/layout/offline-indicator";
 import { RankXpChip } from "@/components/gamification/rank-xp-chip";
 import { Logo } from "@/components/layout/logo";
+import { isAvailable, REAL_BACKEND } from "@/lib/features";
 import { KeyboardShortcuts } from "@/components/layout/keyboard-shortcuts";
 
 const BREADCRUMB_LABELS: Record<string, string> = {
@@ -124,15 +125,18 @@ export function TopNav() {
 
           <div className="flex items-center gap-1.5 sm:gap-3">
             {/* Cart — live item count badge (Task 2) */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <CartBadge />
-              </TooltipTrigger>
-              <TooltipContent>Cart</TooltipContent>
-            </Tooltip>
+            {isAvailable("/cart") && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <CartBadge />
+                </TooltipTrigger>
+                <TooltipContent>Cart</TooltipContent>
+              </Tooltip>
+            )}
 
             {/* Notification center — mock event feed until push/SSE lands */}
-            <NotificationCenter />
+            {/* The notifications API is a 501 stub. */}
+            {!REAL_BACKEND && <NotificationCenter />}
 
             <div className="hidden sm:inline-flex">
               <KeyboardShortcuts />

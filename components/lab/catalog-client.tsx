@@ -36,6 +36,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { SkeletonLabGrid } from "@/components/shared/skeletons";
 import { isLabBookmarked, toggleLabBookmark } from "@/lib/fixtures/store/lab-bookmarks";
 import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
+import { REAL_BACKEND } from "@/lib/features";
 
 /* ------------------------------------------------------------------ */
 /*  Lab catalog — the F3 landing surface.                              */
@@ -135,6 +136,7 @@ export function LabCatalogClient({ initialData }: { initialData?: Lab[] }) {
   const catalogQuery = useQuery({
     queryKey: ["catalog-products"],
     queryFn: () => listCatalogProducts(),
+    enabled: !REAL_BACKEND,
   });
   const products = new Map(
     catalogQuery.data?.map((p) => [p.product_id, p]) ?? [],

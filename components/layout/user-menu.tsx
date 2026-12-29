@@ -34,6 +34,7 @@ import {
 import { DemoSettings } from "@/components/demo/demo-settings";
 import { useSession } from "@/components/providers/session-provider";
 import { getInitials } from "@/lib/utils";
+import { isAvailable, REAL_BACKEND } from "@/lib/features";
 
 export function UserMenu() {
   const { user, isAdmin, isInstructor, logout } = useSession();
@@ -79,12 +80,14 @@ export function UserMenu() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/profile">
-            <UserRound />
-            Profile &amp; preferences
-          </Link>
-        </DropdownMenuItem>
+        {isAvailable("/profile") && (
+          <DropdownMenuItem asChild>
+            <Link href="/profile">
+              <UserRound />
+              Profile &amp; preferences
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem asChild>
           <Link href="/settings">
             <Settings />
@@ -115,12 +118,14 @@ export function UserMenu() {
             Rank ladder
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/guilds">
-            <Users />
-            Guilds
-          </Link>
-        </DropdownMenuItem>
+        {isAvailable("/guilds") && (
+          <DropdownMenuItem asChild>
+            <Link href="/guilds">
+              <Users />
+              Guilds
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/support">
@@ -132,7 +137,7 @@ export function UserMenu() {
 
         {/* Close the menu before opening the settings dialog so the two
             portals never stack (demo settings is a full Dialog). */}
-        <DemoSettings onOpenChange={(open) => { if (open) setMenuOpen(false); }} />
+        {!REAL_BACKEND && <DemoSettings onOpenChange={(open) => { if (open) setMenuOpen(false); }} />}
         {isInstructor && (
           <>
             <DropdownMenuSeparator />

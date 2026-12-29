@@ -16,6 +16,7 @@ import {
 
 import { getAdminDashboard } from "@/lib/fixtures/services/admin";
 import { DEMO_MODE } from "@/lib/config";
+import { isAvailable } from "@/lib/features";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -78,7 +79,7 @@ export function AdminDashboardClient() {
         <>
           {/* Stat cards */}
           <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
-            {STATS.map((stat) => {
+            {STATS.filter((stat) => isAvailable(stat.href)).map((stat) => {
               const Icon = stat.icon;
               const count =
                 dashboardQuery.data.counts[stat.key as keyof typeof dashboardQuery.data.counts];

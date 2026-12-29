@@ -21,6 +21,7 @@ import { surfaces } from "@/lib/surfaces";
 import { getProgressContext } from "@/lib/fixtures/services/gamification";
 import { listAnnouncements } from "@/lib/data/learning-paths";
 import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
+import { isAvailable, REAL_BACKEND } from "@/lib/features";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -113,12 +114,12 @@ function MomentumPanel({ userId }: { userId: string }) {
           <div className="mt-4">
             <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
               <span>Next rank</span>
-              <span className="font-medium tabular-nums text-foreground">{data.rank.rank_progress_pct}%</span>
+              <span className="font-medium tabular-nums text-foreground">{Math.floor(data.rank.rank_progress_pct)}%</span>
             </div>
             <Progress value={data.rank.rank_progress_pct} className="h-1.5 bg-primary/10" indicatorClassName="bg-primary" />
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
               <span><span className="font-semibold text-foreground">{(data.rank.completion_xp + data.rank.mastery_xp).toLocaleString()}</span> total XP</span>
-              <span><span className="font-semibold text-foreground">{data.rank.rank_progress_pct}%</span> to next rank</span>
+              <span><span className="font-semibold text-foreground">{Math.floor(data.rank.rank_progress_pct)}%</span> to next rank</span>
             </div>
           </div>
           <Link href="/rank" className="mt-2 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-foreground outline-none underline hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring">
@@ -147,7 +148,9 @@ const howItClimbs = [
   {
     icon: Gift,
     title: "One account, everything",
-    body: "Cart, entitlements, billing and support live in the same place.",
+    body: REAL_BACKEND
+      ? "Your courses, progress, certificates and support live in the same place."
+      : "Cart, entitlements, billing and support live in the same place.",
   },
 ];
 
@@ -155,11 +158,15 @@ export function Dashboard() {
   const { user } = useSession();
   const reducedMotion = useReducedMotion() ?? false;
   const firstName = user?.display_name.split(" ")[0] ?? "there";
+  // Announcements have no API yet.
   const [announcements, setAnnouncements] = React.useState(() =>
-    listAnnouncements(false).filter((a) => a.audience === "all" || a.audience === "learners"),
+    REAL_BACKEND
+      ? []
+      : listAnnouncements(false).filter((a) => a.audience === "all" || a.audience === "learners"),
   );
 
   React.useEffect(() => {
+    if (REAL_BACKEND) return;
     return subscribeDemoStorage(() =>
       setAnnouncements(
         listAnnouncements(false).filter((a) => a.audience === "all" || a.audience === "learners"),
@@ -216,7 +223,8 @@ export function Dashboard() {
       {/* My learning — enrollments + progress from the mock state */}
       <MyLearning />
 
-      <ProgressPulse userId={user?.id ?? ""} />
+      {/* Built on the browser's demo activity log. */}
+      {REAL_BACKEND ? null : <ProgressPulse userId={user?.id ?? ""} />}
 
       {/* Surfaces */}
       <section className="mt-12">
@@ -226,14 +234,14 @@ export function Dashboard() {
               Explore the platform
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Courses, judge, labs, assessments, ranks and commerce — pick a
+              Courses, judge, labs, assessments, ranks{REAL_BACKEND ? " and support" : " and commerce"} — pick a
               surface and start.
             </p>
           </div>
         </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {surfaces.map((surface, i) => (
+          {surfaces.filter((s) => isAvailable(s.href)).map((surface, i) => (
             <motion.div
               key={surface.slug}
               initial={reducedMotion ? false : { opacity: 0, y: 12 }}

@@ -28,6 +28,7 @@ import {
   getRankLadder,
 } from "@/lib/fixtures/services/gamification";
 import { DEMO_MODE } from "@/lib/config";
+import { isAvailable, REAL_BACKEND } from "@/lib/features";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -211,23 +212,26 @@ export function RankHubClient() {
                     ctx v{ctx.context_version} ·{" "}
                     {formatLocalDate(ctx.computed_at)}
                   </p>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setLedgerOpen(true)}
-                    >
-                      <BookOpen /> Ledger
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={() => setShareOpen(true)}
-                      disabled={ctx.freeze_status === "frozen_pending_review"}
-                    >
-                      <Sparkles /> Share rank card
-                    </Button>
-                  </div>
-                  {ctx.freeze_status === "frozen_pending_review" ? (
+                  {/* The ledger and the share card have no API yet. */}
+                  {REAL_BACKEND ? null : (
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setLedgerOpen(true)}
+                      >
+                        <BookOpen /> Ledger
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => setShareOpen(true)}
+                        disabled={ctx.freeze_status === "frozen_pending_review"}
+                      >
+                        <Sparkles /> Share rank card
+                      </Button>
+                    </div>
+                  )}
+                  {!REAL_BACKEND && ctx.freeze_status === "frozen_pending_review" ? (
                     <p className="text-caption text-muted-foreground">
                       Frozen — share disabled pending review
                     </p>
@@ -265,14 +269,16 @@ export function RankHubClient() {
                 isError={leagueQuery.isError}
                 onRetry={() => leagueQuery.refetch()}
               />
-              <GuildWidget guild={ctx.guild} />
+              {REAL_BACKEND ? null : <GuildWidget guild={ctx.guild} />}
             </div>
           </div>
 
           {/* Season pass track */}
-          <div className="mt-10">
-            <SeasonPassCard />
-          </div>
+          {REAL_BACKEND ? null : (
+            <div className="mt-10">
+              <SeasonPassCard />
+            </div>
+          )}
 
           {/* Rank ladder */}
           <div className="mt-10">
@@ -292,26 +298,32 @@ export function RankHubClient() {
               subtitle="Verified, flagged & revoked"
               onClick={() => router.push("/rank/badges")}
             />
-            <QuickLink
-              icon={Swords}
-              title="Guild board"
-              subtitle="Combined XP & rival guilds"
-              onClick={() => router.push("/guilds")}
-            />
+            {isAvailable("/guilds") && (
+              <QuickLink
+                icon={Swords}
+                title="Guild board"
+                subtitle="Combined XP & rival guilds"
+                onClick={() => router.push("/guilds")}
+              />
+            )}
           </div>
         </>
       )}
 
-      <ShareCardModal
-        open={shareOpen}
-        onOpenChange={setShareOpen}
-        userId={demoUser === "boom" || demoUser === "missing-user" ? "demo-user-001" : demoUser}
-      />
-      <LedgerViewer
-        open={ledgerOpen}
-        onOpenChange={setLedgerOpen}
-        userId={demoUser === "boom" || demoUser === "missing-user" ? "demo-user-001" : demoUser}
-      />
+      {REAL_BACKEND ? null : (
+        <>
+          <ShareCardModal
+            open={shareOpen}
+            onOpenChange={setShareOpen}
+            userId={demoUser === "boom" || demoUser === "missing-user" ? "demo-user-001" : demoUser}
+          />
+          <LedgerViewer
+            open={ledgerOpen}
+            onOpenChange={setLedgerOpen}
+            userId={demoUser === "boom" || demoUser === "missing-user" ? "demo-user-001" : demoUser}
+          />
+        </>
+      )}
     </PageContainer>
   );
 }

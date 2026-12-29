@@ -22,6 +22,7 @@ import { addToCart, buyNow } from "@/lib/fixtures/services/commerce";
 import { enroll } from "@/lib/fixtures/services/content";
 import { useSession } from "@/components/providers/session-provider";
 import { cartQueryKey } from "@/components/commerce/cart-query";
+import { REAL_BACKEND } from "@/lib/features";
 import { AuthPromptDialog } from "@/components/auth/auth-prompt-dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -479,6 +480,10 @@ export function PreviewCta({ course }: { course: MarketplaceCourse }) {
             <ArrowRight className="size-4" />
           )}
           Start learning
+        </Button>
+      ) : REAL_BACKEND ? (
+        <Button size="sm" asChild>
+          <Link href={`/courses/${course.id}`}>View course</Link>
         </Button>
       ) : cartProductIds.has(course.id) ? (
         <Button size="sm" variant="secondary" asChild>

@@ -1,6 +1,7 @@
 import { searchFromApi } from "@/lib/api/learner";
 import type { UnifiedSearchHit, UnifiedSearchResponse } from "@/lib/contracts/search";
 import { AUTH_MODE } from "@/lib/config";
+import { isAvailable } from "@/lib/features";
 import { searchAll as searchDemo } from "@/lib/fixtures/services/search";
 
 const PAGES = [
@@ -23,7 +24,7 @@ const PAGES = [
 function pageHits(query: string): UnifiedSearchHit[] {
   const term = query.trim().toLowerCase();
   if (!term) return [];
-  return PAGES.filter(([, title]) => title.toLowerCase().includes(term)).map(([href, title]) => ({
+  return PAGES.filter(([href, title]) => isAvailable(href) && title.toLowerCase().includes(term)).map(([href, title]) => ({
     id: href,
     kind: "page",
     title,

@@ -21,6 +21,7 @@ import {
 
 import { useSession } from "@/components/providers/session-provider";
 import { cn } from "@/lib/utils";
+import { isAvailable } from "@/lib/features";
 
 const ADMIN_NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -74,7 +75,9 @@ function AdminNavLink({
 export function AdminSidebar() {
   const pathname = usePathname();
   const { isAdmin } = useSession();
-  const items = isAdmin ? ADMIN_NAV : ADMIN_NAV.filter((i) => i.href === "/admin/internships");
+  const items = (isAdmin ? ADMIN_NAV : ADMIN_NAV.filter((i) => i.href === "/admin/internships")).filter(
+    (i) => isAvailable(i.href),
+  );
   return (
     <nav
       aria-label="Admin sections"

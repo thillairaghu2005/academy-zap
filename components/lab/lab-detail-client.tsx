@@ -21,6 +21,7 @@ import {
   provisionSession,
 } from "@/lib/data/lab-facade";
 import { DEMO_MODE } from "@/lib/config";
+import { REAL_BACKEND } from "@/lib/features";
 import { getCatalogProduct, hasEntitlement } from "@/lib/fixtures/services/commerce";
 import { AddToCartButton } from "@/components/commerce/add-to-cart-button";
 import { BuyNowButton } from "@/components/commerce/buy-now-button";
@@ -75,7 +76,7 @@ export function LabDetailClient({
   const catalogQuery = useQuery({
     queryKey: ["catalog-product", labId],
     queryFn: () => getCatalogProduct(labId),
-    enabled: Boolean(user),
+    enabled: Boolean(user) && !REAL_BACKEND,
   });
   const entitlementQuery = useQuery({
     queryKey: ["entitlement", labId, user?.id ?? ""],
@@ -171,7 +172,8 @@ export function LabDetailClient({
             </p>
           </div>
 
-          {!user && !hasNotebook ? (
+          {/* Terminal sandboxes are simulated, so the real backend offers notebooks only. */}
+          {!user && !hasNotebook && !REAL_BACKEND ? (
             <div>
               <div className="mb-3">
                 <h2 className="font-display text-h2">Try the shell</h2>
@@ -189,7 +191,7 @@ export function LabDetailClient({
                 )}
               </Card>
             </div>
-          ) : !user ? (
+          ) : !user && hasNotebook ? (
             <div className="rounded-xl border border-border bg-card p-5">
               <h2 className="font-display text-h3">Browser notebook</h2>
               <p className="mt-1 text-sm text-muted-foreground">Sign in to run code, save it and track progress.</p>
@@ -258,6 +260,8 @@ export function LabDetailClient({
                   Open notebook
                 </Link>
               </Button>
+            ) : REAL_BACKEND ? (
+              <Button disabled className="w-full">Terminal labs are not available yet</Button>
             ) : (
               <Button
                 onClick={() => provision.mutate()}

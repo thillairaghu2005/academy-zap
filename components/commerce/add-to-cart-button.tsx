@@ -1,5 +1,6 @@
 "use client";
 
+import { REAL_BACKEND } from "@/lib/features";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -18,7 +19,11 @@ import { cartQueryKey } from "@/components/commerce/cart-query";
  * exist). Invalidates the shared cart query so the nav badge updates
  * immediately.
  */
-export function AddToCartButton({
+export function AddToCartButton(props: React.ComponentProps<typeof AddToCartButtonControl>) {
+  return REAL_BACKEND ? null : <AddToCartButtonControl {...props} />;
+}
+
+function AddToCartButtonControl({
   productId,
   size = "default",
   className,

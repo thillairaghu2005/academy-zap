@@ -24,6 +24,7 @@ import {
 
 import type { UnifiedSearchHit } from "@/lib/contracts/search";
 import { AUTH_MODE } from "@/lib/config";
+import { isAvailable } from "@/lib/features";
 import { searchAll } from "@/lib/data/search";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { Button } from "@/components/ui/button";
@@ -154,7 +155,7 @@ export function GlobalSearch({ className }: { className?: string }) {
                <CommandItem value="Saved items" onSelect={() => selectResult("/saved")}><Bookmark className="size-4 text-foreground" /> Open saved items <CommandShortcut>Open</CommandShortcut></CommandItem>
                <CommandItem value="View rank" onSelect={() => selectResult("/rank")}><Trophy className="size-4 text-foreground" /> View rank <CommandShortcut>Open</CommandShortcut></CommandItem>
                <CommandItem value="Dashboard" onSelect={() => selectResult("/dashboard")}><LayoutDashboard className="size-4 text-foreground" /> Dashboard <CommandShortcut>Open</CommandShortcut></CommandItem>
-              <CommandItem value="Settings profile" onSelect={() => selectResult("/profile")}><Settings className="size-4 text-foreground" /> Profile & settings <CommandShortcut>Open</CommandShortcut></CommandItem>
+              <CommandItem value="Settings profile" onSelect={() => selectResult(isAvailable("/profile") ? "/profile" : "/settings")}><Settings className="size-4 text-foreground" /> Profile & settings <CommandShortcut>Open</CommandShortcut></CommandItem>
               <CommandItem value="Mark lesson complete" onSelect={() => runAction("complete")}><CheckCircle2 className="size-4 text-foreground" /> Mark current lesson complete <CommandShortcut>Action</CommandShortcut></CommandItem>
             </CommandGroup>
           ) : search.isLoading ? (

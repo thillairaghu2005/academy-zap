@@ -6,6 +6,7 @@ import { CalendarRange, FilterX, Link2 } from "lucide-react";
 
 import type { AuditEntry } from "@/lib/fixtures/seed/admin";
 import { listAuditEntries } from "@/lib/fixtures/services/admin";
+import { REAL_BACKEND } from "@/lib/features";
 import { useSession } from "@/components/providers/session-provider";
 import { PageContainer } from "@/components/shared/page-container";
 import { DataTable, type DataTableColumn } from "@/components/admin/data-table";
@@ -159,9 +160,15 @@ export function AdminAuditClient() {
           Audit log
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Append-only. Expand rows marked
-          <Link2 className="mx-1 inline size-3.5 text-foreground" />
-          to see the ledger entry.
+          Append-only.
+          {REAL_BACKEND ? null : (
+            <>
+              {" "}
+              Expand rows marked
+              <Link2 className="mx-1 inline size-3.5 text-foreground" />
+              to see the ledger entry.
+            </>
+          )}
         </p>
       </div>
 
@@ -236,15 +243,17 @@ export function AdminAuditClient() {
             </div>
           </div>
 
-          <Button
-            variant={ledgerOnly ? "secondary" : "outline"}
-            size="sm"
-            onClick={() => setLedgerOnly((v) => !v)}
-            aria-pressed={ledgerOnly}
-          >
-            <Link2 className="size-4" />
-            Ledger-linked only
-          </Button>
+          {REAL_BACKEND ? null : (
+            <Button
+              variant={ledgerOnly ? "secondary" : "outline"}
+              size="sm"
+              onClick={() => setLedgerOnly((v) => !v)}
+              aria-pressed={ledgerOnly}
+            >
+              <Link2 className="size-4" />
+              Ledger-linked only
+            </Button>
+          )}
 
           {hasActiveFilters ? (
             <Button
@@ -296,7 +305,8 @@ export function AdminAuditClient() {
         />
       </div>
 
-      <ReconciliationPanel />
+      {/* Ledger reconciliation has no API yet. */}
+      {REAL_BACKEND ? null : <ReconciliationPanel />}
     </PageContainer>
   );
 }

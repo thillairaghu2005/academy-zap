@@ -12,6 +12,8 @@ import { LevelUpCelebration } from "@/components/gamification/level-up-celebrati
 import { useSession } from "@/components/providers/session-provider";
 import { useRealtimeUpdates } from "@/lib/real-time/sse";
 import { cn } from "@/lib/utils";
+import { isAvailable } from "@/lib/features";
+import { NotAvailable } from "@/components/shared/not-available";
 
 /**
  * Activates the real-time SSE freshness channel while a user is signed in (backend mode
@@ -56,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               isLearningCourse ? "h-full overflow-hidden flex flex-col pb-0" : "pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0",
             )}
           >
-            {children}
+            {pathname && !isAvailable(pathname) ? <NotAvailable /> : children}
           </main>
         </div>
         {!isLearningCourse && <BottomNavigation />}
