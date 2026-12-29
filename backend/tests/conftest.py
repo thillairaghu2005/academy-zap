@@ -38,6 +38,7 @@ else:
     AsyncRedis = Redis
 
 # Import every subsystem's models so Base.metadata is fully populated for create_all.
+import account.models  # noqa: E402, F401
 import admin.models  # noqa: E402, F401
 import assessments.models  # noqa: E402, F401
 import commerce.models  # noqa: E402, F401
@@ -46,6 +47,8 @@ import gamification.models  # noqa: E402, F401
 import internships.models  # noqa: E402, F401
 import judge.models  # noqa: E402, F401
 import labs.models  # noqa: E402, F401
+import learner.models  # noqa: E402, F401
+import paths.models  # noqa: E402, F401
 import platform_core.core.models  # noqa: E402, F401
 import platform_core.events.models  # noqa: E402, F401
 import support.models  # noqa: E402, F401

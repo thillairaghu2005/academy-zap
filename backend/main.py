@@ -15,6 +15,7 @@ from fastapi_limiter import FastAPILimiter
 from prometheus_fastapi_instrumentator import Instrumentator
 
 # Every subsystem's router module — importing triggers `register_subsystem` (see module docstring).
+import account.router  # noqa: F401
 import admin.router  # noqa: F401
 import assessments.router  # noqa: F401
 import commerce.router  # noqa: F401
@@ -23,7 +24,9 @@ import gamification.router  # noqa: F401
 import internships.router  # noqa: F401
 import judge.router  # noqa: F401
 import labs.router  # noqa: F401
+import learner.router  # noqa: F401
 import notifications.router  # noqa: F401
+import paths.router  # noqa: F401
 import search.router  # noqa: F401
 import support.router  # noqa: F401
 from platform_core.core.config import settings

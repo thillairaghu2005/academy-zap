@@ -27,6 +27,8 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+import account.models  # noqa: F401
+
 # Import every subsystem's models so Base.metadata is fully populated before autogenerate runs.
 # (search and notifications own no tables of their own — nothing to import.)
 import admin.models  # noqa: F401
@@ -37,6 +39,8 @@ import gamification.models  # noqa: F401
 import internships.models  # noqa: F401
 import judge.models  # noqa: F401
 import labs.models  # noqa: F401
+import learner.models  # noqa: F401
+import paths.models  # noqa: F401
 import platform_core.core.models  # noqa: F401
 import platform_core.events.models  # noqa: F401
 import support.models  # noqa: F401
