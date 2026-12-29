@@ -41,6 +41,7 @@ else:
 import account.models  # noqa: E402, F401
 import admin.models  # noqa: E402, F401
 import assessments.models  # noqa: E402, F401
+import cms.models  # noqa: E402, F401
 import commerce.models  # noqa: E402, F401
 import content.models  # noqa: E402, F401
 import gamification.models  # noqa: E402, F401
@@ -51,6 +52,7 @@ import learner.models  # noqa: E402, F401
 import paths.models  # noqa: E402, F401
 import platform_core.core.models  # noqa: E402, F401
 import platform_core.events.models  # noqa: E402, F401
+import practice.models  # noqa: E402, F401
 import support.models  # noqa: E402, F401
 from main import app  # noqa: E402
 from platform_core.core.db.base import Base  # noqa: E402

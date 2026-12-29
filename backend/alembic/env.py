@@ -33,6 +33,7 @@ import account.models  # noqa: F401
 # (notifications owns no tables of its own — nothing to import.)
 import admin.models  # noqa: F401
 import assessments.models  # noqa: F401
+import cms.models  # noqa: F401
 import commerce.models  # noqa: F401
 import content.models  # noqa: F401
 import gamification.models  # noqa: F401
@@ -43,6 +44,7 @@ import learner.models  # noqa: F401
 import paths.models  # noqa: F401
 import platform_core.core.models  # noqa: F401
 import platform_core.events.models  # noqa: F401
+import practice.models  # noqa: F401
 import support.models  # noqa: F401
 from alembic import context
 from platform_core.core.config import settings

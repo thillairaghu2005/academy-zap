@@ -18,6 +18,7 @@ from prometheus_fastapi_instrumentator import Instrumentator
 import account.router  # noqa: F401
 import admin.router  # noqa: F401
 import assessments.router  # noqa: F401
+import cms.router  # noqa: F401
 import commerce.router  # noqa: F401
 import content.router  # noqa: F401
 import gamification.router  # noqa: F401
@@ -27,6 +28,7 @@ import labs.router  # noqa: F401
 import learner.router  # noqa: F401
 import notifications.router  # noqa: F401
 import paths.router  # noqa: F401
+import practice.router  # noqa: F401
 import support.router  # noqa: F401
 from platform_core.core.config import settings
 from platform_core.core.exceptions import register_exception_handlers
