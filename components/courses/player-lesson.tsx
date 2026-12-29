@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Markdown } from "@/components/courses/player-markdown";
 import { VideoPlayer } from "@/components/courses/video-player";
+import { usePreferences } from "@/components/providers/preferences-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { isUnpaid, LockedState } from "@/components/shared/locked-state";
@@ -145,6 +146,7 @@ function VideoLesson(props: LessonViewProps) {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+  const { preferences, isLoading: preferencesLoading } = usePreferences();
   const refreshedAt = React.useRef(0);
   const [failed, setFailed] = React.useState(false);
 
@@ -152,7 +154,7 @@ function VideoLesson(props: LessonViewProps) {
     return <EmptyState icon={PlayCircle} title="No video yet" description="The video for this lesson has not been uploaded." />;
   }
   if (error && (!data || isUnpaid(error))) return <Unavailable {...props} error={error} onRetry={() => void refetch()} />;
-  if (!data) return <LessonSkeleton />;
+  if (!data || preferencesLoading) return <LessonSkeleton />;
 
   const retry = () => {
     setFailed(false);
@@ -175,6 +177,8 @@ function VideoLesson(props: LessonViewProps) {
         captionsUrl={data.captions_url}
         startSeconds={resumePosition(savedSeconds, lesson.duration_seconds)}
         durationSeconds={lesson.duration_seconds}
+        speed={preferences.playback_speed}
+        captionsOn={preferences.captions}
         onPosition={onPosition}
         onError={onError}
       />

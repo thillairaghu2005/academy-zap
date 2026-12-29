@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 /**
  * /register — mirrors /login: an optional ?next=<path> returns the new
- * learner to their intended surface after signup instead of the generic
- * thank-you step.
+ * learner to their intended surface after signup instead of the onboarding
+ * quiz.
  */
 export default async function RegisterPage({
   searchParams,

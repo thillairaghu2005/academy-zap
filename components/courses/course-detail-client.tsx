@@ -22,6 +22,7 @@ import { hasEntitlement } from "@/lib/fixtures/services/commerce";
 import { AddToCartButton } from "@/components/commerce/add-to-cart-button";
 import { BuyNowButton } from "@/components/commerce/buy-now-button";
 import { useSession } from "@/components/providers/session-provider";
+import { SaveButton } from "@/components/learner/save-button";
 import { AUTH_MODE } from "@/lib/config";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -282,6 +283,7 @@ export function CourseDetailClient({
               )}
             </Button>
           )}
+          {!isPreview && <SaveButton kind="course" id={course.id} />}
         </aside>
 
         <Tabs defaultValue="overview" className="min-w-0 gap-6 lg:order-1">

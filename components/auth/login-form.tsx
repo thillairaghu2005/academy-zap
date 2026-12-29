@@ -147,6 +147,9 @@ export function LoginForm({ next, oauthFailed }: { next?: string; oauthFailed?: 
                 </FormItem>
               )}
             />
+            <Link href="/reset" className={`${authLinkClass} -mt-2 self-end text-sm`}>
+              Forgot password?
+            </Link>
             <Button type="submit" className="mt-1 w-full" disabled={pending}>
               {pending && <LoaderCircle className="animate-spin" />}
               {pending ? "Signing in…" : "Sign in"}

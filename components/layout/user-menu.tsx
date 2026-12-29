@@ -5,10 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Briefcase,
+  CalendarDays,
   ChevronDown,
+  GraduationCap,
   LifeBuoy,
   LogOut,
+  Settings,
   ShieldCheck,
+  StickyNote,
   Trophy,
   UserRound,
   Users,
@@ -79,6 +83,30 @@ export function UserMenu() {
           <Link href="/profile">
             <UserRound />
             Profile &amp; preferences
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/settings">
+            <Settings />
+            Settings
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/my-learning">
+            <GraduationCap />
+            My learning
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/notes">
+            <StickyNote />
+            Notes
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/calendar">
+            <CalendarDays />
+            Calendar
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

@@ -4,7 +4,7 @@ import { LearningPathDetail } from "@/components/learning/learning-path-detail";
 
 export const metadata: Metadata = {
   title: "Learning Path",
-  description: "Follow the curriculum roadmap to master new skills.",
+  description: "Courses, hours and skills for one path.",
 };
 
 export default async function LearningPathPage({ params }: { params: Promise<{ id: string }> }) {

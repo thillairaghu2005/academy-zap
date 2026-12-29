@@ -3,11 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Award, ExternalLink, GitBranch, Layers, Megaphone, Plus, Trash2 } from "lucide-react";
+import { Award, GitBranch, Layers, Megaphone, Plus, Trash2 } from "lucide-react";
 
 import type {
-  LearningPath,
-  PathDifficulty,
   PlatformAnnouncement,
   TechnologyCategory,
 } from "@/lib/contracts/learning-path";
@@ -15,10 +13,8 @@ import {
   listAnnouncements,
   listCategories,
   listEarnedCertificates,
-  listLearningPaths,
   saveAnnouncements,
   saveCategories,
-  saveLearningPaths,
 } from "@/lib/data/learning-paths";
 import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { useSession } from "@/components/providers/session-provider";
@@ -32,10 +28,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageContainer } from "@/components/shared/page-container";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+import { CurriculumPaths } from "@/components/admin/curriculum-paths";
+import { AUTH_MODE } from "@/lib/config";
 import { formatLongEnglishDate } from "@/lib/format";
 
 export function AdminCurriculumClient() {
-  const { user, isAdmin } = useSession();
+  const { user, isAdmin, isInstructor } = useSession();
+  // Categories, announcements and certificates are still browser fixtures: demo mode only.
+  const demoTabs = AUTH_MODE !== "backend" && isAdmin;
   const [tick, setTick] = React.useState(0);
 
   React.useEffect(() => {
@@ -45,11 +45,6 @@ export function AdminCurriculumClient() {
   const categories = React.useMemo(() => {
     void tick;
     return listCategories();
-  }, [tick]);
-
-  const paths = React.useMemo(() => {
-    void tick;
-    return listLearningPaths(true);
   }, [tick]);
 
   const announcements = React.useMemo(() => {
@@ -67,27 +62,19 @@ export function AdminCurriculumClient() {
   const [catDesc, setCatDesc] = React.useState("");
   const [deletingCategory, setDeletingCategory] = React.useState<TechnologyCategory | null>(null);
 
-  /* Path creation form */
-  const [pathTitle, setPathTitle] = React.useState("");
-  const [pathRole, setPathRole] = React.useState("");
-  const [pathCategory, setPathCategory] = React.useState("Cybersecurity");
-  const [pathDifficulty, setPathDifficulty] = React.useState<PathDifficulty>("Associate");
-  const [pathSummary, setPathSummary] = React.useState("");
-  const [deletingPath, setDeletingPath] = React.useState<LearningPath | null>(null);
-
   /* Announcement creation form */
   const [annTitle, setAnnTitle] = React.useState("");
   const [annBody, setAnnBody] = React.useState("");
   const [annAudience, setAnnAudience] = React.useState<PlatformAnnouncement["audience"]>("all");
   const [deletingAnnouncement, setDeletingAnnouncement] = React.useState<PlatformAnnouncement | null>(null);
 
-  if (!isAdmin) {
+  if (!isInstructor) {
     return (
       <PageContainer narrow>
         <EmptyState
           icon={Layers}
-          title="Administrator access required"
-          description="Only administrators can manage platform categories, learning paths, and announcements."
+          title="Staff access required"
+          description="Only staff can manage learning paths."
         />
       </PageContainer>
     );
@@ -125,56 +112,6 @@ export function AdminCurriculumClient() {
     toast.success("Category visibility updated.");
   };
 
-  const handleAddPath = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pathTitle.trim().length < 4 || pathRole.trim().length < 2) {
-      toast.error("Enter a valid pathway title and target role.");
-      return;
-    }
-    const slug = pathTitle.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const newPath: LearningPath = {
-      id: `path-${Date.now()}`,
-      slug,
-      role: pathRole.trim(),
-      title: pathTitle.trim(),
-      summary: pathSummary.trim() || `Structured pathway for ${pathRole.trim()}.`,
-      description:
-        pathSummary.trim() ||
-        `End-to-end training pathway preparing learners for ${pathRole.trim()} responsibilities.`,
-      category: pathCategory,
-      difficulty: pathDifficulty,
-      targetAudience: [`Aspiring ${pathRole.trim()} practitioners`],
-      prerequisites: ["Foundational programming and terminal comfort"],
-      skills: [pathCategory, pathRole.trim()],
-      stages: [],
-      completionRequirements: ["Complete all assigned modules and final assessment"],
-      capstoneProject: {
-        title: `${pathTitle.trim()} Capstone`,
-        description: "Practical end-to-end system verification project.",
-        deliverable: "Verified Lab & Assessment Submission",
-      },
-      estimatedHours: 20,
-      ceus: 2.0,
-      xpReward: 5000,
-      credentialTitle: `Zapsters ${pathRole.trim()}`,
-      status: "draft",
-    };
-    saveLearningPaths([...paths, newPath]);
-    setPathTitle("");
-    setPathRole("");
-    setPathSummary("");
-    toast.success(`Learning path "${newPath.title}" created as draft.`);
-  };
-
-  const togglePathStatus = (id: string) => {
-    saveLearningPaths(
-      paths.map((p) =>
-        p.id === id ? { ...p, status: p.status === "published" ? "draft" : "published" } : p,
-      ),
-    );
-    toast.success("Learning path status updated.");
-  };
-
   const handleAddAnnouncement = (e: React.FormEvent) => {
     e.preventDefault();
     if (annTitle.trim().length < 3 || annBody.trim().length < 5) {
@@ -199,27 +136,35 @@ export function AdminCurriculumClient() {
   return (
     <PageContainer>
       <div>
-        <h1 className="font-display text-h1">Paths, Categories &amp; Operations</h1>
+        <h1 className="font-display text-h1">
+          {demoTabs ? "Paths, Categories & Operations" : "Learning Paths"}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Domains, paths, announcements and certificates.
+          {demoTabs ? "Domains, paths, announcements and certificates." : "Courses, in order."}
         </p>
       </div>
 
-      <Tabs defaultValue="categories" className="mt-6 space-y-6">
-        <TabsList className="h-auto max-w-full flex-wrap justify-start border border-border bg-card p-1">
-          <TabsTrigger value="categories" className="min-h-11 gap-1.5">
-            <Layers className="size-3.5" /> Categories ({categories.length})
-          </TabsTrigger>
-          <TabsTrigger value="paths" className="min-h-11 gap-1.5">
-            <GitBranch className="size-3.5" /> Learning Paths ({paths.length})
-          </TabsTrigger>
-          <TabsTrigger value="announcements" className="min-h-11 gap-1.5">
-            <Megaphone className="size-3.5" /> Announcements ({announcements.length})
-          </TabsTrigger>
-          <TabsTrigger value="certificates" className="min-h-11 gap-1.5">
-            <Award className="size-3.5" /> Certificates ({certificates.length})
-          </TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="paths" className="mt-6 space-y-6">
+        {demoTabs ? (
+          <TabsList className="h-auto max-w-full flex-wrap justify-start border border-border bg-card p-1">
+            <TabsTrigger value="paths" className="min-h-11 gap-1.5">
+              <GitBranch className="size-3.5" /> Learning Paths
+            </TabsTrigger>
+            <TabsTrigger value="categories" className="min-h-11 gap-1.5">
+              <Layers className="size-3.5" /> Categories ({categories.length})
+            </TabsTrigger>
+            <TabsTrigger value="announcements" className="min-h-11 gap-1.5">
+              <Megaphone className="size-3.5" /> Announcements ({announcements.length})
+            </TabsTrigger>
+            <TabsTrigger value="certificates" className="min-h-11 gap-1.5">
+              <Award className="size-3.5" /> Certificates ({certificates.length})
+            </TabsTrigger>
+          </TabsList>
+        ) : null}
+
+        <TabsContent value="paths">
+          <CurriculumPaths />
+        </TabsContent>
 
         {/* Categories Tab */}
         <TabsContent value="categories" className="space-y-6">
@@ -281,123 +226,6 @@ export function AdminCurriculumClient() {
                     className="text-muted-foreground hover:text-destructive"
                     aria-label={`Delete ${cat.name}`}
                     onClick={() => setDeletingCategory(cat)}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </TabsContent>
-
-        {/* Learning Paths Tab */}
-        <TabsContent value="paths" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-body font-semibold">Create learning path</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleAddPath} className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="path-title">Path title</Label>
-                  <Input
-                    id="path-title"
-                    value={pathTitle}
-                    onChange={(e) => setPathTitle(e.target.value)}
-                    placeholder="e.g., Platform Security Path"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="path-role">Target role</Label>
-                  <Input
-                    id="path-role"
-                    value={pathRole}
-                    onChange={(e) => setPathRole(e.target.value)}
-                    placeholder="e.g., Platform Security Engineer"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="path-cat">Domain</Label>
-                  <select
-                    id="path-cat"
-                    value={pathCategory}
-                    onChange={(e) => setPathCategory(e.target.value)}
-                    className="h-11 w-full rounded-md border border-input bg-card px-3 text-sm"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.name}>{c.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="path-diff">Difficulty</Label>
-                  <select
-                    id="path-diff"
-                    value={pathDifficulty}
-                    onChange={(e) => setPathDifficulty(e.target.value as PathDifficulty)}
-                    className="h-11 w-full rounded-md border border-input bg-card px-3 text-sm"
-                  >
-                    <option value="Foundational">Foundational</option>
-                    <option value="Associate">Associate</option>
-                    <option value="Professional">Professional</option>
-                  </select>
-                </div>
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="path-summary">Summary</Label>
-                  <Textarea
-                    id="path-summary"
-                    rows={2}
-                    value={pathSummary}
-                    onChange={(e) => setPathSummary(e.target.value)}
-                    placeholder="Outcome-focused overview of this pathway"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <Button type="submit" className="gap-1.5">
-                    <Plus className="size-4" /> Create Draft Path
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-
-          <div className="grid gap-3">
-            {paths.map((p) => (
-              <Card key={p.id} className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-display text-sm font-semibold">{p.title}</p>
-                    <Badge variant="outline" className="text-xs capitalize">
-                      {p.status}
-                    </Badge>
-                    <Badge variant="secondary" className="text-xs">
-                      {p.category}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {p.role} · {p.estimatedHours}h · {p.stages.length} stages
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link href={`/learning-paths/${p.id}`}>
-                      <ExternalLink className="size-3.5" /> View
-                    </Link>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                   
-                    onClick={() => togglePathStatus(p.id)}
-                  >
-                    {p.status === "published" ? "Unpublish" : "Publish"}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-muted-foreground hover:text-destructive"
-                    aria-label={`Delete ${p.title}`}
-                    onClick={() => setDeletingPath(p)}
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -562,24 +390,6 @@ export function AdminCurriculumClient() {
           saveCategories(categories.filter((c) => c.id !== deletingCategory.id));
           toast.success("Category removed.");
           setDeletingCategory(null);
-        }}
-      />
-
-      <ConfirmDialog
-        open={deletingPath !== null}
-        onOpenChange={(open) => !open && setDeletingPath(null)}
-        title="Delete learning path?"
-        description={
-          deletingPath
-            ? `Remove "${deletingPath.title}"? Existing course enrollments are unaffected.`
-            : undefined
-        }
-        confirmLabel="Delete"
-        onConfirm={() => {
-          if (!deletingPath) return;
-          saveLearningPaths(paths.filter((p) => p.id !== deletingPath.id));
-          toast.success("Learning path deleted.");
-          setDeletingPath(null);
         }}
       />
 

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -42,6 +43,7 @@ import { isUnpaid, LockedState } from "@/components/shared/locked-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { cn } from "@/lib/utils";
 import { LessonSkeleton, LessonView } from "@/components/courses/player-lesson";
+import { PlayerNotes } from "@/components/courses/player-notes";
 import { Markdown } from "@/components/courses/player-markdown";
 import { CertificateDialog } from "@/components/courses/certificate-dialog";
 import { recordEarnedCertificate } from "@/lib/data/learning-paths";
@@ -674,7 +676,16 @@ export function PlayerClient({ course }: { course: Course }) {
     () => course.syllabus.flatMap((section) => section.lessons),
     [course.syllabus],
   );
-  const [pickedLessonId, setPickedLessonId] = React.useState<string | null>(null);
+  // `?lesson=&t=` opens a lesson at a moment: notes, saved lessons and search link here.
+  const searchParams = useSearchParams();
+  const linked = allLessons.find((l) => l.id === searchParams.get("lesson"))?.id ?? null;
+  const linkedSeconds = Math.max(0, Math.floor(Number(searchParams.get("t")) || 0));
+  const [pickedLessonId, setPickedLessonId] = React.useState<string | null>(linked);
+  const [seenLink, setSeenLink] = React.useState(linked);
+  if (linked !== seenLink) {
+    setSeenLink(linked);
+    if (linked) setPickedLessonId(linked);
+  }
   const [collapsedSections, setCollapsedSections] = React.useState<Record<string, boolean>>({});
   const [lessonSearch, setLessonSearch] = React.useState("");
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
@@ -1258,7 +1269,11 @@ export function PlayerClient({ course }: { course: Course }) {
                         userId={userId}
                         enrolled={Boolean(enrollment)}
                         savedSeconds={
-                          enrollment?.last_lesson_id === activeLesson.id ? enrollment.last_position_seconds : 0
+                          linked === activeLesson.id && linkedSeconds
+                            ? linkedSeconds
+                            : enrollment?.last_lesson_id === activeLesson.id
+                              ? enrollment.last_position_seconds
+                              : 0
                         }
                         onPosition={(seconds) => reportLesson(activeLesson, seconds)}
                       />
@@ -1271,6 +1286,14 @@ export function PlayerClient({ course }: { course: Course }) {
                     />
                   ) : (
                     <SkillBuildArticleBody lesson={activeLesson} course={course} />
+                  )}
+                  {!showInfo && userId && (
+                    <PlayerNotes
+                      key={activeLesson.id}
+                      courseId={course.id}
+                      lessonId={activeLesson.id}
+                      userId={userId}
+                    />
                   )}
                 </>
               )}

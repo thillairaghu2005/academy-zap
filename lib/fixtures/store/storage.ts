@@ -6,8 +6,6 @@ export const DEMO_STORAGE_KEYS = {
   courseNotes: "zapsters.demo.course-notes.v1",
   labBookmarks: "zapsters.demo.lab-bookmarks.v1",
   profile: "zapsters.demo.profile.v1",
-  onboarding: "zapsters.demo.onboarding.v1",
-  onboardingDraft: "zapsters.demo.onboarding-draft.v1",
   progress: "zapsters.demo.progress.v1",
   attempts: "zapsters.demo.attempts.v1",
   labSessions: "zapsters.demo.lab-sessions.v1",
@@ -20,6 +18,8 @@ export const DEMO_STORAGE_KEYS = {
   pathEnrollments: "zapsters.demo.path-enrollments.v1",
   announcements: "zapsters.demo.announcements.v1",
   certificates: "zapsters.demo.certificates.v1",
+  learner: "zapsters.demo.learner.v1",
+  account: "zapsters.demo.account.v1",
 } as const;
 
 export function readDemoStorage<T>(key: string, fallback: T): T {

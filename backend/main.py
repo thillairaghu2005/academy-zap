@@ -27,7 +27,6 @@ import labs.router  # noqa: F401
 import learner.router  # noqa: F401
 import notifications.router  # noqa: F401
 import paths.router  # noqa: F401
-import search.router  # noqa: F401
 import support.router  # noqa: F401
 from platform_core.core.config import settings
 from platform_core.core.exceptions import register_exception_handlers

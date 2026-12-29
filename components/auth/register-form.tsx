@@ -58,9 +58,8 @@ export function RegisterForm({ next }: { next?: string }) {
   const router = useRouter();
   const { register, session, isLoading } = useSession();
   const [pending, setPending] = React.useState(false);
-  // A valid `next` returns the learner to their intended surface; otherwise a
-  // friendly confirmation step precedes the dashboard.
-  const destination = next ? safeNext(next) : "/thank-you";
+  // A valid `next` returns the learner to their intended surface; a new one takes the quiz.
+  const destination = next ? safeNext(next) : "/onboarding";
 
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),

@@ -8,6 +8,8 @@
 
 export type UnifiedSearchKind =
   | "course"
+  | "lesson"
+  | "page"
   | "problem"
   | "lab"
   | "assessment"

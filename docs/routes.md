@@ -3,9 +3,9 @@
 The 113 pages in the Zapsters blueprint. Batch is the Phase 1 design batch the page belongs to.
 A row can cover more than one route.
 
-- **built** (56): the route exists today; its UI is replaced in Phase 1.
+- **built** (66): the route exists today; its UI is replaced in Phase 1.
 - **extend** (6): the route exists but is missing planned features.
-- **new** (51): no route yet.
+- **new** (38): no route yet.
 
 Courses are published by Zapsters staff only: no outside instructors, seller flows or revenue share.
 
@@ -35,23 +35,23 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 |---|---|---|---|---|
 | Log in | `/login` | built | MVP | Email, Google and phone OTP sign-in. |
 | Register | `/register` | built | MVP | Asks for as little as possible, with the plan carried over from pricing. |
-| Forgot / reset password | `/reset` | new | MVP | Email link that expires, plus a rate limit. |
-| Verify email or phone | `/verify` | new | MVP | OTP screen, needed before checkout. |
-| Onboarding quiz | `/onboarding` | new | MVP | Goal, current level, hours per week and preferred format (watch or read). Ends on a recommended path and a first lesson. |
+| Forgot / reset password | `/reset` | built | MVP | Email link that expires, plus a rate limit. |
+| Verify email or phone | `/verify` | built | MVP | OTP screen, needed before checkout. |
+| Onboarding quiz | `/onboarding` | built | MVP | Goal, current level, hours per week and preferred format (watch or read). Ends on a recommended path and a first lesson. |
 
 ## Learner home (batch 3)
 
 | Page | Route | Status | Priority | What it must do |
 |---|---|---|---|---|
 | Dashboard | `/dashboard` | extend | MVP | A one-tap resume card first, then the weekly goal, streak, reviews due, upcoming live sessions and recommended next lesson. |
-| My learning | `/my-learning` | new | MVP | Every enrolled course and path with progress, plus tabs for finished, archived and downloaded. |
+| My learning | `/my-learning` | built | MVP | Every enrolled course and path with progress, plus tabs for finished, archived and downloaded. |
 | Saved | `/saved` | built | Next | Bookmarked courses and lessons. |
-| Notes & highlights | `/notes` | new | Next | All notes across courses, each linked back to the video timestamp or paragraph. Searchable and exportable. |
-| Calendar | `/calendar` | new | Next | Live sessions, assessment deadlines and a study plan, with add-to-calendar. |
+| Notes & highlights | `/notes` | built | Next | All notes across courses, each linked back to the video timestamp or paragraph. Searchable and exportable. |
+| Calendar | `/calendar` | built | Next | Live sessions, assessment deadlines and a study plan, with add-to-calendar. |
 | Notifications | `/notifications` | new | MVP | Replies, grades, renewals and live reminders, with per-type mute. |
 | Rank & badges | `/rank`, `/rank/badges` | built | Next | XP ledger view and earned badges. |
 | Certificates | `/certificates` | built | MVP | Every earned certificate in one place, with download, share and the verify link. |
-| Global search | `Cmd/Ctrl + K` | new | Next | Jump to any course, lesson, problem or setting. |
+| Global search | `Cmd/Ctrl + K` | built | Next | Jump to any course, lesson, problem or setting. |
 
 ## Learning & practice (batch 4)
 
@@ -111,9 +111,9 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 | Page | Route | Status | Priority | What it must do |
 |---|---|---|---|---|
 | Profile | `/profile` | built | MVP | Name, photo, headline, links. |
-| Settings | `/settings` | new | MVP | Account, security (password, 2FA, active sessions), notification preferences. |
-| Learning preferences | `/settings/learning` | new | MVP | Default format, playback speed, captions on, font size, reduced motion. |
-| Privacy & data | `/settings/privacy` | new | MVP | Export my data, delete my account. |
+| Settings | `/settings` | built | MVP | Account, security (password, 2FA, active sessions), notification preferences. |
+| Learning preferences | `/settings/learning` | built | MVP | Default format, playback speed, captions on, font size, reduced motion. |
+| Privacy & data | `/settings/privacy` | built | MVP | Export my data, delete my account. |
 | Support tickets | `/support`, `/support/new`, `/support/[ticketId]` | built | MVP | Ticket list and threads. Link order details into new tickets automatically. |
 
 ## Content studio (staff only) (batch 7)

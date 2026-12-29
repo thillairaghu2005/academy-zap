@@ -36,7 +36,7 @@ defaults — this avoids clashing with another project's containers on the same 
 ```bash
 uv run ruff check --fix . && uv run ruff format .
 uv run mypy .
-uv run bandit -r platform_core content judge labs assessments gamification commerce admin search notifications -ll
+uv run bandit -r platform_core content judge labs assessments gamification commerce admin notifications -ll
 uv run pip-audit
 uv run lint-imports   # import-linter: gamification/judge scoring stays ML-import-free
 uv run alembic upgrade head

@@ -17,6 +17,9 @@ interface VideoPlayerProps {
   captionsUrl: string | null;
   startSeconds: number;
   durationSeconds: number;
+  /** Learner preferences, applied when the player first loads. */
+  speed: number;
+  captionsOn: boolean;
   onPosition: (seconds: number) => void;
   onError: () => void;
 }
@@ -29,6 +32,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
   const trackRef = React.useRef<{ track: TextTrack } | null>(null);
   const timeRef = React.useRef(startSeconds);
   const sentRef = React.useRef(startSeconds);
+  const startedRef = React.useRef(false);
   const propsRef = React.useRef(props);
   React.useEffect(() => {
     propsRef.current = props;
@@ -51,6 +55,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
       playbackRates: [0.75, 1, 1.25, 1.5, 1.75, 2],
     });
     playerRef.current = player;
+    startedRef.current = false;
     trackRef.current = null;
 
     const report = (ended = false) => {
@@ -88,7 +93,14 @@ export function VideoPlayer(props: VideoPlayerProps) {
     const player = playerRef.current;
     if (!player) return;
     const playing = !player.paused();
-    const rate = player.playbackRate() ?? 1;
+    // A swapped URL keeps what the learner chose in the player; the first one uses preferences.
+    const started = startedRef.current;
+    const rate = started ? (player.playbackRate() ?? 1) : propsRef.current.speed;
+    const captionsMode = started
+      ? trackRef.current?.track.mode
+      : propsRef.current.captionsOn
+        ? "showing"
+        : "disabled";
     player.error(null as unknown as undefined); // null clears it; the types omit that
     player.src({ src, type: sourceType(src) });
     if (trackRef.current) player.removeRemoteTextTrack(trackRef.current.track as unknown as Parameters<Player["removeRemoteTextTrack"]>[0]);
@@ -99,6 +111,8 @@ export function VideoPlayer(props: VideoPlayerProps) {
         ) as unknown as { track: TextTrack })
       : null;
     player.one("loadedmetadata", () => {
+      startedRef.current = true;
+      if (trackRef.current && captionsMode) trackRef.current.track.mode = captionsMode;
       player.playbackRate(rate);
       if (playing) void player.play()?.catch(() => {});
     });

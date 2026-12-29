@@ -19,6 +19,8 @@ import {
   Trophy,
 } from "lucide-react";
 
+import { usePathTeasers } from "@/components/learning/use-path-teasers";
+import { AUTH_MODE } from "@/lib/config";
 import { listMyLearning, searchCatalog, type MyLearningItem } from "@/lib/fixtures/services/content";
 import { listAssessments } from "@/lib/fixtures/services/assessment";
 import {
@@ -26,7 +28,7 @@ import {
   listEarnedCertificates,
   listLearningPaths,
 } from "@/lib/data/learning-paths";
-import { listBookmarkedCourseIds } from "@/lib/fixtures/store/course-notes";
+import { getSaved } from "@/lib/fixtures/services/learner";
 import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { mockLabSessions } from "@/lib/fixtures/seed/labs";
 import { mockAttempts } from "@/lib/fixtures/seed/assessment";
@@ -278,6 +280,7 @@ function ActiveLearningPathsSection({
   userId: string;
   items: MyLearningItem[];
 }) {
+  const teasers = usePathTeasers();
   const [tick, setTick] = React.useState(0);
   React.useEffect(() => subscribeDemoStorage(() => setTick((t) => t + 1)), []);
 
@@ -292,6 +295,7 @@ function ActiveLearningPathsSection({
         .map((s) => s.problem_id),
     );
 
+    if (AUTH_MODE === "backend") return [];
     const all = listLearningPaths(false).map((path) => ({
       path,
       progress: computePathProgress(path, userId, enrollments, labs, attempts, solved),
@@ -317,6 +321,36 @@ function ActiveLearningPathsSection({
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
+        {/* Backend paths are lists of courses; progress is shown on the path page. */}
+        {AUTH_MODE === "backend" &&
+          teasers.slice(0, 3).map((path) => (
+            <Card key={path.id} className="flex flex-col justify-between p-5">
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+                    <GitBranch className="size-3.5" />
+                    {path.category}
+                  </span>
+                  <Badge variant="outline" className="text-xs">
+                    {path.difficulty}
+                  </Badge>
+                </div>
+                <h4 className="mt-2 font-display text-base font-semibold text-foreground">
+                  {path.title}
+                </h4>
+                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{path.summary}</p>
+              </div>
+              <div className="mt-4 space-y-2.5">
+                <p className="text-xs text-muted-foreground">{path.size}</p>
+                <Button variant="outline" size="sm" className="w-full" asChild>
+                  <Link href={`/learning-paths/${path.id}`}>
+                    Explore Path
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                </Button>
+              </div>
+            </Card>
+          ))}
         {pathCards.map(({ path, progress }) => (
           <Card key={path.id} className="flex flex-col justify-between p-5">
             <div>
@@ -423,12 +457,10 @@ function UpcomingAssessmentsAndSavedSection({
   userId: string;
   enrolledIds: Set<string>;
 }) {
-  const [bookmarkIds, setBookmarkIds] = React.useState<string[]>(() => listBookmarkedCourseIds());
   const [certs, setCerts] = React.useState(() => listEarnedCertificates(userId));
 
   React.useEffect(() => {
     const sync = () => {
-      setBookmarkIds(listBookmarkedCourseIds());
       setCerts(listEarnedCertificates(userId));
     };
     sync();
@@ -445,6 +477,8 @@ function UpcomingAssessmentsAndSavedSection({
     queryFn: () => searchCatalog({ page: 1, pageSize: 30, sort: "popular" }),
   });
 
+  const savedQuery = useQuery({ queryKey: ["saved", userId], queryFn: () => getSaved(userId) });
+
   const passedAssessmentIds = new Set(
     [...mockAttempts.values()]
       .filter((a) => a.user_id === userId && a.passed)
@@ -455,9 +489,7 @@ function UpcomingAssessmentsAndSavedSection({
     .filter((a) => !passedAssessmentIds.has(a.id))
     .slice(0, 3);
 
-  const savedCourses = (catalogQuery.data?.hits ?? [])
-    .filter((c) => bookmarkIds.includes(c.id))
-    .slice(0, 3);
+  const savedCourses = (savedQuery.data?.courses ?? []).slice(0, 3);
 
   const recommendedCourses = (catalogQuery.data?.hits ?? [])
     .filter((c) => !enrolledIds.has(c.id))

@@ -8,6 +8,10 @@ import {
   FlaskConical,
   LayoutDashboard,
   Bookmark,
+  CalendarDays,
+  GraduationCap,
+  Settings,
+  StickyNote,
   ShoppingCart,
   Trophy,
   UserRound,
@@ -55,13 +59,19 @@ export const sideNavGroups: NavGroup[] = [
   {
     label: "Personal",
     items: [
+      { href: "/my-learning", label: "My learning", icon: GraduationCap },
       { href: "/saved", label: "Saved", icon: Bookmark },
+      { href: "/notes", label: "Notes", icon: StickyNote },
+      { href: "/calendar", label: "Calendar", icon: CalendarDays },
       { href: "/certificates", label: "Certificates", icon: Award },
     ],
   },
   {
     label: "Account",
-    items: [{ href: "/profile", label: "Profile & preferences", icon: UserRound }],
+    items: [
+      { href: "/profile", label: "Profile & preferences", icon: UserRound },
+      { href: "/settings", label: "Settings", icon: Settings },
+    ],
   },
   {
     label: "Commerce",

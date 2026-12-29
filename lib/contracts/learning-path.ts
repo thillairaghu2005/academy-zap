@@ -92,3 +92,50 @@ export interface EarnedCertificate {
   ceus: number;
   verificationUrl: string;
 }
+
+/* ------------------------------------------------------------------ */
+/*  Paths served by the backend: an ordered list of courses            */
+/*  Mirrors `platform_core/contracts/paths.py`                         */
+/* ------------------------------------------------------------------ */
+
+export interface PathCourse {
+  id: string;
+  title: string;
+  level: string;
+  estimated_hours: number;
+  published: boolean;
+}
+
+/** Counts and hours cover published courses only. */
+export interface PathSummary {
+  id: string;
+  title: string;
+  role: string;
+  summary: string;
+  category: string;
+  difficulty: PathDifficulty;
+  skills: string[];
+  course_count: number;
+  total_hours: number;
+}
+
+export interface CoursePath extends PathSummary {
+  description: string;
+  credential_title: string;
+  status: "draft" | "published";
+  /** In path order. */
+  courses: PathCourse[];
+  started: boolean;
+}
+
+export interface PathInput {
+  title: string;
+  role: string;
+  summary: string;
+  description: string;
+  category: string;
+  difficulty: PathDifficulty;
+  credential_title: string;
+  skills: string[];
+  course_ids: string[];
+}

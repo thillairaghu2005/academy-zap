@@ -10,10 +10,12 @@ import {
   ClipboardList,
   CodeXml,
   CheckCircle2,
+  FileText,
   LayoutDashboard,
   FlaskConical,
   LoaderCircle,
   PlayCircle,
+  ScrollText,
   Search,
   Settings,
   Trophy,
@@ -21,6 +23,7 @@ import {
 } from "lucide-react";
 
 import type { UnifiedSearchHit } from "@/lib/contracts/search";
+import { AUTH_MODE } from "@/lib/config";
 import { searchAll } from "@/lib/data/search";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { Button } from "@/components/ui/button";
@@ -42,7 +45,15 @@ const KIND_ICON = {
   lab: FlaskConical,
   assessment: ClipboardList,
   mentor: UserRound,
+  lesson: ScrollText,
+  page: FileText,
 } as const;
+
+/** What each mode actually searches. */
+const SCOPE =
+  AUTH_MODE === "backend"
+    ? "courses, lessons, problems, and pages"
+    : "courses, problems, labs, assessments, and pages";
 
 function SearchResult({
   hit,
@@ -122,7 +133,7 @@ export function GlobalSearch({ className }: { className?: string }) {
         size="sm"
         className={cn("text-muted-foreground", className)}
         onClick={() => setOpen(true)}
-        aria-label="Search courses, problems, labs, and assessments"
+        aria-label={`Search ${SCOPE}`}
       >
         <Search />
         <span className="hidden sm:inline">Search</span>
@@ -133,7 +144,7 @@ export function GlobalSearch({ className }: { className?: string }) {
           autoFocus
           value={query}
           onValueChange={setQuery}
-          placeholder="Search courses, coding problems, labs, and assessments..."
+          placeholder={`Search ${SCOPE}...`}
         />
         <CommandList>
           {!query.trim() && !search.isLoading ? (
@@ -174,7 +185,7 @@ export function GlobalSearch({ className }: { className?: string }) {
             <CommandEmpty>
               <p>No matches found</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Try a course topic, problem title, lab skill, or assessment.
+                Try a course topic, problem title, or page name.
               </p>
             </CommandEmpty>
           )}
@@ -186,7 +197,7 @@ export function GlobalSearch({ className }: { className?: string }) {
         </span>
         <CommandSeparator />
         <div className="flex shrink-0 items-center justify-between gap-3 bg-surface-2 px-4 py-3 text-caption text-muted-foreground sm:px-5">
-          <span>Search across courses, problems, labs, and assessments</span>
+          <span>Search across {SCOPE}</span>
           <span className="font-mono">
             {search.data?.estimatedTotalHits ?? 0} results
           </span>

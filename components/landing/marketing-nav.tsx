@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sheet";
 import { useSession } from "@/components/providers/session-provider";
 import { cn } from "@/lib/utils";
-import { DEFAULT_LEARNING_PATHS } from "@/lib/data/learning-paths";
+import { usePathTeasers } from "@/components/learning/use-path-teasers";
 import { searchCatalog } from "@/lib/fixtures/services/content";
 
 const links = [
@@ -39,14 +39,6 @@ const menus: Record<string, { heading: string; viewAll: string; filterParam?: st
   "/courses": { heading: "Courses", viewAll: "Browse course catalog", filterParam: "category" },
 };
 
-// Learning paths have no backend yet; courses come from the catalog facade.
-const pathItems: MenuItem[] = DEFAULT_LEARNING_PATHS.filter((path) => path.status === "published").map((path) => ({
-  href: `/learning-paths/${path.slug}`,
-  title: path.title.replace(/ Path$/, ""),
-  detail: path.role,
-  category: path.category,
-}));
-
 const linkClass =
   "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md text-[0.9375rem] font-medium text-foreground hover:text-black";
 
@@ -54,6 +46,12 @@ function MegaMenu({ href, onNavigate }: { href: string; onNavigate: () => void }
   const menu = menus[href]!;
   const [category, setCategory] = React.useState<string | null>(null);
   const isCourses = href === "/courses";
+  const pathItems: MenuItem[] = usePathTeasers().map((path) => ({
+    href: `/learning-paths/${path.id}`,
+    title: path.title.replace(/ Path$/, ""),
+    detail: path.role,
+    category: path.category,
+  }));
   const catalog = useQuery({
     queryKey: ["catalog", "nav-menu"],
     queryFn: () => searchCatalog({ page: 1, pageSize: 50, sort: "popular" }),
@@ -105,7 +103,11 @@ function MegaMenu({ href, onNavigate }: { href: string; onNavigate: () => void }
           </div>
         ) : items.length === 0 ? (
           <p role="status" className="px-3 text-[0.9375rem] text-muted-foreground">
-            {catalog.isError ? "Courses could not be loaded." : "No courses yet."}
+            {!isCourses
+              ? "No paths yet."
+              : catalog.isError
+                ? "Courses could not be loaded."
+                : "No courses yet."}
           </p>
         ) : null}
         <ul className="grid grid-cols-2 gap-x-4 gap-y-1">

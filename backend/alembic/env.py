@@ -30,7 +30,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 import account.models  # noqa: F401
 
 # Import every subsystem's models so Base.metadata is fully populated before autogenerate runs.
-# (search and notifications own no tables of their own — nothing to import.)
+# (notifications owns no tables of its own — nothing to import.)
 import admin.models  # noqa: F401
 import assessments.models  # noqa: F401
 import commerce.models  # noqa: F401
@@ -70,6 +70,11 @@ TABLE_SUBSYSTEM: dict[str, str] = {
     "segment": "core",
     "support_ticket": "core",
     "support_message": "core",
+    "account_profile": "core",
+    "learner_mark": "core",
+    "learner_note": "core",
+    "learning_path": "core",
+    "learning_path_start": "core",
     "internship_program": "core",
     "internship_application": "core",
     "internship_template": "core",

@@ -6,6 +6,7 @@ import "./globals.css";
 import { fontHeading, fontBody } from "./fonts";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { SessionProvider } from "@/components/providers/session-provider";
+import { PreferencesProvider } from "@/components/providers/preferences-provider";
 import { ServiceWorkerProvider } from "@/components/providers/service-worker-provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { ThemeManager } from "@/components/providers/theme-manager";
@@ -105,7 +106,9 @@ export default function RootLayout({
             <QueryProvider>
               <DemoPreferencesProvider>
                 <DemoAnalyticsProvider>
-                  <SessionProvider>{children}</SessionProvider>
+                  <SessionProvider>
+                    <PreferencesProvider>{children}</PreferencesProvider>
+                  </SessionProvider>
                 </DemoAnalyticsProvider>
               </DemoPreferencesProvider>
             </QueryProvider>

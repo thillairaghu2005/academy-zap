@@ -21,8 +21,8 @@ import { AdminSidebar } from "@/components/admin/admin-sidebar";
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoading, isAdmin, isInstructor } = useSession();
   const pathname = usePathname();
-  // Any staff member (authors too) can mentor, so the internship pages are open to all staff.
-  const allowed = isAdmin || (isInstructor && /^\/admin\/internships(\/|$)/.test(pathname));
+  // Authors can mentor interns and edit learning paths, so those pages are open to all staff.
+  const allowed = isAdmin || (isInstructor && /^\/admin\/(internships|curriculum)(\/|$)/.test(pathname));
 
   if (isLoading) {
     return (

@@ -15,7 +15,7 @@ import { useSession } from "@/components/providers/session-provider";
 import { ErrorState } from "@/components/shared/error-state";
 import { MobileCtaBar } from "@/components/shared/mobile-cta-bar";
 import { Button } from "@/components/ui/button";
-import { listLearningPaths } from "@/lib/data/learning-paths";
+import { usePathTeasers } from "@/components/learning/use-path-teasers";
 
 export interface LandingPageProps {
   courses: CourseSummary[];
@@ -42,7 +42,7 @@ function LandingSections({ courses, catalogUnavailable = false }: LandingPagePro
   const filteredCourses = courses
     .filter((c) => activeCategory === "all" || c.category === activeCategory)
     .slice(0, 8);
-  const featuredPaths = React.useMemo(() => listLearningPaths(false).slice(0, 3), []);
+  const featuredPaths = usePathTeasers().slice(0, 3);
 
   return (
     <>
@@ -59,7 +59,7 @@ function LandingSections({ courses, catalogUnavailable = false }: LandingPagePro
               <h3 className="font-display text-lg font-semibold">{path.title}</h3>
               <p className="line-clamp-2 text-sm text-muted-foreground">{path.summary}</p>
               <p className="mt-auto pt-2 text-xs capitalize text-muted-foreground">
-                {path.difficulty} · {path.estimatedHours}h · {path.stages.length} stages
+                {path.difficulty} · {path.size}
               </p>
             </Link>
           ))}

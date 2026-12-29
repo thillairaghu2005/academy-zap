@@ -1,31 +1,53 @@
-import { z } from "zod";
-
-import { apiRequest } from "@/lib/api/client";
-import type { UnifiedSearchResponse } from "@/lib/contracts/search";
-import { DEMO_MODE } from "@/lib/config";
+import { searchFromApi } from "@/lib/api/learner";
+import type { UnifiedSearchHit, UnifiedSearchResponse } from "@/lib/contracts/search";
+import { AUTH_MODE } from "@/lib/config";
 import { searchAll as searchDemo } from "@/lib/fixtures/services/search";
 
-const unifiedSearchResponseSchema: z.ZodType<UnifiedSearchResponse> = z.object({
-  hits: z.array(z.object({
-    id: z.string(),
-    kind: z.enum(["course", "problem", "lab", "assessment", "mentor"]),
-    title: z.string(),
-    description: z.string(),
-    href: z.string(),
-    meta: z.string(),
-  })),
-  query: z.string(),
-  processingTimeMs: z.number(),
-  limit: z.number(),
-  offset: z.number(),
-  estimatedTotalHits: z.number(),
-});
+const PAGES = [
+  ["/dashboard", "Dashboard"],
+  ["/my-learning", "My learning"],
+  ["/courses", "Courses"],
+  ["/learning-paths", "Learning paths"],
+  ["/judge", "Coding problems"],
+  ["/internships", "Internships"],
+  ["/saved", "Saved"],
+  ["/notes", "Notes"],
+  ["/calendar", "Calendar"],
+  ["/certificates", "Certificates"],
+  ["/rank", "Rank and badges"],
+  ["/profile", "Profile"],
+  ["/settings", "Settings"],
+  ["/support", "Support"],
+] as const;
 
-/** Search uses fixture data only when demo mode is explicitly enabled. */
-export function searchAll(query = ""): Promise<UnifiedSearchResponse> {
-  if (DEMO_MODE) return searchDemo(query);
-  return apiRequest(
-    `/search?q=${encodeURIComponent(query)}`,
-    unifiedSearchResponseSchema,
-  );
+function pageHits(query: string): UnifiedSearchHit[] {
+  const term = query.trim().toLowerCase();
+  if (!term) return [];
+  return PAGES.filter(([, title]) => title.toLowerCase().includes(term)).map(([href, title]) => ({
+    id: href,
+    kind: "page",
+    title,
+    description: "",
+    href,
+    meta: "Page",
+  }));
+}
+
+/** Published courses, lessons the user may open, published problems, and pages. */
+export async function searchAll(query = ""): Promise<UnifiedSearchResponse> {
+  const pages = pageHits(query);
+  if (AUTH_MODE !== "backend") {
+    const demo = await searchDemo(query);
+    return {
+      ...demo,
+      hits: [...pages, ...demo.hits],
+      estimatedTotalHits: demo.estimatedTotalHits + pages.length,
+    };
+  }
+  const found = (await searchFromApi(query)).map((hit): UnifiedSearchHit => ({
+    ...hit,
+    description: "",
+  }));
+  const hits = [...pages, ...found];
+  return { hits, query, processingTimeMs: 0, limit: hits.length, offset: 0, estimatedTotalHits: hits.length };
 }

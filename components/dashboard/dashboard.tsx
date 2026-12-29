@@ -31,7 +31,6 @@ import {
 import { PageContainer } from "@/components/shared/page-container";
 import { MyLearning } from "@/components/dashboard/my-learning";
 import { useSession } from "@/components/providers/session-provider";
-import { OnboardingDialog } from "@/components/dashboard/onboarding-dialog";
 import { Progress } from "@/components/ui/progress";
 import { ProgressPulse } from "@/components/dashboard/progress-pulse";
 import { AnimatedNumber } from "@/components/motion/animated-number";
@@ -170,7 +169,6 @@ export function Dashboard() {
 
   return (
     <PageContainer className="pt-8 sm:pt-10">
-      <OnboardingDialog />
       {announcements.length > 0 && (
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-border bg-surface-1 p-4">
           <Megaphone className="mt-0.5 size-4 shrink-0 text-foreground" />

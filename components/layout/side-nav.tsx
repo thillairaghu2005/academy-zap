@@ -153,6 +153,11 @@ export function MobileNav({ variant = "top" }: { variant?: "top" | "bottom" }) {
     "/guilds",
     "/cart",
     "/profile",
+    "/settings",
+    "/my-learning",
+    "/saved",
+    "/notes",
+    "/calendar",
     "/internship",
     "/internships",
   ].some((href) => pathname === href || pathname.startsWith(`${href}/`));
