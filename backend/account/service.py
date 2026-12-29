@@ -10,6 +10,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, Table, delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from content.services import media
 from platform_core.core.constants import LEADERBOARD_KEY_PREFIX
 from platform_core.core.db.base import Base
 from platform_core.core.models.user import User
@@ -34,6 +35,8 @@ PURGED = (
     "staff_note",
     "account_profile",
     "learning_path_start",
+    # Takes the public profile (`/u/{handle}`) with it.
+    "practice_profile",
     # Opinions go. Q&A posts stay (others replied to them), shown as "Deleted user".
     "course_review",
     "lesson_vote",
@@ -106,6 +109,8 @@ def _learner_tables() -> list[Table]:
 async def anonymise(session: AsyncSession, redis: AsyncRedis, user: User) -> None:
     """Commits. The user row stays so that ledger, audit and order rows still resolve."""
     user_id: uuid.UUID = user.id
+    profile = _table("practice_profile")
+    photo = await session.scalar(select(profile.c.photo_key).where(profile.c.user_id == user_id))
     for table in [*(_table(name) for name in PURGED), *_learner_tables()]:
         await session.execute(delete(table).where(table.c.user_id == user_id))
     application = _table("internship_application")
@@ -126,6 +131,8 @@ async def anonymise(session: AsyncSession, redis: AsyncRedis, user: User) -> Non
         resource_id=str(user_id),
     )
     await session.commit()
+    if photo:
+        await media.delete_object(photo)
     # The public board caches display names.
     await redis.zrem(f"{LEADERBOARD_KEY_PREFIX}global", str(user_id))
     await redis.hdel(f"{LEADERBOARD_KEY_PREFIX}global:meta", str(user_id))

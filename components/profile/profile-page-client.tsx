@@ -6,11 +6,15 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Award, BookOpen, Bookmark, FlaskConical, LoaderCircle, UserRound, Sparkles, Trophy, Medal } from "lucide-react";
 
-import type { ExperienceLevel, Profile, ProfileEditorValues } from "@/lib/contracts/profile";
+import type { MyProfile, ProfileInput } from "@/lib/contracts/practice";
+import { HANDLE_PATTERN, PHOTO_TYPES } from "@/lib/contracts/practice";
 import type { CourseSummary } from "@/lib/contracts/content";
 import { getProfile } from "@/lib/fixtures/services/profile";
 import { searchCatalog } from "@/lib/fixtures/services/content";
-import { normalizeProfileEditorValues, saveProfileOverrides } from "@/lib/fixtures/store/profile";
+import { getMyProfile, saveMyProfile, setMyPhoto } from "@/lib/fixtures/services/practice";
+import { apiErrorMessage } from "@/lib/api/client";
+import { AUTH_MODE } from "@/lib/config";
+import { REAL_BACKEND } from "@/lib/features";
 import { listBookmarkedCourseIds } from "@/lib/fixtures/store/course-notes";
 import { listBookmarkedLabIds } from "@/lib/fixtures/store/lab-bookmarks";
 import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
@@ -40,9 +44,16 @@ export function ProfilePageClient() {
   const [bookmarkIds, setBookmarkIds] = React.useState<string[] | null>(null);
   const [labBookmarkIds, setLabBookmarkIds] = React.useState<string[]>([]);
   const profileQuery = useQuery({
-    queryKey: ["profile", user?.id ?? "anonymous"],
-    queryFn: () => getProfile(user?.id ?? ""),
+    queryKey: ["my-profile", user?.id ?? "anonymous"],
+    queryFn: () => getMyProfile(user!.id),
     enabled: Boolean(user),
+    retry: false,
+  });
+  // Goals, checklist and trophies are browser fixtures: never shown on the real backend.
+  const demoQuery = useQuery({
+    queryKey: ["profile", user?.id ?? "anonymous"],
+    queryFn: () => getProfile(user!.id),
+    enabled: Boolean(user) && !REAL_BACKEND,
     retry: false,
   });
 
@@ -76,7 +87,12 @@ export function ProfilePageClient() {
   }
 
   const profile = profileQuery.data;
-  const savedCourseIds = bookmarkIds ?? profile.saved_course_ids;
+  const demo = REAL_BACKEND ? undefined : demoQuery.data;
+  const savedCourseIds = bookmarkIds ?? demo?.saved_course_ids ?? [];
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ["my-profile", user.id] });
+    void queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
+  };
   return (
     <PageContainer>
       <div className="flex flex-col gap-2">
@@ -91,63 +107,75 @@ export function ProfilePageClient() {
           <Card className="flex flex-col">
             <CardContent className="flex flex-col items-center gap-4 p-6 text-center sm:p-6">
               <Avatar className="size-24 border-4 border-background">
-                {profile.avatar_url ? <AvatarImage src={profile.avatar_url} alt="" /> : null}
-                <AvatarFallback className="text-xl">{getInitials(profile.display_name)}</AvatarFallback>
+                {profile.photo_url ? <AvatarImage src={profile.photo_url} alt="" /> : null}
+                <AvatarFallback className="text-xl">{getInitials(profile.name)}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-h2 leading-tight">{profile.display_name}</h2>
+                <h2 className="font-display text-h2 leading-tight">{profile.name}</h2>
+                {profile.headline ? <p className="mt-1 text-sm font-medium">{profile.headline}</p> : null}
                 <p className="text-sm text-muted-foreground mt-1">{profile.email}</p>
                 <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{profile.bio}</p>
+                {profile.links.length ? (
+                  <ul className="mt-2 flex flex-wrap justify-center gap-x-4">
+                    {profile.links.map((link) => (
+                      <li key={link.url}>
+                        <a href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm underline">{link.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {profile.public && profile.handle ? (
+                  <Link href={`/u/${profile.handle}`} className="inline-flex min-h-11 items-center text-sm font-medium underline">View public profile</Link>
+                ) : null}
               </div>
               <div className="w-full mt-2">
-                 <EditProfileDialog
-                   profile={profile}
-                   onSaved={() => {
-                     void queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
-                   }}
-                 />
+                 <EditProfileDialog userId={user.id} profile={profile} onSaved={refresh} />
               </div>
             </CardContent>
           </Card>
 
           {/* Learning Preferences */}
-          <div className="flex flex-col pt-4">
-            <h3 className="font-semibold mb-3">Learning preferences</h3>
-            <div className="grid gap-4 text-sm">
-              <Info label="Learning path" value={profile.preferred_learning_path} />
-              <Info label="Experience" value={profile.experience_level} />
-              <Info label="Weekly goal" value={`${profile.weekly_goal_hours} hours`} />
+          {demo ? (
+            <div className="flex flex-col pt-4">
+              <h3 className="font-semibold mb-3">Learning preferences</h3>
+              <div className="grid gap-4 text-sm">
+                <Info label="Learning path" value={demo.preferred_learning_path} />
+                <Info label="Experience" value={demo.experience_level} />
+                <Info label="Weekly goal" value={`${demo.weekly_goal_hours} hours`} />
+              </div>
             </div>
-          </div>
+          ) : null}
 
           {/* Skill Tags */}
           <div className="flex flex-col pt-4">
-            <h3 className="font-semibold mb-3">Skill tags & Goals</h3>
+            <h3 className="font-semibold mb-3">{demo ? "Skill tags & Goals" : "Skills"}</h3>
             <div className="flex flex-wrap content-start gap-2">
-              {profile.skill_tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
-              {profile.learning_goals.map((goal) => <Badge key={goal} variant="outline">{goal}</Badge>)}
+              {profile.skills.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
+              {demo?.learning_goals.map((goal) => <Badge key={goal} variant="outline">{goal}</Badge>)}
             </div>
           </div>
         </div>
 
         {/* Main Content */}
         <div className="flex w-full min-w-0 flex-1 flex-col gap-6">
-          {/* Profile Completion */}
-          <div className="w-full">
-            <ProfileCompletion checklist={profile.checklist} />
-          </div>
-
-          {/* Gamified Badges Area */}
-          <div className="w-full">
-            <GamifiedBadges achievements={profile.achievement_ids} certificates={profile.certificate_ids} />
-          </div>
+          {demo ? (
+            <>
+              <ProfileCompletion checklist={demo.checklist} />
+              <GamifiedBadges achievements={demo.achievement_ids} certificates={demo.certificate_ids} />
+            </>
+          ) : (
+            <p className="flex flex-wrap gap-x-5 text-sm">
+              <Link href="/certificates" className="inline-flex min-h-11 items-center underline">Certificates</Link>
+              <Link href="/saved" className="inline-flex min-h-11 items-center underline">Saved learning</Link>
+            </p>
+          )}
 
           {/* History and Saved items */}
           <div className="w-full">
             <ActivityTabs
               savedCourseIds={savedCourseIds}
               labBookmarkIds={labBookmarkIds}
-              learnerName={profile.display_name}
+              learnerName={profile.name}
             />
           </div>
         </div>
@@ -174,11 +202,13 @@ function ActivityTabs({
   learnerName: string;
 }) {
   const [activeTab, setActiveTab] = React.useState<(typeof TABS)[number][0]>("credentials");
+  // The other tabs read browser fixtures.
+  const tabs = REAL_BACKEND ? TABS.filter(([tab]) => tab === "credentials" || tab === "matrix") : TABS;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-x-5 border-b border-border">
-        {TABS.map(([tab, label]) => (
+        {tabs.map(([tab, label]) => (
           <button
             key={tab}
             type="button"
@@ -323,69 +353,87 @@ function SavedCourseRow({ course }: { course: CourseSummary }) {
   );
 }
 
-interface ProfileFormState {
-  display_name: string;
-  bio: string;
-  skill_tags: string;
-  learning_goals: string;
-  experience_level: ExperienceLevel;
-  weekly_goal_hours: string;
-}
-
-function profileToFormState(profile: Profile): ProfileFormState {
-  return {
-    display_name: profile.display_name,
-    bio: profile.bio,
-    skill_tags: profile.skill_tags.join(", "),
-    learning_goals: profile.learning_goals.join(", "),
-    experience_level: profile.experience_level,
-    weekly_goal_hours: String(profile.weekly_goal_hours),
-  };
-}
-
 function splitFormList(value: string): string[] {
   return [...new Set(value.split(",").map((item) => item.trim()).filter(Boolean))];
 }
 
+/** One web address per line; the host is the label. Returns null on a bad address. */
+function parseLinks(value: string): ProfileInput["links"] | null {
+  const links: ProfileInput["links"] = [];
+  for (const line of value.split("\n").map((l) => l.trim()).filter(Boolean)) {
+    try {
+      const url = new URL(line);
+      if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+      links.push({ label: url.hostname.replace(/^www\./, "").slice(0, 60), url: line });
+    } catch {
+      return null;
+    }
+  }
+  return links.length > 5 ? null : links;
+}
+
+function profileToFormState(profile: MyProfile) {
+  return {
+    name: profile.name,
+    headline: profile.headline,
+    bio: profile.bio,
+    links: profile.links.map((link) => link.url).join("\n"),
+    skills: profile.skills.join(", "),
+    public: profile.public,
+    handle: profile.handle ?? "",
+    public_name: profile.public_name,
+  };
+}
+
 function EditProfileDialog({
+  userId,
   profile,
   onSaved,
 }: {
-  profile: Profile;
+  userId: string;
+  profile: MyProfile;
   onSaved: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
-  const [form, setForm] = React.useState<ProfileFormState>(() => profileToFormState(profile));
+  const [saving, setSaving] = React.useState(false);
+  const [form, setForm] = React.useState(() => profileToFormState(profile));
 
-  const updateField = <K extends keyof ProfileFormState>(field: K, value: ProfileFormState[K]) => {
+  const updateField = <K extends keyof typeof form>(field: K, value: (typeof form)[K]) => {
     setForm((current) => ({ ...current, [field]: value }));
+  };
+
+  const run = async (action: () => Promise<void>, message: string, close = false) => {
+    setSaving(true);
+    try {
+      await action();
+      onSaved();
+      if (close) setOpen(false);
+      toast.success(message);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : apiErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!form.display_name.trim()) {
-      toast.error("Display name is required.");
+    const links = parseLinks(form.links);
+    if (!links) {
+      toast.error("Links: up to 5 web addresses, one per line, starting with https://.");
       return;
     }
-
-    const weeklyGoal = Number(form.weekly_goal_hours);
-    if (!Number.isFinite(weeklyGoal) || weeklyGoal < 1 || weeklyGoal > 40) {
-      toast.error("Weekly goal must be between 1 and 40 hours.");
-      return;
-    }
-
-    const values = normalizeProfileEditorValues({
-      display_name: form.display_name,
-      bio: form.bio,
-      skill_tags: splitFormList(form.skill_tags),
-      learning_goals: splitFormList(form.learning_goals),
-      experience_level: form.experience_level,
-      weekly_goal_hours: weeklyGoal,
-    } satisfies ProfileEditorValues);
-    saveProfileOverrides(profile.user_id, values);
-    onSaved();
-    setOpen(false);
-    toast.success("Profile updated.");
+    void run(
+      () =>
+        saveMyProfile(userId, {
+          ...form,
+          links,
+          skills: splitFormList(form.skills),
+          handle: form.handle || null,
+        }),
+      "Profile updated.",
+      true,
+    );
   };
 
   return (
@@ -401,47 +449,70 @@ function EditProfileDialog({
         Edit profile
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-2xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Edit profile</DialogTitle>
-            <DialogDescription>Update the details that shape your learning identity.</DialogDescription>
+            <DialogDescription>Only you see this unless you turn on the public profile.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="grid gap-4">
+            {AUTH_MODE === "backend" ? (
+              <div className="grid gap-2">
+                <Label htmlFor="profile-photo">Photo (JPEG, PNG or WebP, up to 2 MB)</Label>
+                <Input
+                  id="profile-photo"
+                  type="file"
+                  accept={PHOTO_TYPES.join(",")}
+                  disabled={saving}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) void run(() => setMyPhoto(file), "Photo updated.");
+                  }}
+                />
+                {profile.photo_url ? (
+                  <Button type="button" variant="outline" className="justify-self-start" disabled={saving} onClick={() => void run(() => setMyPhoto(null), "Photo removed.")}>Remove photo</Button>
+                ) : null}
+              </div>
+            ) : null}
             <div className="grid gap-2">
-              <Label htmlFor="profile-display-name">Display name</Label>
-              <Input id="profile-display-name" value={form.display_name} onChange={(event) => updateField("display_name", event.target.value)} />
+              <Label htmlFor="profile-name">Name</Label>
+              <Input id="profile-name" required maxLength={120} value={form.name} onChange={(event) => updateField("name", event.target.value)} />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="profile-headline">Headline</Label>
+              <Input id="profile-headline" maxLength={200} value={form.headline} onChange={(event) => updateField("headline", event.target.value)} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="profile-bio">Bio</Label>
-              <Textarea id="profile-bio" value={form.bio} onChange={(event) => updateField("bio", event.target.value)} rows={4} />
+              <Textarea id="profile-bio" maxLength={2000} value={form.bio} onChange={(event) => updateField("bio", event.target.value)} rows={4} />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="profile-skills">Skill tags</Label>
-              <Input id="profile-skills" value={form.skill_tags} onChange={(event) => updateField("skill_tags", event.target.value)} placeholder="Python, Linux, TypeScript" />
-              <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
+              <Label htmlFor="profile-links">Links (one per line)</Label>
+              <Textarea id="profile-links" value={form.links} onChange={(event) => updateField("links", event.target.value)} rows={3} placeholder="https://github.com/you" />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="profile-goals">Learning goals</Label>
-              <Textarea id="profile-goals" value={form.learning_goals} onChange={(event) => updateField("learning_goals", event.target.value)} rows={3} placeholder="Build security tools, prepare for interviews" />
-              <p className="text-xs text-muted-foreground">Separate goals with commas.</p>
+              <Label htmlFor="profile-skills">Skills</Label>
+              <Input id="profile-skills" value={form.skills} onChange={(event) => updateField("skills", event.target.value)} placeholder="Python, Linux, TypeScript" />
+              <p className="text-xs text-muted-foreground">Separate skills with commas.</p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label htmlFor="profile-experience">Experience level</Label>
-                <select id="profile-experience" value={form.experience_level} onChange={(event) => updateField("experience_level", event.target.value as ExperienceLevel)} className="h-11 w-full rounded-md border border-input bg-card px-3 text-sm">
-                  <option value="beginner">Beginner</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="advanced">Advanced</option>
-                </select>
+            <label className="flex min-h-11 items-center gap-3 text-sm">
+              <input type="checkbox" className="size-4" checked={form.public} onChange={(event) => updateField("public", event.target.checked)} />
+              Public profile: anyone with the link sees your public name, credentials and solved problems.
+            </label>
+            {form.public ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <Label htmlFor="profile-handle">Handle (/u/…)</Label>
+                  <Input id="profile-handle" required pattern={HANDLE_PATTERN} title="3 to 30 lowercase letters, numbers or hyphens" value={form.handle} onChange={(event) => updateField("handle", event.target.value.toLowerCase())} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="profile-public-name">Public name</Label>
+                  <Input id="profile-public-name" required maxLength={120} value={form.public_name} onChange={(event) => updateField("public_name", event.target.value)} />
+                </div>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="profile-weekly-goal">Weekly goal (hours)</Label>
-                <Input id="profile-weekly-goal" type="number" min={1} max={40} step={1} value={form.weekly_goal_hours} onChange={(event) => updateField("weekly_goal_hours", event.target.value)} />
-              </div>
-            </div>
+            ) : null}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button type="submit" variant="gradient">Save changes</Button>
+              <Button type="submit" disabled={saving}>Save changes</Button>
             </DialogFooter>
           </form>
         </DialogContent>

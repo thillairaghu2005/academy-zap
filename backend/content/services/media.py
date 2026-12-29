@@ -134,6 +134,10 @@ async def head_upload(key: str) -> dict[str, Any] | None:
     return head
 
 
+async def delete_object(key: str) -> None:
+    await _s3_call("delete_object", Bucket=settings.S3_BUCKET, Key=key)
+
+
 async def read_start(key: str, length: int) -> bytes:
     """The first bytes of an object, to check that a file is what its content type says."""
     found = await _s3_call(

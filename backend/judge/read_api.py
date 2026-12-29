@@ -37,3 +37,14 @@ async def attempts(
         .group_by(Submission.problem_id, Submission.user_id)
     )
     return {(p, u): (round(float(best or 0), 1), bool(ok)) for p, u, best, ok in rows}
+
+
+async def solved_problems(session: AsyncSession, user_id: uuid.UUID) -> list[Problem]:
+    """Published problems the user has had accepted."""
+    accepted = select(Submission.problem_id).where(
+        Submission.user_id == user_id, Submission.verdict == "accepted"
+    )
+    rows = await session.scalars(
+        select(Problem).where(Problem.published, Problem.id.in_(accepted)).order_by(Problem.title)
+    )
+    return list(rows)

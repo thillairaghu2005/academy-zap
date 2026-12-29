@@ -17,6 +17,7 @@ import {
   ScrollText,
   ShoppingCart,
   Users,
+  UsersRound,
 } from "lucide-react";
 
 import { useSession } from "@/components/providers/session-provider";
@@ -30,6 +31,7 @@ const ADMIN_NAV = [
   { href: "/admin/labs", label: "Labs", icon: FlaskConical },
   { href: "/admin/problems", label: "Problems", icon: CodeXml },
   { href: "/admin/assessments", label: "Assessments", icon: ClipboardList },
+  { href: "/admin/practice", label: "Practice", icon: UsersRound },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/segments", label: "Segments", icon: Filter },

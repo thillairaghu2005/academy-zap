@@ -1,43 +1,19 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { m as motion, useReducedMotion } from "framer-motion";
-import { CalendarClock, Database, Code, MessageSquare, Video, ArrowRight, Clock } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { MessageSquare, Video, Clock } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { PageContainer } from "@/components/shared/page-container";
-
-const MOCK_INTERVIEWS = [
-  {
-    id: "int-1",
-    type: "Data Structures & Algorithms",
-    description: "45-minute live coding session. Focus on problem-solving, code quality, and communication.",
-    icon: Code,
-    duration: "45 min",
-    format: "Video + Code Editor",
-    availability: "Next available: Today, 3:00 PM",
-  },
-  {
-    id: "int-2",
-    type: "System Design",
-    description: "60-minute architecture discussion. Focus on scalability, trade-offs, and component design.",
-    icon: Database,
-    duration: "60 min",
-    format: "Video + Whiteboard",
-    availability: "Next available: Tomorrow, 10:00 AM",
-  },
-  {
-    id: "int-3",
-    type: "Behavioral & Leadership",
-    description: "30-minute culture fit and past experience discussion. Focus on STAR method responses.",
-    icon: MessageSquare,
-    duration: "30 min",
-    format: "Video only",
-    availability: "Next available: Thursday, 1:00 PM",
-  }
-];
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { SkeletonLines } from "@/components/shared/skeletons";
+import { apiErrorMessage } from "@/lib/api/client";
+import { listInterviews } from "@/lib/fixtures/services/practice";
 
 export function Interviews() {
   const reducedMotion = useReducedMotion() ?? false;
+  const query = useQuery({ queryKey: ["interviews"], queryFn: listInterviews });
 
   return (
     <PageContainer>
@@ -46,71 +22,56 @@ export function Interviews() {
           Mock Interviews
         </h1>
         <p className="mt-3 text-muted-foreground">
-          Practise with peers and mentors. Get clear feedback.
+          Rehearse with real questions, alone or with a friend.
         </p>
       </div>
 
-      <div className="mb-12 flex flex-col items-center justify-between gap-6 rounded-xl border border-border bg-card p-6 md:flex-row md:p-8">
-        <div className="max-w-xl">
-          <h2 className="mb-2 font-display text-h3">Upcoming Scheduled Interview</h2>
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5 text-foreground font-medium"><CalendarClock className="size-4" /> Tomorrow, 2:00 PM EST</span>
-            <span className="hidden text-border-strong sm:inline" aria-hidden="true">•</span>
-            <span>System Design with Senior Engineer</span>
-          </div>
-        </div>
-        <div className="shrink-0 w-full md:w-auto flex gap-3">
-          <Button variant="outline" className="flex-1 md:flex-none">Reschedule</Button>
-          <Button className="flex-1 md:flex-none gap-2">
-            <Video className="size-4" />
-            Join Room
-          </Button>
-        </div>
-      </div>
-
-      <h2 className="mb-6 font-display text-h3">Schedule a New Session</h2>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {MOCK_INTERVIEWS.map((interview, idx) => {
-          const Icon = interview.icon;
-          return (
-            <motion.div
-              key={interview.id}
-              initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-              animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-              transition={reducedMotion ? undefined : { duration: 0.4, delay: idx * 0.1 }}
-              className="h-full"
-            >
-              <Card className="flex h-full flex-col">
-                <CardHeader>
-                  <Icon className="size-6 text-foreground mb-3" />
-                  <CardTitle className="text-lg">{interview.type}</CardTitle>
-                  <CardDescription>{interview.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="flex-1 pb-4">
-                  <div className="flex flex-col gap-2.5">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground flex items-center gap-2"><Clock className="size-4" /> Duration</span>
-                      <span className="font-medium">{interview.duration}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground flex items-center gap-2"><Video className="size-4" /> Format</span>
-                      <span className="font-medium">{interview.format}</span>
-                    </div>
+      {query.isError ? (
+        <ErrorState message={apiErrorMessage(query.error)} onRetry={() => query.refetch()} />
+      ) : !query.data ? (
+        <SkeletonLines count={5} />
+      ) : query.data.length === 0 ? (
+        <EmptyState icon={MessageSquare} title="No practice sets yet" description="Check back soon." />
+      ) : null}
+      <div className="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {query.data?.map((interview, idx) => (
+          <motion.div
+            key={interview.id}
+            initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+            animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+            transition={reducedMotion ? undefined : { duration: 0.4, delay: Math.min(idx, 8) * 0.1 }}
+          >
+            <Card>
+              <CardHeader>
+                <MessageSquare className="size-6 text-foreground mb-3" />
+                <CardTitle className="text-lg">{interview.title}</CardTitle>
+                <CardDescription>{interview.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-2.5 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground flex items-center gap-2"><Clock className="size-4" /> Duration</span>
+                  <span className="font-medium">{interview.duration_minutes} min</span>
+                </div>
+                {interview.format ? (
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground flex items-center gap-2"><Video className="size-4" /> Format</span>
+                    <span className="font-medium">{interview.format}</span>
                   </div>
-                </CardContent>
-                <CardFooter className="flex-col items-stretch gap-3 mt-auto pt-4">
-                  <p className="text-xs text-muted-foreground text-center font-medium">
-                    {interview.availability}
-                  </p>
-                  <Button variant="default" className="w-full gap-2">
-                    Find a Partner
-                    <ArrowRight className="size-4" />
-                  </Button>
-                </CardFooter>
-              </Card>
-            </motion.div>
-          );
-        })}
+                ) : null}
+                {interview.questions.length ? (
+                  <details>
+                    <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+                      Practice questions ({interview.questions.length})
+                    </summary>
+                    <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
+                      {interview.questions.map((question, i) => <li key={i}>{question}</li>)}
+                    </ol>
+                  </details>
+                ) : null}
+              </CardContent>
+            </Card>
+          </motion.div>
+        ))}
       </div>
     </PageContainer>
   );

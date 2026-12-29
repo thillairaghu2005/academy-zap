@@ -3,9 +3,9 @@
 The 113 pages in the Zapsters blueprint. Batch is the Phase 1 design batch the page belongs to.
 A row can cover more than one route.
 
-- **built** (71): the route exists today; its UI is replaced in Phase 1.
+- **built** (72): the route exists today; its UI is replaced in Phase 1.
 - **extend** (6): the route exists but is missing planned features.
-- **new** (33): no route yet.
+- **new** (32): no route yet.
 
 Courses are published by Zapsters staff only: no outside instructors, seller flows or revenue share.
 
@@ -79,7 +79,7 @@ Courses are published by Zapsters staff only: no outside instructors, seller flo
 | Mentors | `/mentors`, `/mentors/[id]` | built | Next | Mentor profiles. |
 | Book a mentor | `/mentors/[id]/book` | new | Next | Pick a slot, pay, then get a calendar invite and a join link. |
 | Live session room | `/live/[id]` | new | Later | Cohort class with chat and a recording that lands back in the course. |
-| Public profile | `/u/[handle]` | new | Next | Portfolio of credentials, solved problems and labs to share with employers. |
+| Public profile | `/u/[handle]` | built | Next | Portfolio of credentials, solved problems and labs to share with employers. |
 
 ## Internships (intern side) (batch 6)
 

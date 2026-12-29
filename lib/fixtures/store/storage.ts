@@ -20,6 +20,7 @@ export const DEMO_STORAGE_KEYS = {
   certificates: "zapsters.demo.certificates.v1",
   learner: "zapsters.demo.learner.v1",
   account: "zapsters.demo.account.v1",
+  practice: "zapsters.demo.practice.v1",
 } as const;
 
 export function readDemoStorage<T>(key: string, fallback: T): T {

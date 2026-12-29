@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ProblemDetailClient } from "@/components/judge/problem-detail-client";
+import { RemoteProblem } from "@/components/shared/remote-pages";
 
 const CHALLENGE_ID_MAP: Record<string, string> = {
   "chal-1": "p-reverse-linked-list",
@@ -18,7 +18,7 @@ export function ChallengeIDE({ id }: { id: string }) {
   const resolvedId = CHALLENGE_ID_MAP[id] ?? id;
   return (
     <div className="min-h-[calc(100vh-4rem)]">
-      <ProblemDetailClient problemId={resolvedId} />
+      <RemoteProblem id={resolvedId} />
     </div>
   );
 }

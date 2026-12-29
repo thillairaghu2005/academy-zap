@@ -11,13 +11,9 @@ const FIXTURE_ONLY = [
   "/admin/analytics",
   "/admin/orders",
   "/cart",
-  "/challenges",
   "/checkout",
   "/guilds",
-  "/interviews",
   "/leaderboards",
-  "/mentors",
-  "/profile",
 ];
 
 export function isAvailable(href: string, real = REAL_BACKEND): boolean {
