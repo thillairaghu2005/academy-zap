@@ -3,7 +3,9 @@ name: zapsters-backend
 services:
   postgres:
     image: timescale/timescaledb:2.17.2-pg16
-    restart: unless-stopped
+    restart: "no"
+    mem_limit: 512m
+    cpus: 1
     environment:
       POSTGRES_USER: zapsters
       POSTGRES_PASSWORD: zapsters
@@ -22,7 +24,9 @@ services:
 
   redis:
     image: redis:7-alpine
-    restart: unless-stopped
+    restart: "no"
+    mem_limit: 128m
+    cpus: 0.5
     ports:
       # Host port 6380, not 6379 — see the postgres service comment above.
       - "6380:6379"
@@ -34,7 +38,9 @@ services:
 
   minio:
     image: cgr.dev/chainguard/minio:latest@sha256:c993248207127cc1e7d551822093bfc1c23b11b23fa27dea9b97544de95571b7
-    restart: unless-stopped
+    restart: "no"
+    mem_limit: 512m
+    cpus: 1
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: zapsters
@@ -52,7 +58,9 @@ services:
 
   meilisearch:
     image: getmeili/meilisearch:v1.10
-    restart: unless-stopped
+    restart: "no"
+    mem_limit: 512m
+    cpus: 1
     environment:
       MEILI_MASTER_KEY: zapsters-dev-master-key
       MEILI_ENV: development
