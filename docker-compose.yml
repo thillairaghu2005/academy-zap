@@ -4,6 +4,9 @@
 # `AUTH_MODE=backend docker compose up` points it at the real API instead.
 name: zapsters-dev
 
+# Resource caps, sized for an 8-core/12-thread, 7.4 GiB laptop: the running stack
+# tops out around 4 GiB and 7 threads. Exit code 137 means a service hit mem_limit.
+
 x-backend: &backend
   image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
   working_dir: /app
@@ -26,6 +29,8 @@ x-after-migrate: &after-migrate
 
 services:
   web:
+    mem_limit: 2560m
+    cpus: 4
     image: node:22-bookworm-slim
     working_dir: /app
     command: sh -c "corepack enable && pnpm install --frozen-lockfile --store-dir /pnpm-store && pnpm dev"
@@ -43,11 +48,16 @@ services:
       # Slow networks otherwise abort the first install.
       pnpm_config_fetch_timeout: "600000"
       pnpm_config_fetch_retries: "5"
+      # Keep the metadata and lockfile-check cache across container recreates.
+      pnpm_config_cache_dir: /pnpm-store/cache
+      COREPACK_HOME: /pnpm-store/corepack
       COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
       NEXT_PUBLIC_AUTH_MODE: ${AUTH_MODE:-demo}
       ZAPSTERS_API_URL: http://api:8000
 
   api:
+    mem_limit: 512m
+    cpus: 1
     <<: *backend
     command: /venv/bin/uvicorn main:app --reload --host 0.0.0.0 --port 8000
     ports:
@@ -56,12 +66,16 @@ services:
 
   # Processes events (XP, streaks, leaderboard). No auto-reload: `docker compose restart worker`.
   worker:
+    mem_limit: 384m
+    cpus: 0.5
     <<: *backend
     command: /venv/bin/arq platform_core.bus.worker.WorkerSettings
     depends_on: *after-migrate
 
   # Runs once per `up`: installs Python deps and applies database migrations.
   migrate:
+    mem_limit: 1g
+    cpus: 2
     <<: *backend
     command: sh -c "uv sync --frozen --no-install-project && /venv/bin/alembic upgrade head"
     depends_on:
@@ -69,6 +83,8 @@ services:
         condition: service_healthy
 
   postgres:
+    mem_limit: 512m
+    cpus: 1
     image: timescale/timescaledb:2.17.2-pg16
     environment:
       POSTGRES_USER: zapsters
@@ -86,6 +102,8 @@ services:
       retries: 20
 
   redis:
+    mem_limit: 128m
+    cpus: 0.5
     image: redis:7-alpine
     ports:
       - "127.0.0.1:${REDIS_PORT:-6381}:6379"
