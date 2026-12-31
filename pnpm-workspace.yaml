@@ -4,6 +4,12 @@ allowBuilds:
 strictDepBuilds: true
 verifyDepsBeforeRun: warn
 minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - "@el4cteo/fast-anything*"
+  - "@hono/node-server"
+  - eventsource-parser
+  - hono
+  - ip-address
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 10080
 overrides:

@@ -55,6 +55,14 @@ function ensureParentFolders(files: IDEFile[], path: string): IDEFile[] {
   return next;
 }
 
+export function persistIDEFiles(storageKey: string, state: PersistedFiles): void {
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(state));
+  } catch {
+    // Local storage is optional; QuotaExceededError or private mode must not break the IDE.
+  }
+}
+
 export function useFiles(initialFiles: IDEFile[], storageKey = "ide:files") {
   const initialActive = initialFiles.find((file) => file.kind === "file")?.path ?? "";
   const [files, setFiles] = React.useState(initialFiles);
@@ -91,7 +99,7 @@ export function useFiles(initialFiles: IDEFile[], storageKey = "ide:files") {
 
   React.useEffect(() => {
     if (!hydrated) return;
-    window.localStorage.setItem(storageKey, JSON.stringify({ files, openFiles, activeFile } satisfies PersistedFiles));
+    persistIDEFiles(storageKey, { files, openFiles, activeFile });
   }, [activeFile, files, hydrated, openFiles, storageKey]);
 
   const updateContent = React.useCallback((path: string, content: string) => {

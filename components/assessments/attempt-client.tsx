@@ -140,6 +140,7 @@ export function AssessmentAttemptClient({
   >(null);
   const [lastResult, setLastResult] = React.useState<GradeResult | null>(null);
   const [combo, setCombo] = React.useState({ count: 0, multiplier: 1, best: 0 });
+  const [confirmingSubmit, setConfirmingSubmit] = React.useState(false);
   const [flaggedQuestionIds, setFlaggedQuestionIds] = React.useState<Set<string>>(
     () => new Set(),
   );
@@ -670,6 +671,8 @@ export function AssessmentAttemptClient({
                       setDraft(null);
                       setIndex(i);
                     }}
+                    type="button"
+                    aria-current={isCurrent ? "step" : undefined}
                     aria-label={`Go to question ${i + 1}`}
                     className={cn(
                       "size-11 rounded-md border text-caption font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
@@ -702,8 +705,27 @@ export function AssessmentAttemptClient({
                <span className="rounded-lg border border-border bg-surface-1 px-2.5 py-2">{answeredCount} answered</span>
                <span className="rounded-lg border border-border bg-surface-1 px-2.5 py-2">{flaggedCount} flagged</span>
              </div>
+            {confirmingSubmit ? (
+              <div role="region" aria-label="Confirm submission" className="flex flex-col gap-2">
+                <p className="text-xs">
+                  Submit all {assessment.questions.length} answers for grading?
+                  {flaggedCount > 0 ? ` ${flaggedCount} still flagged for review.` : ""}
+                </p>
+                <Button
+                  onClick={() => {
+                    setConfirmingSubmit(false);
+                    finalizeMutation.mutate();
+                  }}
+                >
+                  Confirm submit
+                </Button>
+                <Button variant="outline" onClick={() => setConfirmingSubmit(false)}>
+                  Cancel
+                </Button>
+              </div>
+            ) : (
             <Button
-              onClick={() => finalizeMutation.mutate()}
+              onClick={() => setConfirmingSubmit(true)}
               disabled={!allAnswered || finalizeMutation.isPending}
               className="w-full gap-2"
             >
@@ -714,6 +736,7 @@ export function AssessmentAttemptClient({
               )}
               {finalizeMutation.isPending ? "Submitting…" : "Submit assessment"}
             </Button>
+            )}
             {finalizeMutation.isError ? (
               <p className="flex items-start gap-1.5 text-xs text-destructive">
                 <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />

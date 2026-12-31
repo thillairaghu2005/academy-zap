@@ -125,9 +125,9 @@ function SkillBuildArticleBody({ lesson, course }: { lesson: CourseLesson; cours
     <div className="rounded-2xl border border-border bg-card p-6 sm:p-10 space-y-6">
       {/* Lesson Header */}
       <div>
-        <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
           {lesson.title}
-        </h2>
+        </h1>
         <p className="text-xs text-muted-foreground mt-1">
           Part of {course.title} · Curriculum standard v2.4
         </p>
@@ -465,12 +465,12 @@ function SkillBuildKnowledgeCheck({
           <div className="flex items-center gap-3">
             {isFinal ? <Award className="size-7 text-primary shrink-0" /> : <Lightbulb className="size-7 text-primary shrink-0" />}
             <div>
-              <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">
+              <h1 className="font-display text-lg sm:text-xl font-bold text-foreground">
                 {isFinal ? `Final Comprehensive Assessment: ${course.title}` : lesson.title}
-              </h3>
+              </h1>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {isFinal
-                  ? "Accredited Capstone Exam · Cross-Module Verification"
+                  ? "Capstone Exam · Cross-Module Verification"
                   : "End-of-Module Verification Quiz · 10 Graded Questions"}
               </p>
             </div>

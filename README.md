@@ -1,6 +1,6 @@
-n# Zapsters Academy
+# Zapsters Academy
 
-[![Next.js 16](https://img.shields.io/badge/Next.js-16.2.12-black?style=flat&logo=next.js)](https://nextjs.org/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16.5.3-black?style=flat&logo=next.js)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19.2.4-blue?style=flat&logo=react)](https://react.dev/)
 [![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
@@ -31,7 +31,7 @@ Zapsters Academy eliminates generic SaaS aesthetics and AI-generated UI patterns
 
 ### 1. Course Player & Curriculum Delivery
 
-- **Fluid Content Delivery:** Video streaming powered by Video.js with playback rate memory, picture-in-picture, and interactive transcript tracking.
+- **Fluid Content Delivery:** Interactive course lessons with structured reading, hands-on lab, and knowledge-check experiences.
 - **Structured Syllabi:** Markdown-rendered reading topics featuring KaTeX mathematical expressions, syntax-highlighted code blocks, and scroll-depth progression sentinels.
 - **Digital Skill Badging:** Embedded CEU credits, passing score criteria, and instant digital badge claims compatible with Credly and LinkedIn certification standards.
 
@@ -139,7 +139,7 @@ Principles the interface follows:
 - **Component Primitives:** `@base-ui/react`, `@radix-ui/react-*`
 - **State & Data Fetching:** `@tanstack/react-query` v5
 - **Animations:** Framer Motion v12
-- **Editors & Visuals:** Monaco Editor, xterm.js, D3.js v7, KaTeX, Video.js
+- **Editors & Visuals:** Monaco Editor, xterm.js, D3.js v7, KaTeX
 - **Testing:** Vitest 4.1.10
 
 ### Backend (Foundational Services)

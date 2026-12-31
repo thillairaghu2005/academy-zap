@@ -1,45 +1,31 @@
 "use client";
 
 import * as React from "react";
-import { Activity, BarChart3, Clock3, FlaskConical, LoaderCircle, Play, Trophy, TrendingUp } from "lucide-react";
+import { Activity, BarChart3, FlaskConical, LoaderCircle, Play, Trophy, TrendingUp } from "lucide-react";
 
 import { getAnalyticsSummary } from "@/lib/fixtures/store/analytics";
-import { AreaChart } from "@/components/viz/area-chart";
 import { ActivityHeatmap } from "@/components/dashboard/progress-pulse";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageContainer } from "@/components/shared/page-container";
-
-const WEEKS_COUNT = 12;
-
-function trendSeries(seed: number): number[] {
-  const series: number[] = [];
-  let value = 25 + (seed % 32);
-  for (let i = 0; i < WEEKS_COUNT; i++) {
-    value = Math.max(14, Math.min(100, Math.round(value + (((seed >> (i * 3)) % 9) - 4))));
-    series.push(value);
-  }
-  return series;
-}
 
 export function AnalyticsClient() {
   const [summary, setSummary] = React.useState<ReturnType<typeof getAnalyticsSummary> | null>(null);
   React.useEffect(() => {
     React.startTransition(() => setSummary(getAnalyticsSummary()));
   }, []);
-  const WEEKS = summary ? trendSeries(summary.completedLessons * 31 + summary.total) : [];
 
   const stats = summary
     ? [
-        { label: "Learning hours", value: `${Math.max(1, Math.round(summary.completedLessons * 0.8 + 12))}h`, icon: Clock3 },
+        { label: "Recorded events", value: summary.total, icon: TrendingUp },
         { label: "Lessons completed", value: summary.completedLessons, icon: Activity },
         { label: "Judge submissions", value: summary.judgeSubmissions, icon: BarChart3 },
-        { label: "Active pages", value: summary.pages, icon: TrendingUp },
+        { label: "Lab sessions started", value: summary.labStarts, icon: FlaskConical },
       ]
     : [];
 
   const funnel = summary
     ? [
-        { label: "Page views", count: Math.max(summary.pages * 14, summary.total || 14), icon: Play },
+        { label: "Unique pages visited", count: summary.pages, icon: Play },
         { label: "Lab sessions", count: summary.labStarts, icon: FlaskConical },
         { label: "Assessments", count: summary.assessmentSubmissions, icon: Activity },
         { label: "Lessons completed", count: summary.completedLessons, icon: Trophy },
@@ -86,20 +72,7 @@ export function AnalyticsClient() {
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.3fr_0.7fr]">
-        <Card>
-          <CardHeader>
-            <CardTitle>Engagement trend</CardTitle>
-            <p className="text-xs text-muted-foreground">Relative learning activity over the last twelve weeks.</p>
-          </CardHeader>
-          <CardContent>
-            <AreaChart
-              data={WEEKS}
-              labels={["12 weeks ago", "now"]}
-              height={192}
-              ariaLabel="Engagement trend over the last twelve weeks"
-            />
-          </CardContent>
-        </Card>
+        <ActivityHeatmap compact />
 
         <Card>
           <CardHeader>
@@ -136,10 +109,6 @@ export function AnalyticsClient() {
             })}
           </CardContent>
         </Card>
-      </div>
-
-      <div className="mt-6">
-        <ActivityHeatmap compact />
       </div>
     </PageContainer>
   );

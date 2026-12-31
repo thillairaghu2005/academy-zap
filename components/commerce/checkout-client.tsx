@@ -376,6 +376,7 @@ export function CheckoutClient({ checkoutId }: { checkoutId: string }) {
   const sessionQuery = useQuery({
     queryKey: ["checkout", checkoutId],
     queryFn: () => getCheckout(checkoutId),
+    enabled: Boolean(user),
   });
 
   const isPaid = sessionQuery.data?.status === "paid";
@@ -389,7 +390,7 @@ export function CheckoutClient({ checkoutId }: { checkoutId: string }) {
   const orderQuery = useQuery({
     queryKey: ["order-for-checkout", checkoutId],
     queryFn: () => getOrderForCheckout(checkoutId),
-    enabled: Boolean(isPaid),
+    enabled: Boolean(user && isPaid),
   });
 
   const [paidOrder, setPaidOrder] = React.useState<Order | null>(null);
@@ -413,6 +414,23 @@ export function CheckoutClient({ checkoutId }: { checkoutId: string }) {
     queryClient.invalidateQueries({ queryKey: ["checkout", checkoutId] });
     void queryClient.invalidateQueries({ queryKey: cartQueryKey(userId) });
   };
+
+  if (!user) {
+    return (
+      <PageContainer narrow>
+        <EmptyState
+          icon={ShoppingCart}
+          title="Sign in to complete checkout"
+          description="Checkout sessions are tied to your account."
+          action={
+            <Button asChild>
+              <Link href={`/login?next=${encodeURIComponent(`/checkout/${checkoutId}`)}`}>Sign in</Link>
+            </Button>
+          }
+        />
+      </PageContainer>
+    );
+  }
 
   /* ---------- Loading ---------- */
   if (sessionQuery.isLoading) {

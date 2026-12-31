@@ -54,7 +54,7 @@ export function OfflineIndex() {
   };
 
   return (
-    <PageContainer className="flex min-h-[60dvh] flex-col items-center justify-center py-20 text-center">
+    <PageContainer as="main" id="main-content" className="flex min-h-[60dvh] flex-col items-center justify-center py-20 text-center">
       <h1 className="font-display text-h1">{online ? "Offline reading" : "You are offline"}</h1>
       <p className="mt-3 max-w-md text-muted-foreground">
         Courses saved on this device remain readable without a connection.

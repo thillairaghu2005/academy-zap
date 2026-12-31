@@ -1,0 +1,11 @@
+[[workload]]
+name = "curriculum"
+run = ["node", "--import", "./scripts/fast-loader.mjs", "scripts/fast-bench.mts"]
+
+[checks]
+typecheck = ["node", "node_modules/typescript/bin/tsc", "--noEmit"]
+test = ["node", "node_modules/vitest/vitest.mjs", "run"]
+
+[proof]
+runs = 9
+min_gain = "3%"

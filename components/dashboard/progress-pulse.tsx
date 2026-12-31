@@ -12,6 +12,7 @@ import { getDemoActivity, type DemoActivity } from "@/lib/fixtures/store/activit
 import { subscribeDemoStorage } from "@/lib/fixtures/store/storage";
 import { formatRelativeLocalDate } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
@@ -168,9 +169,9 @@ export function ProgressPulse({ userId }: { userId: string }) {
 
   if (query.isLoading) {
     return (
-      <div className="mt-7 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-        <Card className="h-56 bg-surface-1" />
-        <Card className="h-56 bg-surface-1" />
+      <div className="mt-7 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]" aria-busy="true" aria-label="Loading progress pulse">
+        <Skeleton className="h-56 w-full rounded-xl" />
+        <Skeleton className="h-56 w-full rounded-xl" />
       </div>
     );
   }
@@ -184,9 +185,12 @@ export function ProgressPulse({ userId }: { userId: string }) {
   }
 
   const { streak, rank } = query.data;
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const toLocalDateKey = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const todayKey = toLocalDateKey(now);
   const todayCount = activity.filter(
-    (entry) => new Date(entry.created_at).toISOString().slice(0, 10) === todayKey,
+    (entry) => toLocalDateKey(new Date(entry.created_at)) === todayKey,
   ).length;
 
   const activeCourse = learningQuery.data?.find((item) => item.enrollment.status !== "completed");

@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AppRouteLoading } from "@/components/shared/route-loading";
 import { useSession } from "@/components/providers/session-provider";
 
-function isPublicRoute(pathname: string): boolean {
+export function isPublicRoute(pathname: string): boolean {
   if (pathname === "/" || pathname === "/offline") return true;
   // Catalog lists are public; course, lab and learning-path detail need an account.
   if (pathname === "/courses" || pathname === "/labs" || pathname === "/learning-paths") return true;

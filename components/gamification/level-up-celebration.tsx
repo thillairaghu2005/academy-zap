@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { m as motion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { Flame, Trophy } from "lucide-react";
+
+import { ConfettiBurst } from "@/components/motion/confetti-burst";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +24,7 @@ interface LevelUpPayload {
 /** Level-up celebration: a clean rank announcement on the
     `zapsters:level-up` event. */
 export function LevelUpCelebration() {
+  const reducedMotion = useReducedMotion() ?? false;
   const [open, setOpen] = React.useState(false);
   const [payload, setPayload] = React.useState<LevelUpPayload>({});
 
@@ -39,11 +42,12 @@ export function LevelUpCelebration() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="overflow-hidden sm:max-w-sm">
         <div className="relative py-2">
+          <ConfettiBurst active={open} />
           <DialogHeader className="text-center">
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
+              initial={reducedMotion ? false : { scale: 0.85, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: "spring", bounce: 0.3, duration: 0.5 }}
+              transition={reducedMotion ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.35 }}
               className="mx-auto flex justify-center"
             >
               <Trophy className="size-10 text-primary" />
@@ -60,7 +64,7 @@ export function LevelUpCelebration() {
                 : ""}
             </DialogDescription>
           </DialogHeader>
-          <div className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm text-muted-foreground">
+          <div className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm text-muted-foreground">
             <Flame className="size-4 text-primary" />
             Your momentum multiplier just grew.
           </div>

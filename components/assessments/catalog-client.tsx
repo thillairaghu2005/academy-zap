@@ -1,12 +1,10 @@
 "use client";
 
-import { REAL_BACKEND } from "@/lib/features";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { m as motion, useReducedMotion } from "framer-motion";
 import {
-  Award,
   ClipboardList,
   Code2,
   ListChecks,
@@ -32,11 +30,9 @@ const TYPE_META: Record<QuestionType, { label: string; icon: typeof Code2 }> = {
 function AssessmentCard({
   assessment,
   index,
-  isTrackPracticeExam,
 }: {
   assessment: Assessment;
   index: number;
-  isTrackPracticeExam: boolean;
 }) {
   const reducedMotion = useReducedMotion() ?? false;
   const types = [...new Set(assessment.questions.map((q) => q.type))];
@@ -64,11 +60,7 @@ function AssessmentCard({
         <Card className="flex h-full flex-col justify-between transition-colors hover:border-border-strong">
           <div>
             <div className="flex items-center justify-between gap-3 px-5 pt-5 text-caption text-muted-foreground">
-              <span>
-                {isTrackPracticeExam
-                  ? "Official Practice Exam"
-                  : "Diagnostic Skill Check"}
-              </span>
+              <span>{assessment.category}</span>
               <span>v{assessment.version}</span>
             </div>
 
@@ -103,15 +95,6 @@ function AssessmentCard({
               {types.map((t) => TYPE_META[t].label).join(", ")}
             </p>
 
-            {/* Credential Note */}
-            {/* No badge is issued for assessments by the API. */}
-            {isTrackPracticeExam && !REAL_BACKEND && (
-              <p className="flex items-center gap-2 text-caption text-foreground">
-                <Award className="size-3.5 shrink-0" />
-                Unlocks Verifiable Credly Badge
-              </p>
-            )}
-
             {/* The whole card is the link, so this is only a visual cue. */}
             <span className="flex h-11 items-center justify-between rounded-md border border-border-strong px-4 text-[0.9375rem] font-medium">
               View Exam Blueprint
@@ -125,22 +108,15 @@ function AssessmentCard({
 }
 
 export function AssessmentCatalogClient() {
-  const [activeTab, setActiveTab] = React.useState<"all" | "practice" | "diagnostic">("all");
+  const [category, setCategory] = React.useState("all");
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["assessments"],
     queryFn: () => listAssessments(),
   });
 
-  const filteredAssessments = React.useMemo(() => {
-    if (!data) return [];
-    if (activeTab === "all") return data;
-    if (activeTab === "practice") {
-      // Treat multi-question assessments with high passing percent as practice exams
-      return data.filter((a, idx) => idx % 2 === 0);
-    }
-    return data.filter((a, idx) => idx % 2 !== 0);
-  }, [activeTab, data]);
+  const categories = [...new Set((data ?? []).map((a) => a.category))].sort();
+  const filteredAssessments = (data ?? []).filter((a) => category === "all" || a.category === category);
 
   return (
     <PageContainer>
@@ -153,20 +129,14 @@ export function AssessmentCatalogClient() {
           </p>
         </div>
 
-        {/* Track filter */}
+        {/* Category filter */}
         <div className="mb-8 flex flex-wrap justify-center gap-2">
-          {(
-            [
-              ["all", `All Assessments (${data?.length ?? 0})`],
-              ["practice", "Official Practice Exams"],
-              ["diagnostic", "Diagnostic Skill Checks"],
-            ] as const
-          ).map(([tab, label]) => (
+          {[["all", `All Assessments (${data?.length ?? 0})`] as const, ...categories.map((name) => [name, name] as const)].map(([tab, label]) => (
             <Button
               key={tab}
-              variant={activeTab === tab ? "default" : "outline"}
-              aria-pressed={activeTab === tab}
-              onClick={() => setActiveTab(tab)}
+              variant={category === tab ? "default" : "outline"}
+              aria-pressed={category === tab}
+              onClick={() => setCategory(tab)}
             >
               {label}
             </Button>
@@ -191,7 +161,7 @@ export function AssessmentCatalogClient() {
           <EmptyState
             icon={ClipboardList}
             title="No assessments found"
-            description="No assessments matched your active filter track."
+            description="No assessments matched this category."
           />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -200,7 +170,6 @@ export function AssessmentCatalogClient() {
                 key={assessment.id}
                 assessment={assessment}
                 index={i}
-                isTrackPracticeExam={i % 2 === 0}
               />
             ))}
           </div>

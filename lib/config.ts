@@ -10,20 +10,26 @@ export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
  * into explicitly.
  */
 const requestedAuthMode = process.env.NEXT_PUBLIC_AUTH_MODE;
-
-export const AUTH_MODE = requestedAuthMode === "backend" ? "backend" : "demo";
-
 if (
-  process.env.NODE_ENV === "production" &&
+  requestedAuthMode !== undefined &&
+  requestedAuthMode !== "" &&
   requestedAuthMode !== "demo" &&
   requestedAuthMode !== "backend"
 ) {
+  throw new Error(
+    `Invalid NEXT_PUBLIC_AUTH_MODE "${requestedAuthMode}". Expected "demo" or "backend".`,
+  );
+}
+
+export const AUTH_MODE = requestedAuthMode === "backend" ? "backend" : "demo";
+
+if (process.env.NODE_ENV === "production" && !requestedAuthMode) {
   throw new Error("Production needs NEXT_PUBLIC_AUTH_MODE set to demo or backend");
 }
 
 if (
   process.env.NODE_ENV === "production" &&
-  requestedAuthMode === "demo" &&
+  AUTH_MODE === "demo" &&
   process.env.NEXT_PUBLIC_ALLOW_DEMO !== "true"
 ) {
   throw new Error(

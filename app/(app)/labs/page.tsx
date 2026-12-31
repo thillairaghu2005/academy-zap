@@ -6,6 +6,7 @@ import { LabCatalogClient } from "@/components/lab/catalog-client";
 export const metadata: Metadata = {
   title: "Virtual Labs",
   description: "Hands-on virtual labs you run in your browser.",
+  alternates: { canonical: "/labs" },
 };
 
 export default function LabsPage() {

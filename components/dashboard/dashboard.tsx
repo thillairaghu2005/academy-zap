@@ -73,8 +73,9 @@ function SurfaceCard({ surface }: { surface: SurfaceMeta }) {
   );
 }
 
-function MomentumPanel({ userId }: { userId: string }) {
-  const { data, isLoading } = useQuery({
+function MomentumPanel({ userId, isStaff }: { userId: string; isStaff: boolean }) {
+  const { data, isLoading, error, refetch } = useQuery({
+    retry: false,
     queryKey: ["progress-context", userId],
     queryFn: () => getProgressContext(userId),
     enabled: Boolean(userId),
@@ -126,8 +127,19 @@ function MomentumPanel({ userId }: { userId: string }) {
             View rank details <ArrowRight className="size-3.5" />
           </Link>
         </>
+      ) : error && (error as { status?: number }).status !== 404 ? (
+        <div className="mt-4 text-sm" role="alert">
+          <p className="text-destructive">Unable to load your rank and streak right now.</p>
+          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center text-xs font-semibold underline">
+            Retry
+          </button>
+        </div>
       ) : (
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Your rank appears after your first verified effort.</p>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          {isStaff
+            ? "Staff workspace active. XP and streaks begin once you complete a lesson as a learner."
+            : "Your rank appears after your first verified effort."}
+        </p>
       )}
     </div>
   );
@@ -155,7 +167,7 @@ const howItClimbs = [
 ];
 
 export function Dashboard() {
-  const { user } = useSession();
+  const { user, isAdmin, isInstructor } = useSession();
   const reducedMotion = useReducedMotion() ?? false;
   const firstName = user?.display_name.split(" ")[0] ?? "there";
   // Announcements have no API yet.
@@ -215,7 +227,7 @@ export function Dashboard() {
             </div>
           </div>
           <div className="min-w-0 lg:w-72">
-            <MomentumPanel userId={user?.id ?? ""} />
+            <MomentumPanel userId={user?.id ?? ""} isStaff={isAdmin || isInstructor} />
           </div>
         </div>
       </motion.section>

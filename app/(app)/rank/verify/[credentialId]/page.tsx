@@ -19,5 +19,5 @@ export default async function VerifyPage({
 }) {
   const { credentialId } = await params;
   if (!credentialId || credentialId.includes("..")) notFound();
-  return <><JsonLd data={{ "@context": "https://schema.org", "@type": "EducationalOccupationalCredential", credentialCategory: "Zapsters verified achievement", identifier: credentialId, recognizedBy: { "@type": "Organization", name: "Zapsters" } }} /><VerifyClient credentialId={credentialId} /></>;
+  return <><JsonLd data={{ "@context": "https://schema.org", "@type": "EducationalOccupationalCredential", credentialCategory: "Zapsters Academy verified achievement", identifier: credentialId, recognizedBy: { "@type": "Organization", name: "Zapsters Academy" } }} /><VerifyClient credentialId={credentialId} /></>;
 }

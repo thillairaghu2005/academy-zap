@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f8f9fb" />
-    <title>Zapsters offline course</title>
+    <title>Zapsters Academy — Offline course</title>
     <style>
       :root { color-scheme: light; font-family: Inter, system-ui, sans-serif; }
       body { margin: 0; background: #f8f9fb; color: #1f2937; }
@@ -39,7 +39,7 @@
           const { course } = await response.json();
           const sections = course.syllabus
             .map((section) => `<section><h2>${escapeHtml(section.title)}</h2><ol>${section.lessons
-              .map((lesson) => `<li>${escapeHtml(lesson.title)} <small>(${lesson.kind})</small></li>`)
+              .map((lesson) => `<li>${escapeHtml(lesson.title)} <small>(${escapeHtml(lesson.kind)})</small></li>`)
               .join("")}</ol></section>`)
             .join("");
           courseElement.innerHTML = `<h1>${escapeHtml(course.title)}</h1><p>${escapeHtml(course.description)}</p>${sections}`;

@@ -1,8 +1,8 @@
-# Zapsters
+# Zapsters Academy
 
-> Zapsters is a learning platform that combines structured courses, a Python code judge, browser-based virtual labs, and a gamified rank ladder so learners can practice skills and verify their progress.
+> Zapsters Academy is a technical learning platform built around LEARN → BUILD → PROVE, combining structured learning paths, technical courses, browser-based virtual labs, a deterministic code judge, scenario-based assessments, and verifiable skill credentials.
 
-Zapsters ("Learn. Build. Climb.") is a practice-first learning product. The current deployment is a frontend-first demo: authentication, progression, commerce, and notifications run on deterministic local mock services, and no real payment or personal data is processed.
+The current public deployment (`https://academy-zap.vercel.app`) runs in frontend-first demo mode: authentication, progression, commerce, and notifications run on deterministic local mock services, and no real payment or personal data is processed.
 
 ## Public pages
 

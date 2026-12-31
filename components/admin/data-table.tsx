@@ -237,7 +237,7 @@ export function DataTable<T>({
               value={filterValues[filter.id] ?? "all"}
               onValueChange={(v) => setFilterAndReset(filter.id, v)}
             >
-              <SelectTrigger className="w-full lg:w-44">
+              <SelectTrigger className="w-full lg:w-44" aria-label={`Filter by ${filter.label}`}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -259,7 +259,7 @@ export function DataTable<T>({
       {error ? (
         <ErrorState
           title="Couldn't load this list"
-          message={errorMessage ?? "The admin demo data is unavailable."}
+          message={errorMessage ?? "Unable to load this table right now."}
           code="ADMIN_ERR"
           onRetry={onRetry}
         />

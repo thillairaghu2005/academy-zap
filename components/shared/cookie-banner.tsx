@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 import { Button } from "@/components/ui/button";
 import { motionSprings } from "@/components/motion/motion-tokens";
@@ -25,6 +25,15 @@ export function CookieBanner() {
     window.addEventListener(CONSENT_RESET_EVENT, onReset);
     return () => window.removeEventListener(CONSENT_RESET_EVENT, onReset);
   }, []);
+
+  // Leave room to scroll content out from under the banner on short screens.
+  React.useEffect(() => {
+    if (!show) return;
+    document.body.style.paddingBottom = "calc(10rem + env(safe-area-inset-bottom))";
+    return () => {
+      document.body.style.paddingBottom = "";
+    };
+  }, [show]);
 
   const saveConsent = (value: "all" | "essential") => {
     localStorage.setItem(CONSENT_STORAGE_KEY, value);

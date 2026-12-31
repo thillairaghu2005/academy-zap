@@ -1,0 +1,53 @@
+{
+  "start": [
+    "node",
+    "node_modules/next/dist/bin/next",
+    "start",
+    "-H",
+    "{host}",
+    "-p",
+    "{port}"
+  ],
+  "ready": "/faq",
+  "readyTimeoutMs": 20000,
+  "warmup": 2,
+  "iterations": 10,
+  "concurrency": 2,
+  "requests": [
+    {
+      "name": "home",
+      "path": "/",
+      "expect": { "status": 200 }
+    },
+    {
+      "name": "courses",
+      "path": "/courses",
+      "expect": { "status": 200 }
+    },
+    {
+      "name": "faq",
+      "path": "/faq",
+      "expect": { "status": 200 }
+    },
+    {
+      "name": "pricing",
+      "path": "/pricing",
+      "expect": { "status": 200 }
+    },
+    {
+      "name": "labs",
+      "path": "/labs",
+      "expect": { "status": 200 }
+    },
+    {
+      "name": "judge",
+      "path": "/judge",
+      "expect": { "status": 200 }
+    },
+    {
+      "name": "login",
+      "path": "/login",
+      "expect": { "status": 200 }
+    }
+  ]
+}

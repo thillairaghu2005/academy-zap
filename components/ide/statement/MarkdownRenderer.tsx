@@ -19,27 +19,32 @@ export function HighlightedText({ text, term, startAt, current }: { text: string
   return <>{highlightText(text, term, startAt, current)}</>;
 }
 
-function StatementCodeBlock({ code, language, colorizeCode }: { code: string; language: string; colorizeCode?: (code: string, language: string) => Promise<string> }) {
+function StatementCodeBlock({ code, language, colorizeCode }: { code: string; language: string; colorizeCode?: (code: string, language: string) => Promise<string | null> }) {
   const [highlighted, setHighlighted] = React.useState<string | null>(null);
 
   React.useEffect(() => {
+    if (!colorizeCode) return;
     let active = true;
-    if (colorizeCode) {
-      void colorizeCode(code, language).then((html) => {
+    void colorizeCode(code, language)
+      .then((html) => {
         if (active) setHighlighted(html);
+      })
+      .catch(() => {
+        if (active) setHighlighted(null);
       });
-    }
     return () => { active = false; };
   }, [code, colorizeCode, language]);
 
+  const renderedHtml = colorizeCode ? highlighted : null;
+
   return (
     <pre className={styles.statementCodeBlock}>
-      {highlighted ? <code dangerouslySetInnerHTML={{ __html: highlighted }} /> : <code>{code}</code>}
+      {renderedHtml !== null ? <code dangerouslySetInnerHTML={{ __html: renderedHtml }} /> : <code>{code}</code>}
     </pre>
   );
 }
 
-export function MarkdownRenderer({ content, searchTerm = "", matchOffset = 0, currentMatch = -1, colorizeCode }: { content: string; searchTerm?: string; matchOffset?: number; currentMatch?: number; colorizeCode?: (code: string, language: string) => Promise<string> }) {
+export function MarkdownRenderer({ content, searchTerm = "", matchOffset = 0, currentMatch = -1, colorizeCode }: { content: string; searchTerm?: string; matchOffset?: number; currentMatch?: number; colorizeCode?: (code: string, language: string) => Promise<string | null> }) {
   const occurrence = { value: matchOffset };
   const markChildren = (children: React.ReactNode) => React.Children.map(children, (child) => {
     if (typeof child !== "string") return child;
@@ -72,7 +77,7 @@ export function MarkdownRenderer({ content, searchTerm = "", matchOffset = 0, cu
 
   return (
     <div className={styles.markdown}>
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex, rehypeSanitize]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeSanitize, rehypeKatex]} components={components}>
         {content}
       </ReactMarkdown>
     </div>

@@ -106,6 +106,47 @@ function persistSession(user: SessionUser): void {
   writeDemoStorage(DEMO_STORAGE_KEYS.authSession, user);
 }
 
+export function restoreDemoSession(): SessionUser | null {
+  return readDemoStorage<SessionUser | null>(DEMO_STORAGE_KEYS.authSession, null);
+}
+
+export function clearDemoSession(): void {
+  removeDemoStorage(DEMO_STORAGE_KEYS.authSession);
+}
+
+export function authenticateDemoAccount(input: LoginInput): SessionUser {
+  const account = accounts().find(
+    (candidate) => candidate.user.email === input.email.trim().toLowerCase(),
+  );
+  if (!account || account.password !== input.password) {
+    throw new Error("Invalid email or password.");
+  }
+  persistSession(account.user);
+  return account.user;
+}
+
+export function registerDemoAccount(input: RegisterInput): SessionUser {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  if (accounts().some((candidate) => candidate.user.email === normalizedEmail)) {
+    throw new Error("An account with that email already exists.");
+  }
+  const user = createUser({ ...input, email: normalizedEmail });
+  writeDemoStorage(DEMO_STORAGE_KEYS.authAccounts, [
+    ...accounts(),
+    { user, password: input.password },
+  ]);
+  persistSession(user);
+  return user;
+}
+
+export function roleFlagsForUser(user: SessionUser | null) {
+  return {
+    isAdmin: isAdminRole(user?.role),
+    isSuperAdmin: user?.role === "super_admin",
+    isInstructor: user?.role === "author" || isAdminRole(user?.role),
+  };
+}
+
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = React.useState<SessionState>({ status: "loading", user: null });
 
@@ -125,7 +166,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     }
 
     const restore = () => {
-      const user = readDemoStorage<SessionUser | null>(DEMO_STORAGE_KEYS.authSession, null);
+      const user = restoreDemoSession();
       setSession(user ? { status: "authenticated", user } : { status: "anonymous", user: null });
     };
     restore();
@@ -142,17 +183,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const account = accounts().find(
-        (candidate) => candidate.user.email === input.email.trim().toLowerCase(),
-      );
-      if (!account || account.password !== input.password) {
-        throw new Error("Invalid email or password.");
-      }
-      persistSession(account.user);
-      setSession({ status: "authenticated", user: account.user });
-      toast.success(
-        `Welcome back, ${account.user.display_name}.`,
-      );
+      const user = authenticateDemoAccount(input);
+      setSession({ status: "authenticated", user });
+      toast.success(`Welcome back, ${user.display_name}.`);
     },
     [],
   );
@@ -167,13 +200,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const normalizedEmail = input.email.trim().toLowerCase();
-      if (accounts().some((candidate) => candidate.user.email === normalizedEmail)) {
-        throw new Error("An account with that email already exists.");
-      }
-      const user = createUser({ ...input, email: normalizedEmail });
-      writeDemoStorage(DEMO_STORAGE_KEYS.authAccounts, [...accounts(), { user, password: input.password }]);
-      persistSession(user);
+      const user = registerDemoAccount(input);
       setSession({ status: "authenticated", user });
       toast.success("Account created — welcome to Zapsters.");
     },
@@ -192,7 +219,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    removeDemoStorage(DEMO_STORAGE_KEYS.authSession);
+    clearDemoSession();
     setSession({ status: "anonymous", user: null });
     toast.info("Signed out.");
   }, []);
@@ -203,7 +230,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setSession({ status: "authenticated", user });
       return;
     }
-    const user = readDemoStorage<SessionUser | null>(DEMO_STORAGE_KEYS.authSession, null);
+    const user = restoreDemoSession();
     const role = MOCK_ADMIN_USERS.find((u) => u.id === user?.id)?.role;
     if (!user || !role) return;
     persistSession({ ...user, role });
@@ -215,9 +242,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       session: session ?? { status: "loading", user: null },
       isLoading: session.status === "loading",
       user: session?.user ?? null,
-      isAdmin: isAdminRole(session?.user?.role),
-      isSuperAdmin: session?.user?.role === "super_admin",
-      isInstructor: session?.user?.role === "author" || isAdminRole(session?.user?.role),
+      ...roleFlagsForUser(session?.user ?? null),
       login,
       register,
       logout,

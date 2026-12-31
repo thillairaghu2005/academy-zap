@@ -17,7 +17,12 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["lib/**/*.test.ts"],
+    include: [
+      "lib/**/*.test.ts",
+      "app/**/*.test.ts",
+      "hooks/**/*.test.ts",
+      "components/**/*.test.ts",
+    ],
     // Mock API calls carry artificial network latency (delay + jitter) —
     // give multi-step workflow tests room to breathe.
     testTimeout: 20_000,

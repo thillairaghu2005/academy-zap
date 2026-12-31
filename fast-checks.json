@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "id": "static-bundle-size",
+      "kind": "size",
+      "artifact": ".next/static",
+      "maxBytes": 20971520
+    },
+    {
+      "id": "curriculum-bench",
+      "kind": "resources",
+      "workload": "curriculum",
+      "runs": 5,
+      "maxTime": "2s",
+      "maxMemory": "256MiB"
+    },
+    {
+      "id": "format-money-leaks",
+      "kind": "leaks",
+      "focus": "lib/format.ts::formatMoney",
+      "inputs": "scripts/fast-leaks-inputs.json"
+    }
+  ]
+}

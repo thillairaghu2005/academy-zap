@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { formatLocalDate } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
 import { m as motion } from "framer-motion";
@@ -32,6 +33,7 @@ import { isAvailable, REAL_BACKEND } from "@/lib/features";
 import { useSession } from "@/components/providers/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { SkeletonLines } from "@/components/shared/skeletons";
@@ -108,6 +110,8 @@ export function RankHubClient() {
             {DEMO_USERS.map((d) => (
               <button
                 key={d.id}
+                type="button"
+                aria-pressed={demoUser === d.id}
                 onClick={() => setDemoUser(d.id)}
                 className={cn(
                   "min-h-11 px-4 text-xs font-medium transition-colors",
@@ -130,26 +134,40 @@ export function RankHubClient() {
           </div>
         </div>
       ) : ctxQuery.isError || !ctx ? (
-        <ErrorState
-          title={
-            ctxQuery.error instanceof Error
-              ? (ctxQuery.error as { code?: string }).code === "gamification_down"
+        ctxQuery.error instanceof Error &&
+        ((ctxQuery.error as { code?: string }).code === "user_not_found" ||
+          (ctxQuery.error as { status?: number }).status === 404) ? (
+          <EmptyState
+            icon={Trophy}
+            title="No learner rank yet"
+            description="Rank, XP, and streaks appear once you complete your first verified lesson, lab, or assessment."
+            primaryAction={
+              <Button asChild>
+                <Link href="/courses">Explore courses</Link>
+              </Button>
+            }
+          />
+        ) : (
+          <ErrorState
+            title={
+              ctxQuery.error instanceof Error &&
+              (ctxQuery.error as { code?: string }).code === "gamification_down"
                 ? "Gamification engine unreachable"
-                : "No progress context yet"
-              : "No progress context yet"
-          }
-          message={
-            ctxQuery.error instanceof Error
-              ? ctxQuery.error.message
-              : "This learner has no gamification data yet."
-          }
-          code={
-            ctxQuery.error instanceof Error
-              ? (ctxQuery.error as { code?: string }).code
-              : undefined
-          }
-          onRetry={() => ctxQuery.refetch()}
-        />
+                : "Progress data unavailable"
+            }
+            message={
+              ctxQuery.error instanceof Error
+                ? ctxQuery.error.message
+                : "Unable to load gamification data right now."
+            }
+            code={
+              ctxQuery.error instanceof Error
+                ? (ctxQuery.error as { code?: string }).code
+                : undefined
+            }
+            onRetry={() => ctxQuery.refetch()}
+          />
+        )
       ) : (
         <>
           {/* Frozen banner — edge case: public display frozen, XP still accrues. */}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://zapsters.dev";
-const FALLBACK_SITE_URL = "https://zapsters.dev";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://academy-zap.vercel.app";
+const FALLBACK_SITE_URL = "https://academy-zap.vercel.app";
 
 /** Validated absolute origin for canonical URLs, sitemap, and robots output. */
 export function getSiteUrl(): URL {
@@ -35,10 +35,10 @@ export function buildMetadata({
   return {
     title,
     description,
-    keywords: ["Zapsters", "learn build climb", ...keywords],
+    keywords: ["Zapsters Academy", "learn build prove", ...keywords],
     alternates: { canonical: path },
     robots: { index, follow: index },
-    openGraph: { type: "website", url: path, title, description, siteName: "Zapsters" },
+    openGraph: { type: "website", url: path, title, description, siteName: "Zapsters Academy" },
     twitter: { card: "summary_large_image", title, description },
     metadataBase: getSiteUrl(),
   };

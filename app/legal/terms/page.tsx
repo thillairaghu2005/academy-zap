@@ -94,7 +94,7 @@ export default function TermsPage() {
 
         <Section title="Governing law and contact">
           <p>
-            These terms are governed by the laws of <span className="font-mono text-xs">[governing jurisdiction — to be configured]</span>.
+            These terms are governed by the applicable laws of the jurisdiction in which Zapsters Academy operates.
             Questions? Open a ticket via{" "}
             <Link href="/support" className="font-medium text-foreground underline">
               Support

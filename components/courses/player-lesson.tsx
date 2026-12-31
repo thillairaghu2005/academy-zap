@@ -115,7 +115,7 @@ function QuizLesson(props: LessonViewProps) {
   return (
     <>
       {!enrolled && <NotEnrolledNotice {...props} />}
-      <h2 className="break-words font-display text-2xl font-bold text-foreground">{lesson.title}</h2>
+      <h1 className="break-words font-display text-2xl font-bold text-foreground">{lesson.title}</h1>
       <Quiz
         quiz={data.quiz}
         onSubmit={async (answers) => {
@@ -146,7 +146,7 @@ function ArticleLesson(props: LessonViewProps) {
     <>
       {!enrolled && <NotEnrolledNotice {...props} />}
       <article className="space-y-6 rounded-lg border border-border bg-card p-6 sm:p-10">
-        <h2 className="break-words font-display text-2xl font-bold text-foreground sm:text-3xl">{lesson.title}</h2>
+        <h1 className="break-words font-display text-2xl font-bold text-foreground sm:text-3xl">{lesson.title}</h1>
         <Markdown>{data.body}</Markdown>
         {/* An article has no duration: position 1 completes it. */}
         <EndOfText onSeen={() => onPosition(1)} />
@@ -210,7 +210,7 @@ function VideoLesson(props: LessonViewProps) {
   return (
     <>
       {!enrolled && <NotEnrolledNotice {...props} />}
-      <h2 className="break-words font-display text-2xl font-bold text-foreground">{lesson.title}</h2>
+      <h1 className="break-words font-display text-2xl font-bold text-foreground">{lesson.title}</h1>
       <VideoPlayer
         src={data.manifest_url}
         version={dataUpdatedAt}
